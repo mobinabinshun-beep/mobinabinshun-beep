@@ -72,3 +72,14 @@ Not yet implemented:
 
 ## Human acceptance gates
 Do not describe this as production-ready until real-device tests verify startup gate, no premature game execution, CPU/GPU/memory/network fallbacks, ten-level budget behavior, reduced motion, touch, keyboard accessibility, refresh/reset, saved preferences, extension isolation, package integrity, rollback, and actual public deployment.
+
+
+## Copy-first identity tab
+
+The launcher exposes a compact **Identities** tab beside Calibration. It reads the machine-readable identity registry embedded in `build-info.json`; no identity or QA metadata is placed on the home page or Studio canvas.
+
+- `identities.public` may contain only records with `liveDeploymentVerified: true`. Source presence or machine tests alone do not make a record live/public.
+- `identities.candidates` stores candidate ID, product/module scope, exact source SHA, machine run, human QA report, owner decision and deployment status.
+- The current package identity is assembled from `build-info.json` (product, package version, entry, module list and source SHA). Copy exports plain text only; it does not submit a report or collect user data.
+- Keep the visible card concise. Detailed module/file scope stays collapsed until requested.
+- Update this registry whenever a candidate/build/version changes. Promote a record to `identities.public` only after the exact live URL and build identity are independently verified. Never infer live deployment from source or CI alone.
