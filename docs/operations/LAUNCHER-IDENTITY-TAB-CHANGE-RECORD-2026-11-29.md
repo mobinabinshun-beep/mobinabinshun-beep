@@ -27,6 +27,14 @@ Remove persistent candidate/management banners from public-facing pages. Add a c
 - Human QA: PENDING. Owner approval: PENDING. Live deployment: UNVERIFIED.
 - Feature-introduction commit remains `UNKNOWN_NOT_INFERRED`; do not infer it from the build anchor.
 
+## Implementation candidate
+- Pull request: [#252](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/252).
+- Code candidate SHA: `bdb2d3d43f84614c13ae1dcbde3f19b1ba649dec`.
+- Launcher manifest: `0.1.1-preview`.
+- Launcher identity: `NU-LAUNCHER-IDENTITY-TAB-2026-11-29`.
+- Machine validation: 10/10 workflows passed; pre-transfer gate and desktop/mobile identity browser smoke passed in run [46247995551](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46247995551).
+- Human QA and owner approval remain pending. Public Live-Pack transfer/deployment remains unverified and was not performed.
+
 ## Verification
 - Required: `node --check nu-launcher.js`.
 - Required: `node --test tests/nu-launcher-identities.test.js tests/nu-studio-advanced-tools.test.js tests/nu-launcher-background.test.js`.
