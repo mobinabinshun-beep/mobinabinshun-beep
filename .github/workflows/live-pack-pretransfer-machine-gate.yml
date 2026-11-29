@@ -60,9 +60,10 @@ jobs:
       - name: Verify public UI has no internal QA banners or issue-report controls
         run: |
           ! grep -Eq 'PUBLIC TEST BUILD|REPORT STUDIO TEST|DOWNLOAD HUMAN TEST REPORT' index.html launcher.html
-          grep -Fq 'TEST CANDIDATE — NOT HUMAN-APPROVED' index.html
-          grep -Fq 'TEST CANDIDATE — NOT HUMAN-APPROVED' pixel-art-studio.html
-          grep -Fq './build-info.json' index.html
+          ! grep -Fq 'TEST CANDIDATE — NOT HUMAN-APPROVED' index.html
+          ! grep -Fq 'TEST CANDIDATE — NOT HUMAN-APPROVED' pixel-art-studio.html
+          grep -Fq 'TEST CANDIDATE — NOT HUMAN-APPROVED' build-info.json
+          grep -Fq './build-info.json' nu-launcher.js
           ! grep -Fq 'REPORT STUDIO TEST' pixel-art-studio.html
       - name: Verify same-origin health probe wiring
         run: |
@@ -122,7 +123,7 @@ jobs:
           assert "new URL(path,self.registration.scope)" in sw
           assert './health.txt?nu_probe=' in (root/"nu-engine.js").read_text(encoding="utf-8")
           assert './health.txt?calibration=' in (root/"nu-launcher.js").read_text(encoding="utf-8")
-          assert './build-info.json' in (root/"index.html").read_text(encoding="utf-8")
+          assert './build-info.json' in (root/"nu-launcher.js").read_text(encoding="utf-8")
           assert (root/"health.txt").is_file() and "status=ok" in (root/"health.txt").read_text(encoding="utf-8")
           assert (root/"build-info.json").is_file()
           assert "README.md?nu_probe=" not in (root/"nu-engine.js").read_text(encoding="utf-8")
