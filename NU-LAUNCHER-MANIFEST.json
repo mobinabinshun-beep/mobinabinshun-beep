@@ -1,11 +1,21 @@
 {
   "product": "N.U Launcher",
-  "version": "0.1.0-preview",
+  "version": "0.1.1-preview",
   "status": "browser-human-test-candidate",
   "entry": "launcher.html",
-  "modules": ["launcher.html", "nu-launcher.css", "nu-launcher.js"],
+  "modules": [
+    "launcher.html",
+    "nu-launcher.css",
+    "nu-launcher.js",
+    "build-info.json"
+  ],
   "calibration": {
-    "adapters": ["online-browser-hints", "webgl-capability", "device-memory-hint", "bounded-cpu-sample"],
+    "adapters": [
+      "online-browser-hints",
+      "webgl-capability",
+      "device-memory-hint",
+      "bounded-cpu-sample"
+    ],
     "levels": 10,
     "level10": "calibrated-stable-ceiling",
     "gameExecutionBeforeCalibration": false,
@@ -13,7 +23,14 @@
     "profileStorage": "localStorage",
     "reportExport": "local-json"
   },
-  "preferences": ["remember-hide-chooser", "per-game-calibration-pending", "ask-every-launch", "reuse-saved-profile", "silent-launch-calibration", "automatic-adaptive-pending-game-hook"],
+  "preferences": [
+    "remember-hide-chooser",
+    "per-game-calibration-pending",
+    "ask-every-launch",
+    "reuse-saved-profile",
+    "silent-launch-calibration",
+    "automatic-adaptive-pending-game-hook"
+  ],
   "packageModel": {
     "signedManifests": "required-before-production",
     "contentHashes": "required-before-production",
@@ -35,5 +52,11 @@
     "Network check measures same-origin reachability/round-trip only, not throughput or packet loss.",
     "Per-game calibration integration is pending.",
     "Human-test reports are exported locally; no server collector exists."
-  ]
+  ],
+  "identityRegistry": "build-info.json",
+  "tabs": [
+    "calibration",
+    "identities"
+  ],
+  "identityVisibility": "Only live-deployment-verified records appear under Public; unverified candidates remain separately copyable."
 }

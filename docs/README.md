@@ -26,11 +26,13 @@ These documents define durable system behavior or architecture. If a dated imple
 - [Casino wallet and betting economy](architecture/NU-CASINO-WALLET-BETTING-ECONOMY.md) — virtual casino wager/payout rules and limits.
 - [Player identity, assets and execution modes](architecture/NU-PLAYER-IDENTITY-ASSETS-AND-EXECUTION-MODES.md) — current demo boundary and future-facing identity/asset concepts.
 - [Modular graphics architecture](../NU-MODULAR-GRAPHICS-ARCHITECTURE-2026-11-11.md) — rendering modules and capability tiers.
-- [Launcher architecture](../NU-LAUNCHER-ARCHITECTURE.md) — browser capability detection and launch behavior.
+- [Launcher architecture](../NU-LAUNCHER-ARCHITECTURE.md) — browser capability detection, launch behavior and copy-first identity registry.
 - [World visual bible G1.5](../NU-WORLD-VISUAL-BIBLE-G1.5.md) and [G1.6](../NU-WORLD-VISUAL-BIBLE-G1.6.md) — visual direction and revisions.
 - [Player profile operational specification](implementation/NU-G1-PLAYER-PROFILE-OPERATIONAL-SPEC.md) — profile behavior and implementation constraints.
 
 ## Operations and implementation records
+
+- [Launcher identity tab and public UI decluttering change record (2026-11-29)](operations/LAUNCHER-IDENTITY-TAB-CHANGE-RECORD-2026-11-29.md)
 
 These explain how a particular change was made. They are dated evidence, not automatically current requirements.
 
