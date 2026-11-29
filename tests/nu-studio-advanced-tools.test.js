@@ -121,9 +121,12 @@ test("fading brush blends against each destination pixel rather than the stroke 
  assert.doesNotMatch(block,/fadePixel\(pixels\[y\*width\+x\],v,fadeIntensity\)/);
 });
 
-test("Studio page visibly identifies the Fading and Color-Mixing human-QA-only candidate",()=>{
- assert.match(html,/TEST CANDIDATE — NOT HUMAN-APPROVED/);
- assert.match(html,/DEMO QA ONLY/);
- assert.match(html,/FADING \+ COLOR-MIXING BRUSH/);
+test("Studio page stays visually clean while candidate identity remains in the launcher registry",()=>{
+ assert.doesNotMatch(html,/TEST CANDIDATE — NOT HUMAN-APPROVED/);
+ const build=JSON.parse(fs.readFileSync(require.resolve("../build-info.json"),"utf8"));
+ const candidate=build.identities.candidates.find(x=>x.candidateId==="NU-STUDIO-FADING-COLOR-MIXING-BRUSH-2026-11-29");
+ assert.ok(candidate);
+ assert.match(candidate.displayStatus,/TEST CANDIDATE — NOT HUMAN-APPROVED/);
+ assert.equal(candidate.deploymentStatus,"UNVERIFIED — NOT CONFIRMED ON LIVE DEMO");
  assert.doesNotMatch(html,/PR #238/);
 });
