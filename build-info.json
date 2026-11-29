@@ -59,7 +59,7 @@
   "deploymentStatus": "UNVERIFIED",
   "identities": {
     "schemaVersion": "1.0.0",
-    "updatedAt": "2026-11-29T12:54:00+03:30",
+    "updatedAt": "2026-11-29",
     "public": [],
     "candidates": [
       {
@@ -89,7 +89,51 @@
           "nu-studio-pro-tools.js"
         ],
         "notes": "Machine QA ran on a local test server. Live deployment is unverified; machine PASS is not human acceptance."
+      },
+      {
+        "candidateId": "NU-LAUNCHER-IDENTITY-TAB-2026-11-29",
+        "id": "NU-LAUNCHER-IDENTITY-TAB-2026-11-29",
+        "title": "Launcher · Identities tab",
+        "product": "N.U Launcher",
+        "version": "0.1.1-preview",
+        "sourceRepository": "mobinabinshun-beep/mobinabinshun-beep",
+        "branch": "feat/launcher-identity-wallet-tab-2026-11-29",
+        "buildSha": "bdb2d3d43f84614c13ae1dcbde3f19b1ba649dec",
+        "buildCommitUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/commit/bdb2d3d43f84614c13ae1dcbde3f19b1ba649dec",
+        "sourceCommitRole": "Exact code candidate SHA for the Launcher identity tab and public-page decluttering.",
+        "featureIntroductionCommit": "UNKNOWN_NOT_INFERRED",
+        "displayStatus": "TEST CANDIDATE — NOT HUMAN-APPROVED",
+        "deploymentStatus": "UNVERIFIED — NOT TRANSFERRED TO LIVE-PACK",
+        "machineQaStatus": "MACHINE-PASS · 10/10 workflows",
+        "machineRunId": 46247995551,
+        "machineRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46247995551",
+        "machineQaRunIds": [
+          46247995573,
+          46247995596,
+          46247995821,
+          46247995598,
+          46247995551,
+          46247995554,
+          46247995553,
+          46247995523,
+          46247995548,
+          46247995543
+        ],
+        "humanQaStatus": "HUMAN-QA-PENDING",
+        "ownerApprovalStatus": "OWNER-APPROVAL-PENDING",
+        "scope": "Launcher → Identities tab; move QA metadata off public pages into a copy-first registry; remove persistent candidate banners from home and Studio.",
+        "sourceFiles": [
+          "index.html",
+          "launcher.html",
+          "nu-launcher.js",
+          "nu-launcher.css",
+          "build-info.json",
+          "pixel-art-studio.html"
+        ],
+        "notes": "The pre-transfer machine gate and desktop/mobile Launcher identity browser smoke passed. The public Live-Pack has not been updated; live deployment remains unverified."
       }
     ]
-  }
+  },
+  "launcherVersion": "0.1.1-preview",
+  "releaseStatus": "NOT-APPROVED"
 }
