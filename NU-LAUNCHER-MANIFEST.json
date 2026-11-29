@@ -1,12 +1,13 @@
 {
   "product": "N.U Launcher",
-  "version": "0.1.0-preview",
+  "version": "0.1.1-preview",
   "status": "browser-human-test-candidate",
   "entry": "launcher.html",
   "modules": [
     "launcher.html",
     "nu-launcher.css",
-    "nu-launcher.js"
+    "nu-launcher.js",
+    "build-info.json"
   ],
   "calibration": {
     "adapters": [
