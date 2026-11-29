@@ -18,6 +18,10 @@ test("Only independently verified records can appear as public identities",()=>{
  assert.ok(Array.isArray(build.identities.candidates));
  assert.equal(build.identities.public.length,0);
  assert.ok(build.identities.candidates.some(x=>x.candidateId==="NU-STUDIO-FADING-COLOR-MIXING-BRUSH-2026-11-29"));
+ const launcherCandidate=build.identities.candidates.find(x=>x.candidateId==="NU-LAUNCHER-IDENTITY-TAB-2026-11-29");
+ assert.ok(launcherCandidate);
+ assert.equal(launcherCandidate.buildSha,"bdb2d3d43f84614c13ae1dcbde3f19b1ba649dec");
+ assert.equal(launcherCandidate.machineRunId,46247995551);
  assert.match(script,/liveDeploymentVerified===true/);
 });
 test("Copied identity includes exact build, machine and human QA references",()=>{
