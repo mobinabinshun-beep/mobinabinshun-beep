@@ -162,3 +162,5 @@ jobs:
           exit 1
       - name: Verify Studio browser interactions
         run: python tests/nu-studio-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium --require-mix
+      - name: Verify Launcher identity tab on desktop and mobile
+        run: python tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
