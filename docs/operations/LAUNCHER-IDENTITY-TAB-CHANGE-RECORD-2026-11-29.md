@@ -40,3 +40,11 @@ Remove persistent candidate/management banners from public-facing pages. Add a c
 - Required: `node --test tests/nu-launcher-identities.test.js tests/nu-studio-advanced-tools.test.js tests/nu-launcher-background.test.js`.
 - Required: full `node --test tests/*.test.js` and browser smoke through the pre-transfer machine gate.
 - Deployment is not claimed until the candidate is transferred to the canonical Live-Pack, the public URL/build identity is checked, and post-deploy smoke is recorded.
+
+## Post-merge status
+- Source PR [#252](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/252) merged as `eadcb82ef0c414c5290389daf8e5e34b85a31ef1`.
+- Pre-release candidate recovery ref: `backup/pre-release-launcher-identity-tab-2026-11-29` at the exact tested source candidate `df8cc03cd1e8a875aec18d9d8d7ea785965e6546`; read-back of `launcher.html` matches the candidate blob.
+- Pre-change recovery ref remains `backup/pre-launcher-identity-tab-2026-11-29`; archived source snapshot file hashes were verified by read-back.
+- The PR candidate's 10 workflow checks passed, including the pre-transfer Node regression suite and Chromium desktop/mobile Launcher identity browser smoke.
+- The canonical `Live-Pack` was not modified or deployed. Its current `launcher.html`, `index.html` and Studio page still match the pre-change pack. The public live build could not be independently fetched, so a complete live-runtime baseline and live deployment verification remain unavailable.
+- Result: source implementation merged; public deployment remains `UNVERIFIED / NOT DEPLOYED`. Do not represent the live website as updated until the canonical pack is transferred and the deployed build is verified.
