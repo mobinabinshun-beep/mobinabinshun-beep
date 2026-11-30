@@ -456,10 +456,8 @@ jobs:
         run: |
           set -euo pipefail
           echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
-          gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" \
-            -f "ref=$PRODUCT_DEFAULT_BRANCH" \
-            -f "inputs[expected_live_pack_sha]=$LIVE_PACK_SHA" \
-            -f "inputs[expected_source_sha]=$SOURCE_SHA"
+          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg live "$LIVE_PACK_SHA" --arg source "$SOURCE_SHA" '{ref:$ref,inputs:{expected_live_pack_sha:$live,expected_source_sha:$source}}')"
+          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" --input -
 
       - name: Wait for canonical Pages deployment and served build identity
         env:
