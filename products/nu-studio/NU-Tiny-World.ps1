@@ -36,7 +36,8 @@ function Add-ToolButton($caption,$tool){
  $b=New-Object System.Windows.Forms.Button
  $b.Text=$caption; $b.Width=112; $b.Height=34
  $b.Margin=New-Object System.Windows.Forms.Padding(5)
- $b.Add_Click({$script:Tool=$tool}.GetNewClosure())
+ $b.Tag=$tool
+ $b.Add_Click({$script:Tool=[string]$this.Tag})
  [void]$top.Controls.Add($b)
 }
 Add-ToolButton "درخت" "tree"
