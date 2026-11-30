@@ -30,6 +30,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true) }; puts "YAML parse PASS"' \
+            .github/workflows/promote-live-pack-candidate.yml \
+            .github/workflows/capture-live-runtime-baseline.yml \
+            .github/workflows/deploy-live-pack-pages.yml
           FILE=.github/workflows/promote-live-pack-candidate.yml
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
