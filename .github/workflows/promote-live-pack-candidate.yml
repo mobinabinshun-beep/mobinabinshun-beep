@@ -44,6 +44,9 @@ jobs:
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'nu-studio-layout.js' "$FILE"
+          grep -Fq 'anchorScrollDelta' "$FILE"
+          grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
           grep -Fq 'expected_live_pack_sha' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
@@ -76,11 +79,17 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "BLOCKED: $1" | tee -a "$GITHUB_STEP_SUMMARY"
           }
-          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 0; fi
-          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 0; fi
-          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 0; fi
-          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then block "Product secret LIVE_PACK_WRITE_TOKEN is missing (Live-Pack contents:write required)"; exit 0; fi
-          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then block "Product secret NUGS_ARCHIVE_TOKEN is missing (Archive contents:write and Repository issues:write required)"; exit 0; fi
+          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 1; fi
+          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 1; fi
+          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 1; fi
+          missing=()
+          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then missing+=("LIVE_PACK_WRITE_TOKEN: Live-Pack Contents read/write + Actions read"); fi
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then missing+=("NUGS_ARCHIVE_TOKEN: Archive Contents read/write + Repository Issues write"); fi
+          if (( ${#missing[@]} )); then
+            printf -v missing_text '%s; ' "${missing[@]}"
+            block "Required Product Actions secrets missing: ${missing_text%; }"
+            exit 1
+          fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "PASS: source gate, exact SHA and required credentials are present; exact-SHA public baseline capture is awaited before writes." | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -196,10 +205,63 @@ jobs:
                   raise SystemExit("Fill lock fingerprint mismatch: "+key)
           print("PASS: Fill implementation, controls and helper fingerprints are unchanged.")
           PY
+
+          # Stage 5 permits only three pure viewport helpers in nu-studio-layout.js.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              token="function "+name+"("
+              start=text.find(token)
+              if start<0:return None
+              opening=text.find("{",start)
+              depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout helper: "+name)
+
+          def normalized(root):
+              text=(root/"nu-studio-layout.js").read_text(encoding="utf-8")
+              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",text))
+              if not {"fit","pixelAt"}.issubset(names):raise SystemExit("Existing layout API missing")
+              if names-({"fit","pixelAt"}|allowed_new):raise SystemExit("Unauthorized layout function added")
+              export=re.search(r"return\\s*\\{([^}]*)\\};",text)
+              if not export:raise SystemExit("Layout export object missing")
+              keys={x.strip() for x in export.group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unauthorized layout export change")
+              for name in allowed_new:
+                  b=block(text,name)
+                  if b:text=text.replace(b,"")
+              text=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",text)
+              return re.sub(r"(?m)^[\t]*\n","",text)
+
+          product=Path(".")
+          live=Path("livepack")
+          for name in ("fit","pixelAt"):
+              if block((product/"nu-studio-layout.js").read_text(),name)!=block((live/"nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Existing layout function changed: "+name)
+          if normalized(product)!=normalized(live):
+              raise SystemExit("Layout module changed beyond the three authorized pure Stage 5 helpers")
+          print("PASS: Stage 5 layout helpers are additive; fit/pixelAt and wrapper are unchanged.")
+          PY
           echo "SOURCE_SHA=$SOURCE_SHA"
           echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
 
-      - name: Enforce the exact eight-file Studio/runtime promotion allow-list
+      - name: Enforce the exact nine-file Studio/runtime promotion allow-list
         id: allowlist
         shell: bash
         run: |
@@ -210,7 +272,7 @@ jobs:
           allowed={
             "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
             "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
-            "build-info.json"
+            "nu-studio-layout.js","build-info.json"
           }
           excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
           def tree(repo):
@@ -260,7 +322,7 @@ jobs:
           set -euo pipefail
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?event=push&per_page=30" --jq --arg sha "$SOURCE_SHA" '.workflow_runs | map(select(.head_sha==$sha)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?per_page=50" --jq --arg sha "$SOURCE_SHA" --arg branch "$PRODUCT_DEFAULT_BRANCH" '.workflow_runs | map(select(.head_sha==$sha and .head_branch==$branch and (.event=="push" or .event=="workflow_dispatch"))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
             if [[ -n "$RUN_ID" ]]; then break; fi
             sleep 10
           done
@@ -370,7 +432,7 @@ jobs:
           mkdir -p "archive/$ROOT/PRE-WRITE"
           tar -czf "/tmp/live-pack-prewrite.tar.gz" -C livepack --exclude=.git .
           PRE_SHA256="$(sha256sum /tmp/live-pack-prewrite.tar.gz | awk '{print $1}')"
-          tar -czf "/tmp/product-candidate-prewrite.tar.gz" index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js build-info.json
+          tar -czf "/tmp/product-candidate-prewrite.tar.gz" index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
           PRODUCT_SHA256="$(sha256sum /tmp/product-candidate-prewrite.tar.gz | awk '{print $1}')"
           cp /tmp/live-pack-prewrite.tar.gz "archive/$REL"
           cp /tmp/product-candidate-prewrite.tar.gz "archive/$PRODUCT_REL"
@@ -383,7 +445,7 @@ jobs:
           - Live-Pack SHA-256: $PRE_SHA256
           - Product candidate runtime archive: $PRODUCT_REL
           - Product candidate SHA-256: $PRODUCT_SHA256
-          - Product source files: index.html, launcher.html, nu-launcher.css, nu-launcher.js, pixel-art-studio.html, nu-pixel-art-studio.js, nu-studio-pro-tools.js, build-info.json
+          - Product source files: index.html, launcher.html, nu-launcher.css, nu-launcher.js, pixel-art-studio.html, nu-pixel-art-studio.js, nu-studio-pro-tools.js, nu-studio-layout.js, build-info.json
           - Both snapshots captured before any Product backup ref or Live-Pack runtime write.
           - This archive does not include GitHub secrets or user data.
           EOF
@@ -401,7 +463,7 @@ jobs:
           tar -xzf /tmp/live-pack-prewrite-readback.tar.gz -C /tmp/live-pack-prewrite-restore
           diff -qr --exclude=.git livepack /tmp/live-pack-prewrite-restore
           tar -xzf /tmp/product-candidate-prewrite-readback.tar.gz -C /tmp/product-candidate-prewrite-restore
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js build-info.json; do
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
             cmp "$file" "/tmp/product-candidate-prewrite-restore/$file"
           done
           echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
@@ -448,7 +510,7 @@ jobs:
           git -C livepack fetch origin main
           test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js; do
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js; do
             cp "$file" "livepack/$file"
           done
           cp build-info.json livepack/build-info.json
@@ -486,7 +548,7 @@ jobs:
           };
           fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
           NODE
-          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js build-info.json
+          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
           git -C livepack config user.name "N.U Promotion Automation"
           git -C livepack config user.email "actions@users.noreply.github.com"
           git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
@@ -545,7 +607,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js build-info.json; do
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
             cp "livepack/$file" "./$file"
           done
           # Re-check Fill-owned fragments against the exact destination commit.
@@ -599,6 +661,52 @@ jobs:
           if fp(Path("."))!=fp(Path("livepack")):
               raise SystemExit("Fill lock fingerprint mismatch on destination SHA")
           print("PASS: exact destination Fill fingerprint preserved.")
+          PY
+
+          # Confirm the destination layout module differs only by authorized pure Stage 5 helpers.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              start=text.find("function "+name+"(")
+              if start<0:return None
+              opening=text.find("{",start);depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout function")
+          def norm(root):
+              s=(root/"nu-studio-layout.js").read_text()
+              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",s))
+              if not {"fit","pixelAt"}.issubset(names) or names-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout API")
+              exp=re.search(r"return\\s*\\{([^}]*)\\};",s)
+              if not exp:raise SystemExit("Destination layout exports missing")
+              keys={x.strip() for x in exp.group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout exports")
+              for name in allowed_new:
+                  b=block(s,name)
+                  if b:s=s.replace(b,"")
+              s=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",s)
+              return re.sub(r"(?m)^[\t]*\n","",s)
+          for name in ("fit","pixelAt"):
+              if block(Path(".").joinpath("nu-studio-layout.js").read_text(),name)!=block(Path("livepack").joinpath("nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Destination changed existing layout function: "+name)
+          if norm(Path("."))!=norm(Path("livepack")):
+              raise SystemExit("Destination layout contains unauthorized changes")
+          print("PASS: exact destination layout fingerprint preserved.")
           PY
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find livepack -maxdepth 1 -type f -name '*.js' -print0)
           node --test tests/*.test.js
