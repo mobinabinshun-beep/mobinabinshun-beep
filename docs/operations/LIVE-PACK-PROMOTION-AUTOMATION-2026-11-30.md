@@ -123,3 +123,11 @@ Follow-up change is limited to the baseline workflow, its workflow-contract asse
 - No runtime, Live-Pack, Pages, Fill, candidate or QA state changes.
 
 Pre-write record: Repository Issue #76 comment 7266031580; scope amendment 7266037973. Archive pre-write files are under `FOLLOW-UP-REFERENCE-SCAN-SCRIPTS/PRE-WRITE/`; each was fetched back and matched exactly. No baseline artifact or successful public runtime verification is claimed for run 46334063426.
+
+## 2026-11-30 — exact-diff Stage 5 fingerprint regex correction
+
+Promotion run [46333839773](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46333839773) passed exact source/destination identity checks but failed before the credential gate while normalizing the Stage 5 layout helper module. Python raised `re.PatternError: missing ), unterminated subpattern at position 37`. The workflow's three raw regex patterns for function discovery, export parsing and export normalization contained doubled backslashes and were not valid for their intended matches.
+
+The follow-up in PR #260 corrects those three patterns to single regex escapes and adds a workflow-contract test that compiles and exercises the exact function/export patterns against representative source text. This is a workflow guard repair only; it does not modify `nu-studio-layout.js` or any runtime file, and it does not broaden the three-helper Stage 5 allowance.
+
+Pre-write source copy: `FOLLOW-UP-REFERENCE-SCAN-SCRIPTS/PRE-WRITE/promote-live-pack-candidate.yml` (Product blob `09db9ccf4a6198d69c9cebf12237a1c8ea3cee9a`; Archive blob `07341085a2f34cb215eeb5dc8e8b859cce049c94`). Scope amendment: Repository Issue #76 comment 7266090317. CI evidence for the corrected workflow remains pending.
