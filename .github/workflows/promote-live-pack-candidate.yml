@@ -218,6 +218,13 @@ jobs:
           echo "$PRE_SHA256  /tmp/live-pack-prewrite-readback.tar.gz" | sha256sum -c -
           git -C archive show "origin/main:$PRODUCT_REL" > /tmp/product-candidate-prewrite-readback.tar.gz
           echo "$PRODUCT_SHA256  /tmp/product-candidate-prewrite-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/live-pack-prewrite-restore /tmp/product-candidate-prewrite-restore
+          tar -xzf /tmp/live-pack-prewrite-readback.tar.gz -C /tmp/live-pack-prewrite-restore
+          diff -qr --exclude=.git livepack /tmp/live-pack-prewrite-restore
+          tar -xzf /tmp/product-candidate-prewrite-readback.tar.gz -C /tmp/product-candidate-prewrite-restore
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html build-info.json; do
+            cmp "$file" "/tmp/product-candidate-prewrite-restore/$file"
+          done
           echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
           echo "archive_sha256=$PRE_SHA256" >> "$GITHUB_OUTPUT"
           echo "product_archive_path=$PRODUCT_REL" >> "$GITHUB_OUTPUT"
@@ -267,10 +274,10 @@ jobs:
           x.sourceCommit=process.env.SOURCE_SHA;
           x.status='TEST CANDIDATE — NOT HUMAN-APPROVED';
           x.machineQaStatus='MACHINE-PASS';
-          x.machineQaRunIds=[...new Set([...(x.machineQaRunIds||[]),Number(process.env.GATE_RUN_ID)])];
+          x.machineQaRunIds=[Number(process.env.GATE_RUN_ID)];
           x.humanQa='PENDING';
           x.ownerProductApproval='PENDING';
-          x.deploymentStatus='UNVERIFIED';
+          x.deploymentStatus='DEPLOYMENT-VERIFICATION-REQUIRED';
           x.promotion={
             sourceCommit:process.env.SOURCE_SHA,
             preTransferGateRunId:Number(process.env.GATE_RUN_ID),
@@ -325,6 +332,9 @@ jobs:
           git -C archive fetch origin main
           git -C archive show "origin/main:$REL" > /tmp/live-pack-postwrite-readback.tar.gz
           echo "$POST_SHA256  /tmp/live-pack-postwrite-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/live-pack-postwrite-restore
+          tar -xzf /tmp/live-pack-postwrite-readback.tar.gz -C /tmp/live-pack-postwrite-restore
+          diff -qr --exclude=.git livepack /tmp/live-pack-postwrite-restore
           echo "post_archive_path=$REL" >> "$GITHUB_OUTPUT"
           echo "post_archive_sha256=$POST_SHA256" >> "$GITHUB_OUTPUT"
 
