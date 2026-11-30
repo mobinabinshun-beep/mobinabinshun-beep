@@ -175,11 +175,11 @@ jobs:
                   "fill_tool_branch": re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
                   "fill_picker_lifecycle": re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
                   "fill_panel": re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
-                  "fill_button": re.findall(r"""<button\b[^>]*data-tool=["']fill["'][^>]*>[\s\S]*?</button>""",html,re.I),
+                  "fill_tab": re.findall(r"""<button\b[^>]*id=["']tab-fill["'][^>]*>[\s\S]*?</button>""",core,re.I),
                   "fill_settings_binding": re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
                   "bucket_fill_helper": js_block(tools,"function bucketFill(")
               }
-              required=("fill_handler","fill_tool_branch","fill_picker_lifecycle","fill_panel","fill_button","fill_settings_binding")
+              required=("fill_handler","fill_tool_branch","fill_picker_lifecycle","fill_panel","fill_tab","fill_settings_binding")
               for key in required:
                   if not fragments[key]:
                       raise SystemExit("Missing Fill fingerprint fragment: "+key)
@@ -551,11 +551,11 @@ jobs:
                 "fill_branch":re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
                 "fill_picker":re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
                 "panel":re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
-                "button":re.findall(r"""<button\b[^>]*data-tool=["']fill["'][^>]*>[\s\S]*?</button>""",html,re.I),
+                "tab":re.findall(r"""<button\b[^>]*id=["']tab-fill["'][^>]*>[\s\S]*?</button>""",core,re.I),
                 "bindings":re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
                 "bucket_helper":js_block(tools,"function bucketFill(")
               }
-              if not all(result[k] for k in ("flood","fill_branch","fill_picker","panel","button","bindings")):
+              if not all(result[k] for k in ("flood","fill_branch","fill_picker","panel","tab","bindings")):
                   raise SystemExit("Missing destination Fill fingerprint")
               return result
           if fp(Path("."))!=fp(Path("livepack")):
