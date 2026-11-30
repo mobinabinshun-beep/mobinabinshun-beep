@@ -1,17 +1,29 @@
-# N.U Studio Starter 0.1.0
+# N.U Studio Standalone 0.1.0
 
-A self-contained, offline-first Windows workbench prototype. The package includes a per-user installer, desktop shortcut, multilingual PowerShell/WinForms launcher, the Tiny World Lab HTML prototype, and read-only hardware/game discovery modules.
+A small, offline-first Windows workbench prototype. The main Tiny World experience is a native Windows Forms application and does not launch a browser.
 
-## Package layout
+## User-facing package
+The release ZIP is assembled from an explicit allowlist only:
 - Setup.cmd / Setup.ps1
 - NU-Studio.cmd / NU-Studio.ps1
+- NU-Tiny-World.ps1 (native editor and tiny playable preview)
 - Uninstall.cmd / Uninstall.ps1
 - USER-GUIDE-fa.md
-- modules/ (copied from tools/nu-hardware-intelligence)
-- prototypes/tiny-world-lab.html
+- Four required read-only hardware/game discovery scripts under modules/
+- SHA256SUMS.txt
 
-Windows PowerShell and .NET Windows Forms are Windows components. No third-party game engine, network, administrator permission, or driver package is required for the starter workbench. Windows 7 SP1 x86/x64 compatibility is a target requiring physical-device validation, not yet a verified claim. The HTML prototype requires a browser with the APIs used by the prototype.
+No repository archive, backup, browser profile, credentials, team archive, prototype HTML, or unrelated module is included.
 
-This is a starter workbench, not the native N.U engine, a general emulator, or an automatic optimizer for third-party commercial games.
+## Install and data safety
+- Per-user install under LocalAppData; no administrator permission intended.
+- Installer copies only known N.U-owned files and does not erase the existing install directory.
+- Uninstaller removes only known N.U-owned files and preserves unrelated files.
+- User projects are saved through a native Save dialog to a location selected by the user; they are not saved to Downloads by default.
+- No network or browser is needed for the Tiny World core test.
+- Hardware and game discovery modules are read-only and optional.
 
-Package validation is defined in .github/workflows/nu-studio-package.yml. A successful CI run uploads the N.U-Studio-Offline ZIP artifact.
+## Platform and limitations
+Windows PowerShell and .NET Windows Forms are Windows components. Windows 7 SP1 x86/x64 is a target requiring physical-device validation, not a verified compatibility claim. This is a starter prototype, not the complete N.U native engine, Windows emulator, DirectX installer, driver updater, or automatic optimizer for third-party games.
+
+## Build
+Workflow: `.github/workflows/nu-studio-package.yml`. Successful run publishes the artifact `N.U-Studio-Standalone`. Install only after the workflow completes successfully.
