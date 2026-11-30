@@ -43,11 +43,18 @@ jobs:
             'tools/nu-hardware-intelligence/NU-Game-Discovery.ps1'
           )
           foreach ($file in $files) {
+            $fullPath = Join-Path $env:GITHUB_WORKSPACE $file
+            # Read UTF-8 explicitly: Windows PowerShell 5.1 ParseFile may decode
+            # BOM-less UTF-8 as the active ANSI code page and corrupt localized strings.
+            $source = [System.IO.File]::ReadAllText($fullPath, [System.Text.Encoding]::UTF8)
             $tokens = $null
             $errors = $null
-            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE $file),[ref]$tokens,[ref]$errors) | Out-Null
-            if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; throw ('Parse failed: ' + $file) }
-            Write-Host ('Parsed: ' + $file)
+            [System.Management.Automation.Language.Parser]::ParseInput($source, $fullPath, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error ($file + ': ' + $_.Message + ' at line ' + $_.Extent.StartLineNumber) }
+              throw ('PowerShell parse failed: ' + $file)
+            }
+            Write-Host ('Parsed UTF-8 source: ' + $file)
           }
 
       - name: Assemble strict allowlist package
