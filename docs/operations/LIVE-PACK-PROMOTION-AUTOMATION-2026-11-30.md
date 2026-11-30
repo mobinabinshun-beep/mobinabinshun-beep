@@ -2,7 +2,7 @@
 
 - Change ID: `NU-LIVE-PACK-AUTO-PROMOTION-20261130`
 - Parent issue: [Repository #76](https://github.com/mobinabinshun-beep/Repository/issues/76)
-- Status: IMPLEMENTED ON ISOLATED BRANCH / PR VALIDATION PENDING / RUNTIME PROMOTION BLOCKED UNTIL BASELINE GATE
+- Status: PROMOTION WORKFLOW MERGED / RUNTIME PROMOTION BLOCKED UNTIL REQUIRED SECRETS AND EXACT-SHA BASELINE
 - Scope: one-way, exact-SHA promotion from the Product repository into the existing `mobinabinshun-beep/Live-Pack` `main`, followed by the existing Product Pages deployment workflow.
 - This is demo-only delivery for `HUMAN-QA-PENDING`; it is not product release or owner acceptance.
 
@@ -25,12 +25,12 @@
 - Waits for `.github/workflows/capture-live-runtime-baseline.yml` to complete successfully on the exact same Product SHA before any runtime write.
 - Re-checks that the gate SHA is still the current Product default-branch HEAD.
 - Runs the exact-SHA Studio 3×3 OS/browser machine matrix, Studio Export regression, Gateway regression, Graphics Preview and Arcane Shield/Mana gates before any runtime write.
-- Checks the explicit eight-file allow-list and rejects any other changed shared runtime blob; if no allowed runtime blob differs, it records a NO-OP and skips baseline wait, archive writes, promotion and deployment.
-- Verifies exact Fill-owned handler, tool branches, Fill panel/button/settings bindings and optional `bucketFill` helper fingerprints across `nu-pixel-art-studio.js`, `nu-studio-pro-tools.js` and `pixel-art-studio.html`; other Studio code in those files can evolve.
-- Archives the eight Product candidate files and the complete current Live-Pack tree before creating backup refs or changing runtime files.
+- Checks the explicit nine-file allow-list and rejects any other changed shared runtime blob; if no allowed runtime blob differs, it records a NO-OP and skips baseline wait, archive writes, promotion and deployment.
+- Verifies exact Fill-owned handler, tool branches, Fill tab/panel/settings bindings and optional `bucketFill` helper fingerprints across the Studio modules. A separate layout fingerprint requires existing `fit`/`pixelAt` functions and wrapper to remain unchanged; only Stage 5 `anchorScrollDelta`, `pixelAnchorScrollDelta`, and `pixelAnchorCorrection` pure helpers/exports may be added.
+- Archives the nine Product candidate files and the complete current Live-Pack tree before creating backup refs or changing runtime files.
 - Fetches the archived tarballs back, verifies SHA-256, and performs extraction/diff restore checks.
 - Creates and reads back exact Product candidate and Live-Pack pre-promotion recovery refs.
-- Updates only the eight approved runtime paths in the one existing Live-Pack `main`.
+- Updates only the nine approved runtime paths in the one existing Live-Pack `main`.
 - Stamps Product source SHA, all six exact-SHA source-gate run IDs, destination-test run ID, previous Live-Pack SHA, canonical deployment URL and pending human/owner states into `build-info.json`. The build-info machine status is `SOURCE-GATES-PASS`; destination tests and deployment are only reported as PASS after their actual workflows complete.
 - Archives and verifies the post-write Live-Pack tree.
 - Runs destination-content full Node tests and Chromium Studio/Launcher smoke checks, waits for Live-Pack exact-commit validation, dispatches the Product Pages workflow with both exact SHAs, waits for successful deployment and served `build-info.json` identity, then records a demo-only `HUMAN-QA-PENDING` handoff in Repository Issue #76.
@@ -61,13 +61,14 @@ Only these existing paths may be synchronized from Product into the Live-Pack ro
 3. `nu-launcher.css`
 4. `nu-launcher.js`
 5. `pixel-art-studio.html`
-6. `nu-pixel-art-studio.js` (Stage 8 interaction module)
-7. `nu-studio-pro-tools.js` (Stage 8 geometry/helper module)
-8. `build-info.json` (rewritten by automation with the exact source/gate provenance)
+6. `nu-pixel-art-studio.js` (Studio interaction module; Stage 8 scope)
+7. `nu-studio-pro-tools.js` (geometry/project helper module; Stage 8 scope)
+8. `nu-studio-layout.js` (Stage 5 pure viewport helpers only)
+9. `build-info.json` (rewritten by automation with the exact source/gate provenance)
 
 No other shared runtime blob may differ. The Fill-owned handler, Fill branches, Fill panel/button/settings bindings and optional `bucketFill` helper are fingerprinted and must remain byte-identical between Product and Live-Pack. This allows Perspective/Depth changes in the same Studio modules without opening the Fill correction lock.
 
-All other shared runtime blobs must already match. Product-only files are not copied. Live-Pack `.github/workflows/continuous-pages-deploy.yml` and `N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md` are preserved and excluded from the public Pages artifact.
+All other shared runtime blobs must already match. Product-only files are not copied. The Stage 5 layout exception is limited to the three named pure helpers; it does not authorize controller or shared-layout refactors. Live-Pack `.github/workflows/continuous-pages-deploy.yml` and `N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md` are preserved and excluded from the public Pages artifact.
 
 ## Required Product repository configuration
 
@@ -97,7 +98,7 @@ Missing secrets, missing baseline proof, branch protection, exact-SHA check fail
 
 ## Current operational blocker
 
-The first post-merge execution confirmed that Product Actions secrets `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are absent/empty. The baseline capture run failed at Archive checkout before public HTTP capture; the promotion preflight detected the missing Live-Pack token and skipped promotion. No runtime write or deployment occurred. Add the two secrets with the permissions above, then rerun the exact-default-SHA baseline workflow and the pre-transfer gate. The promotion workflow accepts either a push or a manual baseline `workflow_dispatch` run on the exact same default-branch SHA. Missing prerequisites now fail the preflight job visibly instead of leaving a green workflow with a skipped promotion.
+The first post-merge execution confirmed that Product Actions secrets `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are absent/empty. Baseline capture run `46331648479` failed at Archive checkout before public HTTP capture; promotion preflight run `46331733120` detected the missing Live-Pack token and skipped promotion. No runtime write or deployment occurred. PR #254 carries the fail-visible preflight fix and the Stage 5 pure-layout allow-list addition. Add both secrets with the permissions above, then rerun the exact-default-SHA baseline workflow and the pre-transfer gate. The promotion workflow accepts either a push or a manual baseline `workflow_dispatch` run on the exact same default-branch SHA.
 
 ## Current known blockers
 
