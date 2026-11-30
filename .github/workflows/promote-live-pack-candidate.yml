@@ -42,12 +42,24 @@ jobs:
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
-          grep -Fq 'Clone the public N.U Archive read-only' "$BASELINE"
-          grep -Fq 'N.U-Game-Studio-Archive.git archive_repo' "$BASELINE"
+          grep -Fq 'Authenticate and clone the private N.U Archive after public capture' "$BASELINE"
+          grep -Fq 'x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
+          ! grep -Fq 'git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git' "$BASELINE"
+          BASELINE_ARTIFACT_LINE="$(grep -nF 'Preserve captured public baseline as a workflow artifact' "$BASELINE" | cut -d: -f1)"
+          BASELINE_ARCHIVE_LINE="$(grep -nF 'Authenticate and clone the private N.U Archive after public capture' "$BASELINE" | cut -d: -f1)"
+          test "$BASELINE_ARTIFACT_LINE" -lt "$BASELINE_ARCHIVE_LINE"
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
+          grep -Fq 'Authenticate and clone the private N.U Archive after exact-SHA baseline' "$FILE"
+          grep -Fq 'x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo' "$FILE"
+          ! grep -Fq 'git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git' "$FILE"
+          PROMO_CREDENTIAL_LINE="$(grep -nF 'Check write credentials only when a real runtime promotion is required' "$FILE" | cut -d: -f1)"
+          PROMO_BASELINE_LINE="$(grep -nF 'Wait for the exact-source public runtime baseline archive' "$FILE" | cut -d: -f1)"
+          PROMO_ARCHIVE_LINE="$(grep -nF 'Authenticate and clone the private N.U Archive after exact-SHA baseline' "$FILE" | cut -d: -f1)"
+          test "$PROMO_CREDENTIAL_LINE" -lt "$PROMO_BASELINE_LINE"
+          test "$PROMO_BASELINE_LINE" -lt "$PROMO_ARCHIVE_LINE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
@@ -109,9 +121,6 @@ jobs:
 
       - name: Clone the public canonical Live-Pack main read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
-
-      - name: Clone the public N.U Archive read-only
-        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive_repo
 
       - name: Verify exact source run, current destination and protected Fill behavior
         id: identity
@@ -346,12 +355,11 @@ jobs:
           echo "Timed out waiting for exact-source served-runtime baseline capture" >&2
           exit 1
 
-      - name: Refresh Archive checkout after the public baseline snapshot
+      - name: Authenticate and clone the private N.U Archive after exact-SHA baseline
         if: steps.allowlist.outputs.has_changes == 'true'
         run: |
           set -euo pipefail
-          git -C archive_repo fetch origin main
-          git -C archive_repo reset --hard origin/main
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
 
       - name: Run all required Studio and cross-project gates on the exact source SHA
         if: steps.allowlist.outputs.has_changes == 'true'
