@@ -202,6 +202,59 @@ jobs:
                   raise SystemExit("Fill lock fingerprint mismatch: "+key)
           print("PASS: Fill implementation, controls and helper fingerprints are unchanged.")
           PY
+
+          # Stage 5 permits only three pure viewport helpers in nu-studio-layout.js.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              token="function "+name+"("
+              start=text.find(token)
+              if start<0:return None
+              opening=text.find("{",start)
+              depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout helper: "+name)
+
+          def normalized(root):
+              text=(root/"nu-studio-layout.js").read_text(encoding="utf-8")
+              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",text))
+              if not {"fit","pixelAt"}.issubset(names):raise SystemExit("Existing layout API missing")
+              if names-({"fit","pixelAt"}|allowed_new):raise SystemExit("Unauthorized layout function added")
+              export=re.search(r"return\\s*\\{([^}]*)\\};",text)
+              if not export:raise SystemExit("Layout export object missing")
+              keys={x.strip() for x in export.group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unauthorized layout export change")
+              for name in allowed_new:
+                  b=block(text,name)
+                  if b:text=text.replace(b,"")
+              text=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",text)
+              return re.sub(r"\\n{2,}","\\n",text)
+
+          product=Path(".")
+          live=Path("livepack")
+          for name in ("fit","pixelAt"):
+              if block((product/"nu-studio-layout.js").read_text(),name)!=block((live/"nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Existing layout function changed: "+name)
+          if normalized(product)!=normalized(live):
+              raise SystemExit("Layout module changed beyond the three authorized pure Stage 5 helpers")
+          print("PASS: Stage 5 layout helpers are additive; fit/pixelAt and wrapper are unchanged.")
+          PY
           echo "SOURCE_SHA=$SOURCE_SHA"
           echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
 
@@ -605,6 +658,52 @@ jobs:
           if fp(Path("."))!=fp(Path("livepack")):
               raise SystemExit("Fill lock fingerprint mismatch on destination SHA")
           print("PASS: exact destination Fill fingerprint preserved.")
+          PY
+
+          # Confirm the destination layout module differs only by authorized pure Stage 5 helpers.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              start=text.find("function "+name+"(")
+              if start<0:return None
+              opening=text.find("{",start);depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout function")
+          def norm(root):
+              s=(root/"nu-studio-layout.js").read_text()
+              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",s))
+              if not {"fit","pixelAt"}.issubset(names) or names-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout API")
+              exp=re.search(r"return\\s*\\{([^}]*)\\};",s)
+              if not exp:raise SystemExit("Destination layout exports missing")
+              keys={x.strip() for x in exp.group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout exports")
+              for name in allowed_new:
+                  b=block(s,name)
+                  if b:s=s.replace(b,"")
+              s=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",s)
+              return re.sub(r"\\n{2,}","\\n",s)
+          for name in ("fit","pixelAt"):
+              if block(Path(".").joinpath("nu-studio-layout.js").read_text(),name)!=block(Path("livepack").joinpath("nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Destination changed existing layout function: "+name)
+          if norm(Path("."))!=norm(Path("livepack")):
+              raise SystemExit("Destination layout contains unauthorized changes")
+          print("PASS: exact destination layout fingerprint preserved.")
           PY
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find livepack -maxdepth 1 -type f -name '*.js' -print0)
           node --test tests/*.test.js
