@@ -59,7 +59,10 @@ $footer.Text = $script:Words[$script:Lang].footer; $form.Controls.Add($footer)
 function Open-Local($relative) {
  $full = Join-Path $base $relative
  if (-not (Test-Path -LiteralPath $full)) { [System.Windows.Forms.MessageBox]::Show(($script:Words[$script:Lang].missing + " " + $relative),"N.U Studio") | Out-Null; return }
- if ([System.IO.Path]::GetExtension($full).ToLowerInvariant() -eq ".ps1") { $powershell = Join-Path $env:SystemRoot "System32\\WindowsPowerShell\\v1.0\\powershell.exe"; Start-Process -FilePath $powershell -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "' + $full + '"' ) } else { Start-Process -FilePath $full }
+ $extension = [System.IO.Path]::GetExtension($full).ToLowerInvariant()
+ if ($extension -eq ".ps1") { $powershell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"; Start-Process -FilePath $powershell -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "' + $full + '"' ) }
+ elseif ($extension -eq ".md") { Start-Process -FilePath "notepad.exe" -ArgumentList ('"' + $full + '"' ) }
+ else { Start-Process -FilePath $full }
 }
 Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Tiny-World.ps1" }
 Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" }
