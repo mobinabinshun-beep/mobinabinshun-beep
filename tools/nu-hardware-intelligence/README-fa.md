@@ -1,0 +1,24 @@
+# N.U Hardware Intelligence — Offline Foundation v0.1.0
+
+**Status:** DEVELOPMENT CANDIDATE — NOT A PUBLIC RELEASE  
+**Module ID:** nu.hardware-intelligence  
+**Target:** Windows 7 SP1, PowerShell 2.0+, x86/x64.
+
+## Purpose
+Standalone offline hardware and driver inventory for the N.U Driver ecosystem. Uses built-in WMI only and creates a human-readable report plus PnP and signed-driver CSV inventories.
+
+## Run
+Extract this directory and run from Command Prompt:
+    
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\NU-Hardware-Intelligence.ps1"
+
+Reports are saved under the module's reports directory. No network, phone, account, or third-party module is required.
+
+## Safety
+Read-only. Does not download, install, remove, or replace drivers. Does not modify registry, services, startup, power, or visual-effects settings. Review reports for device identifiers before sharing.
+
+## Integration
+The module is isolated under tools/nu-hardware-intelligence. Future pack integration must use a versioned adapter and preserve its independent offline operation.
+
+## Limitations
+This is not a driver updater, benchmark, or automatic repair tool. Hardware IDs, OS architecture, INF support, signature, and source provenance must all be checked before any driver installation. Actual Windows 7 x86/x64 testing is still required.
