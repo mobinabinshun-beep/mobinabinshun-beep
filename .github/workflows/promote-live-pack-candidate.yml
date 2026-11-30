@@ -501,21 +501,28 @@ jobs:
           POST_ARCHIVE: ${{ steps.postarchive.outputs.post_archive_path }}
         run: |
           set -euo pipefail
-          BODY="## Automated promotion and demo QA handoff
+          BODY="$(cat <<EOF
+          ## Automated promotion and demo QA handoff
 
-          - Product source SHA: `$SOURCE_SHA`
-          - Pre-transfer machine gate: [$GATE_RUN_ID]($GATE_RUN_URL)
-          - Previous Live-Pack SHA: `$PREVIOUS_LIVE_PACK_SHA`
-          - New Live-Pack SHA: `$LIVE_PACK_SHA`
-          - Exact Product candidate recovery ref: `${{ steps.product-backup.outputs.product_backup_ref }}`
-          - Exact Live-Pack recovery ref: `$BACKUP_REF`
-          - Pre-write archive: `$PRE_ARCHIVE`
-          - Post-write archive: `$POST_ARCHIVE`
+          - Product source SHA: $SOURCE_SHA
+          - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
+          - New Live-Pack SHA: $LIVE_PACK_SHA
+          - Product candidate recovery ref: ${{ steps.product-backup.outputs.product_backup_ref }}
+          - Live-Pack recovery ref: $BACKUP_REF
+          - Live-Pack validation run: $LIVE_PACK_VALIDATION_RUN_ID
+          - Canonical Pages deployment run: $DEPLOY_RUN_ID
+          - Pre-write archive: $PRE_ARCHIVE
+          - Pre-write archive SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
+          - Post-write archive: $POST_ARCHIVE
+          - Post-write archive SHA-256: ${{ steps.postarchive.outputs.post_archive_sha256 }}
           - Destination-content Studio/full regression and Chromium smoke: PASS in this promotion run.
           - Live-Pack exact-commit validation: PASS.
           - Canonical Product Pages deployment and served build identity: PASS.
           - Human QA: HUMAN-QA-PENDING.
           - Owner product approval: PENDING.
 
-          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED."
+          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
+          EOF
+          )"
           gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
