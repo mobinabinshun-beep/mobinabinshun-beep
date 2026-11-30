@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           FILE=.github/workflows/promote-live-pack-candidate.yml
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
-          grep -Fq 'NU_PUBLIC_DEMO_RUNTIME_BASELINE_VERIFIED' "$FILE"
+          grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
@@ -54,7 +54,6 @@ jobs:
           GATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           GATE_SHA: ${{ github.event.workflow_run.head_sha }}
           DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
-          BASELINE_VERIFIED: ${{ vars.NU_PUBLIC_DEMO_RUNTIME_BASELINE_VERIFIED }}
           LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
           NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
         run: |
@@ -66,11 +65,10 @@ jobs:
           if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 0; fi
           if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 0; fi
           if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 0; fi
-          if [[ "$BASELINE_VERIFIED" != "true" ]]; then block "current public served-runtime baseline is not independently captured, hashed and verified; do not write runtime files"; exit 0; fi
           if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then block "Product secret LIVE_PACK_WRITE_TOKEN is missing (Live-Pack contents:write required)"; exit 0; fi
           if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then block "Product secret NUGS_ARCHIVE_TOKEN is missing (Archive contents:write and Repository issues:write required)"; exit 0; fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-          echo "PASS: source gate, exact SHA, public baseline and required credentials are present." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "PASS: source gate, exact SHA and required credentials are present; exact-SHA public baseline capture is awaited before writes." | tee -a "$GITHUB_STEP_SUMMARY"
 
   promote:
     needs: preflight
@@ -132,6 +130,38 @@ jobs:
           done
           echo "SOURCE_SHA=$SOURCE_SHA"
           echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
+
+      - name: Wait for the exact-source public runtime baseline archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 60); do
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?event=push&per_page=30" --jq --arg sha "$SOURCE_SHA" '.workflow_runs | map(select(.head_sha==$sha)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            if [[ -n "$RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          if [[ -z "$RUN_ID" ]]; then
+            echo "No served-runtime baseline capture run exists for exact source SHA $SOURCE_SHA" >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Served-runtime baseline archive verified by run $RUN_ID."
+              echo "BASELINE_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Served-runtime baseline capture failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "Timed out waiting for exact-source served-runtime baseline capture" >&2
+          exit 1
 
       - name: Run all required Studio and cross-project gates on the exact source SHA
         env:
@@ -504,6 +534,7 @@ jobs:
 
           - Product source SHA: $SOURCE_SHA
           - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Served-runtime baseline capture run: $BASELINE_RUN_ID
           - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
           - New Live-Pack SHA: $LIVE_PACK_SHA
           - Product candidate recovery ref: ${{ steps.product-backup.outputs.product_backup_ref }}
