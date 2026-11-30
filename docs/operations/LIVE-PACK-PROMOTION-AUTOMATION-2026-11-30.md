@@ -22,6 +22,7 @@
 `.github/workflows/promote-live-pack-candidate.yml`
 
 - Trigger: successful completion of `N.U Live-Pack pre-transfer machine gate` on the Product default branch only.
+- Waits for `.github/workflows/capture-live-runtime-baseline.yml` to complete successfully on the exact same Product SHA before any runtime write.
 - Re-checks that the gate SHA is still the current Product default-branch HEAD.
 - Runs the exact-SHA Studio 3×3 OS/browser machine matrix, Studio Export regression, Gateway regression, Graphics Preview and Arcane Shield/Mana gates before any runtime write.
 - Checks the explicit six-file allow-list and rejects any other changed shared runtime blob.
@@ -33,6 +34,17 @@
 - Stamps Product source SHA, pre-transfer gate run, previous Live-Pack SHA, canonical deployment URL and pending human/owner states into `build-info.json`.
 - Archives and verifies the post-write Live-Pack tree.
 - Runs destination-content full Node tests and Chromium Studio/Launcher smoke checks, waits for Live-Pack exact-commit validation, dispatches the Product Pages workflow with both exact SHAs, waits for successful deployment and served `build-info.json` identity, then records a demo-only `HUMAN-QA-PENDING` handoff in Repository Issue #76.
+
+### Served-runtime baseline capture
+
+`.github/workflows/capture-live-runtime-baseline.yml`
+
+- Runs on default-branch pushes affecting runtime files or promotion/deployment workflow configuration.
+- Uses a GitHub-hosted runner to fetch the existing canonical Pages URL; no user HAR is required.
+- Downloads every current Live-Pack runtime path (63 files), captures response headers for each path, verifies the root response matches `index.html`, and records the served `build-info.json` identity.
+- Captures Chromium screenshots of the homepage and Pixel Art Studio and verifies that the served Studio page contains a canvas.
+- Creates per-file SHA-256 inventory and a complete tar snapshot; archives it to N.U-Game-Studio-Archive, fetches it back, verifies SHA-256 and performs an extraction/diff restore check.
+- Posts the exact snapshot identity and archive evidence to Repository Issue #76. If the canonical URL, any runtime file, browser capture or Archive read-back fails, the workflow fails and promotion remains blocked.
 
 ### Canonical deployment ownership
 
@@ -59,7 +71,7 @@ The workflow intentionally fails closed until these are configured:
 
 - Secret `LIVE_PACK_WRITE_TOKEN`: fine-grained token with Contents read/write and Actions read on `mobinabinshun-beep/Live-Pack`.
 - Secret `NUGS_ARCHIVE_TOKEN`: token with Contents read/write on `mobinabinshun-beep/N.U-Game-Studio-Archive` and Issues write on `mobinabinshun-beep/Repository`.
-- Repository variable `NU_PUBLIC_DEMO_RUNTIME_BASELINE_VERIFIED=true`: may be set only after the current public demo's served HTML, referenced runtime assets, response/cache/build identity and browser capture have been captured, hashed, archived, fetched back and verified under the unified runtime-baseline protocol. The existing 2026-11-21 snapshot and 2026-11-23 artifact addendum are PARTIAL and do not satisfy this variable.
+- The baseline workflow above must complete successfully on the exact Product source SHA. Its successful run is the machine-readable baseline gate; no manually asserted repository variable can bypass it.
 
 Missing secrets, missing baseline proof, branch protection, exact-SHA check failure or stale Live-Pack main stop promotion. No human-QA response or approval is awaited by this automation.
 
@@ -81,10 +93,10 @@ Missing secrets, missing baseline proof, branch protection, exact-SHA check fail
 
 ## Current known blockers
 
-1. Current public served-runtime baseline is still PARTIAL / UNVERIFIED. Direct public HTTP retrieval did not succeed in the current execution environment.
-2. Product repository secrets and the baseline verification variable cannot be read back through this GitHub connection; their presence is not assumed.
+1. Current public served-runtime baseline is still PARTIAL / UNVERIFIED. The new GitHub-hosted capture workflow is implemented but has not yet run on the canonical default-branch SHA.
+2. Product repository secrets cannot be read back through this GitHub connection; their presence is not assumed.
 3. The automation is on an isolated Product branch pending PR checks/merge. No runtime transfer or deployment has been run by this change.
-4. Perspective/Depth runtime controls and preview/commit/cancel workflow remain incomplete. Continue that work independently when its documented runtime baseline gate is satisfied; do not touch Fill.
+4. Perspective/Depth runtime controls and preview/commit/cancel workflow remain incomplete. Continue that work independently after the exact-SHA baseline capture succeeds; do not touch Fill.
 
 ## Change boundary
 
