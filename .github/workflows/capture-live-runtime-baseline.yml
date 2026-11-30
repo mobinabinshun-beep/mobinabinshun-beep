@@ -44,9 +44,6 @@ jobs:
       - name: Clone the public Live-Pack runtime path inventory read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
-      - name: Clone the public N.U Archive read-only
-        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive_repo
-
       - name: Capture every runtime file and its HTTP response headers
         id: capture
         shell: bash
@@ -189,6 +186,11 @@ jobs:
           SOURCE_COMMIT: ${{ steps.capture.outputs.served_source_commit }}
         run: |
           set -euo pipefail
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then
+            echo "BLOCKED: NUGS_ARCHIVE_TOKEN missing; public capture and 90-day workflow artifact are retained, but the independent private Archive gate is incomplete." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
           RUN_ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-2026-11-30/RUN-$GITHUB_RUN_ID"
           REL="$RUN_ROOT/served-runtime-baseline.tar.gz"
           mkdir -p "archive_repo/$RUN_ROOT"
@@ -209,10 +211,6 @@ jobs:
           git -C archive_repo config user.email "actions@users.noreply.github.com"
           git -C archive_repo add "$RUN_ROOT"
           git -C archive_repo commit -m "archive: capture served public runtime baseline run $GITHUB_RUN_ID"
-          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then
-            echo "BLOCKED: NUGS_ARCHIVE_TOKEN missing; captured snapshot remains available as a workflow artifact but independent Archive gate is incomplete." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
           git -C archive_repo remote set-url origin "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git"
           git -C archive_repo push origin HEAD:main
           git -C archive_repo fetch origin main
