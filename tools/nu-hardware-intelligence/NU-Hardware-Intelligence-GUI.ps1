@@ -10,7 +10,7 @@ if (-not (Test-Path $inventory)) { [System.Windows.Forms.MessageBox]::Show("The 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "N.U | شناخت رایانه"; $form.StartPosition = "CenterScreen"; $form.Size = New-Object System.Drawing.Size(760,620); $form.MinimumSize = New-Object System.Drawing.Size(620,500)
 $form.Font = New-Object System.Drawing.Font("Tahoma",10); $form.BackColor = [System.Drawing.Color]::FromArgb(245,248,252); $form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes; $form.RightToLeftLayout = $true
-$header = New-Object System.Windows.Forms.Label; $header.Text = "سلام! بیا رایانه‌ات را بشناسیم"; $header.Font = New-Object System.Drawing.Font("Tahoma",17,[System.Drawing.FontStyle]::Bold); $header.ForeColor = [System.Drawing.Color]::FromArgb(25,65,105); $header.Location = New-Object System.Drawing.Point(22,18); $header.Size = New-Object System.Drawing.Size(700,42); $form.Controls.Add($header)
+$header = New-Object System.Windows.Forms.Label; $header.Text = "سلام! بیا رایانه‌ات را بشناسیم"; $header.Font = New-Object System.Drawing.Font("Tahoma",17,[System.Drawing.FontStyle]::Bold); $header.ForeColor = [System.Drawing.Color]::FromArgb(25,65,105); $header.Location = New-Object System.Drawing.Point(22,18); $header.Size = New-Object System.Drawing.Size(410,42); $form.Controls.Add($header)
 $intro = New-Object System.Windows.Forms.Label; $intro.Text = "این بررسی فقط اطلاعات را می‌خواند؛ درایورها و تنظیمات ویندوز را تغییر نمی‌دهد."; $intro.Location = New-Object System.Drawing.Point(26,68); $intro.Size = New-Object System.Drawing.Size(690,32); $form.Controls.Add($intro)
 $run = New-Object System.Windows.Forms.Button; $run.Text = "بررسی رایانه"; $run.Font = New-Object System.Drawing.Font("Tahoma",12,[System.Drawing.FontStyle]::Bold); $run.Location = New-Object System.Drawing.Point(26,112); $run.Size = New-Object System.Drawing.Size(210,48); $run.BackColor = [System.Drawing.Color]::FromArgb(40,120,190); $run.ForeColor = [System.Drawing.Color]::White; $run.FlatStyle = "Flat"; $form.Controls.Add($run)
 $save = New-Object System.Windows.Forms.Button; $save.Text = "باز کردن گزارش"; $save.Location = New-Object System.Drawing.Point(250,112); $save.Size = New-Object System.Drawing.Size(190,48); $save.Enabled = $false; $form.Controls.Add($save)
@@ -43,10 +43,10 @@ function Set-Language([string]$code) {
  $view.Text = $s.empty + $nl + $nl + $s.step1 + $nl + $s.step2 + $nl + $s.step3
 }
 $languageLabel = New-Object System.Windows.Forms.Label
-$languageLabel.Text = "Language"; $languageLabel.Location = New-Object System.Drawing.Point(455,18); $languageLabel.Size = New-Object System.Drawing.Size(85,25); $form.Controls.Add($languageLabel)
+$languageLabel.Text = "Language"; $languageLabel.Location = New-Object System.Drawing.Point(440,18); $languageLabel.Size = New-Object System.Drawing.Size(80,25); $form.Controls.Add($languageLabel)
 $languageBox = New-Object System.Windows.Forms.ComboBox
 $languageBox.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
-$languageBox.Location = New-Object System.Drawing.Point(540,16); $languageBox.Size = New-Object System.Drawing.Size(175,28)
+$languageBox.Location = New-Object System.Drawing.Point(520,16); $languageBox.Size = New-Object System.Drawing.Size(195,28)
 $languageBox.Items.AddRange([object[]]@("🇬🇧 English","🇨🇳 中文","🇮🇳 हिन्दी","🇪🇸 Español","🇵🇹 Português","🇫🇷 Français","🇮🇷 فارسی","🇸🇦 العربية"))
 $form.Controls.Add($languageBox)
 $languageBox.SelectedIndex = 0
