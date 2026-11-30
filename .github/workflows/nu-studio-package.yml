@@ -101,7 +101,7 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
             $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
-  Write-Host ('ZIP entries: ' + ($names -join ', '))
+            Write-Host ('ZIP entries: ' + ($names -join ', '))
             foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','product.json','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
               if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
             }
