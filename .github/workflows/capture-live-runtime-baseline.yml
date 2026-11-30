@@ -61,9 +61,11 @@ jobs:
           while IFS= read -r file; do
             mkdir -p "$ROOT/site/$(dirname "$file")"
             header_name="$(printf '%s' "$file" | tr '/' '_')"
-            curl --fail --location --silent --show-error \
+            encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
+            echo "Capturing $file"
+            curl --globoff --fail --location --silent --show-error \
               --dump-header "$ROOT/headers/$header_name.headers" \
-              "$PUBLIC_URL/$file" \
+              "$PUBLIC_URL/$encoded_file" \
               --output "$ROOT/site/$file"
             test -f "$ROOT/site/$file"
           done < /tmp/runtime-paths.txt
