@@ -69,3 +69,11 @@
 - [منشور محصول N.U Studio](PRODUCT-CHARTER-fa.md) — رایگان‌بودن هسته، آفلاین‌محوری، کودک‌محوری، حفظ داده و سه مسیر CREATE / PLAY / ADAPT.
 - [نقشهٔ عملیاتی و backlog](ROADMAP-AND-BACKLOG-fa.md) — مراحل، معیارهای پذیرش و موارد خارج از محدودهٔ نسخهٔ اول.
 - [نمونهٔ قابل اجرای Tiny World Lab](../../prototypes/nu-studio/README-fa.md) — نمونهٔ مستقل آفلاین 0.0.1؛ نه موتور کامل و نه installer.
+
+## محصول قابل نصب N.U Studio Starter
+- [بستهٔ آغازین و نصب‌کننده](../../products/nu-studio/README.md)
+- [راهنمای نصب و تست انسانی فارسی](../../products/nu-studio/USER-GUIDE-fa.md)
+- پوشهٔ محصول: `products/nu-studio/`
+- گردش ساخت ZIP آفلاین: `.github/workflows/nu-studio-package.yml`
+- خروجی CI با نام `N.U-Studio-Offline` منتشر می‌شود؛ پس از موفقیت workflow از بخش Actions قابل دریافت است.
+- این بسته میزکار آغازین است و هنوز موتور بومی کامل یا optimizer بازی‌های ثالث نیست.
