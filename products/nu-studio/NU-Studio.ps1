@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
-$script:Lang = "fa"
+$script:Lang = "en"
 $script:Words = @{
  fa = @{title="N.U Studio | میزکار خلاقیت";welcome="سلام! به میزکار N.U خوش آمدی";intro="یک کار را انتخاب کن. فایل‌های تو روی همین رایانه می‌مانند.";create="🎨 ساخت و بازی در دنیای کوچک";hardware="🖥️ شناخت رایانه";games="🎮 پیدا کردن بازی و فایل نصب";projects="📁 پروژه‌های من";guide="📖 راهنمای استفاده";uninstall="حذف برنامه";footer="آفلاین • بدون موتور خارجی • ابزارهای بررسی فقط‌خواندنی";missing="فایل لازم پیدا نشد:";created="پوشهٔ پروژه‌ها باز شد."}
  en = @{title="N.U Studio | Creative Workbench";welcome="Hello! Welcome to N.U Studio";intro="Choose one task. Your files stay on this computer.";create="Create and play a tiny world";hardware="Know your computer";games="Find a game or setup file";projects="My projects";guide="User guide";uninstall="Uninstall";footer="Offline • No external engine • Read-only inspection";missing="Required file was not found:";created="Project folder opened."}
@@ -36,7 +36,7 @@ $intro.Text = $script:Words[$script:Lang].intro; $form.Controls.Add($intro)
 $lang = New-Object System.Windows.Forms.ComboBox
 $lang.DropDownStyle = "DropDownList"; $lang.Location = New-Object System.Drawing.Point(30,120); $lang.Size = New-Object System.Drawing.Size(210,30)
 @("English","中文","हिन्दी","Español","Português","Français","فارسی","العربية") | ForEach-Object { [void]$lang.Items.Add($_) }
-$lang.SelectedIndex = 6; $form.Controls.Add($lang)
+$lang.SelectedIndex = 0; $form.Controls.Add($lang)
 $panel = New-Object System.Windows.Forms.FlowLayoutPanel
 $panel.Location = New-Object System.Drawing.Point(25,165); $panel.Size = New-Object System.Drawing.Size(700,300)
 $panel.Anchor = "Top,Bottom,Left,Right"; $panel.FlowDirection = "TopDown"; $panel.WrapContents = $false; $panel.AutoScroll = $true
@@ -47,9 +47,9 @@ function Add-ActionButton($text,$action) {
  $b.Font = New-Object System.Drawing.Font("Tahoma",11,[System.Drawing.FontStyle]::Bold)
  $b.BackColor = [System.Drawing.Color]::FromArgb(37,57,82); $b.ForeColor = [System.Drawing.Color]::White
  $b.FlatStyle = "Flat"; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(90,120,150)
- $b.Add_Click($action); [void]$panel.Controls.Add($b)
+ $b.Add_Click($action); [void]$panel.Controls.Add($b); $script:ActionButtons += $b
 }
-$status = New-Object System.Windows.Forms.Label
+$script:ActionButtons = @()\n$status = New-Object System.Windows.Forms.Label
 $status.Location = New-Object System.Drawing.Point(30,480); $status.Size = New-Object System.Drawing.Size(680,28); $status.Anchor = "Bottom,Left,Right"
 $status.ForeColor = [System.Drawing.Color]::FromArgb(120,220,180); $form.Controls.Add($status)
 $footer = New-Object System.Windows.Forms.Label
@@ -58,7 +58,7 @@ $footer.Text = $script:Words[$script:Lang].footer; $form.Controls.Add($footer)
 function Open-Local($relative) {
  $full = Join-Path $base $relative
  if (-not (Test-Path -LiteralPath $full)) { [System.Windows.Forms.MessageBox]::Show(($script:Words[$script:Lang].missing + " " + $relative),"N.U Studio") | Out-Null; return }
- Start-Process -FilePath $full
+ if ([System.IO.Path]::GetExtension($full).ToLowerInvariant() -eq ".ps1") { $powershell = Join-Path $env:SystemRoot "System32\\WindowsPowerShell\\v1.0\\powershell.exe"; Start-Process -FilePath $powershell -ArgumentList @( "-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", $full) } else { Start-Process -FilePath $full }
 }
 Add-ActionButton $script:Words[$script:Lang].create { Open-Local "prototypes\tiny-world-lab.html" }
 Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" }
