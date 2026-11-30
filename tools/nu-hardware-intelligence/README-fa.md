@@ -22,3 +22,10 @@ The module is isolated under tools/nu-hardware-intelligence. Future pack integra
 
 ## Limitations
 This is not a driver updater, benchmark, or automatic repair tool. Hardware IDs, OS architecture, INF support, signature, and source provenance must all be checked before any driver installation. Actual Windows 7 x86/x64 testing is still required.
+
+## Visual preview 0.2 (early prototype)
+- Run NU-Portable.cmd to open the Persian Windows Forms interface.
+- The interface starts the read-only inventory script and displays the generated report.
+- Optional per-user desktop shortcut: Install-Shortcut.ps1. Remove it with Remove-Shortcut.ps1; this does not remove the program folder or reports.
+- See QUICK-START-fa.md for simple illustrated steps.
+- This is still a PowerShell-based portable prototype, not a compiled EXE or signed installer. No physical Windows 7 x86/x64 test has been completed; validate on a disposable/test machine before wider use.
