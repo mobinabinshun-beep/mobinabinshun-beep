@@ -63,7 +63,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline'
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          $appFiles = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','product.json')
+          $appFiles = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','product.json')
           foreach ($file in $appFiles) { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force }
           $moduleNames = @('NU-Hardware-Intelligence-GUI.ps1','NU-Hardware-Inventory.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.ps1')
           $moduleDir = Join-Path $stage 'modules'
@@ -78,7 +78,7 @@ jobs:
           $guidePath = Join-Path $stage 'USER-GUIDE-fa.md'
           $guideText = [System.IO.File]::ReadAllText($guidePath,[System.Text.Encoding]::UTF8)
           [System.IO.File]::WriteAllText($guidePath,$guideText,$utf8Bom)
-          $allowed = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','product.json','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
+          $allowed = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','product.json','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
           $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
           foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
           foreach ($file in $allowed) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing: ' + $file) } }
@@ -101,7 +101,7 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
             $names = @($archive.Entries | ForEach-Object { $_.FullName })
-            foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','USER-GUIDE-fa.md','product.json','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
+            foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','product.json','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
               if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
             }
             foreach ($name in $names) {
