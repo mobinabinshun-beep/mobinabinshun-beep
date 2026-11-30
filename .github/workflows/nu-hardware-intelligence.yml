@@ -51,6 +51,24 @@ jobs:
           if ($text -notmatch 'گرافیک و درایور نمایشگر') { throw 'GPU section is missing.' }
           Write-Host 'Inventory smoke test passed.'
 
+      - name: Smoke-test read-only game and installer discovery
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'nu-game-discovery-test'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          Set-Content -Path (Join-Path $root 'gta_sa.exe') -Value 'test marker only'
+          Set-Content -Path (Join-Path $root 'setup.exe') -Value 'test installer marker only'
+          $report = Join-Path $env:RUNNER_TEMP 'nu-game-discovery-report.txt'
+          $script = Join-Path $PWD 'tools/nu-hardware-intelligence/NU-Game-Discovery.ps1'
+          & $script -Path $root -OutputPath $report
+          if (-not (Test-Path $report)) { throw 'Game discovery did not create a report.' }
+          $content = Get-Content -Raw $report
+          if ($content -notmatch 'GTA San Andreas executable') { throw 'GTA marker was not detected.' }
+          if ($content -notmatch 'Possible installer') { throw 'Installer marker was not detected.' }
+          if ($content -notmatch 'No installer was launched') { throw 'Read-only safety statement is missing.' }
+          Write-Host 'Game discovery smoke test passed.'
+
       - name: Build portable offline package
         if: github.event_name != 'pull_request'
         shell: powershell
@@ -62,7 +80,7 @@ jobs:
           $include = @(
             'Setup.cmd','Setup.ps1','Uninstall.cmd','Uninstall.ps1',
             'NU-Portable.cmd','NU-Hardware-Intelligence-GUI.ps1',
-            'NU-Hardware-Inventory.ps1','NU-Game-Discovery.ps1','README-fa.md','QUICK-START-fa.md',
+            'NU-Hardware-Inventory.ps1','NU-Game-Discovery.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.cmd','README-fa.md','QUICK-START-fa.md',
             'LANGUAGE-ARCHITECTURE.md'
           )
           foreach ($name in $include) {
