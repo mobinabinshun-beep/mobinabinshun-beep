@@ -1,24 +1,42 @@
-# N.U Hardware Intelligence — Offline Foundation v0.1.0
+# N.U Hardware Intelligence — توسعهٔ آفلاین
 
-**Status:** DEVELOPMENT CANDIDATE — NOT A PUBLIC RELEASE  
-**Module ID:** nu.hardware-intelligence  
-**Target:** Windows 7 SP1, PowerShell 2.0+, x86/x64.
+**وضعیت:** نامزد توسعه؛ هنوز انتشار عمومی تأییدشده نیست  
+**شناسه ماژول:** nu.hardware-intelligence  
+**هدف سازگاری:** Windows 7 SP1، PowerShell 2.0+، معماری x86 و x64 (نیازمند آزمون واقعی)
 
-## Purpose
-Standalone offline hardware and driver inventory for the N.U Driver ecosystem. Uses built-in WMI only and creates a human-readable report plus PnP and signed-driver CSV inventories.
+## هدف
+شناخت سخت‌افزار و ساخت گزارش تشخیصی آفلاین برای پروژه N.U. رابط گرافیکی هشت زبان دارد و از WMI داخلی ویندوز برای خواندن مشخصات استفاده می‌کند.
 
-## Run
-Extract this directory and run from Command Prompt:
-    
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\NU-Hardware-Intelligence.ps1"
+## نصب و اجرا
+1. ZIP بسته را استخراج کن.
+2. روی `Setup.cmd` دوبار کلیک کن.
+3. برنامه برای حساب فعلی در LocalAppData نصب و میانبر روی Desktop ساخته می‌شود.
+4. میانبر N.U را برای اجرا باز کن.
+5. برای حذف برنامه، `Uninstall.cmd` را از پوشه بسته اجرا کن. گزارش‌های روی Desktop باقی می‌مانند.
 
-Reports are saved under the module's reports directory. No network, phone, account, or third-party module is required.
+این بسته برنامهٔ جانبی دانلود نمی‌کند و به اینترنت نیاز ندارد. از Windows PowerShell و .NET Framework/Windows Forms موجود در ویندوز استفاده می‌کند. نصب برای کاربر فعلی است و نباید به دسترسی Administrator نیاز داشته باشد.
 
-## Safety
-Read-only. Does not download, install, remove, or replace drivers. Does not modify registry, services, startup, power, or visual-effects settings. Review reports for device identifiers before sharing.
+## زبان‌ها
+English (پیش‌فرض)، 中文، हिन्दी، Español، Português، Français، فارسی و العربية. متن‌ها محلی و ازپیش‌ذخیره‌شده‌اند؛ ترجمه ماشینی یا اتصال شبکه وجود ندارد. فارسی و عربی راست‌به‌چپ هستند. ممکن است فونت‌های قدیمی Windows 7 پرچم‌های ایموجی را نمایش ندهند.
 
-## Integration
-The module is isolated under tools/nu-hardware-intelligence. Future pack integration must use a versioned adapter and preserve its independent offline operation.
+## گزارش
+هر اسکن یک گزارش تازه با نام زمان‌دار روی Desktop ایجاد می‌کند. این کار مانع از آن می‌شود که گزارش قدیمی به‌اشتباه نتیجهٔ اسکن جدید تلقی شود. پیش از اشتراک‌گذاری گزارش، شناسه‌های سخت‌افزاری و اطلاعات خصوصی را بازبینی کن.
 
-## Limitations
-This is not a driver updater, benchmark, or automatic repair tool. Hardware IDs, OS architecture, INF support, signature, and source provenance must all be checked before any driver installation. Actual Windows 7 x86/x64 testing is still required.
+## ایمنی و محدوده
+- فقط‌خواندنی: درایوری دانلود، نصب، حذف یا جایگزین نمی‌کند.
+- رجیستری، سرویس‌ها، Startup، تنظیمات توان و جلوه‌های گرافیکی را تغییر نمی‌دهد.
+- این ابزار به‌روزرسان درایور، بنچمارک یا ابزار تعمیر خودکار نیست.
+- انتخاب درایور آینده باید بر اساس Hardware ID دقیق، نسخه و معماری سیستم‌عامل، پشتیبانی INF، امضا و منبع معتبر انجام شود.
+
+## اعتبارسنجی
+GitHub Actions برای تجزیهٔ اسکریپت‌ها، اجرای آزمایشی WMI و ساخت ZIP آفلاین اضافه شده است. نتیجهٔ CI باید سبز شود و سپس نصب، اجرا، اسکن و حذف روی Windows 7 SP1 x86 و x64 به‌صورت واقعی آزمایش شود. تا آن زمان این ابزار نامزد توسعه است، نه نرم‌افزار تولیدی تضمین‌شده.
+
+## اسناد
+- `QUICK-START-fa.md`: راهنمای گام‌به‌گام
+- `LANGUAGE-ARCHITECTURE.md`: معماری چندزبانه
+- `Setup.cmd` و `Uninstall.cmd`: نصب و حذف
+
+## شناسایی بازی و فایل‌های Setup
+نصب‌کننده علاوه بر میانبر اصلی، میانبر **N.U - Find a Game** را نیز می‌سازد. این ابزار پوشه‌ای را که کاربر انتخاب می‌کند به‌صورت فقط‌خواندنی بررسی می‌کند، نشانگر `gta_sa.exe` و فایل‌های محتمل Setup/MSI را فهرست می‌کند و گزارش متنی روی Desktop می‌سازد. هیچ Setup یا فایل اجرایی را اجرا نمی‌کند. راهنما: `GAME-DISCOVERY-GUIDE-fa.md`.
+
+نسخهٔ فعلی فقط تشخیص اولیهٔ GTA San Andreas و نام‌های متداول نصاب را دارد؛ تشخیص قطعی نسخه، اصالت یا مادشدن بازی هنوز پیاده‌سازی نشده است.

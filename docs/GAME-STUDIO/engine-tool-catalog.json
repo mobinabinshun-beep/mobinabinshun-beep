@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "product": "N.U Game Studio",
+  "architecture": "native-nu-engine",
+  "status": "reference-only-no-runtime-dependencies",
+  "policy": {
+    "external_engines_required": false,
+    "external_runtimes_bundled": false,
+    "external_editors_required": false,
+    "learn_from_public_workflows_without_copying_product_identity_or_code": true,
+    "external_project_execution_in_nu": false,
+    "import_strategy": "safe-read-only-inspection-then-explicit-asset-and-data-translation-to-native-nu-project",
+    "pin_internal_schema_versions": true,
+    "verify_asset_licenses": true,
+    "verify_sha256": true,
+    "run_unknown_project_code_during_inspection": false,
+    "modify_source_game_folder_by_default": false
+  },
+  "capability_references": [
+    {
+      "id": "godot",
+      "capabilities": [
+        "scene-hierarchy",
+        "node-component-workflows",
+        "2d-3d-editor-concepts",
+        "profiler"
+      ],
+      "role": "ux-and-capability-reference-only",
+      "upstream": "https://github.com/godotengine/godot"
+    },
+    {
+      "id": "gdevelop",
+      "capabilities": [
+        "event-based-visual-logic",
+        "beginner-friendly-no-code-workflows"
+      ],
+      "role": "ux-and-capability-reference-only",
+      "upstream": "https://github.com/4ian/GDevelop"
+    },
+    {
+      "id": "tic80",
+      "capabilities": [
+        "retro-game-constraints",
+        "integrated-pixel-art-map-and-audio-workflows"
+      ],
+      "role": "ux-and-capability-reference-only",
+      "upstream": "https://github.com/nesbox/TIC-80"
+    },
+    {
+      "id": "gb-studio",
+      "capabilities": [
+        "guided-retro-game-authoring",
+        "asset-driven-workflows"
+      ],
+      "role": "ux-and-capability-reference-only",
+      "upstream": "https://github.com/chrismaltby/gb-studio"
+    },
+    {
+      "id": "love2d",
+      "capabilities": [
+        "minimal-2d-runtime-concepts"
+      ],
+      "role": "technical-study-only",
+      "upstream": "https://github.com/love2d/love"
+    },
+    {
+      "id": "phaser",
+      "capabilities": [
+        "2d-scene-and-web-game-workflows"
+      ],
+      "role": "technical-study-only",
+      "upstream": "https://github.com/phaserjs/phaser"
+    },
+    {
+      "id": "libresprite",
+      "capabilities": [
+        "pixel-art",
+        "sprite-animation"
+      ],
+      "role": "file-format-and-workflow-reference-only",
+      "upstream": "https://github.com/LibreSprite/LibreSprite"
+    },
+    {
+      "id": "tiled",
+      "capabilities": [
+        "tilemap-and-level-authoring"
+      ],
+      "role": "file-format-and-workflow-reference-only",
+      "upstream": "https://github.com/mapeditor/tiled"
+    },
+    {
+      "id": "ldtk",
+      "capabilities": [
+        "2d-level-data-models"
+      ],
+      "role": "file-format-and-workflow-reference-only",
+      "upstream": "https://github.com/deepnight/ldtk"
+    },
+    {
+      "id": "blender",
+      "capabilities": [
+        "3d-asset-pipeline-concepts"
+      ],
+      "role": "future-technical-study-only",
+      "upstream": "https://projects.blender.org/blender/blender"
+    }
+  ],
+  "native_nu_modules": [
+    "nu-project-format",
+    "nu-core-runtime",
+    "nu-2d-renderer",
+    "scene-entity-component-model",
+    "visual-logic-graph",
+    "asset-pipeline",
+    "input-ui",
+    "audio",
+    "animation",
+    "dialogue-quest",
+    "2d-physics-collision",
+    "profiler-budget-manager",
+    "export-packager"
+  ]
+}
