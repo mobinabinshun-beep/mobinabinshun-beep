@@ -47,6 +47,8 @@ jobs:
           grep -Fq 'backup/pre-promotion-' "$FILE"
           grep -Fq 'expected_live_pack_sha' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -A3 -F 'expected_live_pack_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
+          grep -A3 -F 'expected_source_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
           grep -Fq 'HUMAN-QA-PENDING' "$FILE"
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
