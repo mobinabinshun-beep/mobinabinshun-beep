@@ -95,7 +95,7 @@ test("Simulated mouse uses the Gateway list, one extra Down exits, and pointer m
  assert.match(gateway,/if\(!wasMoved\)activate\(item\)/);
  assert.match(gateway,/select\(items\[current\+1\]\)/);
  assert.match(gateway,/scheduleOpen\(500,"touch"\)/);
- assert.match(gateway,/if\(!open\)cancelScheduledOpen\(\)/);
+ assert.match(gateway,/if\(!open\)\{[\s\S]*?cancelScheduledOpen\(\);[\s\S]*?setOpen\(true,true,"touch"\)/);
  assert.match(gateway,/event.pointerType!=="touch"\|\|event.isPrimary===false/);
  assert.match(gateway,/suppressClickUntil=Date.now\(\)\+1000/);
  assert.match(gateway,/requiresSimulatedPointerExit=true/);
