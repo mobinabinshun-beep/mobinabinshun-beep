@@ -141,3 +141,11 @@ GitHub Actions artifact [15338983498](https://github.com/mobinabinshun-beep/mobi
 PR #261 adds `include-hidden-files: true`, copies the already-verified tar into the artifact staging directory, and adds a SHA-256 sidecar. This does not alter runtime files. The independent private Archive step still fails closed because `NUGS_ARCHIVE_TOKEN` is not configured; therefore the full baseline gate remains `ARCHIVE-PENDING`, not complete.
 
 Read-back build identity: served source commit `2b80544b35e2be4145c6b696521859fcc46399d6`; status `TEST CANDIDATE — NOT HUMAN-APPROVED`; Human QA `PENDING`; owner approval `PENDING`. The baseline capture is not a human QA result or release approval.
+
+## 2026-11-30 — select the final Stage 5 module export
+
+Promotion run [46334843108](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46334843108) passed Product/Live-Pack identity and Fill fingerprints, then failed at the Stage 5 layout fingerprint with `Unauthorized layout export change`. Product and Live-Pack `nu-studio-layout.js` are byte-identical and both export `{fit,pixelAt}`. The workflow had selected the first `return {...}` in the module, which belongs to `fit()`'s fallback return object, not the final module export; its broad normalization also replaced every return object.
+
+The correction selects the final return-object match, validates its export keys, removes only the three authorized Stage 5 helper blocks, and normalizes only the final export span. A workflow-contract regression uses an inner `{scale,width}` return plus final `{fit,pixelAt}` export to prove the selector preserves the inner return and selects the final export. No runtime layout file or Fill fragment is changed.
+
+Pre-write exact source copies are archived under `FOLLOW-UP-LAYOUT-EXPORT-SELECTOR/PRE-WRITE-BASE-17f53ca/`; operation record: Repository Issue #76 comments 7266195838 and 7266205343. This is a workflow fingerprint correction only; promotion remains blocked by write credentials and the independent baseline Archive gate.
