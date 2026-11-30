@@ -49,8 +49,9 @@ jobs:
           grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
           grep -A3 -F 'expected_live_pack_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
           grep -A3 -F 'expected_source_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
-          grep -Fq "machineQaStatus!=='MACHINE-PASS'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "machineQaStatus!=='SOURCE-GATES-PASS'" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq "TEST CANDIDATE — NOT HUMAN-APPROVED" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "sourceGateRunIds.length!==6" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'HUMAN-QA-PENDING' "$FILE"
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
