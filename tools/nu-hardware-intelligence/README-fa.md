@@ -29,3 +29,9 @@ This is not a driver updater, benchmark, or automatic repair tool. Hardware IDs,
 - Optional per-user desktop shortcut: Install-Shortcut.ps1. Remove it with Remove-Shortcut.ps1; this does not remove the program folder or reports.
 - See QUICK-START-fa.md for simple illustrated steps.
 - This is still a PowerShell-based portable prototype, not a compiled EXE or signed installer. No physical Windows 7 x86/x64 test has been completed; validate on a disposable/test machine before wider use.
+
+## رابط چندزبانه
+- رابط شامل English (پیش‌فرض)، 中文، हिन्दी، Español، Português، Français، فارسی و العربية است.
+- انتخاب زبان فقط متن‌های ازپیش‌ذخیره‌شدهٔ محلی را جایگزین می‌کند؛ بدون اینترنت یا موتور ترجمه.
+- فارسی و عربی چیدمان راست‌به‌چپ دارند. در Windows 7 ممکن است شکل پرچم‌های ایموجی پشتیبانی نشود.
+- جزئیات: LANGUAGE-ARCHITECTURE.md
