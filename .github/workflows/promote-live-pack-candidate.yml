@@ -194,7 +194,60 @@ jobs:
           echo "SOURCE_SHA=$SOURCE_SHA"
           echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
 
+      - name: Enforce the exact eight-file Studio/runtime promotion allow-list
+        id: allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+          allowed={
+            "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
+            "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
+            "build-info.json"
+          }
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          def tree(repo):
+              raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
+              result={}
+              for entry in raw.split(b"\0"):
+                  if not entry: continue
+                  meta,path=entry.split(b"\t",1)
+                  mode,kind,sha=meta.decode().split()
+                  name=path.decode()
+                  if kind=="blob": result[name]=sha
+              return result
+          source=tree(".")
+          live=tree("livepack")
+          for path in live:
+              if path.startswith(".github/") or path in excluded: continue
+              if path not in source:
+                  raise SystemExit("Live-Pack file absent from Product source; refusing destructive sync: "+path)
+          unexpected=[]
+          changed=[]
+          for path,sha in live.items():
+              if path.startswith(".github/") or path in excluded or path not in source: continue
+              if source[path]!=sha:
+                  changed.append(path)
+                  if path not in allowed: unexpected.append(path)
+          if unexpected:
+              raise SystemExit("Out-of-allow-list runtime differences: "+", ".join(sorted(unexpected)))
+          missing=sorted(path for path in allowed if path not in source or path not in live)
+          if missing:
+              raise SystemExit("Allow-list path missing from one side: "+", ".join(missing))
+          print("Allowed differing files:",", ".join(sorted(changed)))
+          print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
+          import os
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
+              out.write("has_changes="+("true" if changed else "false")+"\n")
+          if not changed:
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as summary:
+                  summary.write("NO-OP: no allowed runtime blob differs from Live-Pack; promotion and deployment skipped.\n")
+          PY
+
       - name: Wait for the exact-source public runtime baseline archive
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -227,6 +280,7 @@ jobs:
           exit 1
 
       - name: Run all required Studio and cross-project gates on the exact source SHA
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -280,52 +334,8 @@ jobs:
           wait_run arcane-shield-regression.yml push false
           echo "PASS: all required exact-SHA Studio/cross-project gates completed." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Enforce the exact eight-file Studio/runtime promotion allow-list
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import subprocess
-          from pathlib import PurePosixPath
-          allowed={
-            "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
-            "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
-            "build-info.json"
-          }
-          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
-          def tree(repo):
-              raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
-              result={}
-              for entry in raw.split(b"\0"):
-                  if not entry: continue
-                  meta,path=entry.split(b"\t",1)
-                  mode,kind,sha=meta.decode().split()
-                  name=path.decode()
-                  if kind=="blob": result[name]=sha
-              return result
-          source=tree(".")
-          live=tree("livepack")
-          for path in live:
-              if path.startswith(".github/") or path in excluded: continue
-              if path not in source:
-                  raise SystemExit("Live-Pack file absent from Product source; refusing destructive sync: "+path)
-          unexpected=[]
-          changed=[]
-          for path,sha in live.items():
-              if path.startswith(".github/") or path in excluded or path not in source: continue
-              if source[path]!=sha:
-                  changed.append(path)
-                  if path not in allowed: unexpected.append(path)
-          if unexpected:
-              raise SystemExit("Out-of-allow-list runtime differences: "+", ".join(sorted(unexpected)))
-          missing=sorted(path for path in allowed if path not in source or path not in live)
-          if missing:
-              raise SystemExit("Allow-list path missing from one side: "+", ".join(missing))
-          print("Allowed differing files:",", ".join(sorted(changed)))
-          print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
-          PY
-
       - name: Create and verify the independent pre-write Live-Pack archive
+        if: steps.allowlist.outputs.has_changes == 'true'
         id: prearchive
         shell: bash
         env:
@@ -379,6 +389,7 @@ jobs:
           echo "product_archive_sha256=$PRODUCT_SHA256" >> "$GITHUB_OUTPUT"
 
       - name: Create and read back the exact Product candidate recovery ref
+        if: steps.allowlist.outputs.has_changes == 'true'
         id: product-backup
         run: |
           set -euo pipefail
@@ -390,6 +401,7 @@ jobs:
           echo "product_backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
 
       - name: Create and read back the exact pre-promotion recovery ref
+        if: steps.allowlist.outputs.has_changes == 'true'
         id: backup
         env:
           LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
@@ -404,6 +416,7 @@ jobs:
           echo "backup_sha=$READBACK" >> "$GITHUB_OUTPUT"
 
       - name: Copy only approved runtime files and stamp exact source provenance
+        if: steps.allowlist.outputs.has_changes == 'true'
         id: write
         env:
           LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
@@ -450,6 +463,7 @@ jobs:
           echo "live_pack_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Create and verify the post-write Live-Pack archive
+        if: steps.allowlist.outputs.has_changes == 'true'
         id: postarchive
         env:
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
@@ -487,6 +501,7 @@ jobs:
           echo "post_archive_sha256=$POST_SHA256" >> "$GITHUB_OUTPUT"
 
       - name: Run destination-content Studio and full regression gates
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
         run: |
@@ -560,6 +575,7 @@ jobs:
           python tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
 
       - name: Wait for Live-Pack exact-commit validation
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
@@ -589,6 +605,7 @@ jobs:
           exit 1
 
       - name: Dispatch canonical Product Pages deployment pinned to both SHAs
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
@@ -599,6 +616,7 @@ jobs:
           printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" --input -
 
       - name: Wait for canonical Pages deployment and served build identity
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
@@ -629,6 +647,7 @@ jobs:
           exit 1
 
       - name: Record exact demo QA handoff in Repository Issue 76
+        if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
