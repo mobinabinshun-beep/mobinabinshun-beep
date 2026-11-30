@@ -247,7 +247,7 @@ jobs:
                   b=block(text,name)
                   if b:text=text.replace(b,"")
               text=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",text)
-              return re.sub(r"\n[ \t]*\n+","\n",text)
+              return re.sub(r"(?m)^[\t]*\n","",text)
 
           product=Path(".")
           live=Path("livepack")
@@ -700,7 +700,7 @@ jobs:
                   b=block(s,name)
                   if b:s=s.replace(b,"")
               s=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",s)
-              return re.sub(r"\n[ \t]*\n+","\n",s)
+              return re.sub(r"(?m)^[\t]*\n","",s)
           for name in ("fit","pixelAt"):
               if block(Path(".").joinpath("nu-studio-layout.js").read_text(),name)!=block(Path("livepack").joinpath("nu-studio-layout.js").read_text(),name):
                   raise SystemExit("Destination changed existing layout function: "+name)
