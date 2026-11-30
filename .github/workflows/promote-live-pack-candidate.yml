@@ -604,7 +604,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js build-info.json; do
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
             cp "livepack/$file" "./$file"
           done
           # Re-check Fill-owned fragments against the exact destination commit.
