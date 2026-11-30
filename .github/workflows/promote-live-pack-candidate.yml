@@ -43,6 +43,7 @@ jobs:
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
           grep -Fq 'Clone the public N.U Archive read-only' "$BASELINE"
+          grep -Fq 'N.U-Game-Studio-Archive.git archive_repo' "$BASELINE"
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
@@ -110,7 +111,7 @@ jobs:
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
       - name: Clone the public N.U Archive read-only
-        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive
+        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive_repo
 
       - name: Verify exact source run, current destination and protected Fill behavior
         id: identity
@@ -349,8 +350,8 @@ jobs:
         if: steps.allowlist.outputs.has_changes == 'true'
         run: |
           set -euo pipefail
-          git -C archive fetch origin main
-          git -C archive reset --hard origin/main
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
 
       - name: Run all required Studio and cross-project gates on the exact source SHA
         if: steps.allowlist.outputs.has_changes == 'true'
@@ -422,21 +423,21 @@ jobs:
           LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
-          git -C archive remote set-url origin "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git"
-          git -C archive fetch origin main
-          git -C archive reset --hard origin/main
+          git -C archive_repo remote set-url origin "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git"
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
           SHORT="${LIVE_PACK_PRE_SHA:0:12}"
           ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
           REL="$ROOT/PRE-WRITE/live-pack-${SHORT}.tar.gz"
           PRODUCT_REL="$ROOT/PRE-WRITE/product-candidate-$SOURCE_SHA.tar.gz"
-          mkdir -p "archive/$ROOT/PRE-WRITE"
+          mkdir -p "archive_repo/$ROOT/PRE-WRITE"
           tar -czf "/tmp/live-pack-prewrite.tar.gz" -C livepack --exclude=.git .
           PRE_SHA256="$(sha256sum /tmp/live-pack-prewrite.tar.gz | awk '{print $1}')"
           tar -czf "/tmp/product-candidate-prewrite.tar.gz" index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
           PRODUCT_SHA256="$(sha256sum /tmp/product-candidate-prewrite.tar.gz | awk '{print $1}')"
-          cp /tmp/live-pack-prewrite.tar.gz "archive/$REL"
-          cp /tmp/product-candidate-prewrite.tar.gz "archive/$PRODUCT_REL"
-          cat > "archive/$ROOT/PRE-WRITE/MANIFEST.md" <<EOF
+          cp /tmp/live-pack-prewrite.tar.gz "archive_repo/$REL"
+          cp /tmp/product-candidate-prewrite.tar.gz "archive_repo/$PRODUCT_REL"
+          cat > "archive_repo/$ROOT/PRE-WRITE/MANIFEST.md" <<EOF
           # Live-Pack pre-write archive
           - Product source SHA: $SOURCE_SHA
           - Pre-write Live-Pack SHA: $LIVE_PACK_PRE_SHA
@@ -449,15 +450,15 @@ jobs:
           - Both snapshots captured before any Product backup ref or Live-Pack runtime write.
           - This archive does not include GitHub secrets or user data.
           EOF
-          git -C archive config user.name "N.U Promotion Automation"
-          git -C archive config user.email "actions@users.noreply.github.com"
-          git -C archive add "$ROOT"
-          git -C archive commit -m "archive: capture Live-Pack before promotion $SHORT"
-          git -C archive push origin HEAD:main
-          git -C archive fetch origin main
-          git -C archive show "origin/main:$REL" > /tmp/live-pack-prewrite-readback.tar.gz
+          git -C archive_repo config user.name "N.U Promotion Automation"
+          git -C archive_repo config user.email "actions@users.noreply.github.com"
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: capture Live-Pack before promotion $SHORT"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$REL" > /tmp/live-pack-prewrite-readback.tar.gz
           echo "$PRE_SHA256  /tmp/live-pack-prewrite-readback.tar.gz" | sha256sum -c -
-          git -C archive show "origin/main:$PRODUCT_REL" > /tmp/product-candidate-prewrite-readback.tar.gz
+          git -C archive_repo show "origin/main:$PRODUCT_REL" > /tmp/product-candidate-prewrite-readback.tar.gz
           echo "$PRODUCT_SHA256  /tmp/product-candidate-prewrite-readback.tar.gz" | sha256sum -c -
           mkdir -p /tmp/live-pack-prewrite-restore /tmp/product-candidate-prewrite-restore
           tar -xzf /tmp/live-pack-prewrite-readback.tar.gz -C /tmp/live-pack-prewrite-restore
@@ -569,16 +570,16 @@ jobs:
         run: |
           set -euo pipefail
           git -C livepack checkout --detach "$LIVE_PACK_SHA"
-          git -C archive fetch origin main
-          git -C archive reset --hard origin/main
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
           SHORT="${LIVE_PACK_SHA:0:12}"
           ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
           REL="$ROOT/POST-WRITE/live-pack-${SHORT}.tar.gz"
-          mkdir -p "archive/$ROOT/POST-WRITE"
+          mkdir -p "archive_repo/$ROOT/POST-WRITE"
           tar -czf /tmp/live-pack-postwrite.tar.gz -C livepack --exclude=.git .
           POST_SHA256="$(sha256sum /tmp/live-pack-postwrite.tar.gz | awk '{print $1}')"
-          cp /tmp/live-pack-postwrite.tar.gz "archive/$REL"
-          cat > "archive/$ROOT/POST-WRITE/MANIFEST.md" <<EOF
+          cp /tmp/live-pack-postwrite.tar.gz "archive_repo/$REL"
+          cat > "archive_repo/$ROOT/POST-WRITE/MANIFEST.md" <<EOF
           # Live-Pack post-write archive
           - Product source SHA: $SOURCE_SHA
           - Promoted Live-Pack SHA: $LIVE_PACK_SHA
@@ -589,11 +590,11 @@ jobs:
           - Post-write SHA-256: $POST_SHA256
           - Human QA: PENDING (not an approval)
           EOF
-          git -C archive add "$ROOT"
-          git -C archive commit -m "archive: capture Live-Pack after promotion $SHORT"
-          git -C archive push origin HEAD:main
-          git -C archive fetch origin main
-          git -C archive show "origin/main:$REL" > /tmp/live-pack-postwrite-readback.tar.gz
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: capture Live-Pack after promotion $SHORT"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$REL" > /tmp/live-pack-postwrite-readback.tar.gz
           echo "$POST_SHA256  /tmp/live-pack-postwrite-readback.tar.gz" | sha256sum -c -
           mkdir -p /tmp/live-pack-postwrite-restore
           tar -xzf /tmp/live-pack-postwrite-readback.tar.gz -C /tmp/live-pack-postwrite-restore
