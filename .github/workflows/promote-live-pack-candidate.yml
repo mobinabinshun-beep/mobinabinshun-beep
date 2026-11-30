@@ -146,19 +146,19 @@ jobs:
               while i < len(text):
                   ch=text[i]; nxt=text[i+1] if i+1<len(text) else ""
                   if line_comment:
-                      if ch=="\\n": line_comment=False
+                      if ch=="\n": line_comment=False
                       i+=1; continue
                   if block_comment:
                       if ch=="*" and nxt=="/": block_comment=False; i+=2; continue
                       i+=1; continue
                   if quote:
                       if escaped: escaped=False
-                      elif ch=="\\\\": escaped=True
+                      elif ch=="\\": escaped=True
                       elif ch==quote: quote=None
                       i+=1; continue
                   if ch=="/" and nxt=="/": line_comment=True; i+=2; continue
                   if ch=="/" and nxt=="*": block_comment=True; i+=2; continue
-                  if ch in ("'", '"', "`"): quote=ch; i+=1; continue
+                  if ch in ("'", '"', "\`"): quote=ch; i+=1; continue
                   if ch=="{": depth+=1
                   elif ch=="}":
                       depth-=1
@@ -171,14 +171,18 @@ jobs:
               tools=(root/"nu-studio-pro-tools.js").read_text(encoding="utf-8")
               html=(root/"pixel-art-studio.html").read_text(encoding="utf-8")
               fragments={
-                  "fill_handler": js_block(core,'flood=function(x,y,next)'),
-                  "fill_tool_branch": re.findall(r'if\\(tool==="fill"\\)\\{[^{}]*\\}',core),
-                  "fill_picker_lifecycle": re.findall(r'if\\(tool==="fill"\\|\\|tool==="picker"\\)\\{[^{}]*\\}',core),
-                  "fill_panel": re.findall(r'<section\\b[^>]*id=["\\']panel-fill["\\'][^>]*>[\\s\\S]*?</section>',core,re.I),
-                  "fill_button": re.findall(r'<button\\b[^>]*data-tool=["\\']fill["\\'][^>]*>[\\s\\S]*?</button>',html,re.I),
-                  "fill_settings_binding": re.findall(r'\\$\\("adv-bucket"\\)\\.onchange=e=>adv\\.bucket=e\\.target\\.value;\\$\\("adv-tol"\\)\\.oninput=e=>adv\\.tol=\\+e\\.target\\.value;',core),
+                  "fill_handler": js_block(core,"flood=function(x,y,next)"),
+                  "fill_tool_branch": re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
+                  "fill_picker_lifecycle": re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
+                  "fill_panel": re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
+                  "fill_button": re.findall(r"""<button\b[^>]*data-tool=["']fill["'][^>]*>[\s\S]*?</button>""",html,re.I),
+                  "fill_settings_binding": re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
                   "bucket_fill_helper": js_block(tools,"function bucketFill(")
               }
+              required=("fill_handler","fill_tool_branch","fill_picker_lifecycle","fill_panel","fill_button","fill_settings_binding")
+              for key in required:
+                  if not fragments[key]:
+                      raise SystemExit("Missing Fill fingerprint fragment: "+key)
               return fragments
           product=fingerprint(Path("."))
           live=fingerprint(Path("livepack"))
@@ -488,7 +492,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html build-info.json; do
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js build-info.json; do
             cp "livepack/$file" "./$file"
           done
           # Re-check Fill-owned fragments against the exact destination commit.
@@ -504,19 +508,19 @@ jobs:
               while i<len(text):
                   ch=text[i];nxt=text[i+1] if i+1<len(text) else ""
                   if line_comment:
-                      if ch=="\\n":line_comment=False
+                      if ch=="\n":line_comment=False
                       i+=1;continue
                   if block_comment:
                       if ch=="*" and nxt=="/":block_comment=False;i+=2;continue
                       i+=1;continue
                   if quote:
                       if escaped:escaped=False
-                      elif ch=="\\\\":escaped=True
+                      elif ch=="\\":escaped=True
                       elif ch==quote:quote=None
                       i+=1;continue
                   if ch=="/" and nxt=="/":line_comment=True;i+=2;continue
                   if ch=="/" and nxt=="*":block_comment=True;i+=2;continue
-                  if ch in ("'",'"',"`"):quote=ch;i+=1;continue
+                  if ch in ("'",'"',"\`"):quote=ch;i+=1;continue
                   if ch=="{":depth+=1
                   elif ch=="}":
                       depth-=1
@@ -527,15 +531,18 @@ jobs:
               core=(root/"nu-pixel-art-studio.js").read_text()
               tools=(root/"nu-studio-pro-tools.js").read_text()
               html=(root/"pixel-art-studio.html").read_text()
-              return {
+              result={
                 "flood":js_block(core,"flood=function(x,y,next)"),
-                "fill_branch":re.findall(r'if\\(tool==="fill"\\)\\{[^{}]*\\}',core),
-                "fill_picker":re.findall(r'if\\(tool==="fill"\\|\\|tool==="picker"\\)\\{[^{}]*\\}',core),
-                "panel":re.findall(r'<section\\b[^>]*id=["\\']panel-fill["\\'][^>]*>[\\s\\S]*?</section>',core,re.I),
-                "button":re.findall(r'<button\\b[^>]*data-tool=["\\']fill["\\'][^>]*>[\\s\\S]*?</button>',html,re.I),
-                "bindings":re.findall(r'\\$\\("adv-bucket"\\)\\.onchange=e=>adv\\.bucket=e\\.target\\.value;\\$\\("adv-tol"\\)\\.oninput=e=>adv\\.tol=\\+e\\.target\\.value;',core),
+                "fill_branch":re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
+                "fill_picker":re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
+                "panel":re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
+                "button":re.findall(r"""<button\b[^>]*data-tool=["']fill["'][^>]*>[\s\S]*?</button>""",html,re.I),
+                "bindings":re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
                 "bucket_helper":js_block(tools,"function bucketFill(")
               }
+              if not all(result[k] for k in ("flood","fill_branch","fill_picker","panel","button","bindings")):
+                  raise SystemExit("Missing destination Fill fingerprint")
+              return result
           if fp(Path("."))!=fp(Path("livepack")):
               raise SystemExit("Fill lock fingerprint mismatch on destination SHA")
           print("PASS: exact destination Fill fingerprint preserved.")
