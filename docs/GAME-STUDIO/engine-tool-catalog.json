@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "product": "N.U Game Studio",
+  "status": "catalog-only-not-integrated",
+  "engines": [
+    {"id":"godot","role":"independent-game-runtime-and-editor","priority":"P1","license":"MIT","upstream":"https://github.com/godotengine/godot","integration":"planned"},
+    {"id":"gdevelop","role":"visual-no-code-2d-authoring","priority":"P1","license":"MIT (core/editor; verify bundled components)","upstream":"https://github.com/4ian/GDevelop","integration":"planned"},
+    {"id":"tic80","role":"retro-fantasy-console","priority":"P1","license":"MIT (verify third-party components)","upstream":"https://github.com/nesbox/TIC-80","integration":"planned"},
+    {"id":"gb-studio","role":"retro-handheld-visual-creator","priority":"P2","license":"MIT (verify assets and dependencies)","upstream":"https://github.com/chrismaltby/gb-studio","integration":"planned"},
+    {"id":"love2d","role":"lightweight-2d-runtime","priority":"P2","license":"zlib","upstream":"https://github.com/love2d/love","integration":"planned"},
+    {"id":"phaser","role":"html5-2d-runtime","priority":"P2","license":"MIT","upstream":"https://github.com/phaserjs/phaser","integration":"planned"}
+  ],
+  "art_tools": [
+    {"id":"libresprite","role":"pixel-art-and-sprite-animation","priority":"P1","license":"GPL-2.0","upstream":"https://github.com/LibreSprite/LibreSprite","integration":"planned"},
+    {"id":"tiled","role":"2d-tilemap-editor","priority":"P1","license":"GPL-2.0","upstream":"https://github.com/mapeditor/tiled","integration":"planned"},
+    {"id":"ldtk","role":"2d-level-editor","priority":"P1","license":"MIT","upstream":"https://github.com/deepnight/ldtk","integration":"planned"},
+    {"id":"blender","role":"3d-content-creation","priority":"P3","license":"GPL-3.0-or-later","upstream":"https://projects.blender.org/blender/blender","integration":"planned"}
+  ],
+  "policy": {
+    "pin_versions": true,
+    "verify_upstream_license": true,
+    "verify_sha256": true,
+    "bundle_binaries_without_license_review": false,
+    "run_unknown_project_code_during_inspection": false,
+    "modify_source_game_folder_by_default": false
+  }
+}
