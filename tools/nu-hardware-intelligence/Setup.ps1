@@ -1,0 +1,27 @@
+$ErrorActionPreference = "Stop"
+$source = Split-Path -Parent $MyInvocation.MyCommand.Path
+$target = Join-Path $env:LOCALAPPDATA "Programs\NU-Hardware-Intelligence"
+if ([string]::IsNullOrEmpty($env:LOCALAPPDATA)) { throw "Local application data folder is unavailable." }
+$required = @("NU-Portable.cmd","NU-Hardware-Intelligence-GUI.ps1","NU-Hardware-Inventory.ps1")
+foreach ($name in $required) {
+  if (-not (Test-Path (Join-Path $source $name))) { throw ("Required package file is missing: " + $name) }
+}
+if (-not (Test-Path $target)) { New-Item -ItemType Directory -Path $target -Force | Out-Null }
+foreach ($name in $required) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination (Join-Path $target $name) -Force }
+$readme = Join-Path $source "QUICK-START-fa.md"
+if (Test-Path $readme) { Copy-Item -LiteralPath $readme -Destination (Join-Path $target "QUICK-START-fa.md") -Force }
+$desktop = [Environment]::GetFolderPath("Desktop")
+$shortcutPath = Join-Path $desktop "N.U Hardware Intelligence.lnk"
+$ps = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+$wsh = New-Object -ComObject WScript.Shell
+$link = $wsh.CreateShortcut($shortcutPath)
+$link.TargetPath = $ps
+$link.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -File "' + (Join-Path $target "NU-Hardware-Intelligence-GUI.ps1") + '"'
+$link.WorkingDirectory = $target
+$link.Description = "N.U offline hardware inventory (read-only)"
+$link.Save()
+Write-Host "N.U installed for the current Windows user."
+Write-Host ("Program folder: " + $target)
+Write-Host ("Desktop shortcut: " + $shortcutPath)
+Write-Host "No administrator permission, internet connection, or third-party application is required."
+Write-Host "Windows PowerShell and .NET Framework are Windows components used by the interface."
