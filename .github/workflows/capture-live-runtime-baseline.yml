@@ -122,8 +122,6 @@ jobs:
           echo "Captured $COUNT/63 runtime files from $PUBLIC_URL"
 
       - name: Capture real browser views of the served homepage and Studio
-        env:
-          PUBLIC_URL: ${{ env.PUBLIC_URL }}
         run: |
           set -euo pipefail
           python -m pip install playwright
