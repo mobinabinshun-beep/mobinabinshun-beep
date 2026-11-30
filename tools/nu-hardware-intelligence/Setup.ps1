@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 if ([string]::IsNullOrEmpty($env:LOCALAPPDATA)) { throw "Local application data folder is unavailable." }
 $target = Join-Path $env:LOCALAPPDATA "Programs\NU-Hardware-Intelligence"
-$required = @("NU-Portable.cmd","NU-Hardware-Intelligence-GUI.ps1","NU-Hardware-Inventory.ps1","NU-Game-Discovery.ps1")
+$required = @("NU-Portable.cmd","NU-Hardware-Intelligence-GUI.ps1","NU-Hardware-Inventory.ps1","NU-Game-Discovery.ps1","NU-Game-Discovery-GUI.ps1","NU-Game-Discovery.cmd")
 foreach ($name in $required) {
   if (-not (Test-Path (Join-Path $source $name))) { throw ("Required package file is missing: " + $name) }
 }
@@ -20,8 +20,16 @@ $link.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -File "' + (Join-Path
 $link.WorkingDirectory = $target
 $link.Description = "N.U offline hardware inventory (read-only)"
 $link.Save()
+$gameLinkPath = Join-Path $desktop "N.U - Find a Game.lnk"
+$gameLink = $wsh.CreateShortcut($gameLinkPath)
+$gameLink.TargetPath = $ps
+$gameLink.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -File "' + (Join-Path $target "NU-Game-Discovery-GUI.ps1") + '"'
+$gameLink.WorkingDirectory = $target
+$gameLink.Description = "N.U read-only game and setup-file discovery"
+$gameLink.Save()
 Write-Host "N.U installed for the current Windows user."
 Write-Host ("Program folder: " + $target)
 Write-Host ("Desktop shortcut: " + $shortcutPath)
+Write-Host ("Game discovery shortcut: " + $gameLinkPath)
 Write-Host "No administrator permission, internet connection, or third-party application is required."
 Write-Host "Windows PowerShell and .NET Framework are Windows components used by the interface."
