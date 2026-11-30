@@ -80,7 +80,7 @@ jobs:
           $include = @(
             'Setup.cmd','Setup.ps1','Uninstall.cmd','Uninstall.ps1',
             'NU-Portable.cmd','NU-Hardware-Intelligence-GUI.ps1',
-            'NU-Hardware-Inventory.ps1','NU-Game-Discovery.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.cmd','README-fa.md','QUICK-START-fa.md',
+            'NU-Hardware-Inventory.ps1','NU-Game-Discovery.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.cmd','README-fa.md','QUICK-START-fa.md','GAME-DISCOVERY-GUIDE-fa.md',
             'LANGUAGE-ARCHITECTURE.md'
           )
           foreach ($name in $include) {
