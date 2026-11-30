@@ -79,16 +79,20 @@ jobs:
           import re
           from pathlib import Path
           source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-          assert r'names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",text))' in source
-          assert r'export=re.search(r"return\s*\{([^}]*)\};",text)' in source
-          assert r'text=re.sub(r"return\s*\{[^}]*\};","return {fit,pixelAt};",text)' in source
+          assert "export_matches=list(re.finditer" in source
+          assert "export_matches[-1]" in source
+          assert "export_spans[-1]" in source
+          assert "text[:final_export.start()]" in source
           function_pattern=r"function\s+([A-Za-z_$][\w$]*)\s*\("
-          export_pattern=r"return\s*\{([^}]*)\};"
-          normalize_pattern=r"return\s*\{[^}]*\};"
           assert re.findall(function_pattern,"function fit(){return 1;}")==["fit"]
-          assert re.search(export_pattern,"return {fit,pixelAt};").group(1)=="fit,pixelAt"
-          assert re.sub(normalize_pattern,"return {fit,pixelAt};","return {fit,pixelAt};")=="return {fit,pixelAt};"
-          print("PASS: Stage 5 layout fingerprint regexes compile and match their expected source forms.")
+          sample="function fit(){return {scale:0,width:1};}\nreturn {fit,pixelAt};"
+          spans=list(re.finditer(r"return\s*\{([^}]*)\};",sample))
+          assert len(spans)==2 and spans[-1].group(1)=="fit,pixelAt"
+          final=list(re.finditer(r"return\s*\{[^}]*\};",sample))[-1]
+          normalized=sample[:final.start()]+"return {fit,pixelAt};"+sample[final.end():]
+          assert "return {scale:0,width:1};" in normalized
+          assert normalized.endswith("return {fit,pixelAt};")
+          print("PASS: layout fingerprint selects and normalizes only the final module export.")
           PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
@@ -248,15 +252,19 @@ jobs:
               names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",text))
               if not {"fit","pixelAt"}.issubset(names):raise SystemExit("Existing layout API missing")
               if names-({"fit","pixelAt"}|allowed_new):raise SystemExit("Unauthorized layout function added")
-              export=re.search(r"return\s*\{([^}]*)\};",text)
-              if not export:raise SystemExit("Layout export object missing")
-              keys={x.strip() for x in export.group(1).split(",") if x.strip()}
+              export_matches=list(re.finditer(r"return\s*\{([^}]*)\};",text))
+              if not export_matches:raise SystemExit("Layout module export object missing")
+              # The final return object is the module export; earlier matches belong to helpers.
+              keys={x.strip() for x in export_matches[-1].group(1).split(",") if x.strip()}
               if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
                   raise SystemExit("Unauthorized layout export change")
               for name in allowed_new:
                   b=block(text,name)
                   if b:text=text.replace(b,"")
-              text=re.sub(r"return\s*\{[^}]*\};","return {fit,pixelAt};",text)
+              export_spans=list(re.finditer(r"return\s*\{[^}]*\};",text))
+              if not export_spans:raise SystemExit("Layout module export span missing after helper removal")
+              final_export=export_spans[-1]
+              text=text[:final_export.start()]+"return {fit,pixelAt};"+text[final_export.end():]
               return re.sub(r"(?m)^[\t]*\n","",text)
 
           product=Path(".")
