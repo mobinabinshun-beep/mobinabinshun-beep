@@ -1,4 +1,4 @@
-name: N.U Studio offline package
+name: N.U Studio standalone offline package
 
 on:
   push:
@@ -6,14 +6,18 @@ on:
       - feat/nu-game-studio-foundation-v1
     paths:
       - "products/nu-studio/**"
-      - "tools/nu-hardware-intelligence/**"
-      - "prototypes/nu-studio/**"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
       - ".github/workflows/nu-studio-package.yml"
   pull_request:
     paths:
       - "products/nu-studio/**"
-      - "tools/nu-hardware-intelligence/**"
-      - "prototypes/nu-studio/**"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
       - ".github/workflows/nu-studio-package.yml"
   workflow_dispatch:
 
@@ -24,63 +28,77 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Parse PowerShell source
+      - name: Parse only shipped PowerShell files
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $roots = @('products/nu-studio','tools/nu-hardware-intelligence')
-          foreach ($root in $roots) {
-            Get-ChildItem $root -Filter '*.ps1' -Recurse | ForEach-Object {
-              $tokens = $null
-              $errors = $null
-              [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors) | Out-Null
-              if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; throw ('Parse failed: ' + $_.FullName) }
-              Write-Host ('Parsed: ' + $_.FullName)
-            }
+          $files = @(
+            'products/nu-studio/Setup.ps1',
+            'products/nu-studio/NU-Studio.ps1',
+            'products/nu-studio/NU-Tiny-World.ps1',
+            'products/nu-studio/Uninstall.ps1',
+            'tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1',
+            'tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1',
+            'tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1',
+            'tools/nu-hardware-intelligence/NU-Game-Discovery.ps1'
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE $file),[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; throw ('Parse failed: ' + $file) }
+            Write-Host ('Parsed: ' + $file)
           }
 
-      - name: Assemble offline installer folder
+      - name: Assemble strict allowlist package
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline'
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item 'products/nu-studio/*' $stage -Recurse -Force
-          New-Item -ItemType Directory -Path (Join-Path $stage 'modules') -Force | Out-Null
-          Copy-Item 'tools/nu-hardware-intelligence/*' (Join-Path $stage 'modules') -Recurse -Force
-          New-Item -ItemType Directory -Path (Join-Path $stage 'prototypes') -Force | Out-Null
-          Copy-Item 'prototypes/nu-studio/tiny-world-lab.html' (Join-Path $stage 'prototypes/tiny-world-lab.html') -Force
-          $required = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1','prototypes/tiny-world-lab.html')
-          foreach ($file in $required) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing required file: ' + $file) } }
+          $appFiles = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md')
+          foreach ($file in $appFiles) { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force }
+          $moduleNames = @('NU-Hardware-Intelligence-GUI.ps1','NU-Hardware-Inventory.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.ps1')
+          $moduleDir = Join-Path $stage 'modules'
+          New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
+          foreach ($file in $moduleNames) { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' $file) $moduleDir -Force }
+          $allowed = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
+          $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
+          foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
+          foreach ($file in $allowed) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing: ' + $file) } }
           $hashLines = @()
           Get-ChildItem $stage -File -Recurse | ForEach-Object {
             $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
-            $relative = $_.FullName.Substring($stage.Length + 1)
+            $relative = $_.FullName.Substring($stage.Length + 1).Replace('\','/')
             $hashLines += ($hash + '  ' + $relative)
           }
           $hashLines | Out-File (Join-Path $stage 'SHA256SUMS.txt') -Encoding ASCII
-          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
-          Write-Host ('Created offline installer archive: ' + $zip)
+          Write-Host ('Created allowlisted standalone package: ' + $zip)
 
-      - name: Verify ZIP contents
+      - name: Verify ZIP contents and reject unrelated archives
         shell: powershell
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
             $names = @($archive.Entries | ForEach-Object { $_.FullName })
-            foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','USER-GUIDE-fa.md','modules/NU-Game-Discovery.ps1','prototypes/tiny-world-lab.html','SHA256SUMS.txt')) {
+            foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','USER-GUIDE-fa.md','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
               if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
             }
+            foreach ($name in $names) {
+              if ($name -match '(^|/)(\.git|archive|backup|private|secrets|node_modules)(/|$)' -or $name -match '\.(zip|7z|rar|bak|csv)$') { throw ('Unexpected archive or sensitive-looking file: ' + $name) }
+              if ($name -match 'tiny-world-lab\.html') { throw 'Browser prototype must not ship in standalone package.' }
+            }
           } finally { $archive.Dispose() }
-          Write-Host 'ZIP content verification passed.'
+          Write-Host 'Standalone ZIP allowlist verification passed.'
 
-      - name: Upload offline installer
+      - name: Upload standalone offline installer
         uses: actions/upload-artifact@v4
         with:
-          name: N.U-Studio-Offline
-          path: ${{ runner.temp }}/N.U-Studio-Offline.zip
+          name: N.U-Studio-Standalone
+          path: ${{ runner.temp }}/N.U-Studio-Standalone.zip
           if-no-files-found: error
           retention-days: 30
