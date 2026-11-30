@@ -56,7 +56,7 @@ jobs:
           rsync -a --exclude='.git' --exclude='.github' --exclude='N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md' site/ publish/
           test "$(find publish -type f | wc -l | tr -d ' ')" = "63"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
-          test "$(find site -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
+          test "$(find publish -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
           test ! -e site/README.md
           test ! -e site/LIVE-PACK-CONTRACT.md
           test ! -e site/OWNER-SCOPE-ADDENDUM.md
@@ -68,7 +68,7 @@ jobs:
           if [[ -n "$EXPECTED_SOURCE_SHA" ]]; then
             node -e "const x=require('./publish/build-info.json');if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA)process.exit(1)"
           fi
-          while IFS= read -r -d '' file; do node --check "$file"; done < <(find site -maxdepth 1 -type f -name '*.js' -print0)
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find publish -maxdepth 1 -type f -name '*.js' -print0)
           python - <<'PY'
           from pathlib import Path
           import re
