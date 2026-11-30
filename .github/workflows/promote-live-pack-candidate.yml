@@ -319,6 +319,13 @@ jobs:
               if [[ "$state" == "completed:success" ]]; then
                 echo "PASS $workflow run=$run_id sha=$SOURCE_SHA"
                 echo "$workflow=$run_id" >> "$GITHUB_STEP_SUMMARY"
+                case "$workflow" in
+                  pixel-art-studio-machine.yml) echo "STUDIO_MATRIX_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  studio-export-regression.yml) echo "STUDIO_EXPORT_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  gateway-main-game.yml) echo "GATEWAY_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  graphics-preview-check.yml) echo "GRAPHICS_PREVIEW_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  arcane-shield-regression.yml) echo "ARCANE_SHIELD_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                esac
                 return 0
               fi
               if [[ "$state" == completed:* ]]; then
@@ -438,8 +445,15 @@ jobs:
           x.sourceRepository='mobinabinshun-beep/mobinabinshun-beep';
           x.sourceCommit=process.env.SOURCE_SHA;
           x.status='TEST CANDIDATE — NOT HUMAN-APPROVED';
-          x.machineQaStatus='MACHINE-PASS';
-          x.machineQaRunIds=[Number(process.env.GATE_RUN_ID)];
+          x.machineQaStatus='SOURCE-GATES-PASS';
+          x.machineQaRunIds=[
+            process.env.GATE_RUN_ID,
+            process.env.STUDIO_MATRIX_RUN_ID,
+            process.env.STUDIO_EXPORT_RUN_ID,
+            process.env.GATEWAY_RUN_ID,
+            process.env.GRAPHICS_PREVIEW_RUN_ID,
+            process.env.ARCANE_SHIELD_RUN_ID
+          ].map(Number);
           x.humanQa='PENDING';
           x.ownerProductApproval='PENDING';
           x.deploymentStatus='DEPLOYMENT-VERIFICATION-REQUIRED';
@@ -447,6 +461,8 @@ jobs:
             sourceCommit:process.env.SOURCE_SHA,
             preTransferGateRunId:Number(process.env.GATE_RUN_ID),
             preTransferGateRunUrl:process.env.GATE_RUN_URL,
+            sourceGateRunIds:x.machineQaRunIds,
+            destinationMachineTestRunId:Number(process.env.GITHUB_RUN_ID),
             previousLivePackCommit:process.env.LIVE_PACK_PRE_SHA,
             destinationRepository:'mobinabinshun-beep/Live-Pack',
             destinationBranch:'main',
