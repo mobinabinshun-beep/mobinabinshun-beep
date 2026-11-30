@@ -64,15 +64,13 @@ jobs:
     outputs:
       ready: ${{ steps.guard.outputs.ready }}
     steps:
-      - name: Fail closed unless all non-code prerequisites are present
+      - name: Validate exact source gate identity
         id: guard
         env:
           GATE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           GATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           GATE_SHA: ${{ github.event.workflow_run.head_sha }}
           DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
-          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
-          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
           block() {
@@ -82,16 +80,8 @@ jobs:
           if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 1; fi
           if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 1; fi
           if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 1; fi
-          missing=()
-          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then missing+=("LIVE_PACK_WRITE_TOKEN: Live-Pack Contents read/write + Actions read"); fi
-          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then missing+=("NUGS_ARCHIVE_TOKEN: Archive Contents read/write + Repository Issues write"); fi
-          if (( ${#missing[@]} )); then
-            printf -v missing_text '%s; ' "${missing[@]}"
-            block "Required Product Actions secrets missing: ${missing_text%; }"
-            exit 1
-          fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-          echo "PASS: source gate, exact SHA and required credentials are present; exact-SHA public baseline capture is awaited before writes." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "PASS: source gate, default branch and exact source SHA are valid; runtime diff and write credentials are checked later." | tee -a "$GITHUB_STEP_SUMMARY"
 
   promote:
     needs: preflight
@@ -112,23 +102,11 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
-      - name: Check out the one canonical Live-Pack main
-        uses: actions/checkout@v4
-        with:
-          repository: mobinabinshun-beep/Live-Pack
-          ref: main
-          path: livepack
-          token: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
-          fetch-depth: 0
+      - name: Clone the public canonical Live-Pack main read-only
+        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
-      - name: Check out the N.U Archive
-        uses: actions/checkout@v4
-        with:
-          repository: mobinabinshun-beep/N.U-Game-Studio-Archive
-          ref: main
-          path: archive
-          token: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
-          fetch-depth: 0
+      - name: Clone the public N.U Archive read-only
+        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive
 
       - name: Verify exact source run, current destination and protected Fill behavior
         id: identity
@@ -313,6 +291,23 @@ jobs:
                   summary.write("NO-OP: no allowed runtime blob differs from Live-Pack; promotion and deployment skipped.\n")
           PY
 
+      - name: Check write credentials only when a real runtime promotion is required
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          missing=()
+          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then missing+=("LIVE_PACK_WRITE_TOKEN: Live-Pack Contents read/write + Actions read"); fi
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then missing+=("NUGS_ARCHIVE_TOKEN: Archive Contents read/write + Repository Issues write"); fi
+          if (( ${#missing[@]} )); then
+            printf -v missing_text '%s; ' "${missing[@]}"
+            echo "BLOCKED: Required Product Actions secrets missing: ${missing_text%; }" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "PASS: both write credentials are present for this runtime diff."
+
       - name: Wait for the exact-source public runtime baseline archive
         if: steps.allowlist.outputs.has_changes == 'true'
         env:
@@ -423,6 +418,7 @@ jobs:
           LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
+          git -C archive remote set-url origin "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git"
           git -C archive fetch origin main
           git -C archive reset --hard origin/main
           SHORT="${LIVE_PACK_PRE_SHA:0:12}"
@@ -555,6 +551,7 @@ jobs:
           NEW_SHA="$(git -C livepack rev-parse HEAD)"
           git fetch origin "$PRODUCT_DEFAULT_BRANCH"
           test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          git -C livepack remote set-url origin "https://x-access-token:${LIVE_PACK_WRITE_TOKEN}@github.com/mobinabinshun-beep/Live-Pack.git"
           git -C livepack push origin HEAD:main
           git -C livepack fetch origin main
           test "$(git -C livepack rev-parse origin/main)" = "$NEW_SHA"
