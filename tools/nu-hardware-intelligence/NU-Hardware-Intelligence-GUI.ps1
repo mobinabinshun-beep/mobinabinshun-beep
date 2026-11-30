@@ -56,15 +56,16 @@ $languageBox.Add_SelectedIndexChanged({
  Set-Language $codes[$languageBox.SelectedIndex]
 })
 
-$reportPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "NU-Hardware-Report.txt"
+$reportPath = ""
 $run.Add_Click({
- $run.Enabled = $false; $save.Enabled = $false; $s = $script:Strings[$script:Language]; $status.Text = $s.waiting; $view.Text = $s.working; $form.Refresh()
+ $run.Enabled = $false; $save.Enabled = $false; $s = $script:Strings[$script:Language]; $status.Text = $s.waiting; $view.Text = $s.working; $reportPath = Join-Path ([Environment]::GetFolderPath("Desktop")) ("NU-Hardware-Report-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".txt"); $form.Refresh()
  try {
   $exe = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"; if (-not (Test-Path $exe)) { $exe = "powershell.exe" }
-  $procArgs = '-NoProfile -ExecutionPolicy Bypass -File "' + $inventory + '"'
+  $procArgs = '-NoProfile -ExecutionPolicy Bypass -File "' + $inventory + '" -OutputPath "' + $reportPath + '"'
   $p = Start-Process -FilePath $exe -ArgumentList $procArgs -Wait -PassThru -WindowStyle Hidden
-  if (Test-Path $reportPath) { $view.Text = [System.IO.File]::ReadAllText($reportPath,[System.Text.Encoding]::UTF8); $status.Text = $s.done; $save.Enabled = $true }
-  else { $view.Text = $s.missing; $status.Text = $s.need }
+  if (($p.ExitCode -eq 0) -and (Test-Path $reportPath)) { $view.Text = [System.IO.File]::ReadAllText($reportPath,[System.Text.Encoding]::UTF8); $status.Text = $s.done; $save.Enabled = $true }
+  elseif (Test-Path $reportPath) { $view.Text = [System.IO.File]::ReadAllText($reportPath,[System.Text.Encoding]::UTF8); $status.Text = $s.fail + " Exit code: " + $p.ExitCode }
+  else { $view.Text = $s.missing + $nl + "Exit code: " + $p.ExitCode; $status.Text = $s.need }
  } catch { $view.Text = $s.fail + $nl + $_.Exception.Message; $status.Text = $s.need }
  $run.Enabled = $true
 })
