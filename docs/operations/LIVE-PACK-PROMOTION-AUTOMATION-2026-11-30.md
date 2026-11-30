@@ -26,7 +26,7 @@
 - Re-checks that the gate SHA is still the current Product default-branch HEAD.
 - Runs the exact-SHA Studio 3×3 OS/browser machine matrix, Studio Export regression, Gateway regression, Graphics Preview and Arcane Shield/Mana gates before any runtime write.
 - Checks the explicit eight-file allow-list and rejects any other changed shared runtime blob.
-- Verifies Fill-related source lines in `pixel-art-studio.html` and `nu-studio-pro-tools.js` are byte-identical to the current Live-Pack baseline.
+- Verifies exact Fill-owned handler, tool branches, Fill panel/button/settings bindings and optional `bucketFill` helper fingerprints across `nu-pixel-art-studio.js`, `nu-studio-pro-tools.js` and `pixel-art-studio.html`; other Studio code in those files can evolve.
 - Archives the eight Product candidate files and the complete current Live-Pack tree before creating backup refs or changing runtime files.
 - Fetches the archived tarballs back, verifies SHA-256, and performs extraction/diff restore checks.
 - Creates and reads back exact Product candidate and Live-Pack pre-promotion recovery refs.
@@ -84,7 +84,7 @@ Missing secrets, missing baseline proof, branch protection, exact-SHA check fail
 - Pre-write operation record: [Issue #76 comment 7265375817](https://github.com/mobinabinshun-beep/Repository/issues/76#issuecomment-7265375817).
 - Archive snapshot: [NU-PROMOTION-AUTOMATION-PREWRITE-20261130](https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive/tree/main/03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-2026-11-30/PRE-WRITE).
 - Archived exact source workflows: Product pre-transfer gate, Product Pages deploy workflow and Live-Pack continuous Pages workflow; all three were fetched back and matched.
-- Archived absence addendum records the two new Product paths before their creation.
+- Archived absence addenda record all three new Product paths (promotion workflow, baseline capture workflow and change record) before their creation.
 - This archive covers workflow configuration and pre-write source files only. It does not upgrade the public runtime baseline to COMPLETE and is not a claim that runtime promotion occurred.
 
 ## Machine and human status semantics
