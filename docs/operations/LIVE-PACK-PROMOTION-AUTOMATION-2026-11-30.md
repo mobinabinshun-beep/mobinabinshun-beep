@@ -102,7 +102,7 @@ Post-merge execution on Product HEAD `edef58cc22111b3d1dcb79bfec18f669fa622059` 
 
 ## Current known blockers
 
-1. Current public served-runtime baseline is still UNVERIFIED. Run `46333704731` failed on unencoded paths containing spaces/parentheses. PR #259 fixes URL encoding; it is not yet merged/executed.
+1. Current public served-runtime baseline is still UNVERIFIED. Run `46334063426` fetched all 63/63 HTTP files after PR #259 URL encoding, but the local-reference scanner falsely treated inline JavaScript `URL.createObjectURL(blob)` / `URL.revokeObjectURL(url)` as CSS file references. The run failed before browser screenshots, package artifact upload and independent Archive push. The follow-up script-exclusion correction is pending.
 2. Promotion preflight run `46332446966` confirmed both `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are empty. Configure both with the permissions above.
 3. Product HEAD `edef58cc...` passed pre-transfer runtime/regression and Chromium desktop/mobile (`46332357673`), Graphics Preview (`46332357630`), and Arcane Shield/Mana (`46332357612`). These source checks do not substitute for the missing public baseline.
 4. Current Product main lacks Stage 7 project persistence and Stage 8 geometry helpers/tests. Those features exist only in the divergent Stage 7 candidate/PR #246, which also contains the locked Fill correction. After promotion and exact-SHA baseline capture, selectively port Stage 7 project persistence and Stage 8 geometry/UI; do not merge PR #246 wholesale.
@@ -111,3 +111,23 @@ Post-merge execution on Product HEAD `edef58cc22111b3d1dcb79bfec18f669fa622059` 
 ## Change boundary
 
 No Product runtime files, Live-Pack runtime files, Pages settings, Fill implementation, Gateway, classic HUD, Wallet, Library, gameplay input, global CSS or other games are changed by this automation implementation.
+
+## 2026-11-30 — inline JavaScript false-positive in baseline reference scan
+
+After PR #259 merged, baseline run [46334063426](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46334063426) successfully fetched all 63/63 runtime files, including the four SVG names containing spaces and parentheses. The next validation step failed because the case-insensitive CSS `url(...)` regex scanned inline JavaScript in `sim-pixel-demo.html` and interpreted the `blob` and `url` arguments of `URL.createObjectURL(blob)` / `URL.revokeObjectURL(url)` as local file references. This is a validator false positive; it is not evidence of missing runtime files.
+
+Follow-up change is limited to the baseline workflow, its workflow-contract assertions and this change record:
+- Keep scanning all HTML attributes (including external script `src` attributes).
+- Remove `<script>...</script>` blocks only from the HTML copy passed to the CSS `url(...)` matcher; keep inline `<style>` blocks, style attributes and standalone CSS files in scope.
+- Assert this scan order in the promotion workflow-contract job.
+- No runtime, Live-Pack, Pages, Fill, candidate or QA state changes.
+
+Pre-write record: Repository Issue #76 comment 7266031580; scope amendment 7266037973. Archive pre-write files are under `FOLLOW-UP-REFERENCE-SCAN-SCRIPTS/PRE-WRITE/`; each was fetched back and matched exactly. No baseline artifact or successful public runtime verification is claimed for run 46334063426.
+
+## 2026-11-30 — exact-diff Stage 5 fingerprint regex correction
+
+Promotion run [46333839773](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46333839773) passed exact source/destination identity checks but failed before the credential gate while normalizing the Stage 5 layout helper module. Python raised `re.PatternError: missing ), unterminated subpattern at position 37`. The workflow's three raw regex patterns for function discovery, export parsing and export normalization contained doubled backslashes and were not valid for their intended matches.
+
+The follow-up in PR #260 corrects those three patterns to single regex escapes and adds a workflow-contract test that compiles and exercises the exact function/export patterns against representative source text. This is a workflow guard repair only; it does not modify `nu-studio-layout.js` or any runtime file, and it does not broaden the three-helper Stage 5 allowance.
+
+Pre-write source copy: `FOLLOW-UP-REFERENCE-SCAN-SCRIPTS/PRE-WRITE/promote-live-pack-candidate.yml` (Product blob `09db9ccf4a6198d69c9cebf12237a1c8ea3cee9a`; Archive blob `07341085a2f34cb215eeb5dc8e8b859cce049c94`). Scope amendment: Repository Issue #76 comment 7266090317. CI evidence for the corrected workflow remains pending.
