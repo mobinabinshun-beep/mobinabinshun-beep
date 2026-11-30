@@ -44,6 +44,9 @@ jobs:
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'nu-studio-layout.js' "$FILE"
+          grep -Fq 'anchorScrollDelta' "$FILE"
+          grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
           grep -Fq 'expected_live_pack_sha' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
