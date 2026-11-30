@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N.U Studio — Tiny World Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#19263a;--line:#34445e;--ink:#f3f6fb;--muted:#aab8ca;--accent:#78d6b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+header{padding:14px 18px;background:#142238;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px;color:var(--accent)}header small{color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;grid-template-columns: minmax(0,1fr) 250px;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+h1{font-size:21px;margin:0 0 6px}p{color:var(--muted);margin:4px 0 12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,.filebtn{border:1px solid #536783;background:#263a54;color:white;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--accent)}button[aria-pressed=true]{background:#285c50;border-color:var(--accent)}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#8ac8c2;border:3px solid #415c70;border-radius:10px;touch-action:manipulation}
+.tools{display:grid;gap:9px}.tool{display:flex;align-items:center;gap:10px;text-align:left;width:100%;font-size:15px}.tool span:first-child{font-size:24px;width:32px;text-align:center}
+.hint{background:#102e36;border:1px solid #316c62;padding:10px;border-radius:10px;color:#d9fff0;line-height:1.5}
+.status{min-height:44px;color:var(--accent);padding:8px 0}
+input[type=file]{display:none}.muted{font-size:12px;color:var(--muted);line-height:1.5}
+footer{max-width:1000px;margin:0 auto;padding:0 16px 22px;color:var(--muted);font-size:12px}
+@media(max-width:720px){main{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="logo">N.U</div><div><strong>STUDIO · TINY WORLD LAB</strong><br><small>Make a little world. Play it. Keep it.</small></div></header>
+<main>
+<section class="panel">
+<h1>🌱 My first game world</h1><p>Choose a tool, then tap an empty square in the world.</p>
+<div class="toolbar">
+<button id="newBtn">✨ New world</button><button id="playBtn">▶ Play</button><button id="stopBtn">■ Stop</button>
+<button id="saveBtn">⬇ Save project</button><label class="filebtn" for="openFile">📂 Open project</label><input id="openFile" type="file" accept=".json,application/json">
+</div>
+<canvas id="world" width="640" height="400" aria-label="Game world editor. Select a tool and click a tile."></canvas>
+<div class="status" id="status" role="status" aria-live="polite">👋 Pick a tool to begin.</div>
+<div class="hint" id="hint">🖍️ <b>How to play:</b> Pick the little hero, tap a green tile to place it, then press Play. Use arrow keys to move.</div>
+</section>
+<aside class="panel">
+<h1>🧰 My tools</h1><p>Big buttons. Small steps.</p>
+<div class="tools" id="tools">
+<button class="tool" data-tool="hero" aria-pressed="true"><span>🧑‍🚀</span><span>Hero</span></button>
+<button class="tool" data-tool="tree" aria-pressed="false"><span>🌳</span><span>Tree</span></button>
+<button class="tool" data-tool="coin" aria-pressed="false"><span>⭐</span><span>Star</span></button>
+<button class="tool" data-tool="water" aria-pressed="false"><span>💧</span><span>Water</span></button>
+<button class="tool" data-tool="erase" aria-pressed="false"><span>🧽</span><span>Eraser</span></button>
+</div>
+<hr style="border-color:var(--line);margin:16px 0">
+<div class="hint">🎯 <b>Your mission</b><br>Build a world, add a hero and stars, then play!</div>
+<p class="muted">This is an early offline interface prototype. It is not yet the full N.U engine, installer, hardware optimizer, or commercial-game emulator.</p>
+</aside>
+</main>
+<footer>N.U Studio prototype · 0.0.1 · Works locally in a modern browser. Project files stay on this device unless you choose to export and share them.</footer>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),status=document.getElementById('status'),hint=document.getElementById('hint');
+const cols=16,rows=10,size=40;let cells=[],tool='hero',playing=false,hero={x:2,y:2},projectName='My first world';
+const glyph={hero:'🧑‍🚀',tree:'🌳',coin:'⭐',water:'💧'};
+function fresh(){cells=Array.from({length:rows},()=>Array(cols).fill(''));hero={x:2,y:2};cells[2][2]='hero';playing=false;draw();say('✨ A new world is ready!')}
+function say(s){status.textContent=s}
+function draw(){
+ ctx.clearRect(0,0,640,400);
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const t=cells[y][x];ctx.fillStyle=t==='water'?'#65b9dc':((x+y)%2?'#9bd58c':'#a9df98');ctx.fillRect(x*size,y*size,size,size);
+  ctx.strokeStyle='rgba(28,74,63,.18)';ctx.strokeRect(x*size,y*size,size,size);
+  if(t&&t!=='hero'){ctx.font='27px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyph[t]||'',x*size+20,y*size+21)}
+ }
+ if(cells[hero.y]?.[hero.x]==='hero'){ctx.font='28px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyph.hero,hero.x*size+20,hero.y*size+21)}
+}
+function choose(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));say('Selected: '+t+'. Now tap a tile.')}
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.tool)));
+canvas.addEventListener('click',e=>{
+ if(playing)return;
+ const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*cols),y=Math.floor((e.clientY-r.top)/r.height*rows);
+ if(x<0||y<0||x>=cols||y>=rows)return;
+ if(tool==='hero'){cells[hero.y][hero.x]='';hero={x,y};cells[y][x]='hero'}
+ else if(tool==='erase'){if(cells[y][x]==='hero'){cells[y][x]='';hero={x:0,y:0}}else cells[y][x]=''}
+ else cells[y][x]=tool;
+ draw();say('✅ Tile updated. Your world is growing!');
+});
+function move(dx,dy){if(!playing)return;const nx=Math.max(0,Math.min(cols-1,hero.x+dx)),ny=Math.max(0,Math.min(rows-1,hero.y+dy));if(cells[ny][nx]==='tree'||cells[ny][nx]==='water')return;cells[hero.y][hero.x]='';hero={x:nx,y:ny};if(cells[ny][nx]==='coin'){cells[ny][nx]='';say('⭐ You found a star!')}cells[ny][nx]='hero';draw()}
+window.addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key]){e.preventDefault();move(...m[e.key])}});
+document.getElementById('playBtn').onclick=()=>{playing=true;say('▶ Game started! Use your arrow keys.');hint.textContent='🎮 Play with the arrow keys. Press Stop to edit your world again.'};
+document.getElementById('stopBtn').onclick=()=>{playing=false;say('■ Editing mode. Choose a tool and change your world.');hint.textContent='🖍️ Choose a tool, then tap an empty square.'};
+document.getElementById('newBtn').onclick=()=>{if(confirm('Start a new world? Save your project first if you want to keep it.'))fresh()};
+function snapshot(){return {format:'nu-studio-project',schema_version:1,project_name:projectName,created_with:'N.U Studio Tiny World Lab 0.0.1',grid:{columns:cols,rows,tiles:cells.map(r=>r.slice())},start:{x:hero.x,y:hero.y}}}
+document.getElementById('saveBtn').onclick=()=>{const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-first-nu-world.json';a.click();URL.revokeObjectURL(url);say('⬇ Project file saved to your downloads.')};
+document.getElementById('openFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='nu-studio-project'||d.schema_version!==1||d.grid?.columns!==cols||d.grid?.rows!==rows||!Array.isArray(d.grid.tiles)||d.grid.tiles.length!==rows||d.grid.tiles.some(r=>!Array.isArray(r)||r.length!==cols||r.some(t=>!['','hero','tree','coin','water'].includes(t))))throw Error('This project file is not supported or is damaged.');cells=d.grid.tiles.map(r=>r.slice());hero={x:Math.max(0,Math.min(cols-1,Number(d.start?.x)||0)),y:Math.max(0,Math.min(rows-1,Number(d.start?.y)||0))};cells.forEach((r,y)=>r.forEach((t,x)=>{if(t==='hero')cells[y][x]=''}));cells[hero.y][hero.x]='hero';projectName=String(d.project_name||'My world').slice(0,80);playing=false;draw();say('📂 Project opened! Welcome back.')}catch(err){say('⚠️ Could not open: '+err.message)}e.target.value=''};
+fresh();
+})();
+</script>
+</body></html>
