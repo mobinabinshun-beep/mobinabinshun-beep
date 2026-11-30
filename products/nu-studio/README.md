@@ -18,6 +18,7 @@ No repository archive, backup, browser profile, credentials, team archive, proto
 - `QA-PLAN-fa.md`: repeatable test cases and platform matrix.
 - `TEST-REPORT-fa.md`: fillable per-device feedback form.
 - `CHANGELOG.md`: preview scope and known limitations.
+- `DEPENDENCIES-AND-LICENSES-fa.md`: runtime dependencies and current license status.
 
 These documents are included in the standalone ZIP for offline testing. `QA-RESULTS-fa.md` remains the repository-side evidence ledger.
 
