@@ -75,6 +75,21 @@ jobs:
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           print("PASS: no-op and public capture precede private Archive token gates.")
           PY
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+          assert r'names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",text))' in source
+          assert r'export=re.search(r"return\s*\{([^}]*)\};",text)' in source
+          assert r'text=re.sub(r"return\s*\{[^}]*\};","return {fit,pixelAt};",text)' in source
+          function_pattern=r"function\s+([A-Za-z_$][\w$]*)\s*\("
+          export_pattern=r"return\s*\{([^}]*)\};"
+          normalize_pattern=r"return\s*\{[^}]*\};"
+          assert re.findall(function_pattern,"function fit(){return 1;}")==["fit"]
+          assert re.search(export_pattern,"return {fit,pixelAt};").group(1)=="fit,pixelAt"
+          assert re.sub(normalize_pattern,"return {fit,pixelAt};","return {fit,pixelAt};")=="return {fit,pixelAt};"
+          print("PASS: Stage 5 layout fingerprint regexes compile and match their expected source forms.")
+          PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
   preflight:
@@ -230,10 +245,10 @@ jobs:
 
           def normalized(root):
               text=(root/"nu-studio-layout.js").read_text(encoding="utf-8")
-              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",text))
+              names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",text))
               if not {"fit","pixelAt"}.issubset(names):raise SystemExit("Existing layout API missing")
               if names-({"fit","pixelAt"}|allowed_new):raise SystemExit("Unauthorized layout function added")
-              export=re.search(r"return\\s*\\{([^}]*)\\};",text)
+              export=re.search(r"return\s*\{([^}]*)\};",text)
               if not export:raise SystemExit("Layout export object missing")
               keys={x.strip() for x in export.group(1).split(",") if x.strip()}
               if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
@@ -241,7 +256,7 @@ jobs:
               for name in allowed_new:
                   b=block(text,name)
                   if b:text=text.replace(b,"")
-              text=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",text)
+              text=re.sub(r"return\s*\{[^}]*\};","return {fit,pixelAt};",text)
               return re.sub(r"(?m)^[\t]*\n","",text)
 
           product=Path(".")
