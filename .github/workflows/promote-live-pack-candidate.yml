@@ -158,7 +158,7 @@ jobs:
                       i+=1; continue
                   if ch=="/" and nxt=="/": line_comment=True; i+=2; continue
                   if ch=="/" and nxt=="*": block_comment=True; i+=2; continue
-                  if ch in ("'", '"', "): quote=ch; i+=1; continue
+                  if ch in ("'", '"', chr(96)): quote=ch; i+=1; continue
                   if ch=="{": depth+=1
                   elif ch=="}":
                       depth-=1
