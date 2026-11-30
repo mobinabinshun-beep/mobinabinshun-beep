@@ -24,7 +24,7 @@ $run.Add_Click({
  $run.Enabled = $false; $save.Enabled = $false; $status.Text = "در حال شناخت قطعات رایانه... لطفاً صبر کن."; $view.Text = "در حال بررسی پردازنده، حافظه، گرافیک و فضای دیسک..."; $form.Refresh()
  try {
   $exe = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"; if (-not (Test-Path $exe)) { $exe = "powershell.exe" }
-  $args = '-NoProfile -ExecutionPolicy Bypass -File "' + "$inventory"'
+  $args = '-NoProfile -ExecutionPolicy Bypass -File "' + $inventory + '"'
   $p = Start-Process -FilePath $exe -ArgumentList $args -Wait -PassThru -WindowStyle Hidden
   if (Test-Path $reportPath) { $view.Text = [System.IO.File]::ReadAllText($reportPath,[System.Text.Encoding]::UTF8); $status.Text = "بررسی تمام شد. گزارش روی Desktop ذخیره شد."; $save.Enabled = $true }
   else { $view.Text = "گزارش ساخته نشد. فضای خالی دیسک و اجازهٔ نوشتن روی Desktop را بررسی کن."; $status.Text = "ذخیرهٔ گزارش انجام نشد." }
