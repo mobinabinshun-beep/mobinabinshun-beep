@@ -102,10 +102,11 @@ The first post-merge execution confirmed that Product Actions secrets `LIVE_PACK
 
 ## Current known blockers
 
-1. Current public served-runtime baseline is still PARTIAL / UNVERIFIED. The new GitHub-hosted capture workflow is implemented but has not yet run on the canonical default-branch SHA.
-2. Product repository secrets cannot be read back through this GitHub connection; their presence is not assumed.
-3. The automation is on an isolated Product branch pending PR checks/merge. No runtime transfer or deployment has been run by this change.
-4. Perspective/Depth runtime controls and preview/commit/cancel workflow remain incomplete. Continue that work independently after the exact-SHA baseline capture succeeds; do not touch Fill.
+1. Current public served-runtime baseline is still UNVERIFIED. Capture run `46331648479` failed at Archive checkout before any public HTTP request because `NUGS_ARCHIVE_TOKEN` was empty.
+2. Promotion preflight run `46331733120` found `LIVE_PACK_WRITE_TOKEN` empty. Both required Actions secrets must be configured; no token value is exposed or inferred.
+3. PR #254 contains the fail-visible preflight and Stage 5 allow-list hardening; it remains separate from the already-merged PR #253 until its checks pass.
+4. Current Product main lacks Stage 7 project persistence and Stage 8 geometry helpers/tests. Those features exist only in the divergent Stage 7 candidate/PR #246, which also contains the locked Fill correction. After promotion and exact-SHA baseline capture, selectively port Stage 7 project persistence and Stage 8 geometry/UI; do not merge PR #246 wholesale.
+5. Perspective/Depth runtime controls and preview/commit/cancel browser workflow remain incomplete. Continue without waiting for human QA, but preserve Fill fingerprints and the Stage 8 scope boundary.
 
 ## Change boundary
 
