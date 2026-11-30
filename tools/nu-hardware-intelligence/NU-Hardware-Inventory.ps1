@@ -96,8 +96,9 @@ try {
 } catch { Add-Section "فضای درایوها" @("خواندن اطلاعات ناموفق بود: " + $_.Exception.Message) }
 
 $desktop = [Environment]::GetFolderPath("Desktop")
-if ([string]::IsNullOrEmpty($desktop)) { $desktop = $env:TEMP }
-$OutputPath = Join-Path $desktop "NU-Hardware-Report.txt"
+if ([string]::IsNullOrEmpty($OutputPath)) { if ([string]::IsNullOrEmpty($desktop)) { $desktop = $env:TEMP }; $OutputPath = Join-Path $desktop "NU-Hardware-Report.txt" }
+$outputDirectory = Split-Path -Parent $OutputPath
+if (-not (Test-Path $outputDirectory)) { New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null }
 try {
   $Report | Out-File -FilePath $OutputPath -Encoding UTF8
   Write-Host ""
