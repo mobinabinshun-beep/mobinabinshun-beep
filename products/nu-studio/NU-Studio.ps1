@@ -49,7 +49,8 @@ function Add-ActionButton($text,$action) {
  $b.FlatStyle = "Flat"; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(90,120,150)
  $b.Add_Click($action); [void]$panel.Controls.Add($b); $script:ActionButtons += $b
 }
-$script:ActionButtons = @()\n$status = New-Object System.Windows.Forms.Label
+$script:ActionButtons = @()
+$status = New-Object System.Windows.Forms.Label
 $status.Location = New-Object System.Drawing.Point(30,480); $status.Size = New-Object System.Drawing.Size(680,28); $status.Anchor = "Bottom,Left,Right"
 $status.ForeColor = [System.Drawing.Color]::FromArgb(120,220,180); $form.Controls.Add($status)
 $footer = New-Object System.Windows.Forms.Label
