@@ -133,6 +133,60 @@ jobs:
           echo "SOURCE_SHA=$SOURCE_SHA"
           echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
 
+      - name: Run all required Studio and cross-project gates on the exact source SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHECK_DISPATCH_EPOCH="$(date -u +%s)"
+          for workflow in pixel-art-studio-machine.yml studio-export-regression.yml gateway-main-game.yml; do
+            gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/dispatches" -f "ref=$PRODUCT_DEFAULT_BRANCH"
+          done
+
+          wait_run() {
+            local workflow="$1"
+            local event="$2"
+            local require_new="$3"
+            local run_id=""
+            for attempt in $(seq 1 60); do
+              if [[ "$require_new" == "true" ]]; then
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq --arg sha "$SOURCE_SHA" --argjson t "$CHECK_DISPATCH_EPOCH" '.workflow_runs | map(select(.head_sha==$sha and (.created_at | fromdateiso8601) >= $t)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+              else
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq --arg sha "$SOURCE_SHA" '.workflow_runs | map(select(.head_sha==$sha)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+              fi
+              if [[ -n "$run_id" ]]; then break; fi
+              sleep 10
+            done
+            if [[ -z "$run_id" ]]; then
+              echo "No exact-SHA run found: $workflow ($event)" >&2
+              return 1
+            fi
+            for attempt in $(seq 1 60); do
+              local state
+              state="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id" --jq '.status + ":" + (.conclusion // "")')"
+              if [[ "$state" == "completed:success" ]]; then
+                echo "PASS $workflow run=$run_id sha=$SOURCE_SHA"
+                echo "$workflow=$run_id" >> "$GITHUB_STEP_SUMMARY"
+                return 0
+              fi
+              if [[ "$state" == completed:* ]]; then
+                echo "FAIL $workflow run=$run_id state=$state" >&2
+                return 1
+              fi
+              sleep 15
+            done
+            echo "Timed out: $workflow run=$run_id" >&2
+            return 1
+          }
+
+          wait_run pixel-art-studio-machine.yml workflow_dispatch true
+          wait_run studio-export-regression.yml workflow_dispatch true
+          wait_run gateway-main-game.yml workflow_dispatch true
+          wait_run graphics-preview-check.yml push false
+          wait_run arcane-shield-regression.yml push false
+          echo "PASS: all required exact-SHA Studio/cross-project gates completed." | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Enforce the exact six-file promotion allow-list
         shell: bash
         run: |
