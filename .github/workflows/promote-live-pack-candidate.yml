@@ -33,6 +33,11 @@ jobs:
           FILE=.github/workflows/promote-live-pack-candidate.yml
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
+          BASELINE=.github/workflows/capture-live-runtime-baseline.yml
+          grep -Fq 'https://mobinabinshunshun-beep.github.io' "$BASELINE" || grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
+          grep -Fq 'SHA256SUMS' "$BASELINE"
+          grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
+          grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
