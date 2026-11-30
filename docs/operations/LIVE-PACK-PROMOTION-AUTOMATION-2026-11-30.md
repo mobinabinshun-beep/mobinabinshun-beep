@@ -95,6 +95,10 @@ Missing secrets, missing baseline proof, branch protection, exact-SHA check fail
 - Only after these conditions does the automation post `DEPLOYMENT-VERIFIED / HUMAN-QA-PENDING` to Issue #76.
 - No machine result implies human PASS, owner acceptance or release.
 
+## Current operational blocker
+
+The first post-merge execution confirmed that Product Actions secrets `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are absent/empty. The baseline capture run failed at Archive checkout before public HTTP capture; the promotion preflight detected the missing Live-Pack token and skipped promotion. No runtime write or deployment occurred. Add the two secrets with the permissions above, then rerun the exact-default-SHA baseline workflow and the pre-transfer gate. The promotion workflow accepts either a push or a manual baseline `workflow_dispatch` run on the exact same default-branch SHA. Missing prerequisites now fail the preflight job visibly instead of leaving a green workflow with a skipped promotion.
+
 ## Current known blockers
 
 1. Current public served-runtime baseline is still PARTIAL / UNVERIFIED. The new GitHub-hosted capture workflow is implemented but has not yet run on the canonical default-branch SHA.
