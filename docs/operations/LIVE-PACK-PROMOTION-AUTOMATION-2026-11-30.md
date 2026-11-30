@@ -57,7 +57,7 @@ All other shared runtime blobs must already match. Product-only files are not co
 
 The workflow intentionally fails closed until these are configured:
 
-- Secret `LIVE_PACK_WRITE_TOKEN`: fine-grained token with Contents read/write on `mobinabinshun-beep/Live-Pack`.
+- Secret `LIVE_PACK_WRITE_TOKEN`: fine-grained token with Contents read/write and Actions read on `mobinabinshun-beep/Live-Pack`.
 - Secret `NUGS_ARCHIVE_TOKEN`: token with Contents read/write on `mobinabinshun-beep/N.U-Game-Studio-Archive` and Issues write on `mobinabinshun-beep/Repository`.
 - Repository variable `NU_PUBLIC_DEMO_RUNTIME_BASELINE_VERIFIED=true`: may be set only after the current public demo's served HTML, referenced runtime assets, response/cache/build identity and browser capture have been captured, hashed, archived, fetched back and verified under the unified runtime-baseline protocol. The existing 2026-11-21 snapshot and 2026-11-23 artifact addendum are PARTIAL and do not satisfy this variable.
 
