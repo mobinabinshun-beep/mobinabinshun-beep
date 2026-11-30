@@ -2,14 +2,14 @@
 
 **وضعیت:** CI بسته‌بندی موفق؛ تست انسانی و آزمون دستگاه هنوز در انتظار است.
 
-## شواهد CI و بسته
-- Workflow: [N.U Studio standalone offline package — run #48](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46539917065)
+## شواهد CI و بستهٔ فعلی
+- Workflow: [N.U Studio standalone offline package — run #53](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46540080427)
 - نتیجه: **SUCCESS**
-- SHA دقیق build: `84b07412f0f3558c4a5537a4e690467cb03f931e`
+- SHA دقیق build: `6fb50b134893ccbd1f13a59bcd9b8bb1594d03bf`
 - Artifact: `N.U-Studio-Standalone`
-- Artifact ID: `15436860068`
-- حجم: `27,215 bytes`
-- SHA-256: `c508a3c71aee6e7d55bd3252a7f13d909543131f918af641dac9cc005b54f37e`
+- Artifact ID: `15435582848`
+- حجم: `28,684 bytes`
+- SHA-256: `e946cc10af3ecb05ea0d80e049c804fd12a9ae8badf9160cab72ef757a58a6a4`
 - تاریخ ایجاد: 2026-11-30
 - انقضای artifact: 2026-12-30
 - نتیجهٔ مراحل: parse هشت اسکریپت PowerShell، ساخت بسته از allowlist، کنترل ZIP و آپلود artifact همگی PASS.
