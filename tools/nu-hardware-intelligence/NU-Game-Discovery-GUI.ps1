@@ -13,7 +13,7 @@ if ([string]::IsNullOrEmpty($desktop)) { $desktop = $env:TEMP }
 $report = Join-Path $desktop ("NU-Game-Discovery-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".txt")
 try {
   & $scanner -Path $dialog.SelectedPath -OutputPath $report
-  if ($LASTEXITCODE -ne 0 -and -not (Test-Path -LiteralPath $report)) { throw "The scan did not produce a report." }
+  if (-not (Test-Path -LiteralPath $report)) { throw "The scan did not produce a report." }
   Start-Process -FilePath "notepad.exe" -ArgumentList ('"' + $report + '"')
 } catch {
   [System.Windows.Forms.MessageBox]::Show($_.Exception.Message,"N.U - Game Discovery") | Out-Null
