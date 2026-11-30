@@ -48,6 +48,7 @@ jobs:
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
+          grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
@@ -61,6 +62,14 @@ jobs:
           grep -Fq "TEST CANDIDATE — NOT HUMAN-APPROVED" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq "sourceGateRunIds.length!==6" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'HUMAN-QA-PENDING' "$FILE"
+          python - <<'PY'
+          from pathlib import Path
+          promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
+          baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
+          assert promotion.index("Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("Check write credentials only when a real runtime promotion is required") < promotion.index("Clone the private N.U Archive after runtime diff and credential check")
+          assert baseline.index("Preserve captured public baseline as a workflow artifact") < baseline.index("Clone the private N.U Archive after public capture artifact")
+          print("PASS: no-op and public capture precede private Archive token gates.")
+          PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
   preflight:
