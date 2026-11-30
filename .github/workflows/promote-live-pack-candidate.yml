@@ -42,8 +42,8 @@ jobs:
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
-          grep -Fq 'Clone the public N.U Archive read-only' "$BASELINE"
-          grep -Fq 'N.U-Game-Studio-Archive.git archive_repo' "$BASELINE"
+          grep -Fq 'Clone the private N.U Archive after public capture artifact' "$BASELINE"
+          grep -Fq 'N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
@@ -110,8 +110,6 @@ jobs:
       - name: Clone the public canonical Live-Pack main read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
-      - name: Clone the public N.U Archive read-only
-        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive_repo
 
       - name: Verify exact source run, current destination and protected Fill behavior
         id: identity
@@ -312,6 +310,15 @@ jobs:
             exit 1
           fi
           echo "PASS: both write credentials are present for this runtime diff."
+
+      - name: Clone the private N.U Archive after runtime diff and credential check
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$NUGS_ARCHIVE_TOKEN"
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
 
       - name: Wait for the exact-source public runtime baseline archive
         if: steps.allowlist.outputs.has_changes == 'true'
