@@ -1,7 +1,12 @@
 $desktop = [Environment]::GetFolderPath("Desktop")
 $linkPath = Join-Path $desktop "N.U Studio.lnk"
-if (Test-Path -LiteralPath $linkPath) { Remove-Item -LiteralPath $linkPath -Force }
 $target = Join-Path $env:LOCALAPPDATA "Programs\NU-Studio"
+if (Test-Path -LiteralPath $linkPath) {
+ $wsh = New-Object -ComObject WScript.Shell
+ $existingLink = $wsh.CreateShortcut($linkPath)
+ $expectedTarget = Join-Path $target "NU-Studio.cmd"
+ if ($existingLink.TargetPath -eq $expectedTarget) { Remove-Item -LiteralPath $linkPath -Force }
+}
 $files = @("NU-Studio.ps1","NU-Studio.cmd","NU-Tiny-World.ps1","Uninstall.ps1","Uninstall.cmd","USER-GUIDE-fa.md","product.json")
 foreach ($item in $files) { $p=Join-Path $target $item; if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
 $moduleFiles = @("NU-Hardware-Intelligence-GUI.ps1","NU-Hardware-Inventory.ps1","NU-Game-Discovery-GUI.ps1","NU-Game-Discovery.ps1")
