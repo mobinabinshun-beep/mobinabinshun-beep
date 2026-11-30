@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 if ([string]::IsNullOrEmpty($env:LOCALAPPDATA)) { throw "Local application data folder is unavailable." }
 $target = Join-Path $env:LOCALAPPDATA "Programs\NU-Hardware-Intelligence"
-$required = @("NU-Portable.cmd","NU-Hardware-Intelligence-GUI.ps1","NU-Hardware-Inventory.ps1")
+$required = @("NU-Portable.cmd","NU-Hardware-Intelligence-GUI.ps1","NU-Hardware-Inventory.ps1","NU-Game-Discovery.ps1")
 foreach ($name in $required) {
   if (-not (Test-Path (Join-Path $source $name))) { throw ("Required package file is missing: " + $name) }
 }
