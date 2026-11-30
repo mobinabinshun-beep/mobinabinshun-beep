@@ -41,13 +41,8 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Check out the current Live-Pack runtime path inventory
-        uses: actions/checkout@v4
-        with:
-          repository: mobinabinshun-beep/Live-Pack
-          ref: main
-          path: livepack
-          fetch-depth: 0
+      - name: Clone the public Live-Pack runtime path inventory read-only
+        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
       - name: Clone the public N.U Archive read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive
@@ -57,7 +52,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$NUGS_ARCHIVE_TOKEN"
           ROOT="snapshot"
           mkdir -p "$ROOT/site" "$ROOT/headers" "$ROOT/browser"
           git -C livepack ls-tree -r --name-only HEAD \
