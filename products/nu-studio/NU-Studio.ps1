@@ -23,8 +23,8 @@ $form.MinimumSize = New-Object System.Drawing.Size(650,520)
 $form.BackColor = [System.Drawing.Color]::FromArgb(17,27,43)
 $form.ForeColor = [System.Drawing.Color]::White
 $form.Font = New-Object System.Drawing.Font("Tahoma",10)
-$form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes
-$form.RightToLeftLayout = $true
+$form.RightToLeft = [System.Windows.Forms.RightToLeft]::No
+$form.RightToLeftLayout = $false
 $header = New-Object System.Windows.Forms.Label
 $header.Location = New-Object System.Drawing.Point(28,22); $header.Size = New-Object System.Drawing.Size(680,45)
 $header.Font = New-Object System.Drawing.Font("Tahoma",18,[System.Drawing.FontStyle]::Bold)
@@ -35,7 +35,7 @@ $intro.Location = New-Object System.Drawing.Point(30,75); $intro.Size = New-Obje
 $intro.Text = $script:Words[$script:Lang].intro; $form.Controls.Add($intro)
 $lang = New-Object System.Windows.Forms.ComboBox
 $lang.DropDownStyle = "DropDownList"; $lang.Location = New-Object System.Drawing.Point(30,120); $lang.Size = New-Object System.Drawing.Size(210,30)
-@("English","中文","हिन्दी","Español","Português","Français","فارسی","العربية") | ForEach-Object { [void]$lang.Items.Add($_) }
+@("🇬🇧 English","🇨🇳 中文","🇮🇳 हिन्दी","🇪🇸 Español","🇧🇷 Português","🇫🇷 Français","🇮🇷 فارسی","🇸🇦 العربية") | ForEach-Object { [void]$lang.Items.Add($_) }
 $lang.SelectedIndex = 0; $form.Controls.Add($lang)
 $panel = New-Object System.Windows.Forms.FlowLayoutPanel
 $panel.Location = New-Object System.Drawing.Point(25,165); $panel.Size = New-Object System.Drawing.Size(700,300)
