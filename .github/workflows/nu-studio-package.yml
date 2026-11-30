@@ -62,6 +62,15 @@ jobs:
           $moduleDir = Join-Path $stage 'modules'
           New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
           foreach ($file in $moduleNames) { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' $file) $moduleDir -Force }
+          # Windows PowerShell 2 on legacy Windows needs a UTF-8 BOM for Persian/Chinese UI strings.
+          $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+          Get-ChildItem $stage -Filter '*.ps1' -Recurse | ForEach-Object {
+            $text = [System.IO.File]::ReadAllText($_.FullName,[System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName,$text,$utf8Bom)
+          }
+          $guidePath = Join-Path $stage 'USER-GUIDE-fa.md'
+          $guideText = [System.IO.File]::ReadAllText($guidePath,[System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($guidePath,$guideText,$utf8Bom)
           $allowed = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','product.json','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
           $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
           foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
