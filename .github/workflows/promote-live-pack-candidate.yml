@@ -11,11 +11,10 @@ on:
   pull_request:
     paths:
       - ".github/workflows/promote-live-pack-candidate.yml"
-  workflow_dispatch:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
 
 concurrency:
   group: nu-live-pack-promotion-${{ github.event.workflow_run.head_sha || github.sha }}
@@ -116,7 +115,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
           test "$(git -C livepack branch --show-current)" = "main"
+          grep -Fq 'Live-Pack push validation' livepack/.github/workflows/continuous-pages-deploy.yml
+          ! grep -Eq 'actions/(configure-pages|upload-pages-artifact|deploy-pages)@' livepack/.github/workflows/continuous-pages-deploy.yml
           LIVE_PACK_PRE_SHA="$(git -C livepack rev-parse HEAD)"
           echo "live_pack_pre_sha=$LIVE_PACK_PRE_SHA" >> "$GITHUB_OUTPUT"
           test -s build-info.json
@@ -173,6 +176,17 @@ jobs:
           print("Allowed differing files:",", ".join(sorted(changed)))
           print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
           PY
+
+      - name: Create and read back the exact Product candidate recovery ref
+        id: product-backup
+        run: |
+          set -euo pipefail
+          SHORT="${SOURCE_SHA:0:12}"
+          BACKUP_REF="backup/pre-livepack-promotion-$SHORT-$GATE_RUN_ID"
+          git push origin "$SOURCE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$SOURCE_SHA"
+          echo "product_backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
 
       - name: Create and verify the independent pre-write Live-Pack archive
         id: prearchive
@@ -241,7 +255,7 @@ jobs:
           x.sourceRepository='mobinabinshun-beep/mobinabinshun-beep';
           x.sourceCommit=process.env.SOURCE_SHA;
           x.status='TEST CANDIDATE — NOT HUMAN-APPROVED';
-          x.machineQaStatus='ALL-SUCCESS';
+          x.machineQaStatus='MACHINE-PASS';
           x.machineQaRunIds=[...new Set([...(x.machineQaRunIds||[]),Number(process.env.GATE_RUN_ID)])];
           x.humanQa='PENDING';
           x.ownerProductApproval='PENDING';
@@ -314,11 +328,10 @@ jobs:
           done
           # Confirm the protected Fill-related source lines remain unchanged.
           for file in pixel-art-studio.html nu-studio-pro-tools.js; do
+            test -s "livepack/$file"
             grep -iE 'fill|bucket|paintbucket' "$file" > "/tmp/promoted-fill-$file"
-            grep -iE 'fill|bucket|paintbucket' "livepack/$file" > "/tmp/destination-fill-$file" 2>/dev/null || true
-            if [[ "$file" == "pixel-art-studio.html" ]]; then
-              diff -u "/tmp/promoted-fill-$file" "/tmp/destination-fill-$file"
-            fi
+            grep -iE 'fill|bucket|paintbucket' "livepack/$file" > "/tmp/destination-fill-$file"
+            diff -u "/tmp/promoted-fill-$file" "/tmp/destination-fill-$file"
           done
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find livepack -maxdepth 1 -type f -name '*.js' -print0)
           node --test tests/*.test.js
@@ -381,7 +394,7 @@ jobs:
           set -euo pipefail
           DEPLOY_RUN_ID=""
           for attempt in $(seq 1 30); do
-            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq '.workflow_runs | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq --argjson t "$DEPLOY_DISPATCH_EPOCH" '.workflow_runs | map(select((.created_at | fromdateiso8601) >= $t)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
             if [[ -n "$DEPLOY_RUN_ID" ]]; then break; fi
             sleep 10
           done
@@ -419,7 +432,8 @@ jobs:
           - Pre-transfer machine gate: [$GATE_RUN_ID]($GATE_RUN_URL)
           - Previous Live-Pack SHA: `$PREVIOUS_LIVE_PACK_SHA`
           - New Live-Pack SHA: `$LIVE_PACK_SHA`
-          - Exact recovery ref: `$BACKUP_REF`
+          - Exact Product candidate recovery ref: `${{ steps.product-backup.outputs.product_backup_ref }}`
+          - Exact Live-Pack recovery ref: `$BACKUP_REF`
           - Pre-write archive: `$PRE_ARCHIVE`
           - Post-write archive: `$POST_ARCHIVE`
           - Destination-content Studio/full regression and Chromium smoke: PASS in this promotion run.
