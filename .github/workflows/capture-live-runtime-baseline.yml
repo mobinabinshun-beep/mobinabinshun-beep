@@ -179,7 +179,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Archive, fetch back and verify the exact snapshot
+      - name: Authenticate and clone the private N.U Archive after public capture, then verify the exact snapshot
         id: archive
         env:
           ARCHIVE_SHA256: ${{ steps.package.outputs.archive_sha256 }}
