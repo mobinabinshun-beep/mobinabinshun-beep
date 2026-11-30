@@ -366,7 +366,7 @@ jobs:
           set -euo pipefail
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?per_page=50" --jq --arg sha "$SOURCE_SHA" --arg branch "$PRODUCT_DEFAULT_BRANCH" '.workflow_runs | map(select(.head_sha==$sha and .head_branch==$branch and (.event=="push" or .event=="workflow_dispatch"))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?per_page=50" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'" and .head_branch=="'"$PRODUCT_DEFAULT_BRANCH"'" and (.event=="push" or .event=="workflow_dispatch"))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
             if [[ -n "$RUN_ID" ]]; then break; fi
             sleep 10
           done
@@ -416,9 +416,9 @@ jobs:
             local run_id=""
             for attempt in $(seq 1 60); do
               if [[ "$require_new" == "true" ]]; then
-                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq --arg sha "$SOURCE_SHA" --argjson t "$CHECK_DISPATCH_EPOCH" '.workflow_runs | map(select(.head_sha==$sha and (.created_at | fromdateiso8601) >= $t)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'" and (.created_at | fromdateiso8601) >= '"$CHECK_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
               else
-                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq --arg sha "$SOURCE_SHA" '.workflow_runs | map(select(.head_sha==$sha)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'")) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
               fi
               if [[ -n "$run_id" ]]; then break; fi
               sleep 10
@@ -816,7 +816,7 @@ jobs:
           set -euo pipefail
           DEPLOY_RUN_ID=""
           for attempt in $(seq 1 30); do
-            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq --argjson t "$DEPLOY_DISPATCH_EPOCH" '.workflow_runs | map(select((.created_at | fromdateiso8601) >= $t)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq '.workflow_runs | map(select((.created_at | fromdateiso8601) >= '"$DEPLOY_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
             if [[ -n "$DEPLOY_RUN_ID" ]]; then break; fi
             sleep 10
           done
