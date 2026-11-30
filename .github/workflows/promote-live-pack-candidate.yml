@@ -76,11 +76,17 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "BLOCKED: $1" | tee -a "$GITHUB_STEP_SUMMARY"
           }
-          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 0; fi
-          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 0; fi
-          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 0; fi
-          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then block "Product secret LIVE_PACK_WRITE_TOKEN is missing (Live-Pack contents:write required)"; exit 0; fi
-          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then block "Product secret NUGS_ARCHIVE_TOKEN is missing (Archive contents:write and Repository issues:write required)"; exit 0; fi
+          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 1; fi
+          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 1; fi
+          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 1; fi
+          missing=()
+          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then missing+=("LIVE_PACK_WRITE_TOKEN: Live-Pack Contents read/write + Actions read"); fi
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then missing+=("NUGS_ARCHIVE_TOKEN: Archive Contents read/write + Repository Issues write"); fi
+          if (( ${#missing[@]} )); then
+            printf -v missing_text '%s; ' "${missing[@]}"
+            block "Required Product Actions secrets missing: ${missing_text%; }"
+            exit 1
+          fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "PASS: source gate, exact SHA and required credentials are present; exact-SHA public baseline capture is awaited before writes." | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -260,7 +266,7 @@ jobs:
           set -euo pipefail
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?event=push&per_page=30" --jq --arg sha "$SOURCE_SHA" '.workflow_runs | map(select(.head_sha==$sha)) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?per_page=50" --jq --arg sha "$SOURCE_SHA" --arg branch "$PRODUCT_DEFAULT_BRANCH" '.workflow_runs | map(select(.head_sha==$sha and .head_branch==$branch and (.event=="push" or .event=="workflow_dispatch"))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
             if [[ -n "$RUN_ID" ]]; then break; fi
             sleep 10
           done
