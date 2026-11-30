@@ -102,7 +102,7 @@ Post-merge execution on Product HEAD `edef58cc22111b3d1dcb79bfec18f669fa622059` 
 
 ## Current known blockers
 
-1. Current public served-runtime baseline is still UNVERIFIED. Run `46334063426` fetched all 63/63 HTTP files after PR #259 URL encoding, but the local-reference scanner falsely treated inline JavaScript `URL.createObjectURL(blob)` / `URL.revokeObjectURL(url)` as CSS file references. The run failed before browser screenshots, package artifact upload and independent Archive push. The follow-up script-exclusion correction is pending.
+1. Public capture run `46334759677` on Product SHA `a8e70497...` fetched 63/63 runtime files, verified 80 local references, captured Chromium homepage and Studio (both HTTP 200, one canvas, zero page errors), created the tar and passed the runner-side restore diff. Artifact `15338983498` uploaded (ZIP SHA-256 `718e5693e2b93444404fee5f465b4bd350009ade98bbb9ffd153a65e59332ab0`), but read-back showed `upload-artifact@v4` omitted hidden `.nojekyll` files and the `/tmp` tar was not included. The private Archive clone then failed because `NUGS_ARCHIVE_TOKEN` is empty. PR #261 fixes artifact completeness; independent Archive read-back remains pending.
 2. Promotion preflight run `46332446966` confirmed both `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are empty. Configure both with the permissions above.
 3. Product HEAD `edef58cc...` passed pre-transfer runtime/regression and Chromium desktop/mobile (`46332357673`), Graphics Preview (`46332357630`), and Arcane Shield/Mana (`46332357612`). These source checks do not substitute for the missing public baseline.
 4. Current Product main lacks Stage 7 project persistence and Stage 8 geometry helpers/tests. Those features exist only in the divergent Stage 7 candidate/PR #246, which also contains the locked Fill correction. After promotion and exact-SHA baseline capture, selectively port Stage 7 project persistence and Stage 8 geometry/UI; do not merge PR #246 wholesale.
@@ -131,3 +131,13 @@ Promotion run [46333839773](https://github.com/mobinabinshun-beep/mobinabinshun-
 The follow-up in PR #260 corrects those three patterns to single regex escapes and adds a workflow-contract test that compiles and exercises the exact function/export patterns against representative source text. This is a workflow guard repair only; it does not modify `nu-studio-layout.js` or any runtime file, and it does not broaden the three-helper Stage 5 allowance.
 
 Pre-write source copy: `FOLLOW-UP-REFERENCE-SCAN-SCRIPTS/PRE-WRITE/promote-live-pack-candidate.yml` (Product blob `09db9ccf4a6198d69c9cebf12237a1c8ea3cee9a`; Archive blob `07341085a2f34cb215eeb5dc8e8b859cce049c94`). Scope amendment: Repository Issue #76 comment 7266090317. CI evidence for the corrected workflow remains pending.
+
+## 2026-11-30 — baseline artifact completeness and restorable archive
+
+Baseline run [46334759677](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46334759677) reached a full public capture on Product SHA `a8e70497e9477f993c70abc77e8495bb36e247ce`: 63/63 runtime files fetched; 80 local references resolved; Chromium homepage and Studio both returned HTTP 200; Studio canvas count was 1; browser `pageErrors` was empty; root response matched `index.html`; the tar package was created and its runner-side extraction/diff restore check passed.
+
+GitHub Actions artifact [15338983498](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46334759677/artifacts/15338983498) uploaded at 3,784,873 bytes with ZIP digest `718e5693e2b93444404fee5f465b4bd350009ade98bbb9ffd153a65e59332ab0`. Read-back identified two omissions caused by the upload action's default hidden-file behavior: `.nojekyll` and `headers/.nojekyll.headers`; the archive tar itself was also not included in the downloadable artifact. The runner-side capture and restore were successful, but the downloaded artifact is not a complete standalone recovery package.
+
+PR #261 adds `include-hidden-files: true`, copies the already-verified tar into the artifact staging directory, and adds a SHA-256 sidecar. This does not alter runtime files. The independent private Archive step still fails closed because `NUGS_ARCHIVE_TOKEN` is not configured; therefore the full baseline gate remains `ARCHIVE-PENDING`, not complete.
+
+Read-back build identity: served source commit `2b80544b35e2be4145c6b696521859fcc46399d6`; status `TEST CANDIDATE — NOT HUMAN-APPROVED`; Human QA `PENDING`; owner approval `PENDING`. The baseline capture is not a human QA result or release approval.
