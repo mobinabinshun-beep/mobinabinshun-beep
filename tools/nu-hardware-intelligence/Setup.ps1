@@ -8,8 +8,8 @@ foreach ($name in $required) {
 }
 if (-not (Test-Path $target)) { New-Item -ItemType Directory -Path $target -Force | Out-Null }
 foreach ($name in $required) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination (Join-Path $target $name) -Force }
-$readme = Join-Path $source "QUICK-START-fa.md"
-if (Test-Path $readme) { Copy-Item -LiteralPath $readme -Destination (Join-Path $target "QUICK-START-fa.md") -Force }
+$docs = @("QUICK-START-fa.md","GAME-DISCOVERY-GUIDE-fa.md","README-fa.md","LANGUAGE-ARCHITECTURE.md")
+foreach ($doc in $docs) { $docPath = Join-Path $source $doc; if (Test-Path $docPath) { Copy-Item -LiteralPath $docPath -Destination (Join-Path $target $doc) -Force } }
 $desktop = [Environment]::GetFolderPath("Desktop")
 $shortcutPath = Join-Path $desktop "N.U Hardware Intelligence.lnk"
 $ps = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
