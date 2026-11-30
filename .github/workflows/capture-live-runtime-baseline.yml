@@ -1,0 +1,250 @@
+name: Capture and archive the currently served N.U public runtime baseline
+
+on:
+  push:
+    branches:
+      - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+    paths:
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "*.json"
+      - "*.xml"
+      - "*.txt"
+      - "*.svg"
+      - "*.ico"
+      - "build-info.json"
+      - "assets/**"
+      - ".github/workflows/promote-live-pack-candidate.yml"
+      - ".github/workflows/deploy-live-pack-pages.yml"
+      - ".github/workflows/capture-live-runtime-baseline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nu-public-runtime-baseline-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PUBLIC_URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep
+      NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+    steps:
+      - name: Check out exact Product commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Check out the current Live-Pack runtime path inventory
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/Live-Pack
+          ref: main
+          path: livepack
+          fetch-depth: 0
+
+      - name: Check out the N.U Archive
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/N.U-Game-Studio-Archive
+          ref: main
+          path: archive
+          token: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          fetch-depth: 0
+
+      - name: Capture every runtime file and its HTTP response headers
+        id: capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NUGS_ARCHIVE_TOKEN"
+          ROOT="snapshot"
+          mkdir -p "$ROOT/site" "$ROOT/headers" "$ROOT/browser"
+          git -C livepack ls-tree -r --name-only HEAD \
+            | grep -v '^\.github/' \
+            | grep -v '^N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md$' \
+            | sort > /tmp/runtime-paths.txt
+          COUNT="$(wc -l < /tmp/runtime-paths.txt | tr -d ' ')"
+          test "$COUNT" = "63"
+          while IFS= read -r file; do
+            mkdir -p "$ROOT/site/$(dirname "$file")"
+            header_name="$(printf '%s' "$file" | tr '/' '_')"
+            curl --fail --location --silent --show-error \
+              --dump-header "$ROOT/headers/$header_name.headers" \
+              "$PUBLIC_URL/$file" \
+              --output "$ROOT/site/$file"
+            test -f "$ROOT/site/$file"
+          done < /tmp/runtime-paths.txt
+          curl --fail --location --silent --show-error \
+            --dump-header "$ROOT/headers/root.headers" \
+            "$PUBLIC_URL/" --output "$ROOT/served-root.html"
+          cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
+          node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
+          node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
+          python - <<'PY'
+          from pathlib import Path
+          from urllib.parse import unquote
+          import re
+          root=Path("snapshot/site")
+          missing=set()
+          refs=0
+          pages=sorted(root.glob("*.html"))
+          def check(raw,origin):
+              global refs
+              raw=raw.strip().strip('"').strip("'")
+              if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
+                  return
+              raw=unquote(raw.split("#",1)[0].split("?",1)[0])
+              if raw.startswith("./"): raw=raw[2:]
+              if raw.startswith("/"): raw=raw[1:]
+              if not raw: return
+              refs+=1
+              if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
+          attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
+          css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
+          for page in pages:
+              html=page.read_text(encoding="utf-8")
+              for value in attr.findall(html): check(value,page.name)
+              for value in css_url.findall(html): check(value,page.name)
+          for css in root.rglob("*.css"):
+              for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
+          if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
+          print(f"Verified {refs} local references resolve inside the 63-file served snapshot.")
+          PY
+          echo "runtime_file_count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "served_source_commit=$(node -p "require('./snapshot/site/build-info.json').sourceCommit")" >> "$GITHUB_OUTPUT"
+          echo "Captured $COUNT/63 runtime files from $PUBLIC_URL"
+
+      - name: Capture real browser views of the served homepage and Studio
+        run: |
+          set -euo pipefail
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import asyncio, json, os
+          from pathlib import Path
+          from playwright.async_api import async_playwright
+
+          async def main():
+              errors=[]
+              async with async_playwright() as p:
+                  browser=await p.chromium.launch()
+                  context=await browser.new_context(viewport={"width":1440,"height":1000},device_scale_factor=1)
+                  page=await context.new_page()
+                  page.on("pageerror", lambda exc: errors.append(str(exc)))
+                  base=os.environ["PUBLIC_URL"]
+                  response=await page.goto(base+"/",wait_until="domcontentloaded",timeout=60000)
+                  if not response or response.status != 200:
+                      raise RuntimeError("Homepage did not return HTTP 200")
+                  await page.wait_for_timeout(1500)
+                  await page.screenshot(path="snapshot/browser/homepage.png",full_page=True)
+                  home_title=await page.title()
+                  response=await page.goto(base+"/pixel-art-studio.html",wait_until="domcontentloaded",timeout=60000)
+                  if not response or response.status != 200:
+                      raise RuntimeError("Pixel Art Studio did not return HTTP 200")
+                  await page.wait_for_timeout(2000)
+                  canvas_count=await page.locator("canvas").count()
+                  if canvas_count < 1:
+                      raise RuntimeError("Served Studio page has no canvas element")
+                  await page.screenshot(path="snapshot/browser/pixel-art-studio.png",full_page=True)
+                  ua=await page.evaluate("navigator.userAgent")
+                  await context.close()
+                  await browser.close()
+              Path("snapshot/browser/browser-capture.json").write_text(json.dumps({
+                  "browser":"Chromium",
+                  "userAgent":ua,
+                  "homepageTitle":home_title,
+                  "studioCanvasCount":canvas_count,
+                  "pageErrors":errors,
+                  "homepageStatus":200,
+                  "studioStatus":200
+              },indent=2)+"\n",encoding="utf-8")
+          asyncio.run(main())
+          PY
+
+      - name: Hash and package the decomposed served-runtime snapshot
+        id: package
+        run: |
+          set -euo pipefail
+          (
+            cd snapshot
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          )
+          tar -czf /tmp/served-runtime-baseline.tar.gz -C snapshot .
+          SHA256="$(sha256sum /tmp/served-runtime-baseline.tar.gz | awk '{print $1}')"
+          FILES="$(find snapshot/site -type f | wc -l | tr -d ' ')"
+          test "$FILES" = "63"
+          mkdir -p /tmp/served-runtime-restore
+          tar -xzf /tmp/served-runtime-baseline.tar.gz -C /tmp/served-runtime-restore
+          diff -qr snapshot /tmp/served-runtime-restore
+          echo "archive_sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "file_count=$FILES" >> "$GITHUB_OUTPUT"
+
+      - name: Archive, fetch back and verify the exact snapshot
+        id: archive
+        env:
+          ARCHIVE_SHA256: ${{ steps.package.outputs.archive_sha256 }}
+          SOURCE_COMMIT: ${{ steps.capture.outputs.served_source_commit }}
+        run: |
+          set -euo pipefail
+          RUN_ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-2026-11-30/RUN-$GITHUB_RUN_ID"
+          REL="$RUN_ROOT/served-runtime-baseline.tar.gz"
+          mkdir -p "archive/$RUN_ROOT"
+          cp /tmp/served-runtime-baseline.tar.gz "archive/$REL"
+          cat > "archive/$RUN_ROOT/MANIFEST.md" <<EOF
+          # Served public runtime baseline
+          - Product capture commit: $GITHUB_SHA
+          - Public URL: $PUBLIC_URL
+          - Served build sourceCommit: $SOURCE_COMMIT
+          - Runtime files captured: ${{ steps.package.outputs.file_count }}/63
+          - Browser capture: Chromium homepage + Pixel Art Studio screenshots; Studio canvas presence verified.
+          - Archive path: $REL
+          - Archive SHA-256: $ARCHIVE_SHA256
+          - HTTP response headers for every runtime path are included.
+          - This is a read-only capture; no public runtime was modified.
+          EOF
+          git -C archive config user.name "N.U Runtime Baseline Automation"
+          git -C archive config user.email "actions@users.noreply.github.com"
+          git -C archive add "$RUN_ROOT"
+          git -C archive commit -m "archive: capture served public runtime baseline run $GITHUB_RUN_ID"
+          git -C archive push origin HEAD:main
+          git -C archive fetch origin main
+          git -C archive show "origin/main:$REL" > /tmp/served-runtime-baseline-readback.tar.gz
+          echo "$ARCHIVE_SHA256  /tmp/served-runtime-baseline-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/served-runtime-archive-restore
+          tar -xzf /tmp/served-runtime-baseline-readback.tar.gz -C /tmp/served-runtime-archive-restore
+          diff -qr snapshot /tmp/served-runtime-archive-restore
+          echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "archive_sha256=$ARCHIVE_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Record verified baseline and readiness in Issue 76
+        env:
+          GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          ARCHIVE_PATH: ${{ steps.archive.outputs.archive_path }}
+          ARCHIVE_SHA256: ${{ steps.archive.outputs.archive_sha256 }}
+          SERVED_SOURCE_SHA: ${{ steps.capture.outputs.served_source_commit }}
+          FILE_COUNT: ${{ steps.capture.outputs.runtime_file_count }}
+        run: |
+          set -euo pipefail
+          BODY="$(cat <<EOF
+          ## Served public runtime baseline captured and verified
+
+          - Product capture commit: $GITHUB_SHA
+          - Canonical URL: $PUBLIC_URL
+          - Served build sourceCommit: $SERVED_SOURCE_SHA
+          - Runtime files fetched: $FILE_COUNT/63
+          - Browser evidence: Chromium homepage + Pixel Art Studio screenshots; Studio canvas present.
+          - Archive: $ARCHIVE_PATH
+          - Archive SHA-256: $ARCHIVE_SHA256
+          - Archive was fetched back and SHA-256 plus extraction/diff restore were verified.
+          - Capture method: GitHub-hosted runner HTTP read-back; no user HAR required.
+          - This is a baseline snapshot only; no runtime transfer/deployment or Human QA status changed.
+          EOF
+          )"
+          gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
