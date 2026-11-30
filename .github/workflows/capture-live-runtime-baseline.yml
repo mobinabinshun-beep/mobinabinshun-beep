@@ -98,8 +98,11 @@ jobs:
           css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
           for page in pages:
               html=page.read_text(encoding="utf-8")
+              # Keep HTML attributes (including external script src) but exclude inline JS
+              # before applying the CSS url(...) matcher to avoid URL.createObjectURL(blob).
+              html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
               for value in attr.findall(html): check(value,page.name)
-              for value in css_url.findall(html): check(value,page.name)
+              for value in css_url.findall(html_without_scripts): check(value,page.name)
           for css in root.rglob("*.css"):
               for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
           if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
