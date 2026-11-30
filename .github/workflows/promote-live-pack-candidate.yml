@@ -361,6 +361,8 @@ jobs:
           LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
+          git -C archive fetch origin main
+          git -C archive reset --hard origin/main
           SHORT="${LIVE_PACK_PRE_SHA:0:12}"
           ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
           REL="$ROOT/PRE-WRITE/live-pack-${SHORT}.tar.gz"
