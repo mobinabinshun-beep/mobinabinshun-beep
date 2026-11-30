@@ -237,7 +237,7 @@ jobs:
           echo "$ARCHIVE_SHA256  /tmp/served-runtime-baseline-readback.tar.gz" | sha256sum -c -
           mkdir -p /tmp/served-runtime-archive-restore
           tar -xzf /tmp/served-runtime-baseline-readback.tar.gz -C /tmp/served-runtime-archive-restore
-          diff -qr snapshot /tmp/served-runtime-archive-restore
+          diff -qr --exclude='served-runtime-baseline.tar.gz' --exclude='served-runtime-baseline.tar.gz.sha256' snapshot /tmp/served-runtime-archive-restore
           echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
           echo "archive_sha256=$ARCHIVE_SHA256" >> "$GITHUB_OUTPUT"
 
