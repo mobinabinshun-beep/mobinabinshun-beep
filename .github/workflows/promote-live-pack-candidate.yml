@@ -43,6 +43,7 @@ jobs:
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
           grep -Fq 'Clone the public N.U Archive read-only' "$BASELINE"
+          grep -Fq 'N.U-Game-Studio-Archive.git archive_repo' "$BASELINE"
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
