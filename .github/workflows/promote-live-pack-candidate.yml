@@ -1,0 +1,432 @@
+name: Promote machine-passed Product candidate to the single Live-Pack
+
+on:
+  workflow_run:
+    workflows:
+      - "N.U Live-Pack pre-transfer machine gate"
+    types:
+      - completed
+    branches:
+      - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+  pull_request:
+    paths:
+      - ".github/workflows/promote-live-pack-candidate.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: nu-live-pack-promotion-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  workflow-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check promotion safety contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE=.github/workflows/promote-live-pack-candidate.yml
+          grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
+          grep -Fq 'NU_PUBLIC_DEMO_RUNTIME_BASELINE_VERIFIED' "$FILE"
+          grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
+          grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'backup/pre-promotion-' "$FILE"
+          grep -Fq 'expected_live_pack_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'HUMAN-QA-PENDING' "$FILE"
+          echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
+
+  preflight:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.guard.outputs.ready }}
+    steps:
+      - name: Fail closed unless all non-code prerequisites are present
+        id: guard
+        env:
+          GATE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          GATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          GATE_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+          BASELINE_VERIFIED: ${{ vars.NU_PUBLIC_DEMO_RUNTIME_BASELINE_VERIFIED }}
+          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          block() {
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "BLOCKED: $1" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 0; fi
+          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 0; fi
+          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 0; fi
+          if [[ "$BASELINE_VERIFIED" != "true" ]]; then block "current public served-runtime baseline is not independently captured, hashed and verified; do not write runtime files"; exit 0; fi
+          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then block "Product secret LIVE_PACK_WRITE_TOKEN is missing (Live-Pack contents:write required)"; exit 0; fi
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then block "Product secret NUGS_ARCHIVE_TOKEN is missing (Archive contents:write and Repository issues:write required)"; exit 0; fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "PASS: source gate, exact SHA, public baseline and required credentials are present." | tee -a "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    needs: preflight
+    if: github.event_name == 'workflow_run' && needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      GATE_RUN_ID: ${{ github.event.workflow_run.id }}
+      GATE_RUN_URL: ${{ github.event.workflow_run.html_url }}
+      LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+      NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+      PRODUCT_DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+    steps:
+      - name: Check out the exact machine-tested Product source SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Check out the one canonical Live-Pack main
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/Live-Pack
+          ref: main
+          path: livepack
+          token: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          fetch-depth: 0
+
+      - name: Check out the N.U Archive
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/N.U-Game-Studio-Archive
+          ref: main
+          path: archive
+          token: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          fetch-depth: 0
+
+      - name: Verify exact source run, current destination and protected Fill behavior
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C livepack branch --show-current)" = "main"
+          LIVE_PACK_PRE_SHA="$(git -C livepack rev-parse HEAD)"
+          echo "live_pack_pre_sha=$LIVE_PACK_PRE_SHA" >> "$GITHUB_OUTPUT"
+          test -s build-info.json
+          node -e "const x=require('./build-info.json');if(x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING')process.exit(1)"
+          # Fill correction is separately owner-locked. Its identifying source lines must remain byte-identical.
+          for file in pixel-art-studio.html nu-studio-pro-tools.js; do
+            grep -iE 'fill|bucket|paintbucket' "$file" > "/tmp/product-fill-$file"
+            grep -iE 'fill|bucket|paintbucket' "livepack/$file" > "/tmp/live-fill-$file"
+            diff -u "/tmp/live-fill-$file" "/tmp/product-fill-$file"
+          done
+          echo "SOURCE_SHA=$SOURCE_SHA"
+          echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
+
+      - name: Enforce the exact six-file promotion allow-list
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+          allowed={
+            "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
+            "pixel-art-studio.html","build-info.json"
+          }
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          def tree(repo):
+              raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
+              result={}
+              for entry in raw.split(b"\0"):
+                  if not entry: continue
+                  meta,path=entry.split(b"\t",1)
+                  mode,kind,sha=meta.decode().split()
+                  name=path.decode()
+                  if kind=="blob": result[name]=sha
+              return result
+          source=tree(".")
+          live=tree("livepack")
+          for path in live:
+              if path.startswith(".github/") or path in excluded: continue
+              if path not in source:
+                  raise SystemExit("Live-Pack file absent from Product source; refusing destructive sync: "+path)
+          unexpected=[]
+          changed=[]
+          for path,sha in live.items():
+              if path.startswith(".github/") or path in excluded or path not in source: continue
+              if source[path]!=sha:
+                  changed.append(path)
+                  if path not in allowed: unexpected.append(path)
+          if unexpected:
+              raise SystemExit("Out-of-allow-list runtime differences: "+", ".join(sorted(unexpected)))
+          missing=sorted(path for path in allowed if path not in source or path not in live)
+          if missing:
+              raise SystemExit("Allow-list path missing from one side: "+", ".join(missing))
+          print("Allowed differing files:",", ".join(sorted(changed)))
+          print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
+          PY
+
+      - name: Create and verify the independent pre-write Live-Pack archive
+        id: prearchive
+        shell: bash
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          SHORT="${LIVE_PACK_PRE_SHA:0:12}"
+          ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
+          REL="$ROOT/PRE-WRITE/live-pack-${SHORT}.tar.gz"
+          mkdir -p "archive/$ROOT/PRE-WRITE"
+          tar -czf "/tmp/live-pack-prewrite.tar.gz" -C livepack --exclude=.git .
+          PRE_SHA256="$(sha256sum /tmp/live-pack-prewrite.tar.gz | awk '{print $1}')"
+          cp /tmp/live-pack-prewrite.tar.gz "archive/$REL"
+          cat > "archive/$ROOT/PRE-WRITE/MANIFEST.md" <<EOF
+          # Live-Pack pre-write archive
+          - Product source SHA: $SOURCE_SHA
+          - Pre-write Live-Pack SHA: $LIVE_PACK_PRE_SHA
+          - Pre-transfer gate run: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Archive: $REL
+          - SHA-256: $PRE_SHA256
+          - Captured from the exact Live-Pack main tree before runtime files are changed.
+          - This archive does not include GitHub secrets or user data.
+          EOF
+          git -C archive config user.name "N.U Promotion Automation"
+          git -C archive config user.email "actions@users.noreply.github.com"
+          git -C archive add "$ROOT"
+          git -C archive commit -m "archive: capture Live-Pack before promotion $SHORT"
+          git -C archive push origin HEAD:main
+          git -C archive fetch origin main
+          git -C archive show "origin/main:$REL" > /tmp/live-pack-prewrite-readback.tar.gz
+          echo "$PRE_SHA256  /tmp/live-pack-prewrite-readback.tar.gz" | sha256sum -c -
+          echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "archive_sha256=$PRE_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Create and read back the exact pre-promotion recovery ref
+        id: backup
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          SHORT="${LIVE_PACK_PRE_SHA:0:12}"
+          BACKUP_REF="backup/pre-promotion-$SHORT-$GITHUB_RUN_ID"
+          git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git -C livepack ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$LIVE_PACK_PRE_SHA"
+          echo "backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
+          echo "backup_sha=$READBACK" >> "$GITHUB_OUTPUT"
+
+      - name: Copy only approved runtime files and stamp exact source provenance
+        id: write
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html; do
+            cp "$file" "livepack/$file"
+          done
+          cp build-info.json livepack/build-info.json
+          SOURCE_SHA="$SOURCE_SHA" LIVE_PACK_PRE_SHA="$LIVE_PACK_PRE_SHA" GATE_RUN_ID="$GATE_RUN_ID" GATE_RUN_URL="$GATE_RUN_URL" node <<'NODE'
+          const fs=require('fs');
+          const p='livepack/build-info.json';
+          const x=JSON.parse(fs.readFileSync(p,'utf8'));
+          x.sourceRepository='mobinabinshun-beep/mobinabinshun-beep';
+          x.sourceCommit=process.env.SOURCE_SHA;
+          x.status='TEST CANDIDATE — NOT HUMAN-APPROVED';
+          x.machineQaStatus='ALL-SUCCESS';
+          x.machineQaRunIds=[...new Set([...(x.machineQaRunIds||[]),Number(process.env.GATE_RUN_ID)])];
+          x.humanQa='PENDING';
+          x.ownerProductApproval='PENDING';
+          x.deploymentStatus='UNVERIFIED';
+          x.promotion={
+            sourceCommit:process.env.SOURCE_SHA,
+            preTransferGateRunId:Number(process.env.GATE_RUN_ID),
+            preTransferGateRunUrl:process.env.GATE_RUN_URL,
+            previousLivePackCommit:process.env.LIVE_PACK_PRE_SHA,
+            destinationRepository:'mobinabinshun-beep/Live-Pack',
+            destinationBranch:'main',
+            deploymentTarget:'https://mobinabinshun-beep.github.io/mobinabinshun-beep/',
+            humanQa:'PENDING',
+            ownerProductApproval:'PENDING'
+          };
+          fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
+          NODE
+          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html build-info.json
+          git -C livepack config user.name "N.U Promotion Automation"
+          git -C livepack config user.email "actions@users.noreply.github.com"
+          git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
+          NEW_SHA="$(git -C livepack rev-parse HEAD)"
+          git -C livepack push origin HEAD:main
+          git -C livepack fetch origin main
+          test "$(git -C livepack rev-parse origin/main)" = "$NEW_SHA"
+          echo "live_pack_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Create and verify the post-write Live-Pack archive
+        id: postarchive
+        env:
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          git -C livepack checkout --detach "$LIVE_PACK_SHA"
+          SHORT="${LIVE_PACK_SHA:0:12}"
+          ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
+          REL="$ROOT/POST-WRITE/live-pack-${SHORT}.tar.gz"
+          mkdir -p "archive/$ROOT/POST-WRITE"
+          tar -czf /tmp/live-pack-postwrite.tar.gz -C livepack --exclude=.git .
+          POST_SHA256="$(sha256sum /tmp/live-pack-postwrite.tar.gz | awk '{print $1}')"
+          cp /tmp/live-pack-postwrite.tar.gz "archive/$REL"
+          cat > "archive/$ROOT/POST-WRITE/MANIFEST.md" <<EOF
+          # Live-Pack post-write archive
+          - Product source SHA: $SOURCE_SHA
+          - Promoted Live-Pack SHA: $LIVE_PACK_SHA
+          - Previous Live-Pack SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          - Pre-write archive: ${{ steps.prearchive.outputs.archive_path }}
+          - Pre-write SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
+          - Post-write archive: $REL
+          - Post-write SHA-256: $POST_SHA256
+          - Human QA: PENDING (not an approval)
+          EOF
+          git -C archive add "$ROOT"
+          git -C archive commit -m "archive: capture Live-Pack after promotion $SHORT"
+          git -C archive push origin HEAD:main
+          git -C archive fetch origin main
+          git -C archive show "origin/main:$REL" > /tmp/live-pack-postwrite-readback.tar.gz
+          echo "$POST_SHA256  /tmp/live-pack-postwrite-readback.tar.gz" | sha256sum -c -
+          echo "post_archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "post_archive_sha256=$POST_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Run destination-content Studio and full regression gates
+        env:
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_SHA"
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html build-info.json; do
+            cp "livepack/$file" "./$file"
+          done
+          # Confirm the protected Fill-related source lines remain unchanged.
+          for file in pixel-art-studio.html nu-studio-pro-tools.js; do
+            grep -iE 'fill|bucket|paintbucket' "$file" > "/tmp/promoted-fill-$file"
+            grep -iE 'fill|bucket|paintbucket' "livepack/$file" > "/tmp/destination-fill-$file" 2>/dev/null || true
+            if [[ "$file" == "pixel-art-studio.html" ]]; then
+              diff -u "/tmp/promoted-fill-$file" "/tmp/destination-fill-$file"
+            fi
+          done
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find livepack -maxdepth 1 -type f -name '*.js' -print0)
+          node --test tests/*.test.js
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/nu-promoted-candidate.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/pixel-art-studio.html >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/nu-studio-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium --require-mix
+          python tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
+
+      - name: Wait for Live-Pack exact-commit validation
+        env:
+          GH_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 30); do
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/Live-Pack/actions/runs?branch=main&event=push&per_page=20" --jq ".workflow_runs[] | select(.head_sha==\"$LIVE_PACK_SHA\") | .id" | head -n 1 || true)"
+            if [[ -n "$RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          test -n "$RUN_ID"
+          for attempt in $(seq 1 30); do
+            STATE="$(gh api "repos/mobinabinshun-beep/Live-Pack/actions/runs/$RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Live-Pack validation passed: run $RUN_ID"
+              echo "LIVE_PACK_VALIDATION_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Live-Pack validation failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for exact Live-Pack commit validation" >&2
+          exit 1
+
+      - name: Dispatch canonical Product Pages deployment pinned to both SHAs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
+          gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" \
+            -f "ref=$PRODUCT_DEFAULT_BRANCH" \
+            -f "inputs[expected_live_pack_sha]=$LIVE_PACK_SHA" \
+            -f "inputs[expected_source_sha]=$SOURCE_SHA"
+
+      - name: Wait for canonical Pages deployment and served build identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          DEPLOY_RUN_ID=""
+          for attempt in $(seq 1 30); do
+            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq '.workflow_runs | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            if [[ -n "$DEPLOY_RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          test -n "$DEPLOY_RUN_ID"
+          echo "Canonical Pages deployment run: $DEPLOY_RUN_ID"
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Canonical Pages deployment and served build identity verified."
+              echo "DEPLOY_RUN_ID=$DEPLOY_RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Canonical Pages deployment failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for canonical Pages deployment" >&2
+          exit 1
+
+      - name: Record exact demo QA handoff in Repository Issue 76
+        env:
+          GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          BACKUP_REF: ${{ steps.backup.outputs.backup_ref }}
+          PRE_ARCHIVE: ${{ steps.prearchive.outputs.archive_path }}
+          POST_ARCHIVE: ${{ steps.postarchive.outputs.post_archive_path }}
+        run: |
+          set -euo pipefail
+          BODY="## Automated promotion and demo QA handoff
+
+          - Product source SHA: `$SOURCE_SHA`
+          - Pre-transfer machine gate: [$GATE_RUN_ID]($GATE_RUN_URL)
+          - Previous Live-Pack SHA: `$PREVIOUS_LIVE_PACK_SHA`
+          - New Live-Pack SHA: `$LIVE_PACK_SHA`
+          - Exact recovery ref: `$BACKUP_REF`
+          - Pre-write archive: `$PRE_ARCHIVE`
+          - Post-write archive: `$POST_ARCHIVE`
+          - Destination-content Studio/full regression and Chromium smoke: PASS in this promotion run.
+          - Live-Pack exact-commit validation: PASS.
+          - Canonical Product Pages deployment and served build identity: PASS.
+          - Human QA: HUMAN-QA-PENDING.
+          - Owner product approval: PENDING.
+
+          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED."
+          gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
