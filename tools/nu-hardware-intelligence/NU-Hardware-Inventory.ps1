@@ -1,9 +1,13 @@
-# N.U Hardware Inventory 0.1
+# N.U Hardware Inventory 0.2
+param([string]$OutputPath = "")
 # Read-only WMI inventory for Windows 7+ / Windows PowerShell.
 # No network access, no admin requirement, no registry/driver/system changes.
 # Output: NU-Hardware-Report.txt on the current user's Desktop.
 
 $ErrorActionPreference = "Continue"
+if ([string]::IsNullOrEmpty($OutputPath)) { $OutputPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "NU-Hardware-Report.txt" }
+$reportDirectory = Split-Path -Parent $OutputPath
+if (-not (Test-Path $reportDirectory)) { New-Item -ItemType Directory -Path $reportDirectory -Force | Out-Null }
 
 function Get-SafeValue($Value) {
   if ($null -eq $Value -or [string]::IsNullOrEmpty([string]$Value)) { return "نامشخص" }
