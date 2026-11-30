@@ -123,9 +123,18 @@ $save.Add_Click({
   $xml=New-Object Xml.XmlDocument
   $root=$xml.CreateElement("NUWorld");$root.SetAttribute("schema","1");$xml.AppendChild($root)|Out-Null
   $world=$xml.CreateElement("Grid");$root.AppendChild($world)|Out-Null
-  for($x=0;$x -lt $script:Cols;$x++){for($y=0;$y -lt $script:Rows;$y++){
-   if($script:World[$x,$y] -ne "empty"){$e=$xml.CreateElement("Cell");$e.SetAttribute("x",[string]$x);$e.SetAttribute("y",[string]$y);$e.SetAttribute("kind",$script:World[$x,$y]);$world.AppendChild($e)|Out-Null}
-  }}
+  for($x=0;$x -lt $script:Cols;$x++){
+   for($y=0;$y -lt $script:Rows;$y++){
+    $cellKind = [string]($script:World.GetValue($x,$y))
+    if($cellKind -ne "empty"){
+     $e = $xml.CreateElement("Cell")
+     $e.SetAttribute("x",[string]$x)
+     $e.SetAttribute("y",[string]$y)
+     $e.SetAttribute("kind",$cellKind)
+     [void]$world.AppendChild($e)
+    }
+   }
+  }
   $player=$xml.CreateElement("Player");$player.SetAttribute("x",[string]$script:PlayerX);$player.SetAttribute("y",[string]$script:PlayerY);$root.AppendChild($player)|Out-Null
   $xml.Save($d.FileName);$script:ProjectPath=$d.FileName;$hint.Text="پروژه ذخیره شد."
  }
