@@ -66,8 +66,8 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.index("Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("Check write credentials only when a real runtime promotion is required") < promotion.index("Clone the private N.U Archive after runtime diff and credential check")
-          assert baseline.index("Preserve captured public baseline as a workflow artifact") < baseline.index("Clone the private N.U Archive after public capture artifact")
+          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           print("PASS: no-op and public capture precede private Archive token gates.")
           PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
