@@ -74,6 +74,9 @@ Add-ActionButton $script:Words[$script:Lang].uninstall { Open-Local "Uninstall.c
 $lang.Add_SelectedIndexChanged({
  $map = @("en","zh","hi","es","pt","fr","fa","ar")
  $script:Lang = $map[$lang.SelectedIndex]
+ $keys = @("create","hardware","games","projects","guide","uninstall")
+ for ($i=0; $i -lt $script:ActionButtons.Count; $i++) { $script:ActionButtons[$i].Text = $script:Words[$script:Lang][$keys[$i]] }
+ if ($script:Lang -eq "fa" -or $script:Lang -eq "ar") { $form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes; $form.RightToLeftLayout = $true } else { $form.RightToLeft = [System.Windows.Forms.RightToLeft]::No; $form.RightToLeftLayout = $false }
  $form.Text = $script:Words[$script:Lang].title
  $header.Text = $script:Words[$script:Lang].welcome
  $intro.Text = $script:Words[$script:Lang].intro
