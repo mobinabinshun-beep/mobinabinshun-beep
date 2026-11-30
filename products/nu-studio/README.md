@@ -14,6 +14,13 @@ The release ZIP is assembled from an explicit allowlist only:
 
 No repository archive, backup, browser profile, credentials, team archive, prototype HTML, or unrelated module is included.
 
+## Member testing documents
+- `QA-PLAN-fa.md`: repeatable test cases and platform matrix.
+- `TEST-REPORT-fa.md`: fillable per-device feedback form.
+- `CHANGELOG.md`: preview scope and known limitations.
+
+These documents are included in the standalone ZIP for offline testing. `QA-RESULTS-fa.md` remains the repository-side evidence ledger.
+
 ## Install and data safety
 - Per-user install under LocalAppData; no administrator permission intended.
 - Installer copies only known N.U-owned files and does not erase the existing install directory.
