@@ -5,8 +5,16 @@
   "channel": "preview",
   "package_kind": "offline-user-installer",
   "entrypoint": "NU-Studio.cmd",
-  "architecture": ["x86", "x64"],
-  "supported_os": ["Windows 7 SP1 (target; device validation pending)", "Windows 8.1", "Windows 10", "Windows 11"],
+  "architecture": [
+    "x86",
+    "x64"
+  ],
+  "supported_os": [
+    "Windows 7 SP1 (target; device validation pending)",
+    "Windows 8.1 (device validation pending)",
+    "Windows 10 (device validation pending)",
+    "Windows 11 (device validation pending)"
+  ],
   "network_required": false,
   "browser_required": false,
   "admin_required": false,
@@ -19,5 +27,6 @@
     "project_storage": "user-selected-path",
     "telemetry": false,
     "include_user_data_in_package": false
-  }
+  },
+  "validation_status": "ci-package-passed; human-device-validation-pending"
 }
