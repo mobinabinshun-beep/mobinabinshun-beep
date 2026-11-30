@@ -177,17 +177,6 @@ jobs:
           print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
           PY
 
-      - name: Create and read back the exact Product candidate recovery ref
-        id: product-backup
-        run: |
-          set -euo pipefail
-          SHORT="${SOURCE_SHA:0:12}"
-          BACKUP_REF="backup/pre-livepack-promotion-$SHORT-$GATE_RUN_ID"
-          git push origin "$SOURCE_SHA:refs/heads/$BACKUP_REF"
-          READBACK="$(git ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
-          test "$READBACK" = "$SOURCE_SHA"
-          echo "product_backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
-
       - name: Create and verify the independent pre-write Live-Pack archive
         id: prearchive
         shell: bash
@@ -198,18 +187,25 @@ jobs:
           SHORT="${LIVE_PACK_PRE_SHA:0:12}"
           ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
           REL="$ROOT/PRE-WRITE/live-pack-${SHORT}.tar.gz"
+          PRODUCT_REL="$ROOT/PRE-WRITE/product-candidate-$SOURCE_SHA.tar.gz"
           mkdir -p "archive/$ROOT/PRE-WRITE"
           tar -czf "/tmp/live-pack-prewrite.tar.gz" -C livepack --exclude=.git .
           PRE_SHA256="$(sha256sum /tmp/live-pack-prewrite.tar.gz | awk '{print $1}')"
+          tar -czf "/tmp/product-candidate-prewrite.tar.gz" index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html build-info.json
+          PRODUCT_SHA256="$(sha256sum /tmp/product-candidate-prewrite.tar.gz | awk '{print $1}')"
           cp /tmp/live-pack-prewrite.tar.gz "archive/$REL"
+          cp /tmp/product-candidate-prewrite.tar.gz "archive/$PRODUCT_REL"
           cat > "archive/$ROOT/PRE-WRITE/MANIFEST.md" <<EOF
           # Live-Pack pre-write archive
           - Product source SHA: $SOURCE_SHA
           - Pre-write Live-Pack SHA: $LIVE_PACK_PRE_SHA
           - Pre-transfer gate run: $GATE_RUN_ID ($GATE_RUN_URL)
-          - Archive: $REL
-          - SHA-256: $PRE_SHA256
-          - Captured from the exact Live-Pack main tree before runtime files are changed.
+          - Live-Pack archive: $REL
+          - Live-Pack SHA-256: $PRE_SHA256
+          - Product candidate runtime archive: $PRODUCT_REL
+          - Product candidate SHA-256: $PRODUCT_SHA256
+          - Product source files: index.html, launcher.html, nu-launcher.css, nu-launcher.js, pixel-art-studio.html, build-info.json
+          - Both snapshots captured before any Product backup ref or Live-Pack runtime write.
           - This archive does not include GitHub secrets or user data.
           EOF
           git -C archive config user.name "N.U Promotion Automation"
@@ -220,8 +216,23 @@ jobs:
           git -C archive fetch origin main
           git -C archive show "origin/main:$REL" > /tmp/live-pack-prewrite-readback.tar.gz
           echo "$PRE_SHA256  /tmp/live-pack-prewrite-readback.tar.gz" | sha256sum -c -
+          git -C archive show "origin/main:$PRODUCT_REL" > /tmp/product-candidate-prewrite-readback.tar.gz
+          echo "$PRODUCT_SHA256  /tmp/product-candidate-prewrite-readback.tar.gz" | sha256sum -c -
           echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
           echo "archive_sha256=$PRE_SHA256" >> "$GITHUB_OUTPUT"
+          echo "product_archive_path=$PRODUCT_REL" >> "$GITHUB_OUTPUT"
+          echo "product_archive_sha256=$PRODUCT_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Create and read back the exact Product candidate recovery ref
+        id: product-backup
+        run: |
+          set -euo pipefail
+          SHORT="${SOURCE_SHA:0:12}"
+          BACKUP_REF="backup/pre-livepack-promotion-$SHORT-$GATE_RUN_ID"
+          git push origin "$SOURCE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$SOURCE_SHA"
+          echo "product_backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
 
       - name: Create and read back the exact pre-promotion recovery ref
         id: backup
