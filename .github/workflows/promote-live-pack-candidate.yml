@@ -491,6 +491,8 @@ jobs:
           git -C livepack config user.email "actions@users.noreply.github.com"
           git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
           NEW_SHA="$(git -C livepack rev-parse HEAD)"
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
           git -C livepack push origin HEAD:main
           git -C livepack fetch origin main
           test "$(git -C livepack rev-parse origin/main)" = "$NEW_SHA"
