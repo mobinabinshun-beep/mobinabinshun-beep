@@ -25,7 +25,7 @@
 - Waits for `.github/workflows/capture-live-runtime-baseline.yml` to complete successfully on the exact same Product SHA before any runtime write.
 - Re-checks that the gate SHA is still the current Product default-branch HEAD.
 - Runs the exact-SHA Studio 3×3 OS/browser machine matrix, Studio Export regression, Gateway regression, Graphics Preview and Arcane Shield/Mana gates before any runtime write.
-- Checks the explicit nine-file allow-list and rejects any other changed shared runtime blob; if no allowed runtime blob differs, it records a NO-OP and skips baseline wait, archive writes, promotion and deployment.
+- Checks the explicit nine-file allow-list and rejects any other changed shared runtime blob; if no allowed runtime blob differs, it records a NO-OP and skips credential checks, baseline wait, archive writes, promotion and deployment. Write credentials are checked only after a real allowed runtime diff is found.
 - Verifies exact Fill-owned handler, tool branches, Fill tab/panel/settings bindings and optional `bucketFill` helper fingerprints across the Studio modules. A separate layout fingerprint requires existing `fit`/`pixelAt` functions and wrapper to remain unchanged; only Stage 5 `anchorScrollDelta`, `pixelAnchorScrollDelta`, and `pixelAnchorCorrection` pure helpers/exports may be added.
 - Archives the nine Product candidate files and the complete current Live-Pack tree before creating backup refs or changing runtime files.
 - Fetches the archived tarballs back, verifies SHA-256, and performs extraction/diff restore checks.
@@ -41,9 +41,9 @@
 
 - Runs on default-branch pushes affecting runtime files or promotion/deployment workflow configuration.
 - Uses a GitHub-hosted runner to fetch the existing canonical Pages URL; no user HAR is required.
-- Downloads every current Live-Pack runtime path (63 files), captures response headers for each path, verifies the root response matches `index.html`, and records the served `build-info.json` identity.
+- Clones the public Live-Pack inventory read-only, downloads every current runtime path (63 files), captures response headers for each path, verifies the root response matches `index.html`, and records the served `build-info.json` identity. No write token is needed for the public capture phase.
 - Captures Chromium screenshots of the homepage and Pixel Art Studio and verifies that the served Studio page contains a canvas.
-- Creates per-file SHA-256 inventory and a complete tar snapshot; archives it to N.U-Game-Studio-Archive, fetches it back, verifies SHA-256 and performs an extraction/diff restore check.
+- Creates per-file SHA-256 inventory and a complete tar snapshot; uploads the snapshot as a 90-day GitHub Actions artifact before attempting the independent N.U-Game-Studio-Archive push. With the Archive token present, it also fetches the archive back, verifies SHA-256 and performs an extraction/diff restore check. If the token is missing, the workflow still fails and promotion remains blocked, but the public capture artifact is retained.
 - Posts the exact snapshot identity and archive evidence to Repository Issue #76. If the canonical URL, any runtime file, browser capture or Archive read-back fails, the workflow fails and promotion remains blocked.
 
 ### Canonical deployment ownership
@@ -78,7 +78,7 @@ The workflow intentionally fails closed until these are configured:
 - Secret `NUGS_ARCHIVE_TOKEN`: token with Contents read/write on `mobinabinshun-beep/N.U-Game-Studio-Archive` and Issues write on `mobinabinshun-beep/Repository`.
 - The baseline workflow above must complete successfully on the exact Product source SHA. Its successful run is the machine-readable baseline gate; no manually asserted repository variable can bypass it.
 
-Missing secrets, missing baseline proof, branch protection, exact-SHA check failure or stale Live-Pack main stop promotion. No human-QA response or approval is awaited by this automation.
+Missing write secrets, missing independent Archive proof, branch protection, exact-SHA check failure or stale Live-Pack main stop promotion. No human-QA response or approval is awaited by this automation.
 
 ## Pre-write archive and recovery
 
@@ -98,13 +98,13 @@ Missing secrets, missing baseline proof, branch protection, exact-SHA check fail
 
 ## Current operational blocker
 
-The first post-merge execution confirmed that Product Actions secrets `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are absent/empty. Baseline capture run `46331648479` failed at Archive checkout before public HTTP capture; promotion preflight run `46331733120` detected the missing Live-Pack token and skipped promotion. No runtime write or deployment occurred. PR #254 carries the fail-visible preflight fix and the Stage 5 pure-layout allow-list addition. Add both secrets with the permissions above, then rerun the exact-default-SHA baseline workflow and the pre-transfer gate. The promotion workflow accepts either a push or a manual baseline `workflow_dispatch` run on the exact same default-branch SHA.
+Post-merge execution on Product HEAD `edef58cc22111b3d1dcb79bfec18f669fa622059` confirmed both Product Actions secrets are empty. Baseline capture run [46332357626](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46332357626) failed at Archive checkout before any public HTTP capture. Promotion preflight run [46332446966](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46332446966) failed visibly and listed both missing secrets: `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN`. No runtime write or deployment occurred. PR #254 merged as `edef58cc...`; its fail-visible preflight and Stage 5 pure-layout allow-list are on default. PR #256 changes public capture to run without write tokens and retain a workflow artifact before the independent Archive push; it also moves credential checks after no-op detection. Until the Archive token is configured, the independent baseline gate remains incomplete and promotion remains blocked.
 
 ## Current known blockers
 
-1. Current public served-runtime baseline is still UNVERIFIED. Capture run `46331648479` failed at Archive checkout before any public HTTP request because `NUGS_ARCHIVE_TOKEN` was empty.
-2. Promotion preflight run `46331733120` found `LIVE_PACK_WRITE_TOKEN` empty. Both required Actions secrets must be configured; no token value is exposed or inferred.
-3. PR #254 contains the fail-visible preflight and Stage 5 allow-list hardening; it remains separate from the already-merged PR #253 until its checks pass.
+1. Current public served-runtime baseline is still UNVERIFIED. The previous capture run `46332357626` failed before HTTP capture. PR #256's public-clone/artifact path is not yet merged or executed.
+2. Promotion preflight run `46332446966` confirmed both `LIVE_PACK_WRITE_TOKEN` and `NUGS_ARCHIVE_TOKEN` are empty. Configure both with the permissions above.
+3. Product HEAD `edef58cc...` passed pre-transfer runtime/regression and Chromium desktop/mobile (`46332357673`), Graphics Preview (`46332357630`), and Arcane Shield/Mana (`46332357612`). These source checks do not substitute for the missing public baseline.
 4. Current Product main lacks Stage 7 project persistence and Stage 8 geometry helpers/tests. Those features exist only in the divergent Stage 7 candidate/PR #246, which also contains the locked Fill correction. After promotion and exact-SHA baseline capture, selectively port Stage 7 project persistence and Stage 8 geometry/UI; do not merge PR #246 wholesale.
 5. Perspective/Depth runtime controls and preview/commit/cancel browser workflow remain incomplete. Continue without waiting for human QA, but preserve Fill fingerprints and the Stage 8 scope boundary.
 
