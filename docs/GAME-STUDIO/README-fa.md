@@ -77,3 +77,11 @@
 - گردش ساخت ZIP آفلاین: `.github/workflows/nu-studio-package.yml`
 - خروجی CI با نام `N.U-Studio-Offline` منتشر می‌شود؛ پس از موفقیت workflow از بخش Actions قابل دریافت است.
 - این بسته میزکار آغازین است و هنوز موتور بومی کامل یا optimizer بازی‌های ثالث نیست.
+
+## سند مادر اکوسیستم N.U
+- [سند مادر توسعه، تولید، انتشار و چک‌لیست همهٔ محصولات](../MASTER-ROADMAP-fa.md) — مرجع مشترک Driver، DirectX، Base Platform، Launcher، بازی‌ها، Studio، ماژول‌های مستقل و Pack 1.
+
+## میزکار مستقل بدون مرورگر
+- محصول قابل تست: [N.U Studio Standalone](../../products/nu-studio/README.md)
+- نمونهٔ بومی WinForms: `products/nu-studio/NU-Tiny-World.ps1`
+- بستهٔ انتشار فقط از allowlist فایل‌های لازم ساخته می‌شود؛ prototype مرورگری قدیمی در بستهٔ مستقل قرار نمی‌گیرد.
