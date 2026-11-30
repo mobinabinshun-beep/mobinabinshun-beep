@@ -25,13 +25,13 @@
 - Waits for `.github/workflows/capture-live-runtime-baseline.yml` to complete successfully on the exact same Product SHA before any runtime write.
 - Re-checks that the gate SHA is still the current Product default-branch HEAD.
 - Runs the exact-SHA Studio 3×3 OS/browser machine matrix, Studio Export regression, Gateway regression, Graphics Preview and Arcane Shield/Mana gates before any runtime write.
-- Checks the explicit eight-file allow-list and rejects any other changed shared runtime blob.
+- Checks the explicit eight-file allow-list and rejects any other changed shared runtime blob; if no allowed runtime blob differs, it records a NO-OP and skips baseline wait, archive writes, promotion and deployment.
 - Verifies exact Fill-owned handler, tool branches, Fill panel/button/settings bindings and optional `bucketFill` helper fingerprints across `nu-pixel-art-studio.js`, `nu-studio-pro-tools.js` and `pixel-art-studio.html`; other Studio code in those files can evolve.
 - Archives the eight Product candidate files and the complete current Live-Pack tree before creating backup refs or changing runtime files.
 - Fetches the archived tarballs back, verifies SHA-256, and performs extraction/diff restore checks.
 - Creates and reads back exact Product candidate and Live-Pack pre-promotion recovery refs.
 - Updates only the eight approved runtime paths in the one existing Live-Pack `main`.
-- Stamps Product source SHA, pre-transfer gate run, previous Live-Pack SHA, canonical deployment URL and pending human/owner states into `build-info.json`.
+- Stamps Product source SHA, all six exact-SHA source-gate run IDs, destination-test run ID, previous Live-Pack SHA, canonical deployment URL and pending human/owner states into `build-info.json`. The build-info machine status is `SOURCE-GATES-PASS`; destination tests and deployment are only reported as PASS after their actual workflows complete.
 - Archives and verifies the post-write Live-Pack tree.
 - Runs destination-content full Node tests and Chromium Studio/Launcher smoke checks, waits for Live-Pack exact-commit validation, dispatches the Product Pages workflow with both exact SHAs, waits for successful deployment and served `build-info.json` identity, then records a demo-only `HUMAN-QA-PENDING` handoff in Repository Issue #76.
 
@@ -50,7 +50,7 @@
 
 - Product workflow `.github/workflows/deploy-live-pack-pages.yml` now accepts `expected_live_pack_sha` and `expected_source_sha`, pins the clone to both identities, stages exactly the 63 runtime files, excludes the Live-Pack workflow and boundary document from the published artifact, and verifies the public URL and served source SHA.
 - Live-Pack workflow `.github/workflows/continuous-pages-deploy.yml` is validation-only on push/PR/manual dispatch. It no longer publishes the competing `/Live-Pack/` Pages project.
-- Live-Pack PR #3 merged as `fef2eccca1cb0cb39b1e8a26040326f5b3f17f43`; PR validation run [46329784723](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/46329784723) succeeded. The push validation for the merge commit is run [46330031645](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/46330031645); its result must be re-read before promotion.
+- Live-Pack PR #3 merged as `fef2eccca1cb0cb39b1e8a26040326f5b3f17f43`; PR validation run [46329784723](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/46329784723) succeeded. The push validation for the merge commit is run [46330031645](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/46330031645); its result was re-read as SUCCESS on the exact merge SHA.
 
 ## Exact runtime allow-list
 
@@ -90,8 +90,8 @@ Missing secrets, missing baseline proof, branch protection, exact-SHA check fail
 ## Machine and human status semantics
 
 - Source gate and all cross-project checks must pass on the same exact Product SHA.
-- The destination tree is checked at the exact new Live-Pack commit; destination runtime files are overlaid into the exact source test workspace and the full Node suite plus Chromium browser smoke are rerun.
-- The public Product Pages workflow must succeed and the served `build-info.json` must report the exact Product source SHA.
+- The destination tree is checked at the exact new Live-Pack commit; destination runtime files are overlaid into the exact source test workspace and the full Node suite plus Chromium browser smoke are rerun. The promotion run ID and the Live-Pack exact-commit validation run are recorded separately from the source-gate IDs.
+- The public Product Pages workflow requires both exact SHAs, `SOURCE-GATES-PASS`, the six source-gate run IDs, pending human/owner states and promotion provenance; it must succeed and the served `build-info.json` must report the exact Product source SHA.
 - Only after these conditions does the automation post `DEPLOYMENT-VERIFIED / HUMAN-QA-PENDING` to Issue #76.
 - No machine result implies human PASS, owner acceptance or release.
 
