@@ -44,8 +44,6 @@ jobs:
       - name: Clone the public Live-Pack runtime path inventory read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
-      - name: Clone the public N.U Archive read-only
-        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive_repo
 
       - name: Capture every runtime file and its HTTP response headers
         id: capture
@@ -181,6 +179,17 @@ jobs:
           path: snapshot/
           if-no-files-found: error
           retention-days: 90
+
+      - name: Clone the private N.U Archive after public capture artifact
+        env:
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then
+            echo "BLOCKED: NUGS_ARCHIVE_TOKEN missing; public baseline artifact is retained but independent Archive gate cannot complete." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
 
       - name: Archive, fetch back and verify the exact snapshot
         id: archive

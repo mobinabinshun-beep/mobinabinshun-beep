@@ -42,12 +42,13 @@ jobs:
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
-          grep -Fq 'Clone the public N.U Archive read-only' "$BASELINE"
-          grep -Fq 'N.U-Game-Studio-Archive.git archive_repo' "$BASELINE"
+          grep -Fq 'Clone the private N.U Archive after public capture artifact' "$BASELINE"
+          grep -Fq 'N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
+          grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
@@ -61,6 +62,14 @@ jobs:
           grep -Fq "TEST CANDIDATE — NOT HUMAN-APPROVED" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq "sourceGateRunIds.length!==6" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'HUMAN-QA-PENDING' "$FILE"
+          python - <<'PY'
+          from pathlib import Path
+          promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
+          baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
+          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
+          print("PASS: no-op and public capture precede private Archive token gates.")
+          PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
   preflight:
@@ -110,8 +119,6 @@ jobs:
       - name: Clone the public canonical Live-Pack main read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
-      - name: Clone the public N.U Archive read-only
-        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git archive_repo
 
       - name: Verify exact source run, current destination and protected Fill behavior
         id: identity
@@ -312,6 +319,15 @@ jobs:
             exit 1
           fi
           echo "PASS: both write credentials are present for this runtime diff."
+
+      - name: Clone the private N.U Archive after runtime diff and credential check
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$NUGS_ARCHIVE_TOKEN"
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
 
       - name: Wait for the exact-source public runtime baseline archive
         if: steps.allowlist.outputs.has_changes == 'true'
