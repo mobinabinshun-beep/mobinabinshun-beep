@@ -76,3 +76,16 @@
 - Emergency preview: ID `15463518200`، GitHub digest `sha256:53c784dc5fee547854762ef7f0212e12125744f64b2bc3b7a2303e8790d53ba7`؛ SHA-256 envelope `BAF6BD7B912F1999AD6E375C6F880B2CACDCC810F2940B1D77DD5A9C43891ACC`. همچنان demo-only و غیرقابل deployment.
 - Hardware Intelligence validation run #111 / ID `46601674375` هنگام ثبت هنوز queued بود.
 - تست نصب و runtime، RTL چشمی، Save/Open روی Windows واقعی، Windows 7 و تست انسانی هنوز NOT RUN/BLOCKED هستند.
+
+
+## ادغام توسعه و build شاخهٔ مقصد — 2026-12-01
+
+- PR #270 با موفقیت به `feat/nu-studio-child-first-ux-v0.2` ادغام شد.
+- Merge commit: `c983b24261c0308c9ca8264432b07ac28bbee1cc`.
+- Workflow پس از ادغام: [run #206](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46601995678) — **SUCCESS** روی merge commit.
+- تمام ۱۰ فایل PowerShell parse شدند؛ تست هشت زبان و fallback موفق؛ تولید ICO، ZIP allowlist و upload موفق.
+- Standalone artifact ID `15463877234`, size `269197 bytes`, uploaded-artifact digest `sha256:318ea44b668f2760e53a7d5c8fc60568dc5374d5249df3ed8080c3e616423a09`.
+- SHA-256 فایل ZIP داخلی: `3db9f4adc8e90131acc3399cae95f3a52f27787dba4203089e77a7f4e0bb08c2`.
+- Emergency preview artifact ID `15463957109`, uploaded digest `sha256:d05acab8c86be2c575f59b3ba0f04a5cb3f54943c0435370cfc74cc7e3c1e3ce`, envelope SHA-256 `7DA4569DA8BEFAF38ECE0820F1424FBBB4BF44E82A0E16986094205F3F68A75B`. Manifest هنوز demo-only/noncanonical و deployment ممنوع است.
+- Hardware Intelligence validation run #113 / ID `46601995679` در زمان ثبت هنوز queued بود؛ نتیجه‌ای ادعا نمی‌شود.
+- ادغام و CI هیچ‌کدام تست نصب/GUI واقعی، RTL چشمی، Save/Open روی Windows، Windows 7 یا پذیرش انسانی را انجام نداده‌اند.
