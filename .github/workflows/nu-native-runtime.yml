@@ -52,7 +52,7 @@ jobs:
         run: |
           cd dist
           sha256sum NULauncher.exe background.bmp nu-launcher.ico README.txt > SHA256SUMS.txt
-      - name: Upload Windows candidate executable and static artwork
+      - name: Upload Win32 host candidate, artwork and Bubble Hunt prototype
         uses: actions/upload-artifact@v4
         with:
           name: nu-launcher-win32-xp-candidate
@@ -70,7 +70,7 @@ jobs:
     needs: win32-xp-api-cross-build
     steps:
       - uses: actions/checkout@v4
-      - name: Download XP-target host candidate
+      - name: Download Win32 x86 host candidate (XP-era API target)
         uses: actions/download-artifact@v4
         with:
           name: nu-launcher-win32-xp-candidate
