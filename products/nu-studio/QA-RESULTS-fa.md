@@ -9,7 +9,7 @@
 - Artifact: `N.U-Studio-Standalone`
 - Artifact ID: `15440070184`
 - حجم: `28,684 bytes`
-- SHA-256: `530b32d6bd95922ef09a970c7d6714b4eee3a2d67df068327c4a32cfb102b6b`
+- SHA-256: `652f9554624feaa07a392f823301759f04eef56c4c06ef433bf9afb0420d7330`
 - تاریخ ایجاد: 2026-12-01
 - انقضای artifact: 2026-12-31
 - نتیجهٔ مراحل: parse هشت اسکریپت PowerShell، ساخت بسته از allowlist، کنترل ZIP و آپلود artifact همگی PASS.
@@ -37,8 +37,8 @@
 CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت‌شده ثابت می‌کند؛ اجرای واقعی WinForms، نصب، ذخیره/بازگشایی، حذف امن و قبولی انسانی را ثابت نمی‌کند. محصول همچنان Preview است و نتیجهٔ تست اعضا باید با فرم `TEST-REPORT-fa.md` ثبت شود.
 
 
-## افزودهٔ Emergency Live-Pack — run #58
-- Workflow run: [#58](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547313314) — SUCCESS
+## افزودهٔ Emergency Live-Pack — run #60
+- Workflow run: [#60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547313314) — SUCCESS
 - Source SHA: `45fefa63a45aeac34e86f389739d542ba54be794`
 - Emergency artifact: `N.U-Studio-Emergency-LivePack`
 - Artifact ID: `15440045264`
