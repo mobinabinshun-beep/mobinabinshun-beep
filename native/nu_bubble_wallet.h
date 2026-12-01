@@ -24,6 +24,9 @@ int NU_BubbleWalletBeginWave(const NU_BubbleWallet *current,
 int NU_BubbleWalletRecordHit(const NU_BubbleWallet *current,
                              NU_BubbleWallet *next, uint32_t wave_id,
                              uint32_t target_id, NU_BubbleWalletEvent *event);
+int NU_BubbleWalletSettleWave(const NU_BubbleWallet *current,
+                             NU_BubbleWallet *next, uint32_t wave_id,
+                             NU_BubbleWalletEvent *event);
 int NU_BubbleWalletCompleteWave(const NU_BubbleWallet *current,
                                 NU_BubbleWallet *next, uint32_t wave_id,
                                 NU_BubbleWalletEvent *event);
