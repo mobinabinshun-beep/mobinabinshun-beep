@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 $files = @(
- "NU-Studio.ps1","NU-Studio.cmd","NU-Tiny-World.ps1","NU-Pixel-Workshop.ps1",
+ "N.U-Studio.ico","NU-Studio.ps1","NU-Studio.cmd","NU-Tiny-World.ps1","NU-Pixel-Workshop.ps1",
  "Uninstall.ps1","Uninstall.cmd","USER-GUIDE-fa.md","product.json",
  "modules\NU-Hardware-Intelligence-GUI.ps1",
  "modules\NU-Hardware-Inventory.ps1",
@@ -26,6 +26,8 @@ $link = $wsh.CreateShortcut($linkPath)
 $link.TargetPath = Join-Path $target "NU-Studio.cmd"
 $link.WorkingDirectory = $target
 $link.Description = "N.U Studio - offline creative workbench"
+$iconPath = Join-Path $target "N.U-Studio.ico"
+if (Test-Path -LiteralPath $iconPath) { $link.IconLocation = $iconPath + ",0" }
 $link.Save()
 Write-Host "N.U Studio installed for the current Windows user."
 Write-Host ("Folder: " + $target)
