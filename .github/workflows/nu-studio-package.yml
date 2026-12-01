@@ -47,6 +47,7 @@ jobs:
             'products/nu-studio/NU-Tiny-World.ps1',
             'products/nu-studio/NU-Pixel-Workshop.ps1',
             'products/nu-studio/Uninstall.ps1',
+          'products/nu-studio/modules/NU-LanguageContext.ps1',
             'tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1',
             'tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1',
             'tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1',
