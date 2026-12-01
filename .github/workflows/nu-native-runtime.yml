@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/nu-native-runtime-gen1-foundation
+      - feat/nu-native-g1-branding-installer-entrypoints
   pull_request:
     paths:
       - "native/**"
@@ -30,11 +31,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 python3-pil
       - name: Extract canonical still background image
         run: python3 native/build.py
+      - name: Validate canonical N.U launcher icon and setup wiring
+        run: python3 native/test_launcher_assets.py
+      - name: Compile N.U launcher icon resource
+        run: i686-w64-mingw32-windres native/nu_launcher.rc -O coff -o dist/nu_launcher_icon.o
       - name: Compile Win32 host with XP API target and PE subsystem 5.01
         run: >
           i686-w64-mingw32-gcc -std=c90 -Wall -Wextra -Werror -pedantic -Os
           -DWINVER=0x0501 -D_WIN32_WINNT=0x0501
-          native/nu_runtime.c native/win32_host.c
+          native/nu_runtime.c native/nu_data_bundle.c native/nu_bubble_hunt.c native/nu_bubble_wallet.c native/nu_bubble_hunt_adapter.c native/nu_gen1_registry.c native/nu_bubble_gdi.c native/nu_wallet_store_win32.c native/win32_host.c dist/nu_launcher_icon.o
           -o dist/NULauncher.exe -mwindows -lcomdlg32 -lgdi32
           -Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,1
       - name: Inspect PE subsystem
@@ -46,15 +51,60 @@ jobs:
       - name: Create candidate checksums
         run: |
           cd dist
-          sha256sum NULauncher.exe background.bmp README.txt > SHA256SUMS.txt
-      - name: Upload Windows candidate executable and static artwork
+          sha256sum NULauncher.exe background.bmp nu-launcher.ico README.txt > SHA256SUMS.txt
+      - name: Upload Win32 host candidate, artwork and Bubble Hunt prototype
         uses: actions/upload-artifact@v4
         with:
           name: nu-launcher-win32-xp-candidate
           path: |
             dist/NULauncher.exe
             dist/background.bmp
+            dist/nu-launcher.ico
             dist/README.txt
             dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  installer-candidate:
+    runs-on: windows-latest
+    needs: win32-xp-api-cross-build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Win32 x86 host candidate (XP-era API target)
+        uses: actions/download-artifact@v4
+        with:
+          name: nu-launcher-win32-xp-candidate
+          path: dist
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build native Win32 host and run Wallet store integration tests
+        run: |
+          cmake -S native -B native-build -A Win32
+          cmake --build native-build --config Release --parallel
+          ctest --test-dir native-build -C Release --output-on-failure
+      - name: Compile branded per-user setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          & $iscc "native\installer\N.U-Launcher.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Create setup candidate provenance and checksum
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "dist/installer/*.exe" | Select-Object -First 1
+          if (-not $setup) { throw "Setup executable was not produced." }
+          $hash = (Get-FileHash -Algorithm SHA256 $setup.FullName).Hash.ToLowerInvariant()
+          "file=$($setup.Name)" | Set-Content "dist/installer/SHA256SUMS.txt"
+          "sha256=$hash" | Add-Content "dist/installer/SHA256SUMS.txt"
+          "work_id=L2-DRIVER-G1-20261201-001" | Set-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "source_commit=$env:GITHUB_SHA" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "workflow_run_id=$env:GITHUB_RUN_ID" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "candidate_status=TEST CANDIDATE - NOT HUMAN-APPROVED" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "xp_sp3_runtime=NOT CERTIFIED" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+      - name: Upload branded setup candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: nu-launcher-gen1-setup-candidate
+          path: dist/installer/*
           if-no-files-found: error
           retention-days: 14

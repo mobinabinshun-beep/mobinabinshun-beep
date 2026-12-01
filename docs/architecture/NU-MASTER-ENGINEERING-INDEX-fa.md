@@ -195,3 +195,14 @@ The explicit owner scope for native Generation-1 launcher/runtime and Pack 1, to
 ## 16. NUJR/1 transaction journal serialization
 
 The install journal state model now has a fixed 24-byte NUJR/1 encoder/decoder with transaction ID, state, total/completed item counts and CRC32. Unit tests cover round-trip, insufficient output capacity and corruption rejection. It is not yet a durable journal: the Win32 host does not persist it, flush it, recover it on startup or execute rollback file operations.
+
+
+## 17. هویت بصری لانچر و مسیر Setup کاندید — 2026-12-01
+
+- آیکن اختصاصی N.U از مخزن `mobinabinshun-beep/Repository` و commit `c5e0b861e5a84df2f7df80ec3e954041dc30b74e` بازیابی شده است؛ SVG قابل ویرایش و ICO چنداندازه با provenance ثبت‌شده در `native/assets/ICON-PROVENANCE.md` نگهداری می‌شوند.
+- شاخهٔ مستقل `feat/nu-native-g1-branding-installer-entrypoints` و PR #269 این هویت را به resource اجرایی Win32، آیکن پنجره/Taskbar، Setup، Start Menu و میانبر Desktop متصل می‌کند.
+- Setup فقط per-user و بدون elevation طراحی شده و در CI باید به‌عنوان artifact کاندید ساخته شود؛ هنوز release، امضای ناشر، QA نصب/حذف انسانی یا XP SP3 runtime certification نیست.
+- میزبان Win32 اکنون یک prototype قابل‌بازی Bubble Hunt دارد که با GDI رسم و با mouse کنترل می‌شود؛ بازی از ABI نسخه‌دار `NU_G1GameAdapter` و registry با شناسهٔ رسمی `nu.gen1.bubble-hunt` resolve می‌شود و renderer فقط snapshot عمومی نسل ۱ را می‌خواند. Wallet این prototype با NUWB/2 (ledger محدود 24 تراکنش و 500 شناسهٔ موج، همراه با مهاجرت NUWB/1) در یک NUDb/1 per-user زیر `%APPDATA%\\N.U\\Save\\profile.nudb` ذخیره می‌شود. با این حال registry هنوز static-linked است و Bubble Hunt هنوز ماژول مستقلی نیست که از NUPK/1 توسط Package Manager بارگذاری شود؛ Mana Collector و Chaos Attack هنوز پورت Native ندارند. پس Setup کاندید شامل یک تجربهٔ اولیه است، نه پک کامل سه‌بازی یا انتشار تولیدی.
+- CI برای portable C90، Win32 x86 cross-build، NUDb Wallet store و Inno Setup candidate موفق شده است؛ تست‌های Windows runner برای atomic Wallet file replacement و corruption recovery نیز به workflow افزوده شده‌اند. نصب انسانی، XP SP3 واقعی، امضای ناشر و مسیر انتشار همچنان gateهای مستقل‌اند؛ مسیر انتشار Private Packaging → General Package باقی می‌ماند.
+
+گزارش تغییر: `docs/operations/2026-12-01/NU-LAUNCHER-BRANDING-SETUP-CANDIDATE-fa.md`.
