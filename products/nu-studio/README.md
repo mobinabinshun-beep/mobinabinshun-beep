@@ -1,4 +1,4 @@
-# N.U Studio Standalone 0.1.0
+# N.U Studio Standalone — 0.2.0 preview candidate
 
 A small, offline-first Windows workbench prototype. The main Tiny World experience is a native Windows Forms application and does not launch a browser.
 
@@ -49,3 +49,7 @@ The primary creation entry opens `NU-Pixel-Workshop.ps1`. It provides a 16×16 p
 The second owner test is recorded in `HUMAN-TEST-REPORT-2026-12-01-02-fa.md`. Result: FAIL. Critical blockers include missing official N.U installer/shortcut icon, language changes that terminate or fail to propagate to child tools and reports, hard-coded Persian in the Pixel Workshop, confusing package/file identity, insufficient professional-tool visual language, unclear character-template role, and no GTA optimizer in this package. The package currently includes read-only game discovery only. Do not describe it as a GTA optimizer.
 
 The mandatory P0–P3 remediation plan and non-regression gates are in the second human-test report and QA-PLAN-fa.md. Public release remains paused until all critical gates pass on real target devices. Existing professional 2D tool inventory is documented at `docs/creative-studio/NU-2D-STUDIO-TOOL-INVENTORY-AND-ICON-EXPORT-2026-11-16.md`; use it as the reference for professional editor structure, without claiming its browser implementation is already part of this standalone build.
+
+
+## Language and character-role remediation candidate (2026-12-01)
+The working branch now persists the selected launcher language in the current user's LocalAppData and passes it to Pixel Workshop, Hardware Intelligence and Game Discovery. Pixel Workshop, Game Discovery and Hardware Inventory have localized UI/report text for the eight product languages. Pixel Workshop also stores a selectable Player/NPC/Companion/Enemy/Neutral role in .nupixel metadata. These changes still require CI parsing, package inspection and real Windows runtime/RTL testing; they are not yet a verified release.
