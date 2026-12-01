@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/nu-game-studio-foundation-v1
+      - 'work/nu-studio-*'
     paths:
       - "products/nu-studio/**"
       - "!products/nu-studio/QA-RESULTS-fa.md"
