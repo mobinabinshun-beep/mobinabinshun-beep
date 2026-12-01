@@ -51,7 +51,7 @@ void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
  wsprintfA(line, "BUBBLE HUNT  |  WAVE %lu  |  HITS %u/10  |  XP %lu  |  HP %u/10  |  TARGETS %u",
   (unsigned long)game->wave_number,
   display_hits,
-  (unsigned long)game->xp_earned,
+  (unsigned long)game->xp,
   (unsigned int)game->hp, active_count);
  TextOutA(dc, r.left+8, r.top+8, line, lstrlenA(line));
  SelectObject(dc, old_brush); SelectObject(dc, old_pen);
