@@ -79,3 +79,9 @@ Emergency فقط ZIP pipeline یا Web Demo نیست. این خط همان چر�
 **استقلال:** خط دو برای این چرخه به GitHub Actions، CI، workflow، token، GitHub App یا API automation وابسته نیست. کمبود credential خط Main نباید عملیات دستی Emergency را متوقف کند.
 
 **مرز:** Emergency نسخهٔ عملیاتی موقت و non-canonical است؛ حق overwrite کردن Main/Live-Pack اصلی را ندارد. انتقال به Main با provenance، diff، reports، tests و backup reference انجام می‌شود و گیت‌های سخت Main در خط سه اعمال می‌شوند. Web Demo/صفحهٔ ZIP صرفاً ابزار ارائه‌اند و تعریف خط دو نیست.
+
+## ابزارهای اجرایی خط دو
+- [راهنمای عملیات دستی کامل Emergency](./MANUAL-OPERATIONS-RUNBOOK-fa.md)
+- [قالب پروندهٔ عملیات](./records/EMERGENCY-CASE.template.md)
+- [قالب گزارش تستر انسانی](./records/HUMAN-REPORT.template.md)
+- [Ledger پرونده‌ها](./records/EMERGENCY-OPERATIONS-LEDGER.json)
