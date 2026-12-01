@@ -161,7 +161,7 @@ function Place-Tool($x,$y) {
  if($x -lt 0 -or $x -ge $script:Cols -or $y -lt 0 -or $y -ge $script:Rows){return}
  if($script:Tool -eq "erase"){$script:World[$x,$y]="empty"}
  elseif($script:Tool -eq "player"){
-  if((Get-BaseKind $x $y) -eq "water" -or @("tree","house","water") -contains $script:World[$x,$y]){return}
+  if(((Get-BaseKind $x $y) -eq "water" -and $script:World[$x,$y] -ne "bridge") -or @("tree","house","water") -contains $script:World[$x,$y]){return}
   $script:PlayerX=$x;$script:PlayerY=$y
  }
  else{
@@ -203,7 +203,7 @@ function Open-WorldProject {
  $d=New-Object System.Windows.Forms.OpenFileDialog;$d.Filter="N.U World (*.nuworld;*.xml)|*.nuworld;*.xml";$d.Multiselect=$false
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
   try{
-   $xml=New-Object Xml.XmlDocument;$xml.Load($d.FileName);$root=$xml.DocumentElement
+   $fileInfo=Get-Item -LiteralPath $d.FileName;if($fileInfo.Length -gt 100000){throw "size"};$xml=New-Object Xml.XmlDocument;$xml.XmlResolver=$null;$xml.Load($d.FileName);$root=$xml.DocumentElement
    if($root.Name -ne "NUWorld"){throw "format"}
    $schema=$root.GetAttribute("schema")
    if(@("1","2") -notcontains $schema){throw "schema"}
@@ -213,7 +213,7 @@ function Open-WorldProject {
    if($schema -eq "1"){$nodes=$xml.SelectNodes("/NUWorld/Grid/Cell")}else{$nodes=$xml.SelectNodes("/NUWorld/Objects/Object")}
    $seen=@{}
    foreach($node in $nodes){
-    $x=[int]$node.GetAttribute("x");$y=[int]$node.GetAttribute("y");$kind=$node.GetAttribute("kind")
+    if([string]::IsNullOrEmpty($node.GetAttribute("x")) -or [string]::IsNullOrEmpty($node.GetAttribute("y"))){throw "coordinates"};$x=[int]$node.GetAttribute("x");$y=[int]$node.GetAttribute("y");$kind=$node.GetAttribute("kind")
     if($x -lt 0 -or $x -ge $script:Cols -or $y -lt 0 -or $y -ge $script:Rows){throw "bounds"}
     if($schema -eq "1"){$allowed=@("tree","star","water")}else{$allowed=@("tree","star","water","house","bridge")}
     if($allowed -notcontains $kind){throw "kind"}
@@ -221,7 +221,7 @@ function Open-WorldProject {
     $tempWorld[$x,$y]=$kind
    }
    $p=$xml.SelectSingleNode("/NUWorld/Player");$px=1;$py=1
-   if($p){$px=[int]$p.GetAttribute("x");$py=[int]$p.GetAttribute("y")}
+   if($p){if([string]::IsNullOrEmpty($p.GetAttribute("x")) -or [string]::IsNullOrEmpty($p.GetAttribute("y"))){throw "player"};$px=[int]$p.GetAttribute("x");$py=[int]$p.GetAttribute("y")}
    if($px -lt 0 -or $px -ge $script:Cols -or $py -lt 0 -or $py -ge $script:Rows){throw "player"}
    $script:World=$tempWorld;$script:PlayerX=$px;$script:PlayerY=$py;$script:Preset=$preset;$script:ProjectPath=$d.FileName;$script:Dirty=$false;$script:History.Clear();$status.Text=$script:L.opened;$canvas.Invalidate()
   }catch{[System.Windows.Forms.MessageBox]::Show($script:L.invalid,$script:L.title)|Out-Null}
