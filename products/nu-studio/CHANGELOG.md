@@ -49,3 +49,5 @@
 - Restructure the standalone ZIP so only Setup.cmd is the root .cmd entry point; runtime scripts and tools are staged under app/ and installed into the existing flat per-user program folder.
 - Add START-HERE.txt with first-run instructions in all eight languages.
 - Machine parse/package checks, Windows runtime tests and human acceptance are still pending. These changes are an implementation candidate, not a release approval.
+
+- Generate a true multi-resolution Windows ICO from official artwork with 16, 24, 32, 48, 64, 128 and 256 px DIB entries, including alpha and transparency masks. Explorer/Windows visual verification remains pending.
