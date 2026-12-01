@@ -3,11 +3,11 @@
 **وضعیت:** CI بسته‌بندی موفق؛ تست انسانی و آزمون دستگاه هنوز در انتظار است.
 
 ## شواهد CI و بستهٔ فعلی
-- Workflow: [N.U Studio standalone offline package — run #58](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547116989)
+- Workflow: [N.U Studio standalone offline package — run #60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547313314)
 - نتیجه: **SUCCESS**
-- SHA دقیق build: `67856ecfb0ad94211f39e7b1883a424eaed34ce7`
+- SHA دقیق build: `45fefa63a45aeac34e86f389739d542ba54be794`
 - Artifact: `N.U-Studio-Standalone`
-- Artifact ID: `15438728450`
+- Artifact ID: `15440070184`
 - حجم: `28,684 bytes`
 - SHA-256: `530b32d6bd95922ef09a970c7d6714b4eee3a2d67df068327c4a32cfb102b6b`
 - تاریخ ایجاد: 2026-12-01
@@ -38,12 +38,12 @@ CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت�
 
 
 ## افزودهٔ Emergency Live-Pack — run #58
-- Workflow run: [#58](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547116989) — SUCCESS
-- Source SHA: `67856ecfb0ad94211f39e7b1883a424eaed34ce7`
+- Workflow run: [#58](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547313314) — SUCCESS
+- Source SHA: `45fefa63a45aeac34e86f389739d542ba54be794`
 - Emergency artifact: `N.U-Studio-Emergency-LivePack`
-- Artifact ID: `15438713537`
-- Size: `35,554 bytes`
-- Artifact digest: `sha256:f2d0eaec272c39e12dfb00b51c65b6647cb5e77a116a963a32dcd3efeb73d2d5`
+- Artifact ID: `15440045264`
+- Size: `35,548 bytes`
+- Artifact digest: `sha256:050108fc07fd9c8b0a505468e3b64908d12d52881bdf83c0dfc859299a412b8c`
 - Expiry: 2026-12-31
-- Standalone ZIP artifact ID: `15438728450`; digest: `sha256:530b32d6bd95922ef09a970c7d6714b4eee3a2d67df0683277c4a32cfb102b6b`.
+- Standalone ZIP artifact ID: `15440070184`; digest: `sha256:530b32d6bd95922ef09a970c7d6714b4eee3a2d67df0683277c4a32cfb102b6b`.
 - Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
