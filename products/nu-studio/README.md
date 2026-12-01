@@ -43,3 +43,9 @@ The first human usability test failed the child-first experience: install/start 
 
 ## Pixel Workshop 0.2 — first creative step
 The primary creation entry opens `NU-Pixel-Workshop.ps1`. It provides a 16×16 paint canvas, color swatches, editable starter stencils (hero/tree/rock), native `.nupixel` save/open and PNG export. It is an initial 2D asset sketchpad, not yet a full game engine, animation timeline, 3D model editor, SVG importer, camera system or multiplayer collaboration tool. Those are tracked as future increments; do not advertise them as implemented.
+
+
+## Human test 2 — 2026-12-01: release blocked
+The second owner test is recorded in `HUMAN-TEST-REPORT-2026-12-01-02-fa.md`. Result: FAIL. Critical blockers include missing official N.U installer/shortcut icon, language changes that terminate or fail to propagate to child tools and reports, hard-coded Persian in the Pixel Workshop, confusing package/file identity, insufficient professional-tool visual language, unclear character-template role, and no GTA optimizer in this package. The package currently includes read-only game discovery only. Do not describe it as a GTA optimizer.
+
+The mandatory P0–P3 remediation plan and non-regression gates are in the second human-test report and QA-PLAN-fa.md. Public release remains paused until all critical gates pass on real target devices. Existing professional 2D tool inventory is documented at `docs/creative-studio/NU-2D-STUDIO-TOOL-INVENTORY-AND-ICON-EXPORT-2026-11-16.md`; use it as the reference for professional editor structure, without claiming its browser implementation is already part of this standalone build.
