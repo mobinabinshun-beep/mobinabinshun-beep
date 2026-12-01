@@ -31,7 +31,7 @@ int NU_WalletStorePath(char *output, size_t capacity) {
  return 1;
 }
 int NU_WalletStoreLoad(const char *path, NU_BubbleWallet *wallet) {
- HANDLE file; DWORD high=0u,size,read_bytes=0u,attributes; BY_HANDLE_FILE_INFORMATION info; uint8_t bytes[256];
+ HANDLE file; DWORD high=0u,size,read_bytes=0u,attributes; BY_HANDLE_FILE_INFORMATION info; uint8_t bytes[4096];
  NU_BundleView view; size_t i; int found=0;
  if (!path || !wallet) return -1;
  attributes=GetFileAttributesA(path);
@@ -70,7 +70,7 @@ int NU_WalletStoreLoad(const char *path, NU_BubbleWallet *wallet) {
  return found?1:-1;
 }
 int NU_WalletStoreSave(const char *path, const NU_BubbleWallet *wallet) {
- uint8_t wallet_bytes[NU_BUBBLE_WALLET_DISK_SIZE],bundle_bytes[256];
+ uint8_t wallet_bytes[NU_BUBBLE_WALLET_DISK_SIZE],bundle_bytes[4096];
  NU_BundleEntry entry; size_t wallet_size,bundle_size,path_length;
  char temporary[MAX_PATH]; HANDLE file; DWORD written=0u,attributes; int ok=0;
  if (!path || !wallet) return 0;
