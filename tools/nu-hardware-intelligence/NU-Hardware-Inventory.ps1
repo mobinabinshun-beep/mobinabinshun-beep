@@ -1,5 +1,11 @@
 # N.U Hardware Inventory 0.3
 param([string]$OutputPath = "",[string]$Language = $env:NU_STUDIO_LANGUAGE)
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$languageContextPath = Join-Path $scriptDir "NU-LanguageContext.ps1"
+if (-not (Test-Path -LiteralPath $languageContextPath)) { $languageContextPath = Join-Path $scriptDir "..\..\products\nu-studio\modules\NU-LanguageContext.ps1" }
+if (-not (Test-Path -LiteralPath $languageContextPath)) { throw "N.U language context module is missing." }
+. $languageContextPath
+$Language = Get-NULanguage $Language
 # Read-only WMI inventory. No network, admin, registry, driver or system changes.
 $ErrorActionPreference = "Continue"
 $labels = @{
