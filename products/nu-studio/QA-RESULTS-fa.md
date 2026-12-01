@@ -3,13 +3,13 @@
 **وضعیت:** CI بسته‌بندی موفق؛ تست انسانی و آزمون دستگاه هنوز در انتظار است.
 
 ## شواهد CI و بستهٔ فعلی
-- Workflow: [N.U Studio standalone offline package — run #60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547313314)
+- Workflow: [N.U Studio standalone offline package — run #61](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788)
 - نتیجه: **SUCCESS**
-- SHA دقیق build: `45fefa63a45aeac34e86f389739d542ba54be794`
+- SHA دقیق build: `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96`
 - Artifact: `N.U-Studio-Standalone`
-- Artifact ID: `15440070184`
+- Artifact ID: `15440255341`
 - حجم: `28,684 bytes`
-- SHA-256: `652f9554624feaa07a392f823301759f04eef56c4c06ef433bf9afb0420d7330`
+- SHA-256: `ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`
 - تاریخ ایجاد: 2026-12-01
 - انقضای artifact: 2026-12-31
 - نتیجهٔ مراحل: parse هشت اسکریپت PowerShell، ساخت بسته از allowlist، کنترل ZIP و آپلود artifact همگی PASS.
@@ -38,12 +38,12 @@ CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت�
 
 
 ## افزودهٔ Emergency Live-Pack — run #60
-- Workflow run: [#60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547313314) — SUCCESS
-- Source SHA: `45fefa63a45aeac34e86f389739d542ba54be794`
+- Workflow run: [#60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788) — SUCCESS
+- Source SHA: `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96`
 - Emergency artifact: `N.U-Studio-Emergency-LivePack`
-- Artifact ID: `15440045264`
+- Artifact ID: `15437679992`
 - Size: `35,548 bytes`
-- Artifact digest: `sha256:050108fc07fd9c8b0a505468e3b64908d12d52881bdf83c0dfc859299a412b8c`
+- Artifact digest: `sha256:dcaab8d867f5b6c2bfdc0674ab47ebafae581570bc18d8712359d18b194f828c`
 - Expiry: 2026-12-31
-- Standalone ZIP artifact ID: `15440070184`; digest: `sha256:530b32d6bd95922ef09a970c7d6714b4eee3a2d67df0683277c4a32cfb102b6b`.
+- Standalone ZIP artifact ID: `15440255341`; digest: `sha256:530b32d6bd95922ef09a970c7d6714b4eee3a2d67df0683277c4a32cfb102b6b`.
 - Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
