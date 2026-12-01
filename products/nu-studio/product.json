@@ -6,7 +6,10 @@
   "package_kind": "offline-user-installer",
   "installer_entrypoint": "Setup.cmd",
   "installed_entrypoint": "NU-Studio.cmd",
-  "architecture": ["x86", "x64"],
+  "architecture": [
+    "x86",
+    "x64"
+  ],
   "supported_os": [
     "Windows 7 SP1 (target; physical validation pending)",
     "Windows 8.1 (target; physical validation pending)",
@@ -16,7 +19,16 @@
   "network_required": false,
   "browser_required": false,
   "admin_required": false,
-  "languages": ["en", "zh", "hi", "es", "pt", "fr", "fa", "ar"],
+  "languages": [
+    "en",
+    "zh",
+    "hi",
+    "es",
+    "pt",
+    "fr",
+    "fa",
+    "ar"
+  ],
   "modules": [
     "child-first-launcher",
     "native-tiny-world-visual-builder",
@@ -33,6 +45,6 @@
     "telemetry": false,
     "include_user_data_in_package": false
   },
-  "validation_status": "preview; CI package checks pending on current integration head; Windows runtime and human acceptance pending",
+  "validation_status": "CI package checks passed on run #201; Windows runtime, device matrix and human acceptance pending",
   "release_allowed": false
 }
