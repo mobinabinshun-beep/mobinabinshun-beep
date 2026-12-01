@@ -4,13 +4,10 @@ A small, offline-first Windows workbench prototype. The main Tiny World experien
 
 ## User-facing package
 The release ZIP is assembled from an explicit allowlist only:
-- Setup.cmd / Setup.ps1
-- NU-Studio.cmd / NU-Studio.ps1
-- NU-Tiny-World.ps1 (native editor and tiny playable preview)
-- Uninstall.cmd / Uninstall.ps1
-- USER-GUIDE-fa.md
-- Four required read-only hardware/game discovery scripts under modules/
-- SHA256SUMS.txt
+- Root entry point: `Setup.cmd` (the only `.cmd` file at ZIP root), `Setup.ps1`, `N.U-Studio.ico` and `START-HERE.txt`.
+- Runtime files and child tools are staged under `app/` to keep the extracted folder understandable. Setup copies the allowlisted runtime into the installed per-user program folder.
+- User guide, QA plan, test report, changelog, dependency/license note, product manifest and `SHA256SUMS.txt` remain at ZIP root.
+- Hardware and game discovery scripts are included under `app/modules/` and remain read-only.
 
 No repository archive, backup, browser profile, credentials, team archive, prototype HTML, or unrelated module is included.
 
@@ -38,7 +35,7 @@ Workflow: `.github/workflows/nu-studio-package.yml`. Successful run publishes th
 
 
 ## Human usability gate (2026-12-01)
-The first human usability test failed the child-first experience: install/start discovery was unclear, visual cues were insufficient, the builder/game flow was confusing, and letter-based grid symbols were not meaningful to the tester. Public release is paused. See CHILD-FIRST-UX-REDESIGN-fa.md and HUMAN-TEST-REPORT-2026-12-01-fa.md. CI packaging success is not a usability pass.
+The first human usability test failed the child-first experience: install/start discovery was unclear, visual cues were insufficient, the builder/game flow was confusing, and letter-based grid symbols were not meaningful to the tester. Public release is paused. See CHILD-FIRST-UX-REDESIGN-fa.md and HUMAN-TEST-REPORT-2026-12-01-02-fa.md. CI packaging success is not a usability pass.
 
 
 ## Pixel Workshop 0.2 — first creative step
