@@ -19,9 +19,12 @@
 
 | حوزه | وضعیت | معیار اثبات |
 |---|---|---|
-| PowerShell parser فعلی | PENDING latest run | CI-01 سبز روی head فعلی و شامل LanguageContext |
-| LanguageContext persistence/fallback | PENDING latest run | CI-02 سبز برای هر هشت زبان |
-| ICO و ZIP allowlist | PASS تاریخی؛ PENDING latest run | CI-03 تا CI-05 روی head فعلی |
+| PowerShell parser فعلی | PASS — run #229 | ۱۰ فایل runtime، شامل LanguageContext |
+| LanguageContext persistence/fallback | PASS — run #229 | هر هشت زبان، کد نامعتبر، fallback فارسی و env فرزند |
+| لانچر و تغییر زندهٔ زبان | PASS — run #229 | اجرای فرم و تغییر fa → en روی Windows runner |
+| ICO و ZIP allowlist | PASS — run #229 | نشان N.U اختصاصی، ۷ اندازه و ۲۲ فایل مجاز |
+| استخراج، نصب و shortcut/icon | PASS — run #229 | Extract، Setup، مقصد shortcut، وجود ICO و اجرای لانچر نصب‌شده |
+| نصب فیزیکی روی رایانهٔ کاربر | NOT RUN | آزمون دستگاه واقعی همچنان لازم است |
 | نصب واقعی Windows | NOT RUN | INS-01 تا INS-03 در گزارش دستگاه |
 | Tiny World runtime و Save/Open | NOT RUN | WORLD-01 تا WORLD-10 |
 | Pixel Workshop | NOT RUN | PIX-01 تا PIX-04 |
@@ -89,3 +92,22 @@
 - Emergency preview artifact ID `15463957109`, uploaded digest `sha256:d05acab8c86be2c575f59b3ba0f04a5cb3f54943c0435370cfc74cc7e3c1e3ce`, envelope SHA-256 `7DA4569DA8BEFAF38ECE0820F1424FBBB4BF44E82A0E16986094205F3F68A75B`. Manifest هنوز demo-only/noncanonical و deployment ممنوع است.
 - Hardware Intelligence validation run #113 / ID `46601995679` در زمان ثبت هنوز queued بود؛ نتیجه‌ای ادعا نمی‌شود.
 - ادغام و CI هیچ‌کدام تست نصب/GUI واقعی، RTL چشمی، Save/Open روی Windows، Windows 7 یا پذیرش انسانی را انجام نداده‌اند.
+
+
+## رخداد راه‌اندازی و hotfix — 2026-12-01
+
+- گزارش انسانی: [گزارش دوم آزمون انسانی](HUMAN-TEST-REPORT-2026-12-01-02-fa.md) — FAIL برای build قبلی؛ توزیع آن متوقف ماند.
+- علت قطعی crash در شروع با آزمون Windows runner بازتولید شد: متغیر کد زبان `$script:Lang` با متغیر کنترل ComboBox به نام `$lang` برخورد داشت. PowerShell نسبت به بزرگی/کوچکی حروف حساس نیست؛ کنترل ComboBox مقدار کد زبان را overwrite می‌کرد و lookup جدول ترجمه با مقدار نامعتبر به خطای `Cannot index into a null array` می‌رسید.
+- اصلاح: نام کنترل به `$languagePicker` تغییر کرد؛ قرارداد کد زبان `$script:Lang` مستقل ماند.
+- آزمون smoke روی Windows Server 2022 runner اکنون فرم و کنترل‌ها را initialize می‌کند و تغییر زندهٔ زبان فارسی و بازگشت به انگلیسی را اجرا می‌کند — PASS.
+- CMDهای Setup و Launcher اکنون stdout/stderr را در `%LOCALAPPDATA%\N.U\Logs\setup.log` و `launcher-startup.log` ثبت می‌کنند؛ خطای startup در برنامه نیز log و پیام قابل مشاهده دارد.
+- تولید آیکن از crop تصویر منظره به نشان اختصاصی N.U روی زمینهٔ شفاف تغییر کرد؛ ورودی‌های 16/24/32/48/64/128/256 px تولید شدند.
+- باگ دوم در تولید ICO نیز رفع شد: cast مستقیم `x/8` در PowerShell گرد می‌کرد و برای ستون‌های انتهایی از محدودهٔ ماسک خارج می‌شد؛ index اکنون با Floor محاسبه می‌شود.
+- Workflow run #229: [Windows package + extracted install smoke](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46672147497) — SUCCESS روی commit `625029a3f87d9ef47c94d05f0fbcf99804617655`.
+- Artifact: `N.U-Studio-Standalone`, ID `15500902938`, size `105636 bytes`, uploaded-artifact digest `sha256:c42620e9db3b0643486e5c277406c34915bdf9b37c06083ec74036f1fd750b98`.
+- SHA-256 فایل نصب داخلی `N.U-Studio-Standalone.zip`: `b70cf66f6a1a3b0ed33ba187ec52f6604375bcd480e621231f707ab9c9ebbf4e`.
+- تست استخراج ZIP، اجرای Setup، ساخت shortcut، وجود مسیر آیکن و smoke اجرای نسخهٔ نصب‌شده در Windows runner — PASS.
+- هنوز اثبات نشده: تعامل GUI واقعی با کاربر، Tiny World Save/Open و migration، backup/restore پروژه، RTL چشمی، uninstall/data preservation، Windows 7 x86/x64 و پذیرش کودک‌محور.
+- `release_allowed` همچنان `false` است؛ وضعیت Preview داخلی حفظ می‌شود. هیچ انتشار عمومی یا ادعای پذیرش انسانی انجام نشده است.
+
+جزئیات incident، اصلاح‌ها و rollback reference در [گزارش رخداد راه‌اندازی N.U Studio](../docs/operations/NU-STUDIO-LAUNCH-INCIDENT-2026-12-01.md) ثبت شده است.
