@@ -88,7 +88,7 @@ static int wallet_valid(const NU_BubbleWallet *w) {
       tx->amount<1 || tx->amount>10 ||
       tx->successful_interactions==0u || tx->successful_interactions>10u)
     return 0;
-  } else if(tx->category!=NU_BUBBLE_WALLET_CATEGORY_WAVE_COMPLETION_REWARD ||
+  } else if(tx->category!=NU_BUBBLE_WALLET_CATEGORY_WAVE_HP_COMPLETION ||
             tx->amount!=1 || tx->successful_interactions!=10u)return 0;
   if(i && tx->sequence<=w->transactions[i-1u].sequence)return 0;
   for(j=0u;j<i;++j)
