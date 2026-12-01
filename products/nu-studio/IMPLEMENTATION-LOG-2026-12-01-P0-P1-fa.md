@@ -98,3 +98,16 @@
 - یک ماژول مشترک NU-LanguageContext.ps1 انتخاب زبان، تشخیص culture ویندوز، ذخیره در LocalAppData و انتقال زبان به ابزارهای فرزند را مدیریت می‌کند.
 - راهنمای چندزبانه START-HERE.txt اکنون هم نصب و هم استفادهٔ اولیه از سه گزینهٔ اصلی را توضیح می‌دهد و از لانچر باز می‌شود.
 - همهٔ موارد بالا فقط candidate implementation هستند؛ تست parser واقعی PowerShell، نصب، runtime، RTL، migration و پذیرش انسانی هنوز PASS نشده‌اند.
+
+
+## شواهد CI و اصلاح خطای parser — 2026-12-01
+
+- اجرای Windows package workflow شمارهٔ 169 در `NU-Tiny-World.ps1:192` خطای parser دربارهٔ عبارت آرایه‌ای در حلقهٔ XML پیدا کرد.
+- حلقهٔ serialization به دسترسی صریح `GetValue(x,y)` و ساخت گام‌به‌گام عنصر XML تغییر کرد.
+- اجرای بعدی شمارهٔ 171 موفق شد: PowerShell 5.1 parsing برای 9 فایل فهرست‌شده، تولید ICO هفت‌اندازه، ساخت ZIP، بررسی allowlist و upload artifact.
+- Artifact `N.U-Studio-Standalone`: شناسهٔ 15462722985، اندازهٔ 269845 بایت، SHA-256 برابر `5206cce3e98e77cbe3f8d2a4a3435d08` (از گزارش همان اجرا).
+- Artifact دوم `N.U-Studio-Emergency-LivePack` یک preview envelope است، نه Live-Pack عمومی؛ manifest آن `canonical=false`، `demoOnly=true` و `deploymentAllowed=false` ثبت کرده است.
+- بررسی بعدی نشان داد فایل مشترک `NU-LanguageContext.ps1` در ZIP وجود داشت اما در فهرست parser اجرای 171 نبود؛ workflow اصلاح شد تا آن فایل را نیز parse کند. به‌علت نبود اجرای جدید قابل مشاهده پس از آخرین commit، parse این ماژول هنوز تأییدشده نیست.
+- اجرای مستقل Hardware Intelligence با شناسهٔ 46598726926 در زمان ثبت این یادداشت هنوز `queued` بود؛ نتیجه‌ای برای آن ادعا نمی‌شود.
+- پس از اجرای 171 فقط فهرست parser در workflow و مستندات QA تغییر کرده‌اند؛ کد runtime داخل artifact با کد runtime فعلی یکسان است. بااین‌حال artifact اجرای 171 را باید candidate دانست، نه release.
+- اجرای نصب واقعی، upgrade، uninstall، Windows 7 x86/x64، visual RTL، و human acceptance همچنان باز است.
