@@ -139,7 +139,7 @@ Add-ActionCard "playLearn" "play" { Open-Local "NU-Tiny-World.ps1" $true "Play" 
 Add-AdultButton "pixel" { Open-Local "NU-Pixel-Workshop.ps1" $true }
 Add-AdultButton "hardware" { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" $true }
 Add-AdultButton "games" { Open-Local "modules\NU-Game-Discovery-GUI.ps1" $true }
-Add-AdultButton "guide" { Open-Local "USER-GUIDE-fa.md" }
+Add-AdultButton "guide" { Open-Local "START-HERE.txt" }
 Add-AdultButton "uninstall" { Open-Local "Uninstall.cmd" }
 $moreButton.Add_Click({
  $adultPanel.Visible = -not $adultPanel.Visible
