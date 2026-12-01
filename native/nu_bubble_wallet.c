@@ -200,7 +200,7 @@ int NU_BubbleWalletSettleWave(const NU_BubbleWallet *current,
   ++next->hp;next->last_settled_hp_delta=1u;
   wallet_add_transaction(next,wave_id,1,(uint32_t)next->hp,10u,
                          NU_BUBBLE_WALLET_ASSET_HP,
-                         NU_BUBBLE_WALLET_CATEGORY_WAVE_COMPLETION_REWARD);
+                         NU_BUBBLE_WALLET_CATEGORY_WAVE_HP_COMPLETION);
  }
  wallet_add_settled_wave(next,wave_id);
  next->wave_id=0u;next->wave_active=0u;next->wave_hits=0u;
