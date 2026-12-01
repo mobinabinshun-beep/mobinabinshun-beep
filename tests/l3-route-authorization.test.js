@@ -199,3 +199,23 @@ test("rejects a manifest with an unknown property or non-MAIN route", () => {
   assert.throws(() => resolveMainRouteManifest({ sourceSha, readFile: () => JSON.stringify({ ...base, extra: true }) }), /unknown top-level/);
   assert.throws(() => resolveMainRouteManifest({ sourceSha, readFile: () => JSON.stringify({ ...base, route: "EMERGENCY" }) }), /exactly MAIN/);
 });
+
+test("inactive manifest template is structurally valid and uses SELF binding", () => {
+  const templatePath = path.join(__dirname, "../.github/l3/main-route-approval.template.json");
+  const template = JSON.parse(fs.readFileSync(templatePath, "utf8"));
+  assert.equal(template.schema_version, "1.0");
+  assert.equal(template.source_sha, "SELF");
+  assert.equal(template.route, "MAIN");
+  assert.equal(template.governance.repository, "mobinabinshun-beep/Repository");
+});
+
+test("current promotion workflow fails closed without an owner route manifest", () => {
+  const promotionPath = path.join(__dirname, "../.github/workflows/promote-live-pack-candidate.yml");
+  const promotion = fs.readFileSync(promotionPath, "utf8");
+  assert.match(promotion, /main-route-approval\.json/);
+  assert.match(promotion, /SKIP: no active Main route manifest/);
+  assert.match(promotion, /route-authorization:/);
+  assert.match(promotion, /needs\.route-authorization\.outputs\.verified == 'true'/);
+  assert.match(promotion, /permissions:\s*\n\s+contents: read/);
+  assert.match(promotion, /promote:\s*\n\s+needs: \[preflight, route-authorization\]/);
+});
