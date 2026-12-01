@@ -33,9 +33,11 @@ static void nu_bubble_fill(NU_BubbleHunt *g,uint32_t *rng) {
  int32_t margin,min_gap,fallback_gap,max_x,max_y;
  unsigned int i;
  margin=(int32_t)((uint32_t)g->height*8u/100u);
- if (margin<26) margin=26; if (margin>44) margin=44;
+ if (margin<26) margin=26;
+ if (margin>44) margin=44;
  min_gap=(int32_t)((uint32_t)g->width*75u/1000u);
- if (min_gap<26) min_gap=26; if (min_gap>54) min_gap=54;
+ if (min_gap<26) min_gap=26;
+ if (min_gap>54) min_gap=54;
  fallback_gap=min_gap*48/100;
  max_x=(int32_t)g->width-margin;
  max_y=(int32_t)g->height-margin;
@@ -75,14 +77,14 @@ int NU_BubbleHuntInit(NU_BubbleHunt *g, uint16_t width,
 }
 int NU_BubbleHuntTick(NU_BubbleHunt *g) {
  unsigned int i;
- if (!g || g->width < 64u || g->height < 64u) return 0;
+ if (!g || g->width < 80u || g->height < 120u) return 0;
  ++g->tick_count;
  for (i = 0u; i < NU_BUBBLE_HUNT_MAX_TARGETS; ++i) {
   NU_BubbleTarget *t = &g->targets[i];
-  int32_t min_x, max_x, min_y, max_y;
+  int32_t min_y, max_y;
   if (!t->active) continue;
-  min_x = 55; max_x = (int32_t)g->height - t->radius - 40;
-  min_y = min_x; max_y = max_x;
+  min_y = 55; max_y = (int32_t)g->height - t->radius - 40;
+  if (max_y < min_y) max_y = min_y;
   t->rem_x += t->vx; t->rem_y += t->vy;
   while (t->rem_x >= 1000) { ++t->x; t->rem_x -= 1000; }
   while (t->rem_x <= -1000) { --t->x; t->rem_x += 1000; }
