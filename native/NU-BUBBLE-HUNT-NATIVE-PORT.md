@@ -1,7 +1,7 @@
 # N.U Bubble Hunt — native Generation 1 port work
 
 - Work item: L2-G1-BUBBLE-HUNT-NATIVE-001
-- State: HOST-PLAYABLE-PROTOTYPE / NUDb-WALLET-STORE-IMPLEMENTED / LOCAL-WALLET-TEST-PASS / WINDOWS-CI-PASS / BROWSER-MIGRATION-PENDING / PACKAGE-BINDING-PENDING
+- State: HOST-PLAYABLE-PROTOTYPE / NUDb-WALLET-STORE-IMPLEMENTED / LOCAL-WALLET-TEST-PASS / BUILD-CI-PASS / WIN32-STORE-TEST-PENDING / BROWSER-MIGRATION-PENDING / PACKAGE-BINDING-PENDING
 - Branch: feat/nu-native-g1-branding-installer-entrypoints
 - PR: https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/269
 
@@ -30,7 +30,8 @@ The native port must preserve the shared economy and must not mutate the locked 
 - NUWB/1 fixed 84-byte wallet-state encoding with CRC32 and strict decoder; state changes are returned as a next-state copy so the host can persist before committing in-memory state.
 - native/nu_wallet_store_win32.c: per-user path under %APPDATA%/N.U/Save/profile.nudb; NUDb/1 Wallet-class wrapping; sibling temporary write, FlushFileBuffers, and MoveFileEx replace/write-through.
 - Startup recovery settles any persisted active wave exactly once: partial wave XP remains, but no HP completion reward is granted; a 10-hit wave receives the conditional HP reward. Corrupt Wallet files are fail-closed and not overwritten.
-- native/tests/test_bubble_wallet.c: XP threshold, duplicate-target rejection, 10-hit settlement, HP cap, round-trip and corruption tests.
+- native/tests/test_bubble_wallet.c: XP threshold, duplicate-target rejection, 10-hit settlement, HP cap, two-phase rollback boundary, active-state round-trip and NUDb/1 Wallet-entry round-trip.
+- native/nu_wallet_store_win32.c and native/tests/test_wallet_store_win32.c: per-user file persistence, atomic replacement failure, old-save preservation, corruption rejection and repair-path tests; Windows execution is being added to CI.
 - native/tests/test_bubble_hunt.c: deterministic seed, invalid initialization/input, 10-hit reward, wave transition and HP cap checks.
 - CMake/CTest registration is wired into the portable core build.
 
@@ -40,8 +41,8 @@ The host now has a playable **engineering prototype**: start Bubble Hunt, click 
 
 ## Next L2 acceptance gates
 
-1. Inject write, flush and atomic-replace failures into the Win32 Wallet store; prove the last valid profile remains intact and no reward is committed on failure.
-2. Add durable transaction history and settlement idempotency across restart, including duplicate wave and target replay tests.
+1. Confirm the new Windows-runner CTest job executes nu_wallet_store_tests with assertions enabled in Release mode; prove failed atomic replacement preserves the previous valid profile.
+2. Inject write/flush failures and test restart recovery on real Windows; add durable transaction history and settlement idempotency across restart, including duplicate wave and target replay tests.
 3. Extend the NUDb bundle with separate Save, Profile, User Assets and Settings entries without dropping existing entries during Wallet updates.
 4. Implement browser localStorage export/import with preview, schema validation and explicit merge/replace confirmation.
 5. Add keyboard target navigation and compare input semantics with the browser source.
