@@ -9,7 +9,7 @@
 - Artifact: `N.U-Studio-Standalone`
 - Artifact ID: `15440255341`
 - حجم: `28,684 bytes`
-- SHA-256: `ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`
+- SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `dcc4f7db4b5a4a6e1f804a7601010033d244a53baf07f398f9d9be45f4d782de`
 - تاریخ ایجاد: 2026-12-01
 - انقضای artifact: 2026-12-31
 - نتیجهٔ مراحل: parse هشت اسکریپت PowerShell، ساخت بسته از allowlist، کنترل ZIP و آپلود artifact همگی PASS.
@@ -43,7 +43,8 @@ CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت�
 - Emergency artifact: `N.U-Studio-Emergency-LivePack`
 - Artifact ID: `15437679992`
 - Size: `35,548 bytes`
-- Artifact digest: `sha256:dcaab8d867f5b6c2bfdc0674ab47ebafae581570bc18d8712359d18b194f828c`
+- SHA-256 فایل ZIP مربوط به Emergency envelope (از log): `2f42e9c3edd90a94d2b6ab9cb172fcb0cf80801bd19a252929bdb83e5badc1e5`
+- GitHub uploaded-artifact digest: `sha256:dcaab8d867f5b6c2bfdc0674ab47ebafae581570bc18d8712359d18b194f828c`
 - Expiry: 2026-12-31
-- Standalone ZIP artifact ID: `15440255341`; digest: `sha256:ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`.
+- Standalone artifact ID: `15440255341`; GitHub uploaded-artifact digest: `sha256:ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`; inner ZIP SHA-256: `dcc4f7db4b5a4a6e1f804a7601010033d244a53baf07f398f9d9be45f4d782de`.
 - Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
