@@ -65,16 +65,18 @@ int NU_BubbleWalletRecordHit(const NU_BubbleWallet *current,
  event->wave_hits=next->wave_hits;
  return wallet_valid(next);
 }
-int NU_BubbleWalletCompleteWave(const NU_BubbleWallet *current,
-                                NU_BubbleWallet *next, uint32_t wave_id,
-                                NU_BubbleWalletEvent *event) {
+int NU_BubbleWalletSettleWave(const NU_BubbleWallet *current,
+                             NU_BubbleWallet *next, uint32_t wave_id,
+                             NU_BubbleWalletEvent *event) {
+ uint8_t completed;
  if (!wallet_valid(current) || !next || !event || !current->wave_active ||
-     current->wave_id != wave_id || current->wave_hits != 10u) return 0;
+     current->wave_id != wave_id) return 0;
+ completed = current->wave_hits == 10u ? 1u : 0u;
  *next=*current;
  next->last_settled_wave_id=wave_id;
  next->last_settled_xp=current->wave_xp;
  next->last_settled_hp_delta=0u;
- if (next->hp < NU_BUBBLE_WALLET_MAX_HP) {
+ if (completed && next->hp < NU_BUBBLE_WALLET_MAX_HP) {
   ++next->hp; next->last_settled_hp_delta=1u;
  }
  next->wave_id=0u; next->wave_active=0u; next->wave_hits=0u;
@@ -83,8 +85,15 @@ int NU_BubbleWalletCompleteWave(const NU_BubbleWallet *current,
  memset(event,0,sizeof(*event)); event->wave_id=wave_id;
  event->wave_xp=next->last_settled_xp;
  event->hp_delta=next->last_settled_hp_delta;
- event->wave_completed=1u;
+ event->wave_completed=completed;
+ event->wave_hits=completed ? 10u : current->wave_hits;
  return wallet_valid(next);
+}
+int NU_BubbleWalletCompleteWave(const NU_BubbleWallet *current,
+                                NU_BubbleWallet *next, uint32_t wave_id,
+                                NU_BubbleWalletEvent *event) {
+ if (!current || current->wave_hits != 10u) return 0;
+ return NU_BubbleWalletSettleWave(current,next,wave_id,event);
 }
 size_t NU_BubbleWalletEncode(const NU_BubbleWallet *w,
                              uint8_t *out, size_t capacity) {
