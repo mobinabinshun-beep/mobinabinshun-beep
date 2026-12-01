@@ -36,3 +36,11 @@ The current Win32 executable is not an installer and does not contain playable g
 Build artwork: `python3 native/build.py` (requires Pillow). The CI artifact contains `NULauncher.exe`, `background.bmp`, `README.txt` and `SHA256SUMS.txt`; these files are a test payload, not a setup installer.
 
 NUDb/1 entries carry their own schema major/minor as well as the data-class ID, stable entry ID, length and CRC32. The bundle has a product tag and independent container version. This allows Save and Wallet migrations to evolve separately.
+
+
+## N.U launcher identity and setup candidate
+
+- The original N.U launcher artwork is reused from [Repository commit c5e0b861e5a84df2f7df80ec3e954041dc30b74e](https://github.com/mobinabinshun-beep/Repository/commit/c5e0b861e5a84df2f7df80ec3e954041dc30b74e); see [icon provenance](assets/ICON-PROVENANCE.md).
+- The editable SVG source is retained under `native/assets`; the original ICO bytes are validated and decoded during `python3 native/build.py`.
+- The native EXE embeds the icon resource. The Inno Setup candidate uses the same ICO for the setup wizard, uninstaller identity, Start Menu shortcut and optional-by-choice desktop shortcut (selected by default on first install).
+- The setup is a per-user, non-elevated **engineering candidate**. It contains the native host and static artwork only; it is not yet a playable three-game pack, a signed production installer, or Windows XP runtime certification.
