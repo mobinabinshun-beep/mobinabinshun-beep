@@ -11,7 +11,7 @@ on:
       - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
       - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
       - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
-      - ".github/workflows/nu-studio-package.yml"
+      - ".github/workflows/nu-studio-emergency-preview.yml"
       - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
       - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
   workflow_dispatch:
