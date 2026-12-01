@@ -27,6 +27,7 @@ static uint32_t bubble_wave_id=0u;
 static char wallet_store_path[MAX_PATH];
 static int wallet_store_ready=0;
 static HWND start_bubble_button=NULL;
+static HANDLE wallet_mutex=NULL;
 static NU_VM active_vm;
 static int vm_active=0;
 static uint32_t scheduler_slot=0u;
@@ -139,7 +140,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
  case WM_COMMAND:
   if(LOWORD(wp)==ID_START_BUBBLE){start_bubble_game(hwnd);return 0;}
   if(LOWORD(wp)==ID_OPEN_PACKAGE){load_package(hwnd);return 0;}
-  if(LOWORD(wp)==ID_EXIT_HOST){PostQuitMessage(0);return 0;}
+  if(LOWORD(wp)==ID_EXIT_HOST){DestroyWindow(hwnd);return 0;}
   break;
  case WM_SIZE:{RECT client;int width,height;GetClientRect(hwnd,&client);width=client.right-48;height=client.bottom-280;if(width>0&&height>0){if(width*360>height*640)width=height*640/360;else height=width*360/640;bubble_area.left=(client.right-width)/2;bubble_area.top=190+(client.bottom-90-190-height)/2;bubble_area.right=bubble_area.left+width;bubble_area.bottom=bubble_area.top+height;}return 0;}
  case WM_LBUTTONDOWN:
@@ -172,7 +173,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
    InvalidateRect(hwnd,NULL,TRUE);return 0;
   }
   break;
- case WM_KEYDOWN:if(wp=='O'){load_package(hwnd);return 0;}if(wp==VK_ESCAPE){PostQuitMessage(0);return 0;}break;
+ case WM_KEYDOWN:if(wp=='O'){load_package(hwnd);return 0;}if(wp==VK_ESCAPE){DestroyWindow(hwnd);return 0;}break;
  case WM_TIMER:if(wp==1u){scheduler_tick(hwnd);return 0;}if(wp==2u&&bubble_active){NU_BubbleHuntTick(&bubble_game);InvalidateRect(hwnd,&bubble_area,FALSE);return 0;}break;
  case WM_PAINT:{
   RECT rc;HDC memory_dc;HBITMAP previous_bitmap;HBRUSH background_brush;
@@ -208,7 +209,8 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   TextOutA(dc,24,186,status_text,lstrlenA(status_text));
   EndPaint(hwnd,&ps);return 0;
  }
- case WM_DESTROY:KillTimer(hwnd,1u);KillTimer(hwnd,2u);bubble_active=0;vm_active=0;if(background_bitmap)DeleteObject(background_bitmap);if(background_reserved_bytes)NU_BudgetRelease(&budget,background_reserved_bytes);if(package_data)free(package_data);if(package_reserved_bytes)NU_BudgetRelease(&budget,package_reserved_bytes);if(vm_reserved_bytes)NU_BudgetRelease(&budget,vm_reserved_bytes);PostQuitMessage(0);return 0;
+ case WM_DESTROY:KillTimer(hwnd,1u);KillTimer(hwnd,2u);bubble_active=0;vm_active=0;
+ if(wallet_mutex){ReleaseMutex(wallet_mutex);CloseHandle(wallet_mutex);wallet_mutex=NULL;}if(background_bitmap)DeleteObject(background_bitmap);if(background_reserved_bytes)NU_BudgetRelease(&budget,background_reserved_bytes);if(package_data)free(package_data);if(package_reserved_bytes)NU_BudgetRelease(&budget,package_reserved_bytes);if(vm_reserved_bytes)NU_BudgetRelease(&budget,vm_reserved_bytes);PostQuitMessage(0);return 0;
  }
  return DefWindowProcA(hwnd,msg,wp,lp);
 }
@@ -216,7 +218,9 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  WNDCLASSEXA wc;HWND hwnd;MSG msg;MEMORYSTATUS mem;SYSTEM_INFO si;(void)prev;(void)cmd;
  ZeroMemory(&mem,sizeof(mem));mem.dwLength=sizeof(mem);GlobalMemoryStatus(&mem);GetSystemInfo(&si);
  NU_BudgetInit(&budget,(uint64_t)mem.dwTotalPhys,(uint64_t)mem.dwAvailPhys,(uint32_t)si.dwNumberOfProcessors);
- if(!NU_BubbleWalletInit(&bubble_wallet,0u,1u,10u))return 1;
+ wallet_mutex=CreateMutexA(NULL,TRUE,"Local\\N.U.Native.Profile.v1");
+ if(!wallet_mutex || GetLastError()==ERROR_ALREADY_EXISTS){if(wallet_mutex)CloseHandle(wallet_mutex);MessageBoxA(NULL,"Another N.U process is already using this profile. Close it before starting another copy.","N.U Wallet is in use",MB_OK|MB_ICONWARNING);return 1;}
+ if(!NU_BubbleWalletInit(&bubble_wallet,0u,1u,10u)){ReleaseMutex(wallet_mutex);CloseHandle(wallet_mutex);wallet_mutex=NULL;return 1;}
  if(NU_WalletStorePath(wallet_store_path,sizeof(wallet_store_path))){
   int wallet_load=NU_WalletStoreLoad(wallet_store_path,&bubble_wallet);
   if(wallet_load==0){
@@ -243,7 +247,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  runtime_memory_ready=(package_data!=NULL&&vm_reserved_bytes!=0u);
  if(!runtime_memory_ready)lstrcpyA(status_text,"N.U memory budget too small; module loading disabled.");
  ZeroMemory(&wc,sizeof(wc));wc.cbSize=sizeof(wc);wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=window_proc;wc.hInstance=inst;wc.hIcon=(HICON)LoadImageA(inst,MAKEINTRESOURCEA(1),IMAGE_ICON,32,32,LR_DEFAULTCOLOR);wc.hIconSm=(HICON)LoadImageA(inst,MAKEINTRESOURCEA(1),IMAGE_ICON,16,16,LR_DEFAULTCOLOR);wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);wc.lpszClassName="NU_NATIVE_RUNTIME_HOST";
- if(!RegisterClassExA(&wc))return 1;
- hwnd=CreateWindowA(wc.lpszClassName,"N.U Launcher - Generation 1",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,760,700,NULL,NULL,inst,NULL);if(!hwnd)return 1;
+ if(!RegisterClassExA(&wc)){ReleaseMutex(wallet_mutex);CloseHandle(wallet_mutex);wallet_mutex=NULL;return 1;}
+ hwnd=CreateWindowA(wc.lpszClassName,"N.U Launcher - Generation 1",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,760,700,NULL,NULL,inst,NULL);if(!hwnd){ReleaseMutex(wallet_mutex);CloseHandle(wallet_mutex);wallet_mutex=NULL;return 1;}
  ShowWindow(hwnd,show);UpdateWindow(hwnd);while(GetMessageA(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return (int)msg.wParam;
 }
