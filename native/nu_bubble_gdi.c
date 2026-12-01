@@ -1,7 +1,7 @@
 #include "nu_bubble_gdi.h"
 
 void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
-                       const NU_BubbleHunt *game) {
+                       const NU_G1GameSnapshot *game) {
  HBRUSH field_brush, bubble_brush, shine_brush;
  HPEN field_pen, bubble_pen, shine_pen;
  HGDIOBJ old_brush, old_pen;
@@ -32,8 +32,8 @@ void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
  old_pen = SelectObject(dc, field_pen);
  Rectangle(dc, r.left, r.top, r.right, r.bottom);
  SelectObject(dc, bubble_brush); SelectObject(dc, bubble_pen);
- for (i = 0u; i < NU_BUBBLE_HUNT_MAX_TARGETS; ++i) {
-  const NU_BubbleTarget *t = &game->targets[i];
+ for (i = 0u; i < game->target_count && i < NU_G1_GAME_MAX_TARGETS; ++i) {
+  const NU_G1RenderTarget *t = &game->targets[i];
   int x, y, radius;
   if (!t->active) continue;
   ++active_count;
