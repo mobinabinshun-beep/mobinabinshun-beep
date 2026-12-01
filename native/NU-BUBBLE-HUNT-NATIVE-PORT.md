@@ -1,7 +1,7 @@
 # N.U Bubble Hunt — native Generation 1 port work
 
 - Work item: L2-G1-BUBBLE-HUNT-NATIVE-001
-- State: HOST-PLAYABLE-PROTOTYPE / NUDb-WALLET-STORE-IMPLEMENTED / LOCAL-WALLET-TEST-PASS / WINDOWS-CI-PENDING / BROWSER-MIGRATION-PENDING / PACKAGE-BINDING-PENDING
+- State: HOST-PLAYABLE-PROTOTYPE / NUDb-WALLET-STORE-IMPLEMENTED / LOCAL-WALLET-TEST-PASS / WINDOWS-CI-PASS / BROWSER-MIGRATION-PENDING / PACKAGE-BINDING-PENDING
 - Branch: feat/nu-native-g1-branding-installer-entrypoints
 - PR: https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/269
 
@@ -40,12 +40,13 @@ The host now has a playable **engineering prototype**: start Bubble Hunt, click 
 
 ## Next L2 acceptance gates
 
-1. C90 -Wall -Wextra -Werror -pedantic build and CTest pass.
-2. Add a host-owned presentation adapter without changing the protected Gateway/controller contract.
-3. Render moving targets and route pointer/keyboard activation into this model.
-4. Connect event deltas to a transactional Save/Wallet adapter; prove save failure does not award transient balances.
-5. Add replay fixtures from the browser implementation and compare wave, XP and HP transitions.
-6. Build a NUPK/1 package and bind the official ID nu.gen1.bubble-hunt only after manifest, digest, dependency and package tests pass.
-7. Human test the installed launcher and game on the supported Windows test matrix.
+1. Inject write, flush and atomic-replace failures into the Win32 Wallet store; prove the last valid profile remains intact and no reward is committed on failure.
+2. Add durable transaction history and settlement idempotency across restart, including duplicate wave and target replay tests.
+3. Extend the NUDb bundle with separate Save, Profile, User Assets and Settings entries without dropping existing entries during Wallet updates.
+4. Implement browser localStorage export/import with preview, schema validation and explicit merge/replace confirmation.
+5. Add keyboard target navigation and compare input semantics with the browser source.
+6. Add replay fixtures from the browser implementation and compare wave, XP, level and HP transitions.
+7. Extract the game behind the generation adapter and build a NUPK/1 package; bind the official ID nu.gen1.bubble-hunt only after manifest, digest, dependency and package tests pass.
+8. Human test the installed launcher and game on the supported Windows test matrix, including crash/restart recovery and uninstall data preservation.
 
 No step above is considered complete without reproducible test evidence.
