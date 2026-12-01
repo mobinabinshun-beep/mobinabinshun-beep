@@ -139,3 +139,63 @@ test("reports the exact mismatched binding for a route decision", () => {
   wrongHandoff.comment.body = wrongHandoff.comment.body.replace(handoffId, "NUGS-HO-20261201-OTHER-01");
   assert.throws(() => validateMainRouteAuthorization(wrongHandoff), /requested Handoff ID/);
 });
+
+const { resolveMainRouteManifest } = require("../scripts/l3/resolve-main-route-manifest.js");
+
+test("resolves a SELF-bound Main route manifest to the exact workflow SHA", () => {
+  const manifest = {
+    schema_version: "1.0",
+    handoff_id: "NUGS-HO-20261201-STUDIO-01",
+    source_sha: "SELF",
+    route: "MAIN",
+    governance: {
+      repository: "mobinabinshun-beep/Repository",
+      issue_number: 82,
+      comment_id: 7312345678,
+      owner_login: "mobinabinshun-beep"
+    },
+    requested_action: "BUILD_AND_QA_HANDOFF"
+  };
+  const result = resolveMainRouteManifest({
+    sourceSha,
+    readFile: () => JSON.stringify(manifest)
+  });
+  assert.equal(result.source_sha, sourceSha);
+  assert.equal(result.route, "MAIN");
+  assert.equal(result.route_issue_number, 82);
+});
+
+test("rejects a manifest that points to another source SHA or another repository", () => {
+  const base = {
+    schema_version: "1.0",
+    handoff_id: "NUGS-HO-20261201-STUDIO-01",
+    source_sha: "0".repeat(40),
+    route: "MAIN",
+    governance: {
+      repository: "mobinabinshun-beep/Repository",
+      issue_number: 82,
+      comment_id: 7312345678,
+      owner_login: "mobinabinshun-beep"
+    }
+  };
+  assert.throws(() => resolveMainRouteManifest({ sourceSha, readFile: () => JSON.stringify(base) }), /exact workflow_run SHA/);
+  const wrongRepo = { ...base, source_sha: "SELF", governance: { ...base.governance, repository: "another/repo" } };
+  assert.throws(() => resolveMainRouteManifest({ sourceSha, readFile: () => JSON.stringify(wrongRepo) }), /canonical Repository/);
+});
+
+test("rejects a manifest with an unknown property or non-MAIN route", () => {
+  const base = {
+    schema_version: "1.0",
+    handoff_id: "NUGS-HO-20261201-STUDIO-01",
+    source_sha: "SELF",
+    route: "MAIN",
+    governance: {
+      repository: "mobinabinshun-beep/Repository",
+      issue_number: 82,
+      comment_id: 7312345678,
+      owner_login: "mobinabinshun-beep"
+    }
+  };
+  assert.throws(() => resolveMainRouteManifest({ sourceSha, readFile: () => JSON.stringify({ ...base, extra: true }) }), /unknown top-level/);
+  assert.throws(() => resolveMainRouteManifest({ sourceSha, readFile: () => JSON.stringify({ ...base, route: "EMERGENCY" }) }), /exactly MAIN/);
+});
