@@ -58,6 +58,7 @@ function New-World($preset) {
  $script:Preset=$preset
  for($x=0;$x -lt $script:Cols;$x++){for($y=0;$y -lt $script:Rows;$y++){$script:World[$x,$y]="empty"}}
  $script:PlayerX=1;$script:PlayerY=1
+ if($preset -eq "island"){$script:PlayerX=2;$script:PlayerY=2}
  if($preset -eq "meadow"){$script:World[3,2]="tree";$script:World[8,2]="star";$script:World[7,5]="water";$script:World[9,5]="star"}
  elseif($preset -eq "island"){$script:World[4,3]="house";$script:World[7,4]="star";$script:World[6,5]="bridge";$script:World[9,2]="star"}
  elseif($preset -eq "sky"){$script:World[3,3]="star";$script:World[8,2]="star";$script:World[5,5]="bridge"}
@@ -169,6 +170,7 @@ function Move-Player($dx,$dy) {
  if($nx -lt 0 -or $nx -ge $script:Cols -or $ny -lt 0 -or $ny -ge $script:Rows){return}
  $kind=$script:World[$nx,$ny]
  if(@("tree","house","water") -contains $kind){return}
+ if((Get-BaseKind $nx $ny) -eq "water" -and $kind -ne "bridge"){return}
  if($kind -eq "star"){$script:World[$nx,$ny]="empty";$status.Text=$script:L.collected;$script:Dirty=$true}
  $script:PlayerX=$nx;$script:PlayerY=$ny
  $remaining=0;for($x=0;$x -lt $script:Cols;$x++){for($y=0;$y -lt $script:Rows;$y++){if($script:World[$x,$y] -eq "star"){$remaining++}}}
@@ -191,6 +193,7 @@ function Save-WorldProject {
  $script:Dirty=$false;$status.Text=$script:L.saved
 }
 function Open-WorldProject {
+ if($script:Dirty){try{Save-WorldProject}catch{[System.Windows.Forms.MessageBox]::Show($script:L.saveError,$script:L.title)|Out-Null;return}}
  $d=New-Object System.Windows.Forms.OpenFileDialog;$d.Filter="N.U World (*.nuworld;*.xml)|*.nuworld;*.xml";$d.Multiselect=$false
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
   try{
@@ -221,13 +224,13 @@ function Open-WorldProject {
 }
 function Set-PlayMode($value) {
  $script:Playing=$value
- $toolsPanel.Visible=(-not $value);$playButton.Visible=(-not $value);$backButton.Visible=$value
+ $toolsPanel.Visible=(-not $value);foreach($actionButton in $script:BuildActionButtons){$actionButton.Visible=(-not $value)};$playButton.Visible=(-not $value);$backButton.Visible=$value
  $arrows.Visible=$value
  if($value){$status.Text=$script:L.hintPlay}else{$status.Text=$script:L.hintBuild}
  $canvas.Invalidate()
 }
 if($Mode -eq "Create"){$preset=Select-WorldPreset;if([string]::IsNullOrEmpty($preset)){exit 0};New-World $preset}
-else{New-World "meadow";$script:World[3,2]="tree";$script:World[8,2]="star";$script:World[9,5]="star";$script:World[6,4]="water";$script:World[6,5]="bridge";$script:Playing=$true}
+else{New-World "meadow";$script:World[3,2]="tree";$script:World[8,2]="star";$script:World[9,5]="star";$script:World[6,4]="water";$script:World[6,5]="bridge";$script:Playing=$true;$script:Dirty=$false}
 $script:ProjectPath=New-DefaultProjectPath
 
 $form=New-Object System.Windows.Forms.Form;$form.Text=$script:L.title;$form.StartPosition="CenterScreen";$form.Size=New-Object System.Drawing.Size(1000,690);$form.MinimumSize=New-Object System.Drawing.Size(820,560);$form.BackColor=[System.Drawing.Color]::FromArgb(235,245,248);$form.Font=New-Object System.Drawing.Font("Tahoma",9);$form.KeyPreview=$true
@@ -245,14 +248,15 @@ function Add-ToolButton($kind,$label) {
  $b=New-Object System.Windows.Forms.Button;$b.Text=$label;$b.Width=105;$b.Height=50;$b.Tag=$kind;$b.Image=New-ToolImage $kind;$b.ImageAlign="MiddleLeft";$b.TextImageRelation="ImageBeforeText";$b.Font=New-Object System.Drawing.Font("Tahoma",9,[System.Drawing.FontStyle]::Bold);$b.BackColor=[System.Drawing.Color]::White;$b.Margin=New-Object System.Windows.Forms.Padding(3);$b.Add_Click({$script:Tool=[string]$this.Tag;$status.Text=$script:L.hintBuild});[void]$toolsPanel.Controls.Add($b)
 }
 Add-ToolButton "tree" $script:L.tree;Add-ToolButton "star" $script:L.star;Add-ToolButton "water" $script:L.water;Add-ToolButton "house" $script:L.house;Add-ToolButton "bridge" $script:L.bridge;Add-ToolButton "player" $script:L.player;Add-ToolButton "erase" $script:L.erase
-function Add-Action($label,$action,$width=100){$b=New-Object System.Windows.Forms.Button;$b.Text=$label;$b.Width=$width;$b.Height=50;$b.Margin=New-Object System.Windows.Forms.Padding(3);$b.Font=New-Object System.Drawing.Font("Tahoma",9,[System.Drawing.FontStyle]::Bold);$b.BackColor=[System.Drawing.Color]::FromArgb(250,253,254);$b.Add_Click($action);[void]$top.Controls.Add($b);return $b}
+function Add-Action($label,$action,$width=100,$modeControl=$false){$b=New-Object System.Windows.Forms.Button;$b.Text=$label;$b.Width=$width;$b.Height=50;$b.Margin=New-Object System.Windows.Forms.Padding(3);$b.Font=New-Object System.Drawing.Font("Tahoma",9,[System.Drawing.FontStyle]::Bold);$b.BackColor=[System.Drawing.Color]::FromArgb(250,253,254);$b.Add_Click($action);[void]$top.Controls.Add($b);if(-not $modeControl){$script:BuildActionButtons += $b};return $b}
+$script:BuildActionButtons=@()
 [void](Add-Action $script:L.new {if($script:Dirty){try{Save-WorldProject}catch{}};$p=Select-WorldPreset;if(-not [string]::IsNullOrEmpty($p)){New-World $p;$script:ProjectPath=New-DefaultProjectPath;$canvas.Invalidate()}} 95)
 [void](Add-Action $script:L.undo {Undo-World} 90)
 [void](Add-Action $script:L.clear {Save-History;for($x=0;$x -lt $script:Cols;$x++){for($y=0;$y -lt $script:Rows;$y++){$script:World[$x,$y]="empty"}};$script:Dirty=$true;$canvas.Invalidate()} 90)
 [void](Add-Action $script:L.save {try{Save-WorldProject}catch{[System.Windows.Forms.MessageBox]::Show($script:L.saveError,$script:L.title)|Out-Null}} 120)
 [void](Add-Action $script:L.open {Open-WorldProject} 110)
-$playButton=Add-Action $script:L.play {Set-PlayMode $true} 110
-$backButton=Add-Action $script:L.back {Set-PlayMode $false} 120
+$playButton=Add-Action $script:L.play {Set-PlayMode $true} 110 $true
+$backButton=Add-Action $script:L.back {Set-PlayMode $false} 120 $true
 $backButton.Visible=$script:Playing;$playButton.Visible=(-not $script:Playing)
 $canvas.Add_Paint({
  $g=$_.Graphics;$g.SmoothingMode=[System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
