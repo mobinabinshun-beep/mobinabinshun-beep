@@ -70,7 +70,7 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
  $d=New-Object System.Windows.Forms.SaveFileDialog;$d.Filter="N.U Pixel (*.nupixel)|*.nupixel";$d.DefaultExt="nupixel";$d.AddExtension=$true
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
   $xml=New-Object Xml.XmlDocument;$root=$xml.CreateElement("NUPixel");$root.SetAttribute("schema","1");$root.SetAttribute("width","16");$root.SetAttribute("height","16");$xml.AppendChild($root)|Out-Null
-  for($x=0;$x -lt 16;$x++){for($y=0;$y -lt 16;$y++){if($script:Pixels[$x,$y] -ne 0){$e=$xml.CreateElement("P");$e.SetAttribute("x",[string]$x);$e.SetAttribute("y",[string]$y);$e.SetAttribute("c",[string]$script:Pixels[$x,$y]);$root.AppendChild($e)|Out-Null}}}
+  for($x=0;$x -lt 16;$x++){for($y=0;$y -lt 16;$y++){if($script:Pixels[$x,$y] -ne 0){$e=$xml.CreateElement("P");$e.SetAttribute("x",[string]$x);$e.SetAttribute("y",[string]$y);$e.SetAttribute("c",[string]($script:Pixels[$x,$y]));$root.AppendChild($e)|Out-Null}}}
   $xml.Save($d.FileName);$script:Project=$d.FileName;$status.Text="آفرین! طرح تو ذخیره شد."
  };$d.Dispose()
 } 90)
