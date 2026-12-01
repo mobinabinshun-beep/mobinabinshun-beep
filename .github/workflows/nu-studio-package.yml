@@ -301,6 +301,34 @@ jobs:
           } finally { $archive.Dispose() }
           Write-Host 'Standalone ZIP allowlist verification passed.'
 
+      - name: Install extracted package and smoke-test installed launcher
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
+          $extractRoot = Join-Path $env:RUNNER_TEMP 'NU-Studio-Install-Package'
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($zip,$extractRoot)
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'NU-Studio-Install-LocalAppData'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $extractRoot 'Setup.ps1')
+          if ($LASTEXITCODE -ne 0) { throw ('Setup.ps1 failed with exit code ' + $LASTEXITCODE) }
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\NU-Studio'
+          foreach ($required in @('NU-Studio.ps1','NU-Studio.cmd','N.U-Studio.ico','modules\NU-LanguageContext.ps1')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $installed $required))) { throw ('Installed package missing: ' + $required) }
+          }
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $shortcutPath = Join-Path $desktop 'N.U Studio.lnk'
+          if (-not (Test-Path -LiteralPath $shortcutPath)) { throw 'Setup did not create the N.U Studio desktop shortcut.' }
+          $wsh = New-Object -ComObject WScript.Shell
+          $shortcut = $wsh.CreateShortcut($shortcutPath)
+          if ($shortcut.TargetPath -ne (Join-Path $installed 'NU-Studio.cmd')) { throw 'Desktop shortcut target does not point to the installed launcher.' }
+          $iconPath = ($shortcut.IconLocation -split ',')[0]
+          if (-not (Test-Path -LiteralPath $iconPath)) { throw 'Desktop shortcut icon path is missing.' }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $installed 'NU-Studio.ps1') -SmokeTest
+          if ($LASTEXITCODE -ne 0) { throw ('Installed launcher smoke test failed with exit code ' + $LASTEXITCODE) }
+          Write-Host 'Extract -> Setup -> shortcut/icon -> installed launcher initialization passed.'
+
 
       - name: Assemble isolated emergency preview envelope
         shell: powershell
