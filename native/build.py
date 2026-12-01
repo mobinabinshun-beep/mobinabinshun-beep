@@ -27,7 +27,8 @@ def main():
     image.save(DIST / "background.bmp", format="BMP")
     if not ICON_SOURCE.is_file():
         raise SystemExit("Canonical N.U launcher ICO source is missing.")
-    icon_bytes = base64.b64decode(ICON_SOURCE.read_text(encoding="ascii").strip(), validate=True)
+    icon_text = "".join(ICON_SOURCE.read_text(encoding="ascii").split())
+    icon_bytes = base64.b64decode(icon_text, validate=True)
     if len(icon_bytes) < 22 or icon_bytes[:4] != b"\x00\x00\x01\x00":
         raise SystemExit("Canonical N.U launcher ICO header is invalid.")
     reserved, icon_type, icon_count = struct.unpack_from("<HHH", icon_bytes, 0)
