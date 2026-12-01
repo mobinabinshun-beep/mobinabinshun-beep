@@ -1,5 +1,25 @@
-# N.U Studio Starter 0.1.0 - Windows PowerShell 2.0 compatible launcher
+# N.U Studio Starter 0.1.1 - Windows PowerShell 2.0 compatible launcher
+param([switch]$SmokeTest)
 $ErrorActionPreference = "Stop"
+trap {
+  $failure = $_ | Out-String
+  $logRoot = $env:LOCALAPPDATA
+  if ([string]::IsNullOrEmpty($logRoot)) { $logRoot = $env:TEMP }
+  $logDir = Join-Path $logRoot "N.U\Logs"
+  $logPath = Join-Path $logDir "launcher-startup.log"
+  try {
+    if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+    Add-Content -LiteralPath $logPath -Value ("[" + [DateTime]::Now.ToString("s") + "] STARTUP FAILURE" + [Environment]::NewLine + $failure + [Environment]::NewLine) -Encoding UTF8
+  } catch { }
+  try {
+    Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+    [System.Windows.Forms.MessageBox]::Show(("N.U Studio could not start. The error was saved to:" + [Environment]::NewLine + $logPath),"N.U Studio startup error") | Out-Null
+  } catch {
+    Write-Host ("N.U Studio could not start. Details: " + $logPath)
+    Write-Host $failure
+  }
+  exit 1
+}
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
@@ -166,4 +186,9 @@ $lang.Add_SelectedIndexChanged({
  $footer.Text = $script:Words[$script:Lang].footer
 })
 $form.Add_FormClosed({ foreach ($img in $script:CardImages) { if ($img) { $img.Dispose() } } })
+if ($SmokeTest) {
+ foreach ($img in $script:CardImages) { if ($img) { $img.Dispose() } }
+ $form.Dispose()
+ exit 0
+}
 [void]$form.ShowDialog()
