@@ -1,5 +1,11 @@
 # N.U Hardware Intelligence 0.2 - Visual shell (Windows PowerShell 2.0+)
 param([string]$Language = $env:NU_STUDIO_LANGUAGE)
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$languageContextPath = Join-Path $scriptDir "NU-LanguageContext.ps1"
+if (-not (Test-Path -LiteralPath $languageContextPath)) { $languageContextPath = Join-Path $scriptDir "..\..\products\nu-studio\modules\NU-LanguageContext.ps1" }
+if (-not (Test-Path -LiteralPath $languageContextPath)) { throw "N.U language context module is missing." }
+. $languageContextPath
+$script:Language = Get-NULanguage $Language
 # Read-only UI. Delegates inventory to NU-Hardware-Inventory.ps1.
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Windows.Forms
