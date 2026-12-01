@@ -3,15 +3,15 @@
 **وضعیت:** CI بسته‌بندی موفق؛ تست انسانی و آزمون دستگاه هنوز در انتظار است.
 
 ## شواهد CI و بستهٔ فعلی
-- Workflow: [N.U Studio standalone offline package — run #53](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46540080427)
+- Workflow: [N.U Studio standalone offline package — run #58](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547116989)
 - نتیجه: **SUCCESS**
-- SHA دقیق build: `6fb50b134893ccbd1f13a59bcd9b8bb1594d03bf`
+- SHA دقیق build: `67856ecfb0ad94211f39e7b1883a424eaed34ce7`
 - Artifact: `N.U-Studio-Standalone`
-- Artifact ID: `15435582848`
+- Artifact ID: `15438728450`
 - حجم: `28,684 bytes`
-- SHA-256: `e946cc10af3ecb05ea0d80e049c804fd12a9ae8badf9160cab72ef757a58a6a4`
-- تاریخ ایجاد: 2026-11-30
-- انقضای artifact: 2026-12-30
+- SHA-256: `530b32d6bd95922ef09a970c7d6714b4eee3a2d67df068327c4a32cfb102b6b`
+- تاریخ ایجاد: 2026-12-01
+- انقضای artifact: 2026-12-31
 - نتیجهٔ مراحل: parse هشت اسکریپت PowerShell، ساخت بسته از allowlist، کنترل ZIP و آپلود artifact همگی PASS.
 
 ## اصلاح‌های لازم برای رسیدن به CI PASS
@@ -35,3 +35,15 @@
 
 ## قانون انتشار
 CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت‌شده ثابت می‌کند؛ اجرای واقعی WinForms، نصب، ذخیره/بازگشایی، حذف امن و قبولی انسانی را ثابت نمی‌کند. محصول همچنان Preview است و نتیجهٔ تست اعضا باید با فرم `TEST-REPORT-fa.md` ثبت شود.
+
+
+## افزودهٔ Emergency Live-Pack — run #58
+- Workflow run: [#58](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547116989) — SUCCESS
+- Source SHA: `67856ecfb0ad94211f39e7b1883a424eaed34ce7`
+- Emergency artifact: `N.U-Studio-Emergency-LivePack`
+- Artifact ID: `15438713537`
+- Size: `35,554 bytes`
+- Artifact digest: `sha256:f2d0eaec272c39e12dfb00b51c65b6647cb5e77a116a963a32dcd3efeb73d2d5`
+- Expiry: 2026-12-31
+- Standalone ZIP artifact ID: `15438728450`; digest: `sha256:530b32d6bd95922ef09a970c7d6714b4eee3a2d67df0683277c4a32cfb102b6b`.
+- Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
