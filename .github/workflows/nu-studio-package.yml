@@ -47,7 +47,7 @@ jobs:
             'products/nu-studio/NU-Tiny-World.ps1',
             'products/nu-studio/NU-Pixel-Workshop.ps1',
             'products/nu-studio/Uninstall.ps1',
-          'products/nu-studio/modules/NU-LanguageContext.ps1',
+            'products/nu-studio/modules/NU-LanguageContext.ps1',
             'tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1',
             'tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1',
             'tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1',
@@ -67,6 +67,31 @@ jobs:
             }
             Write-Host ('Parsed UTF-8 source: ' + $file)
           }
+
+      - name: Test shared language persistence, validation and culture fallback
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testRoot = Join-Path $env:RUNNER_TEMP 'NU-LanguageContext-Test'
+          New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
+          $env:LOCALAPPDATA = $testRoot
+          $env:NU_STUDIO_LANGUAGE = ''
+          . 'products/nu-studio/modules/NU-LanguageContext.ps1'
+          foreach ($language in @('en','zh','hi','es','pt','fr','fa','ar')) {
+            Set-NULanguage $language | Out-Null
+            $actual = Get-NULanguage
+            if ($actual -ne $language) { throw ('Language persistence failed: ' + $language + ' -> ' + $actual) }
+            Write-Host ('Language persistence passed: ' + $language)
+          }
+          $env:NU_STUDIO_LANGUAGE = ''
+          [System.IO.File]::WriteAllText($script:NULanguagePath,'not-a-language',[System.Text.Encoding]::UTF8)
+          [System.Threading.Thread]::CurrentThread.CurrentUICulture = New-Object System.Globalization.CultureInfo('fa')
+          $fallback = Get-NULanguage
+          if ($fallback -ne 'fa') { throw ('Invalid saved language did not fall back to Windows UI culture: ' + $fallback) }
+          if (Test-NULanguage 'xx') { throw 'Unsupported language code was accepted.' }
+          $env:NU_STUDIO_LANGUAGE = 'ar'
+          if ((Get-NULanguage) -ne 'ar') { throw 'Child-process language environment propagation failed.' }
+          Write-Host 'Shared language context checks passed.'
 
       - name: Generate multi-resolution N.U application icon from official artwork
         shell: powershell
