@@ -99,6 +99,6 @@ $canvas.Add_Paint({
  }}
 })
 $canvas.Add_MouseDown({$cell=[Math]::Min([int]($canvas.ClientSize.Width/16),[int]($canvas.ClientSize.Height/16));if($cell -lt 8){$cell=8};$left=[int](($canvas.ClientSize.Width-($cell*16))/2);$topY=[int](($canvas.ClientSize.Height-($cell*16))/2);$x=[int](($_.X-$left)/$cell);$y=[int](($_.Y-$topY)/$cell);if($x -ge 0 -and $x -lt 16 -and $y -ge 0 -and $y -lt 16){Set-Pixel $x $y $script:Selected}})
-$canvas.Add_MouseMove({if($_.Button -eq [System.Windows.Forms.MouseButtons]::Left){$cell=[Math]::Min([int]($canvas.ClientSize.Width/16),[int]($canvas.ClientSize.Height/16));if($cell -lt 8){$cell=8};$left=[int](($canvas.ClientSize.Width-($cell*16))/2);$topY=[int](($canvas.ClientSize.Height-($cell*16))/2);$x=[int](($_.X-$left)/$cell);$y=[int](($_.Y-$topY)/$cell);if($x -ge 0 -and $x -lt 16 -and $y -ge 0 -and $y -lt 16){Set-Pixel $x $y $script:Selected}})
+$canvas.Add_MouseMove({if($_.Button -eq [System.Windows.Forms.MouseButtons]::Left){$cell=[Math]::Min([int]($canvas.ClientSize.Width/16),[int]($canvas.ClientSize.Height/16));if($cell -lt 8){$cell=8};$left=[int](($canvas.ClientSize.Width-($cell*16))/2);$topY=[int](($canvas.ClientSize.Height-($cell*16))/2);$x=[int](($_.X-$left)/$cell);$y=[int](($_.Y-$topY)/$cell);if($x -ge 0 -and $x -lt 16 -and $y -ge 0 -and $y -lt 16){Set-Pixel $x $y $script:Selected}}})
 Apply-Stencil "hero"
 [void]$form.ShowDialog()
