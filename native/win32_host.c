@@ -68,7 +68,8 @@ static void load_background(void){
 
 static void start_bubble_game(HWND hwnd){
  NU_BubbleWallet next_wallet;NU_BubbleWalletEvent wallet_event;
- uint32_t next_wave_id=(uint32_t)GetTickCount();
+ uint32_t next_wave_id=bubble_wallet.next_wave_id;
+ uint32_t seed=(uint32_t)GetTickCount();
  if(!wallet_store_ready){
   lstrcpyA(status_text,"Wallet storage unavailable; gameplay is disabled.");
   InvalidateRect(hwnd,NULL,TRUE);return;
@@ -81,9 +82,6 @@ static void start_bubble_game(HWND hwnd){
   }
   bubble_wallet=next_wallet;
  }
- if(next_wave_id==0u||next_wave_id==bubble_wallet.last_settled_wave_id)
-  next_wave_id=bubble_wallet.last_settled_wave_id+1u;
- if(next_wave_id==0u)next_wave_id=1u;
  if(!NU_BubbleWalletBeginWave(&bubble_wallet,&next_wallet,next_wave_id) ||
     !NU_WalletStoreSave(wallet_store_path,&next_wallet)){
   lstrcpyA(status_text,"Wallet could not save a new wave; no state was changed.");
@@ -96,7 +94,7 @@ static void start_bubble_game(HWND hwnd){
   lstrcpyA(status_text,"Bubble Hunt Generation 1 adapter is unavailable or incompatible.");
   InvalidateRect(hwnd,NULL,TRUE);return;
  }
- if(!active_game->init(game_storage.bytes,640u,360u,bubble_wallet.hp,next_wave_id) ||
+ if(!active_game->init(game_storage.bytes,640u,360u,bubble_wallet.hp,seed) ||
     !active_game->snapshot(game_storage.bytes,bubble_wallet.xp,bubble_wallet.hp,&bubble_snapshot)){
   lstrcpyA(status_text,"Bubble Hunt initialization failed.");
   InvalidateRect(hwnd,NULL,TRUE);return;
