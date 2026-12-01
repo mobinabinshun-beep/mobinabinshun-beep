@@ -219,3 +219,9 @@ test("current promotion workflow fails closed without an owner route manifest", 
   assert.match(promotion, /permissions:\s*\n\s+contents: read/);
   assert.match(promotion, /promote:\s*\n\s+needs: \[preflight, route-authorization\]/);
 });
+
+test("rejects a pull request thread as a governance route record", () => {
+  const input = fixture();
+  input.issue.pull_request = { url: "https://api.github.com/repos/mobinabinshun-beep/Repository/pulls/82" };
+  assert.throws(() => validateMainRouteAuthorization(input), /not a pull request/);
+});
