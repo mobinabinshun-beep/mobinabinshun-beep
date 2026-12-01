@@ -6,7 +6,7 @@ A small, offline-first Windows workbench prototype. The main Tiny World experien
 The release ZIP is assembled from an explicit allowlist only:
 - Root entry point: `Setup.cmd` (the only `.cmd` file at ZIP root), `Setup.ps1`, `N.U-Studio.ico` and `START-HERE.txt`.
 - Runtime files and child tools are staged under `app/` to keep the extracted folder understandable. Setup copies the allowlisted runtime into the installed per-user program folder.
-- User guide, QA plan, test report, changelog, dependency/license note, product manifest and `SHA256SUMS.txt` remain at ZIP root.
+- User guide, quick-start guide, QA plan, test report, changelog, dependency/license note, product manifest and `SHA256SUMS.txt` are included at ZIP root; Setup also installs the quick-start guide and user guide for in-app access.
 - Hardware and game discovery scripts are included under `app/modules/` and remain read-only.
 
 No repository archive, backup, browser profile, credentials, team archive, prototype HTML, or unrelated module is included.
@@ -23,7 +23,7 @@ These documents are included in the standalone ZIP for offline testing. `QA-RESU
 - Per-user install under LocalAppData; no administrator permission intended.
 - Installer copies only known N.U-owned files and does not erase the existing install directory.
 - Uninstaller removes only known N.U-owned files and preserves unrelated files.
-- User projects are saved through a native Save dialog to a location selected by the user; they are not saved to Downloads by default.
+- User worlds are saved by default under Documents/N.U Projects; the user does not need to type a path or project name. The editor auto-saves changed work on close and keeps a `.bak` copy when replacing a saved project.
 - No network or browser is needed for the Tiny World core test.
 - Hardware and game discovery modules are read-only and optional.
 
@@ -38,8 +38,12 @@ Workflow: `.github/workflows/nu-studio-package.yml`. Successful run publishes th
 The first human usability test failed the child-first experience: install/start discovery was unclear, visual cues were insufficient, the builder/game flow was confusing, and letter-based grid symbols were not meaningful to the tester. Public release is paused. See CHILD-FIRST-UX-REDESIGN-fa.md and HUMAN-TEST-REPORT-2026-12-01-02-fa.md. CI packaging success is not a usability pass.
 
 
-## Pixel Workshop 0.2 — first creative step
-The primary creation entry opens `NU-Pixel-Workshop.ps1`. It provides a 16×16 paint canvas, color swatches, editable starter stencils (hero/tree/rock), native `.nupixel` save/open and PNG export. It is an initial 2D asset sketchpad, not yet a full game engine, animation timeline, 3D model editor, SVG importer, camera system or multiplayer collaboration tool. Those are tracked as future increments; do not advertise them as implemented.
+## Child-first home and native Tiny World — 0.2 candidate
+The home screen now presents three large actions: Build a new world, My games, and Play and learn. Extra tools are hidden under a separate grown-up tools section. The language selector is visible on the home screen and the shared LanguageContext uses a supported Windows UI culture on first run, then persists the user's choice.
+
+Build a new world opens the native Windows Forms Tiny World editor. It offers four world presets, vector-drawn trees, stars, water, houses, bridges and a character, click/drag placement, eraser, undo, play mode, keyboard/on-screen movement, star collection and native project save/open. New projects use schema 2; schema-1 projects are imported for compatibility. Projects are stored in Documents/N.U Projects without requiring a typed name.
+
+Pixel Workshop is an additional grown-up tool, not the primary child entry. It provides a 16×16 paint canvas, color swatches, starter stencils, native `.nupixel` save/open and PNG export, with a selectable Player/NPC/Companion/Enemy/Neutral role. It remains an early sprite sketchpad, not a complete professional 2D editor.
 
 
 ## Human test 2 — 2026-12-01: release blocked
@@ -50,3 +54,7 @@ The mandatory P0–P3 remediation plan and non-regression gates are in the secon
 
 ## Language and character-role remediation candidate (2026-12-01)
 The working branch now persists the selected launcher language in the current user's LocalAppData and passes it to Pixel Workshop, Hardware Intelligence and Game Discovery. Pixel Workshop, Game Discovery and Hardware Inventory have localized UI/report text for the eight product languages. Pixel Workshop also stores a selectable Player/NPC/Companion/Enemy/Neutral role in .nupixel metadata. These changes still require CI parsing, package inspection and real Windows runtime/RTL testing; they are not yet a verified release.
+
+
+## Existing professional 2D reference and native boundary
+The browser-based Pixel Art Studio and its professional tools exist in the main repository's default branch, with a separate frozen scope and human-QA gate. This standalone package does not copy or launch that browser implementation. It uses the documented tool inventory as a reference for future native WinForms increments. Do not claim browser-only layers, advanced brushes or other professional features are present in this offline build.
