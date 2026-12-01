@@ -16,7 +16,7 @@ typedef struct NU_BubbleWalletTransaction {
  uint32_t wave_id;
  int32_t amount;
  uint32_t resulting_balance;
- uint32_t sequence;
+ uint32_t sequence, timestamp_utc;
  uint16_t successful_interactions;
  uint8_t asset, category;
 } NU_BubbleWalletTransaction;
