@@ -195,3 +195,14 @@ The explicit owner scope for native Generation-1 launcher/runtime and Pack 1, to
 ## 16. NUJR/1 transaction journal serialization
 
 The install journal state model now has a fixed 24-byte NUJR/1 encoder/decoder with transaction ID, state, total/completed item counts and CRC32. Unit tests cover round-trip, insufficient output capacity and corruption rejection. It is not yet a durable journal: the Win32 host does not persist it, flush it, recover it on startup or execute rollback file operations.
+
+
+## 17. هویت بصری لانچر و مسیر Setup کاندید — 2026-12-01
+
+- آیکن اختصاصی N.U از مخزن `mobinabinshun-beep/Repository` و commit `c5e0b861e5a84df2f7df80ec3e954041dc30b74e` بازیابی شده است؛ SVG قابل ویرایش و ICO چنداندازه با provenance ثبت‌شده در `native/assets/ICON-PROVENANCE.md` نگهداری می‌شوند.
+- شاخهٔ مستقل `feat/nu-native-g1-branding-installer-entrypoints` و PR #269 این هویت را به resource اجرایی Win32، آیکن پنجره/Taskbar، Setup، Start Menu و میانبر Desktop متصل می‌کند.
+- Setup فقط per-user و بدون elevation طراحی شده و در CI باید به‌عنوان artifact کاندید ساخته شود؛ هنوز release، امضای ناشر، QA نصب/حذف انسانی یا XP SP3 runtime certification نیست.
+- محتوای فعلی Setup میزبان Native و تصویر ثابت است؛ سه بازی Generation 1 هنوز payload بومی متصل به NUPK/1 ندارند. پس «Setup کاندید» به معنی «پک بازی قابل تجربه» نیست.
+- گیت پذیرش هویت/Setup به چک‌لیست ماشینی و انسانی افزوده شده است؛ مسیر انتشار همچنان Private Packaging → General Package و با gateهای مستقل باقی می‌ماند.
+
+گزارش تغییر: `docs/operations/2026-12-01/NU-LAUNCHER-BRANDING-SETUP-CANDIDATE-fa.md`.
