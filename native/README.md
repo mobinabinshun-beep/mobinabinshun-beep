@@ -57,3 +57,5 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 - Interrupted active waves are recovered on startup: partial waves retain already-persisted XP without a completion HP reward; a persisted 10-hit wave receives its HP reward once during settlement. Corrupt Wallet files are rejected and are not overwritten automatically.
 
 - Bubble Hunt is registered under the official ID `nu.gen1.bubble-hunt` through the versioned `NU_G1GameAdapter` ABI. The Win32 host and GDI renderer consume generic adapter snapshots; the registry is still statically linked and NUPK/1 dynamic module loading remains open.
+
+- `NU_G1ResolveManifest` performs ID/generation/ABI metadata matching only. It is not a signature verifier and is not yet part of Package Manager activation; `NU_ManifestVerify` remains fail-closed without a real crypto provider.
