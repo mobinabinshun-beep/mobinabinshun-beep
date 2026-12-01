@@ -60,3 +60,16 @@
 - [ ] Run the same install/launch/uninstall sequence on a real Windows XP SP3 x86 machine or verified VM before claiming XP support; PE subsystem metadata is insufficient.
 
 Current state: implementation candidate in PR #269; automated build and human install QA are pending until CI and manual runs provide evidence.
+
+
+## Bubble Hunt native host prototype — machine/human checks
+
+- [ ] Verify CTest includes `nu_bubble_hunt_tests` and passes deterministic 10-target / 10-hit / +1 XP / conditional +1 HP / boundary-bounce checks.
+- [ ] Verify Win32 cross-build includes `nu_bubble_hunt.c` and `nu_bubble_gdi.c` with the XP-era API target; this is build evidence only, not XP runtime certification.
+- [ ] On a supported Windows test host, launch the installed candidate, choose **Play Bubble Hunt**, click all ten targets and verify wave completion and visible session counters.
+- [ ] Verify a miss does not grant XP and a target cannot be collected twice.
+- [ ] Confirm the current prototype explicitly labels XP/HP as session-only; do not treat these values as persisted Wallet/Save data.
+- [ ] Confirm the existing Open module/Exit controls still work and the browser Gateway/controller contract is unchanged.
+- [ ] Record display scaling, input behavior, timer behavior and any rendering defects; human QA remains required.
+
+Current prototype state: host-linked and mouse-playable; NUPK/1 module binding, persistent Save/Wallet, keyboard navigation and human Windows QA remain pending.
