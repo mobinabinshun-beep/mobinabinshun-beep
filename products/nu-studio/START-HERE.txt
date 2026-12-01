@@ -1,0 +1,43 @@
+N.U STUDIO — START HERE
+
+ENGLISH
+1. Open this extracted folder.
+2. Double-click Setup.cmd.
+3. When setup finishes, open the N.U Studio shortcut on your desktop.
+
+فارسی
+۱. این پوشهٔ استخراج‌شده را باز کن.
+۲. روی Setup.cmd دوبار کلیک کن.
+۳. پس از پایان نصب، میانبر N.U Studio را از دسکتاپ باز کن.
+
+中文
+1. 打开解压后的文件夹。
+2. 双击 Setup.cmd。
+3. 安装完成后，打开桌面上的 N.U Studio 快捷方式。
+
+हिन्दी
+1. निकाले गए फ़ोल्डर को खोलें।
+2. Setup.cmd पर डबल-क्लिक करें।
+3. इंस्टॉल पूरा होने पर डेस्कटॉप का N.U Studio शॉर्टकट खोलें।
+
+ESPAÑOL
+1. Abre esta carpeta extraída.
+2. Haz doble clic en Setup.cmd.
+3. Al terminar la instalación, abre el acceso directo N.U Studio del escritorio.
+
+PORTUGUÊS
+1. Abra esta pasta extraída.
+2. Clique duas vezes em Setup.cmd.
+3. Após a instalação, abra o atalho N.U Studio na área de trabalho.
+
+FRANÇAIS
+1. Ouvrez ce dossier extrait.
+2. Double-cliquez sur Setup.cmd.
+3. Après l’installation, ouvrez le raccourci N.U Studio sur le bureau.
+
+العربية
+١. افتح هذا المجلد بعد فك الضغط.
+٢. انقر نقراً مزدوجاً على Setup.cmd.
+٣. بعد انتهاء التثبيت، افتح اختصار N.U Studio على سطح المكتب.
+
+Only Setup.cmd is the installer entry point. Do not run individual PowerShell files.
