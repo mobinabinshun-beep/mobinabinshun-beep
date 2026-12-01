@@ -14,6 +14,16 @@ on:
       - ".github/workflows/nu-studio-emergency-preview.yml"
       - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
       - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
+  pull_request:
+    paths:
+      - "products/nu-studio/**"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
+      - ".github/workflows/nu-studio-emergency-preview.yml"
+      - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
+      - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
   workflow_dispatch:
 
 permissions:
@@ -152,6 +162,7 @@ jobs:
           Write-Host ('Standalone package SHA256: ' + $sha256)
 
       - name: Upload isolated emergency preview envelope
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: N.U-Studio-Emergency-LivePack
