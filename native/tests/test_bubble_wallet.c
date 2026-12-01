@@ -2,11 +2,13 @@
 #include <stdio.h>
 #include <string.h>
 #include "../nu_bubble_wallet.h"
+#include "../nu_data_bundle.h"
 int main(void) {
  NU_BubbleWallet wallet,next,decoded,cap_wallet;
  NU_BubbleWalletEvent event;
- uint8_t bytes[NU_BUBBLE_WALLET_DISK_SIZE];
- size_t size; unsigned int i;
+ uint8_t bytes[NU_BUBBLE_WALLET_DISK_SIZE],bundle[256];
+ NU_BundleEntry bundle_entry; NU_BundleView bundle_view;
+ size_t size,bundle_size; unsigned int i;
  assert(NU_BubbleWalletInit(&wallet,99u,1u,9u));
  assert(NU_BubbleWalletBeginWave(&wallet,&next,77u)); wallet=next;
  assert(NU_BubbleWalletRecordHit(&wallet,&next,77u,1u,&event));
@@ -31,6 +33,16 @@ int main(void) {
  assert(size==NU_BUBBLE_WALLET_DISK_SIZE);
  assert(NU_BubbleWalletDecode(bytes,size,&decoded));
  assert(decoded.xp==wallet.xp&&decoded.hp==wallet.hp);
+ memset(&bundle_entry,0,sizeof(bundle_entry));
+ bundle_entry.data_class=NU_BUNDLE_WALLET;bundle_entry.schema_major=1u;
+ strcpy(bundle_entry.id,"wallet.shared");bundle_entry.data=bytes;
+ bundle_entry.size=(uint32_t)size;
+ bundle_size=NU_BundleBuild(&bundle_entry,1u,bundle,sizeof(bundle));
+ assert(bundle_size>NU_BUNDLE_HEADER_SIZE);
+ assert(NU_BundleParse(bundle,bundle_size,&bundle_view));
+ assert(bundle_view.count==1u && bundle_view.entries[0].data_class==NU_BUNDLE_WALLET);
+ assert(NU_BubbleWalletDecode(bundle_view.entries[0].data,
+                              bundle_view.entries[0].size,&decoded));
  bytes[10]^=1u; assert(!NU_BubbleWalletDecode(bytes,size,&decoded)); bytes[10]^=1u;
  assert(NU_BubbleWalletInit(&cap_wallet,0u,1u,10u));
  assert(NU_BubbleWalletBeginWave(&cap_wallet,&next,78u)); cap_wallet=next;
