@@ -105,8 +105,8 @@
 - اجرای Windows package workflow شمارهٔ 169 در `NU-Tiny-World.ps1:192` خطای parser دربارهٔ عبارت آرایه‌ای در حلقهٔ XML پیدا کرد.
 - حلقهٔ serialization به دسترسی صریح `GetValue(x,y)` و ساخت گام‌به‌گام عنصر XML تغییر کرد.
 - اجرای بعدی شمارهٔ 171 موفق شد: PowerShell 5.1 parsing برای 9 فایل فهرست‌شده، تولید ICO هفت‌اندازه، ساخت ZIP، بررسی allowlist و upload artifact.
-- Artifact `N.U-Studio-Standalone`: شناسهٔ 15462722985، اندازهٔ 269845 بایت، SHA-256 برابر `5206cce3e98e77cbe3f8d2a4a3435d08` (از گزارش همان اجرا).
-- Artifact دوم `N.U-Studio-Emergency-LivePack` یک preview envelope است، نه Live-Pack عمومی؛ manifest آن `canonical=false`، `demoOnly=true` و `deploymentAllowed=false` ثبت کرده است.
+- Artifact `N.U-Studio-Standalone`: شناسهٔ 15462722985، اندازهٔ 269845 بایت، SHA-256 بسته برابر `5206cce3e61666a9d1a724c4fb8a25955ab95351b33ee13c1f55c24dfa00c549` و SHA-256 فایل artifact برابر `87f398c4e8388d904ca378f57007cd9a567f731e17d16fa36646cc5a671003af` (از گزارش همان اجرا).
+- Artifact دوم `N.U-Studio-Emergency-LivePack` یک preview envelope است، نه Live-Pack عمومی؛ شناسهٔ آن 15462722984 و اندازه‌اش 279634 بایت است؛ SHA-256 بستهٔ داخلی `574A4A0C4C744FBAA5B235D7AF18FD8D90EC87C6D9515A126316186FC68EC5E5` و SHA-256 فایل artifact برابر `db6445f4c28e418410b9c1fcf5ec9d54b7cf91de51133f5a3802613bc87918a5` است. manifest آن `canonical=false`، `demoOnly=true` و `deploymentAllowed=false` ثبت کرده است.
 - بررسی بعدی نشان داد فایل مشترک `NU-LanguageContext.ps1` در ZIP وجود داشت اما در فهرست parser اجرای 171 نبود؛ workflow اصلاح شد تا آن فایل را نیز parse کند. به‌علت نبود اجرای جدید قابل مشاهده پس از آخرین commit، parse این ماژول هنوز تأییدشده نیست.
 - اجرای مستقل Hardware Intelligence با شناسهٔ 46598726926 در زمان ثبت این یادداشت هنوز `queued` بود؛ نتیجه‌ای برای آن ادعا نمی‌شود.
 - پس از اجرای 171 فقط فهرست parser در workflow و مستندات QA تغییر کرده‌اند؛ کد runtime داخل artifact با کد runtime فعلی یکسان است. بااین‌حال artifact اجرای 171 را باید candidate دانست، نه release.
