@@ -62,3 +62,20 @@ Workflow فعلی nu-studio-emergency-preview.yml فقط بستهٔ ZIP و Emerg
 - نمایش Emergency label، source SHA و build identity؛
 - smoke test ماشینی مرورگر و ثبت شواهد؛
 - ادامهٔ خودکار کار و ممیزی‌های موازی بدون انتظار برای audit review.
+
+
+## اصلاح نهایی مالک — Emergency به‌عنوان خط عملیاتی دستی کامل (2026-12-01)
+
+Emergency فقط ZIP pipeline یا Web Demo نیست. این خط همان چرخهٔ مهندسی Main را به‌صورت دستی و مستقل اجرا می‌کند:
+1. intake و ثبت پرونده/شناسه؛
+2. خواندن baseline، فایل‌ها، کدها و مستندات مرتبط؛
+3. تبدیل گزارش انسانی به نیازمندی/عملیات/کد؛
+4. جابه‌جایی و اعمال دستی تغییرات در workspace/branch اضطراری؛
+5. اجرای بررسی و تست‌های در دسترس، ثبت محدودیت‌ها و شواهد؛
+6. ساخت نسخهٔ Emergency Live، manifest، backup و امکان restore؛
+7. دریافت گزارش تسترها روی همان نسخه و اعمال اصلاحات روی همان نسخه یا successor؛
+8. نگهداری history و ساخت change-set قابل‌مقایسه برای تحویل آینده به Main.
+
+**استقلال:** خط دو برای این چرخه به GitHub Actions، CI، workflow، token، GitHub App یا API automation وابسته نیست. کمبود credential خط Main نباید عملیات دستی Emergency را متوقف کند.
+
+**مرز:** Emergency نسخهٔ عملیاتی موقت و non-canonical است؛ حق overwrite کردن Main/Live-Pack اصلی را ندارد. انتقال به Main با provenance، diff، reports، tests و backup reference انجام می‌شود و گیت‌های سخت Main در خط سه اعمال می‌شوند. Web Demo/صفحهٔ ZIP صرفاً ابزار ارائه‌اند و تعریف خط دو نیست.
