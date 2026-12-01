@@ -101,7 +101,7 @@ jobs:
           foreach ($file in $appFiles) {
             if ($file -eq 'N.U-Studio.ico') { Copy-Item (Join-Path $env:RUNNER_TEMP $file) $stage -Force }
             elseif ($file.StartsWith('app/')) {
-              $relative = $file.Replace('/','\\')
+              $relative = $file.Replace('/','\')
               $destination = Join-Path $stage $relative
               $parent = Split-Path -Parent $destination
               New-Item -ItemType Directory -Path $parent -Force | Out-Null
