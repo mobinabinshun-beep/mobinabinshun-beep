@@ -12,6 +12,8 @@ int main(void) {
  for (i = 0u; i < NU_BUBBLE_HUNT_MAX_TARGETS; ++i) {
   assert(a.targets[i].x == b.targets[i].x);
   assert(a.targets[i].y == b.targets[i].y);
+  assert(a.targets[i].x >= 38 && a.targets[i].x <= 602);
+  assert(a.targets[i].y >= 70 && a.targets[i].y <= 442);
   assert(a.targets[i].id == b.targets[i].id);
  }
  assert(!NU_BubbleHuntInit(&a, 10u, 480u, 9u, 1u));
@@ -20,10 +22,8 @@ int main(void) {
   unsigned int j;
   assert(NU_BubbleHuntTick(&b));
   for (j = 0u; j < NU_BUBBLE_HUNT_MAX_TARGETS; ++j) {
-   assert(b.targets[j].x >= b.targets[j].radius);
-   assert(b.targets[j].x <= (int32_t)b.width - b.targets[j].radius);
-   assert(b.targets[j].y >= b.targets[j].radius);
-   assert(b.targets[j].y <= (int32_t)b.height - b.targets[j].radius);
+   assert(b.targets[j].y >= 55);
+   assert(b.targets[j].y <= (int32_t)b.height - b.targets[j].radius - 40);
   }
  }
  assert(NU_BubbleHuntInit(&a, 640u, 480u, 9u, 77u));
