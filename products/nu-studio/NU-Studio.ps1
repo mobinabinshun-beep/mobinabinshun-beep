@@ -25,20 +25,20 @@ $form.Text = $script:Words[$script:Lang].title
 $iconPath = Join-Path $base "N.U-Studio.ico"
 if (Test-Path -LiteralPath $iconPath) { try { $form.Icon = New-Object System.Drawing.Icon($iconPath) } catch { } }
 $form.StartPosition = "CenterScreen"
-$form.Size = New-Object System.Drawing.Size(760,590)
-$form.MinimumSize = New-Object System.Drawing.Size(650,520)
+$form.Size = New-Object System.Drawing.Size(920,580)
+$form.MinimumSize = New-Object System.Drawing.Size(800,540)
 $form.BackColor = [System.Drawing.Color]::FromArgb(17,27,43)
 $form.ForeColor = [System.Drawing.Color]::White
 $form.Font = New-Object System.Drawing.Font("Tahoma",10)
 $form.RightToLeft = [System.Windows.Forms.RightToLeft]::No
 $form.RightToLeftLayout = $false
 $header = New-Object System.Windows.Forms.Label
-$header.Location = New-Object System.Drawing.Point(28,22); $header.Size = New-Object System.Drawing.Size(680,45)
+$header.Location = New-Object System.Drawing.Point(28,22); $header.Size = New-Object System.Drawing.Size(860,45)
 $header.Font = New-Object System.Drawing.Font("Tahoma",18,[System.Drawing.FontStyle]::Bold)
 $header.ForeColor = [System.Drawing.Color]::FromArgb(120,220,180)
 $header.Text = $script:Words[$script:Lang].welcome; $form.Controls.Add($header)
 $intro = New-Object System.Windows.Forms.Label
-$intro.Location = New-Object System.Drawing.Point(30,75); $intro.Size = New-Object System.Drawing.Size(680,35)
+$intro.Location = New-Object System.Drawing.Point(30,75); $intro.Size = New-Object System.Drawing.Size(860,35)
 $intro.Text = $script:Words[$script:Lang].intro; $form.Controls.Add($intro)
 $lang = New-Object System.Windows.Forms.ComboBox
 $lang.DropDownStyle = "DropDownList"; $lang.Location = New-Object System.Drawing.Point(30,120); $lang.Size = New-Object System.Drawing.Size(210,30)
