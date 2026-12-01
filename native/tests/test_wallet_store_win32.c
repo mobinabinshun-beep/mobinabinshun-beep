@@ -25,9 +25,9 @@ int main(void) {
  assert(NU_WalletStoreSave(path,&wallet));
  assert(NU_WalletStoreLoad(path,&loaded)==1);
  assert(loaded.xp==49u && loaded.hp==8u && loaded.level==1u);
- assert(NU_BubbleWalletBeginWave(&wallet,&next,900u)); wallet=next;
+ assert(NU_BubbleWalletBeginWave(&wallet,&next,1u)); wallet=next;
  for(i=0u;i<3u;++i) {
-  assert(NU_BubbleWalletRecordHit(&wallet,&next,900u,10u+i,&event));
+  assert(NU_BubbleWalletRecordHit(&wallet,&next,1u,10u+i,&event));
   assert(NU_WalletStoreSave(path,&next));
   wallet=next;
  }
@@ -36,7 +36,7 @@ int main(void) {
  lock=CreateFileA(path,GENERIC_READ,0u,NULL,OPEN_EXISTING,
                   FILE_ATTRIBUTE_NORMAL,NULL);
  assert(lock!=INVALID_HANDLE_VALUE);
- assert(NU_BubbleWalletRecordHit(&loaded,&next,900u,99u,&event));
+ assert(NU_BubbleWalletRecordHit(&loaded,&next,1u,99u,&event));
  assert(!NU_WalletStoreSave(path,&next));
  assert(CloseHandle(lock));
  assert(NU_WalletStoreLoad(path,&loaded)==1);
