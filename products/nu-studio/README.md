@@ -35,3 +35,7 @@ Windows PowerShell and .NET Windows Forms are Windows components. Windows 7 SP1 
 
 ## Build
 Workflow: `.github/workflows/nu-studio-package.yml`. Successful run publishes the artifact `N.U-Studio-Standalone`. Install only after the workflow completes successfully.
+
+
+## Human usability gate (2026-12-01)
+The first human usability test failed the child-first experience: install/start discovery was unclear, visual cues were insufficient, the builder/game flow was confusing, and letter-based grid symbols were not meaningful to the tester. Public release is paused. See CHILD-FIRST-UX-REDESIGN-fa.md and HUMAN-TEST-REPORT-2026-12-01-fa.md. CI packaging success is not a usability pass.
