@@ -1,7 +1,7 @@
 # N.U Bubble Hunt — native Generation 1 port work
 
 - Work item: L2-G1-BUBBLE-HUNT-NATIVE-001
-- State: NATIVE-CORE-MODEL-IMPLEMENTED / CTEST-WAITING / HOST-RENDERER-PENDING / PACKAGE-BINDING-PENDING
+- State: HOST-PLAYABLE-PROTOTYPE / LOCAL-C90-MODEL-TEST-PASS / WINDOWS-CI-PENDING / SAVE-WALLET-PENDING / PACKAGE-BINDING-PENDING
 - Branch: feat/nu-native-g1-branding-installer-entrypoints
 - PR: https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/269
 
@@ -20,6 +20,8 @@ The native port must preserve the shared economy and must not mutate the locked 
 ## Implemented in this slice
 
 - native/nu_bubble_hunt.h and native/nu_bubble_hunt.c: portable C90 deterministic model.
+- native/nu_bubble_gdi.h and native/nu_bubble_gdi.c: Win32 GDI renderer for the ten moving bubbles.
+- native/win32_host.c: Play Bubble Hunt entrypoint, host-owned 33 ms simulation timer, client-coordinate input mapping and mouse activation. This does not alter the browser Gateway/controller contract.
 - Ten moving targets per wave, deterministic seeded target generation, fractional pixel drift and wall reflection; bubble radii follow the source range (25–39 logical pixels).
 - Coordinate activation with circular hit testing using the source's radius + 10 interaction margin and invalid-coordinate rejection. A target is consumed once and is not respawned during the wave.
 - Ten initial targets, matching the browser round's ten target objects.
@@ -29,7 +31,7 @@ The native port must preserve the shared economy and must not mutate the locked 
 
 ## Deliberate non-claims
 
-This is not yet a playable native game. The current slice does not yet include a Win32 input adapter, a renderer, animation timing integration, Save/Wallet transaction persistence, NUPK/1 game package payload, package manifest binding, or a full behavioral parity suite against browser recordings. The model emits deltas and does not write user data itself.
+The host now has a playable **engineering prototype**: start Bubble Hunt, click the ten moving bubbles, and complete a ten-hit wave. It is not yet a production game module. XP and HP shown by this prototype are session-only; no Save/Wallet write is made. The game is currently linked into the host as a prototype rather than loaded through a NUPK/1 package. Durable Save/Wallet transaction integration, keyboard target navigation, full behavior parity/replay tests, NUPK/1 payload, manifest binding and human Windows testing remain open.
 
 ## Next L2 acceptance gates
 
