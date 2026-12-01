@@ -5,6 +5,12 @@ param(
   [string]$OutputPath = "",
   [string]$Language = $env:NU_STUDIO_LANGUAGE
 )
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$languageContextPath = Join-Path $scriptDir "NU-LanguageContext.ps1"
+if (-not (Test-Path -LiteralPath $languageContextPath)) { $languageContextPath = Join-Path $scriptDir "..\..\products\nu-studio\modules\NU-LanguageContext.ps1" }
+if (-not (Test-Path -LiteralPath $languageContextPath)) { throw "N.U language context module is missing." }
+. $languageContextPath
+$Language = Get-NULanguage $Language
 $labels = @{
  en = @{missing="Selected folder does not exist.";title="N.U Game Discovery 0.1";unknown="Unknown";folder="Selected folder: ";time="Scan time: ";count="Files inspected: ";games="=== Recognized game markers ===";noGames="No supported game executable marker found.";installers="=== Possible setup / installer files (not executed) ===";noInstallers="No likely installer filename or MSI package found in selected folder.";safety="Safety: This report is heuristic. It does not prove authenticity, ownership, game version, integrity, or safety.";unchanged="No installer was launched. No game file or Windows setting was changed.";gta="GTA San Andreas executable: ";possible="Possible installer (not executed): "}
  zh = @{missing="所选文件夹不存在。";title="N.U 游戏发现 0.1";unknown="未知";folder="所选文件夹：";time="扫描时间：";count="检查的文件数：";games="=== 已识别的游戏标记 ===";noGames="未找到受支持的游戏可执行文件标记。";installers="=== 可能的安装文件（未执行）===";noInstallers="所选文件夹中未找到可能的安装程序或 MSI 文件。";safety="安全说明：此报告基于启发式检测，不证明文件真实性、所有权、游戏版本、完整性或安全性。";unchanged="未启动任何安装程序。未更改游戏文件或 Windows 设置。";gta="GTA San Andreas 可执行文件：";possible="可能的安装程序（未执行）："}
