@@ -17,7 +17,7 @@ static int wallet_valid(const NU_BubbleWallet *w) {
      w->wave_hp_delta > 1u || w->last_settled_hp_delta > 1u) return 0;
  if (w->wave_active) {
   if (!w->wave_id || w->wave_id == w->last_settled_wave_id ||
-      w->wave_xp != (uint32_t)w->wave_hits || w->wave_hits > 10u) return 0;
+      w->wave_xp != (uint32_t)w->wave_hits || w->wave_hits > 10u || w->wave_hp_delta != 0u) return 0;
  } else if (w->wave_hits || w->wave_xp || w->wave_hp_delta || w->wave_id) return 0;
  for (i=0u; i<NU_BUBBLE_WALLET_MAX_TARGETS; ++i) {
   unsigned int j;
