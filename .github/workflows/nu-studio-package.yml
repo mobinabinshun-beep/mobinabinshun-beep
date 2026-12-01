@@ -162,7 +162,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline'
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          $appFiles = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1','app/modules/NU-LanguageContext.ps1')
+          $appFiles = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
           foreach ($file in $appFiles) {
             if ($file -eq 'N.U-Studio.ico') { Copy-Item (Join-Path $env:RUNNER_TEMP $file) $stage -Force }
             elseif ($file.StartsWith('app/')) {
@@ -185,7 +185,7 @@ jobs:
           $guidePath = Join-Path $stage 'USER-GUIDE-fa.md'
           $guideText = [System.IO.File]::ReadAllText($guidePath,[System.Text.Encoding]::UTF8)
           [System.IO.File]::WriteAllText($guidePath,$guideText,$utf8Bom)
-          $allowed = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
+          $allowed = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
           $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
           foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
           foreach ($file in $allowed) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing: ' + $file) } }
@@ -209,7 +209,7 @@ jobs:
           try {
             $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
             Write-Host ('ZIP entries: ' + ($names -join ', '))
-            foreach ($name in @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/modules/NU-Game-Discovery.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','SHA256SUMS.txt')) {
+            foreach ($name in @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Game-Discovery.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','SHA256SUMS.txt')) {
               if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
             }
             $rootCmd = @($names | Where-Object { ($_ -notmatch '/') -and ($_ -like '*.cmd') })
