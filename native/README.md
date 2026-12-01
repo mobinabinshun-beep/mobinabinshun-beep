@@ -33,7 +33,7 @@ No production NUPK/1 game modules for Bubble Hunt, Mana Collector or Chaos Attac
 
 The Win32 executable is included in a per-user Setup engineering candidate and contains one host-linked Bubble Hunt prototype. It is not a three-game pack and Bubble Hunt is not loaded through the Package Manager/NUPK/1 yet. The build extracts the canonical SVG's embedded PNG to a single BMP; the host draws that still image and the prototype's bubbles using software GDI. This is not a GPU game renderer. PE subsystem 5.01 is not XP certification.
 
-Build artwork: `python3 native/build.py` (requires Pillow). The CI artifact contains `NULauncher.exe`, `background.bmp`, `README.txt` and `SHA256SUMS.txt`; these files are a test payload, not a setup installer.
+Build artwork: `python3 native/build.py` (requires Pillow). Its host artifact contains `NULauncher.exe`, `background.bmp`, `README.txt` and `SHA256SUMS.txt`; this is the portable test payload. The separate `installer-candidate` CI job compiles the per-user Inno Setup candidate.
 
 NUDb/1 entries carry their own schema major/minor as well as the data-class ID, stable entry ID, length and CRC32. The bundle has a product tag and independent container version. This allows Save and Wallet migrations to evolve separately.
 
@@ -50,9 +50,9 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 
 - A portable C90 Bubble Hunt model is implemented in `nu_bubble_hunt.c` / `nu_bubble_hunt.h`; `nu_bubble_gdi.c` renders it and the Win32 host exposes a Play Bubble Hunt button with mouse input and a host-owned timer.
 - Its CTest target is registered in `CMakeLists.txt`; the scope and remaining acceptance gates are documented in `NU-BUBBLE-HUNT-NATIVE-PORT.md`.
-- This is a playable engineering prototype, not a production module: Wallet XP/level/HP persist per-user, but full transaction history, Save/Profile/User Assets, browser migration, NUPK/1 module binding, behavioral parity and human Windows tests remain open.
+- This is a playable engineering prototype, not a production module: Wallet XP/level/HP persist per-user, but transaction-history UI, separate Save/Profile/User Assets/Settings data, browser migration, NUPK/1 module binding, full behavioral parity and human Windows tests remain open.
 
-- A two-phase Bubble Wallet model (NUWB/2, fixed 3072-byte CRC-protected state, 24 recent transactions and 500 settled-wave IDs with UTC timestamps; valid NUWB/1 saves migrate automatically) applies per-target idempotent XP, level thresholds, wave settlement and conditional HP restoration. The Win32 host stores it as a Wallet entry in NUDb/1 under `%APPDATA%\\N.U\\Save\\profile.nudb`, using a flushed sibling temp file and write-through replacement. Browser-save migration, full transaction history and Profile/Save/User Assets persistence remain open.
+- A two-phase Bubble Wallet model (NUWB/2, fixed 3072-byte CRC-protected state, 24 recent transactions and 500 settled-wave IDs with UTC timestamps; valid NUWB/1 saves migrate automatically) applies per-target idempotent XP, level thresholds, wave settlement and conditional HP restoration. The Win32 host stores it as a Wallet entry in NUDb/1 under `%APPDATA%\\N.U\\Save\\profile.nudb`, using a flushed sibling temp file and write-through replacement. Browser-save migration, transaction-history UI, and separate Profile/Save/User Assets/Settings entries remain open.
 
 - Interrupted active waves are recovered on startup: partial waves retain already-persisted XP without a completion HP reward; a persisted 10-hit wave receives its HP reward once during settlement. Corrupt Wallet files are rejected and are not overwritten automatically.
 
