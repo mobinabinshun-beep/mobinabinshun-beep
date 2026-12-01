@@ -1,6 +1,7 @@
 #include "nu_bubble_wallet.h"
 #include "nu_runtime.h"
 #include <string.h>
+#include <time.h>
 
 #define NU_WALLET_V2_SETTLED_OFFSET 88u
 #define NU_WALLET_V2_TX_OFFSET 2088u
@@ -109,7 +110,7 @@ static void wallet_add_transaction(NU_BubbleWallet *w,uint32_t wave_id,
                                    int32_t amount,uint32_t balance,
                                    uint16_t interactions,uint8_t asset,
                                    uint8_t category) {
- unsigned int i;
+ unsigned int i; time_t now;
  NU_BubbleWalletTransaction *tx;
  if(w->transaction_count>=NU_BUBBLE_WALLET_MAX_TRANSACTIONS) {
   for(i=1u;i<NU_BUBBLE_WALLET_MAX_TRANSACTIONS;++i)
@@ -120,6 +121,7 @@ static void wallet_add_transaction(NU_BubbleWallet *w,uint32_t wave_id,
  memset(tx,0,sizeof(*tx));
  tx->wave_id=wave_id;tx->amount=amount;tx->resulting_balance=balance;
  tx->sequence=w->next_transaction_sequence++;
+ now=time(NULL);tx->timestamp_utc=now<(time_t)0?0u:(uint32_t)now;
  if(!w->next_transaction_sequence)w->next_transaction_sequence=1u;
  tx->successful_interactions=interactions;tx->asset=asset;tx->category=category;
 }
@@ -244,6 +246,7 @@ size_t NU_BubbleWalletEncode(const NU_BubbleWallet *w,uint8_t *out,
   wallet_put32(tx+8u,item->resulting_balance);wallet_put32(tx+12u,item->sequence);
   wallet_put16(tx+16u,item->successful_interactions);
   tx[18]=item->asset;tx[19]=item->category;
+  wallet_put32(tx+20u,item->timestamp_utc);
  }
  wallet_put32(out+NU_WALLET_V2_CRC_OFFSET,NU_CRC32(out,NU_WALLET_V2_CRC_OFFSET));
  return NU_BUBBLE_WALLET_DISK_SIZE;
@@ -310,7 +313,7 @@ int NU_BubbleWalletDecode(const uint8_t *data,size_t size,
   item->resulting_balance=wallet_read32(tx+8u);item->sequence=wallet_read32(tx+12u);
   item->successful_interactions=wallet_read16(tx+16u);
   item->asset=tx[18];item->category=tx[19];
-  if(tx[20]||tx[21]||tx[22]||tx[23])return 0;
+  item->timestamp_utc=wallet_read32(tx+20u);
  }
  for(i=2664u;i<NU_WALLET_V2_CRC_OFFSET;++i)if(data[i])return 0;
  if(!wallet_valid(&parsed))return 0;
