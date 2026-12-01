@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/nu-game-studio-foundation-v1
+      - feat/nu-studio-independent-pipelines
     paths:
       - "products/nu-studio/**"
       - "!products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
