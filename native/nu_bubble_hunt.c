@@ -39,7 +39,8 @@ int NU_BubbleHuntInit(NU_BubbleHunt *g, uint16_t width,
  memset(g, 0, sizeof(*g));
  g->width = width; g->height = height; g->hp = hp; g->wave_number = 1u;
  rng = seed ? seed : 1u;
- nu_bubble_fill(g, &rng);
+ g->rng_state = rng;
+ nu_bubble_fill(g, &g->rng_state);
  return 1;
 }
 int NU_BubbleHuntTick(NU_BubbleHunt *g) {
@@ -73,6 +74,7 @@ int NU_BubbleHuntActivate(NU_BubbleHunt *g, int32_t x, int32_t y,
   dx = x - t->x; dy = y - t->y;
   if (dx * dx + dy * dy > t->radius * t->radius) continue;
   t->active = 0u;
+  nu_bubble_spawn(g, &g->rng_state, t);
   event->hit = 1u; event->target_id = t->id; event->xp_delta = 1u;
   ++g->xp_earned; ++g->successful_hits;
   if (g->successful_hits == NU_BUBBLE_HUNT_HITS_PER_WAVE) {
