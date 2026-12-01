@@ -72,10 +72,13 @@ int NU_BubbleHuntActivate(NU_BubbleHunt *g, int32_t x, int32_t y,
   int32_t dx, dy;
   if (!t->active) continue;
   dx = x - t->x; dy = y - t->y;
-  if (dx * dx + dy * dy > t->radius * t->radius) continue;
+  if (nu_bubble_abs(dx) > t->radius ||
+      nu_bubble_abs(dy) > t->radius ||
+      dx * dx + dy * dy > t->radius * t->radius) continue;
+  event->target_id = t->id;
   t->active = 0u;
   nu_bubble_spawn(g, &g->rng_state, t);
-  event->hit = 1u; event->target_id = t->id; event->xp_delta = 1u;
+  event->hit = 1u; event->xp_delta = 1u;
   ++g->xp_earned; ++g->successful_hits;
   if (g->successful_hits == NU_BUBBLE_HUNT_HITS_PER_WAVE) {
    g->successful_hits = 0u; ++g->wave_number;
