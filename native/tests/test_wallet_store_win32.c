@@ -41,6 +41,11 @@ int main(void) {
  assert(CloseHandle(lock));
  assert(NU_WalletStoreLoad(path,&loaded)==1);
  assert(loaded.xp==52u && loaded.wave_hits==3u);
+ assert(NU_BubbleWalletSettleWave(&loaded,&next,1u,&event));
+ assert(NU_WalletStoreSave(path,&next));
+ assert(NU_WalletStoreLoad(path,&loaded)==1);
+ assert(!loaded.wave_active && loaded.transaction_count==1u);
+ assert(loaded.transactions[0].amount==3 && loaded.transactions[0].asset==NU_BUBBLE_WALLET_ASSET_XP);
  file=CreateFileA(path,GENERIC_WRITE,FILE_SHARE_READ,NULL,OPEN_EXISTING,
                   FILE_ATTRIBUTE_NORMAL,NULL);
  assert(file!=INVALID_HANDLE_VALUE);
