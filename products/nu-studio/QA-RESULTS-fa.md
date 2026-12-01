@@ -111,3 +111,20 @@
 - `release_allowed` همچنان `false` است؛ وضعیت Preview داخلی حفظ می‌شود. هیچ انتشار عمومی یا ادعای پذیرش انسانی انجام نشده است.
 
 جزئیات incident، اصلاح‌ها و rollback reference در [گزارش رخداد راه‌اندازی N.U Studio](../../docs/operations/NU-STUDIO-LAUNCH-INCIDENT-2026-12-01.md) ثبت شده است.
+
+
+## آخرین build اصلاح‌شده پس از تکمیل مستندات — run #234
+
+- Workflow: [run #234 — N.U Studio standalone offline package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46672516685) — **SUCCESS**.
+- Commit آزموده‌شده: `0251a79d0244ac60304c5ac03fe0b617c5e32b5b`.
+- Parser ده فایل runtime — PASS.
+- Smoke لانچر BOM-encoded، ساخت فرم/کنترل‌ها و تغییر زندهٔ زبان fa → en — PASS.
+- LanguageContext برای هر هشت زبان، fallback و انتقال env فرزند — PASS.
+- تولید نشان N.U در هفت اندازه، ZIP allowlist با ۲۲ فایل — PASS.
+- Extract بسته، اجرای Setup، بررسی shortcut و مسیر آیکن، smoke لانچر نصب‌شده — PASS.
+- Artifact: `N.U-Studio-Standalone`, ID `15501362990`, size `105924 bytes`, GitHub digest `sha256:4d1c3c348f0d816322ccf7f26637e9d611304fcf85a3d310b5490fa3a9e4f75f`.
+- SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `abdbec757fc639c50b6ef07d99de1199e238fd3ef3fd27d56628ab70643fe5e7`؛ ۲۲ فایل.
+- Manifest همچنان `release_allowed=false`.
+- run #234 فقط Windows Server 2022 runner را ثابت می‌کند؛ آزمون روی رایانهٔ صاحب محصول، تعامل GUI واقعی، Save/Open، RTL چشمی، uninstall/data preservation، Windows 7 و پذیرش انسانی هنوز انجام نشده‌اند.
+
+**تصمیم:** بستهٔ اصلاح‌شده برای یک آزمون محدود روی دستگاه واقعی آماده است، اما برای انتشار عمومی یا استفادهٔ مستقل کودک تأیید نشده است.
