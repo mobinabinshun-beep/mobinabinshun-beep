@@ -64,10 +64,10 @@ $header.Text = $script:Words[$script:Lang].welcome; $form.Controls.Add($header)
 $intro = New-Object System.Windows.Forms.Label
 $intro.Location = New-Object System.Drawing.Point(30,75); $intro.Size = New-Object System.Drawing.Size(860,35)
 $intro.Text = $script:Words[$script:Lang].intro; $form.Controls.Add($intro)
-$lang = New-Object System.Windows.Forms.ComboBox
-$lang.DropDownStyle = "DropDownList"; $lang.Location = New-Object System.Drawing.Point(30,120); $lang.Size = New-Object System.Drawing.Size(210,30)
-@("English","中文","हिन्दी","Español","Português","Français","فارسی","العربية") | ForEach-Object { [void]$lang.Items.Add($_) }
-$lang.SelectedIndex = [Array]::IndexOf($script:LanguageCodes,$script:Lang); if ($lang.SelectedIndex -lt 0) { $lang.SelectedIndex = 0 }; $form.Controls.Add($lang)
+$languagePicker = New-Object System.Windows.Forms.ComboBox
+$languagePicker.DropDownStyle = "DropDownList"; $languagePicker.Location = New-Object System.Drawing.Point(30,120); $languagePicker.Size = New-Object System.Drawing.Size(210,30)
+@("English","中文","हिन्दी","Español","Português","Français","فارسی","العربية") | ForEach-Object { [void]$languagePicker.Items.Add($_) }
+$languagePicker.SelectedIndex = [Array]::IndexOf($script:LanguageCodes,$script:Lang); if ($languagePicker.SelectedIndex -lt 0) { $languagePicker.SelectedIndex = 0 }; $form.Controls.Add($languagePicker)
 $panel = New-Object System.Windows.Forms.FlowLayoutPanel
 $panel.Location = New-Object System.Drawing.Point(25,155); $panel.Size = New-Object System.Drawing.Size(850,210)
 $panel.Anchor = "Top,Left,Right"; $panel.FlowDirection = "LeftToRight"; $panel.WrapContents = $false
@@ -170,10 +170,10 @@ $moreButton.Add_Click({
  if ($adultPanel.Visible) { $moreButton.Text = $script:Words[$script:Lang].lessTools }
  else { $moreButton.Text = $script:Words[$script:Lang].moreTools }
 })
-$lang.Add_SelectedIndexChanged({
+$languagePicker.Add_SelectedIndexChanged({
  $map = @("en","zh","hi","es","pt","fr","fa","ar")
- if ($lang.SelectedIndex -lt 0) { return }
- $script:Lang = $map[$lang.SelectedIndex]
+ if ($languagePicker.SelectedIndex -lt 0) { return }
+ $script:Lang = $map[$languagePicker.SelectedIndex]
  try { $script:Lang = Set-NULanguage $script:Lang }
  catch { $status.Text = $script:Words[$script:Lang].languageSaveError }
  $cardKeys = @("create","projects","playLearn")
