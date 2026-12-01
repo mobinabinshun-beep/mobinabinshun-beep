@@ -31,14 +31,24 @@ int NU_WalletStorePath(char *output, size_t capacity) {
  return 1;
 }
 int NU_WalletStoreLoad(const char *path, NU_BubbleWallet *wallet) {
- HANDLE file; DWORD high=0u,size,read_bytes=0u; uint8_t bytes[256];
+ HANDLE file; DWORD high=0u,size,read_bytes=0u,attributes; BY_HANDLE_FILE_INFORMATION info; uint8_t bytes[256];
  NU_BundleView view; size_t i; int found=0;
  if (!path || !wallet) return -1;
+ attributes=GetFileAttributesA(path);
+ if (attributes==INVALID_FILE_ATTRIBUTES) {
+  DWORD error=GetLastError();
+  return (error==ERROR_FILE_NOT_FOUND || error==ERROR_PATH_NOT_FOUND)?0:-1;
+ }
+ if (attributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)) return -1;
  file=CreateFileA(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,
-                  FILE_ATTRIBUTE_NORMAL,NULL);
+                  FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,NULL);
  if (file==INVALID_HANDLE_VALUE) {
   DWORD error=GetLastError();
   return (error==ERROR_FILE_NOT_FOUND || error==ERROR_PATH_NOT_FOUND)?0:-1;
+ }
+ if (!GetFileInformationByHandle(file,&info) ||
+     (info.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))) {
+  CloseHandle(file); return -1;
  }
  size=GetFileSize(file,&high);
  if (high!=0u || size<NU_BUNDLE_HEADER_SIZE || size>(DWORD)sizeof(bytes)) {
@@ -62,7 +72,7 @@ int NU_WalletStoreLoad(const char *path, NU_BubbleWallet *wallet) {
 int NU_WalletStoreSave(const char *path, const NU_BubbleWallet *wallet) {
  uint8_t wallet_bytes[NU_BUBBLE_WALLET_DISK_SIZE],bundle_bytes[256];
  NU_BundleEntry entry; size_t wallet_size,bundle_size,path_length;
- char temporary[MAX_PATH]; HANDLE file; DWORD written=0u; int ok=0;
+ char temporary[MAX_PATH]; HANDLE file; DWORD written=0u,attributes; int ok=0;
  if (!path || !wallet) return 0;
  wallet_size=NU_BubbleWalletEncode(wallet,wallet_bytes,sizeof(wallet_bytes));
  if (!wallet_size) return 0;
@@ -72,11 +82,19 @@ int NU_WalletStoreSave(const char *path, const NU_BubbleWallet *wallet) {
  entry.size=(uint32_t)wallet_size;
  bundle_size=NU_BundleBuild(&entry,1u,bundle_bytes,sizeof(bundle_bytes));
  if (!bundle_size) return 0;
+ attributes=GetFileAttributesA(path);
+ if (attributes!=INVALID_FILE_ATTRIBUTES) {
+  if (attributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)) return 0;
+ } else {
+  DWORD error=GetLastError();
+  if (error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND) return 0;
+ }
  path_length=(size_t)lstrlenA(path);
- if (path_length+5u>=sizeof(temporary)) return 0;
- lstrcpyA(temporary,path); lstrcatA(temporary,".tmp");
- file=CreateFileA(temporary,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,
-                  FILE_ATTRIBUTE_NORMAL,NULL);
+ if (path_length+32u>=sizeof(temporary)) return 0;
+ wsprintfA(temporary,"%s.%08lX.%08lX.tmp",path,
+           (unsigned long)GetCurrentProcessId(),(unsigned long)GetTickCount());
+ file=CreateFileA(temporary,GENERIC_WRITE,0,NULL,CREATE_NEW,
+                  FILE_ATTRIBUTE_TEMPORARY,NULL);
  if (file==INVALID_HANDLE_VALUE) return 0;
  if (WriteFile(file,bundle_bytes,(DWORD)bundle_size,&written,NULL) &&
      written==(DWORD)bundle_size && FlushFileBuffers(file)) ok=1;
