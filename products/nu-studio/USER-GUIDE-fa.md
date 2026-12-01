@@ -41,3 +41,7 @@
 
 ## دریافت بستهٔ درست
 صفحهٔ [N.U Studio standalone package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/nu-studio-package.yml) را باز کن. فقط artifact با نام `N.U-Studio-Standalone` از اجرای موفق را دانلود کن. ZIP کل مخزن را دانلود یا نصب نکن.
+
+
+## نکتهٔ مهم پس از تست انسانی
+نسخهٔ 0.1 در تست تجربهٔ کاربری کودک‌محور مردود شد. پیش از استفادهٔ کودک، سند CHILD-FIRST-UX-REDESIGN-fa.md و گزارش HUMAN-TEST-REPORT-2026-12-01-fa.md را ببینید. نسخهٔ فعلی برای کودک آماده نیست.
