@@ -11,6 +11,8 @@ on:
       - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
       - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
       - ".github/workflows/nu-studio-package.yml"
+      - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
+      - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
   pull_request:
     paths:
       - "products/nu-studio/**"
@@ -19,7 +21,12 @@ on:
       - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
       - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
       - ".github/workflows/nu-studio-package.yml"
+      - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
+      - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   package:
@@ -111,6 +118,42 @@ jobs:
             }
           } finally { $archive.Dispose() }
           Write-Host 'Standalone ZIP allowlist verification passed.'
+
+
+      - name: Assemble isolated emergency preview envelope
+        shell: powershell
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
+          if (-not (Test-Path $package)) { throw 'Standalone package missing; emergency envelope cannot be assembled.' }
+          $sha256 = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          $created = [DateTime]::UtcNow.ToString('o')
+          $template = [System.IO.File]::ReadAllText('products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json',[System.Text.Encoding]::UTF8)
+          $manifest = $template.Replace('__GITHUB_SHA__',$env:SOURCE_SHA).Replace('__GITHUB_RUN_ID__',$env:RUN_ID).Replace('__PACKAGE_SHA256__',$sha256).Replace('__CREATED_AT_UTC__',$created)
+          $parsed = $manifest | ConvertFrom-Json
+          if ($parsed.canonical -ne $false -or $parsed.deploymentAllowed -ne $false -or $parsed.demoOnly -ne $true) { throw 'Emergency manifest safety invariants failed.' }
+          $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Emergency-LivePack'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item $package (Join-Path $stage 'N.U-Studio-Standalone.zip')
+          Copy-Item 'products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md' $stage
+          Copy-Item 'products/nu-studio/QA-PLAN-fa.md' $stage
+          Copy-Item 'products/nu-studio/USER-GUIDE-fa.md' $stage
+          [System.IO.File]::WriteAllText((Join-Path $stage 'EMERGENCY-PREVIEW-MANIFEST.json'),$manifest,(New-Object System.Text.UTF8Encoding($true)))
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Emergency-LivePack.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+          Write-Host ('Emergency preview envelope SHA256: ' + (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)
+          Write-Host ('Standalone package SHA256: ' + $sha256)
+
+      - name: Upload isolated emergency preview envelope
+        uses: actions/upload-artifact@v4
+        with:
+          name: N.U-Studio-Emergency-LivePack
+          path: ${{ runner.temp }}/N.U-Studio-Emergency-LivePack.zip
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload standalone offline installer
         uses: actions/upload-artifact@v4
