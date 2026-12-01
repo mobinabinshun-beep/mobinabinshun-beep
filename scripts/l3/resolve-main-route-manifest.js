@@ -26,6 +26,7 @@ function resolveMainRouteManifest({ manifestPath = DEFAULT_PATH, sourceSha, read
     fail("Main route manifest is missing or invalid JSON: " + error.message);
   }
 
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) fail("Main route manifest must be a JSON object.");
   const allowedTop = new Set(["schema_version", "handoff_id", "source_sha", "route", "governance", "requested_action"]);
   if (Object.keys(manifest).some(key => !allowedTop.has(key))) fail("Main route manifest contains an unknown top-level property.");
   if (manifest.schema_version !== "1.0") fail("Unsupported Main route manifest schema_version.");
