@@ -61,3 +61,18 @@
 - هیچ نصب یا اجرای GUI روی Windows واقعی، تست RTL چشمی، Save/Open round-trip، Uninstall یا پذیرش انسانی از این run اثبات نمی‌شود.
 
 **تصمیم:** بسته‌سازی و آزمون خودکار زبان برای PR فعلی PASS است؛ PR برای ادغام توسعه آماده می‌شود. انتشار عمومی همچنان تا تکمیل تست‌های دستگاه و انسانی ممنوع است.
+
+
+## اجرای PR #270 پس از عملیاتی‌سازی مستندات — run #203
+
+- Head: `e9b88b90800429d19985cf904ecf946c8acab684`
+- Workflow run #203: [N.U Studio standalone offline package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46601674269) — **SUCCESS**
+- PowerShell 5.1 parser: 10/10 فایل runtime، شامل LanguageContext — PASS.
+- LanguageContext: هر هشت زبان، رد کد نامعتبر، fallback به فرهنگ فارسی Windows و انتقال متغیر فرزند — PASS.
+- تولید ICO هفت‌اندازه — PASS.
+- ZIP allowlist و تنها Setup.cmd در ریشه — PASS.
+- Artifact `N.U-Studio-Standalone`: ID `15463897365`، حجم `269197 bytes`، GitHub digest `sha256:8ba1dc8067cd35256878912e76cc2ad822430de3bd6d5d12d232a01f2a7f3a10`.
+- SHA-256 ZIP داخلی: `1f9221bc03a432e225487b94fd6b24b447a5f9a99c924f94b639bb3a9442bc04`.
+- Emergency preview: ID `15463518200`، GitHub digest `sha256:53c784dc5fee547854762ef7f0212e12125744f64b2bc3b7a2303e8790d53ba7`؛ SHA-256 envelope `BAF6BD7B912F1999AD6E375C6F880B2CACDCC810F2940B1D77DD5A9C43891ACC`. همچنان demo-only و غیرقابل deployment.
+- Hardware Intelligence validation run #111 / ID `46601674375` هنگام ثبت هنوز queued بود.
+- تست نصب و runtime، RTL چشمی، Save/Open روی Windows واقعی، Windows 7 و تست انسانی هنوز NOT RUN/BLOCKED هستند.
