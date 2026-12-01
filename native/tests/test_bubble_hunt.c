@@ -4,7 +4,7 @@
 #include "../nu_bubble_hunt.h"
 
 int main(void) {
- NU_BubbleHunt a, b;
+ NU_BubbleHunt a, b, capped;
  NU_BubbleEvent event;
  unsigned int i;
  assert(NU_BubbleHuntInit(&a, 640u, 480u, 9u, 12345u));
@@ -17,6 +17,8 @@ int main(void) {
  assert(!NU_BubbleHuntInit(&a, 10u, 480u, 9u, 1u));
  assert(!NU_BubbleHuntInit(&a, 640u, 480u, 11u, 1u));
  assert(NU_BubbleHuntInit(&a, 640u, 480u, 9u, 77u));
+ assert(NU_BubbleHuntActivate(&a, 0, 0, &event));
+ assert(!event.hit && a.xp_earned == 0u);
  for (i = 0u; i < 10u; ++i) {
   unsigned int j; int found = 0;
   memset(&event, 0, sizeof(event));
@@ -36,6 +38,19 @@ int main(void) {
  assert(a.hp == 10u);
  assert(event.wave_completed && event.hp_restored);
  assert(NU_BubbleHuntActivate(&a, -1, 0, &event) == 0);
+ assert(NU_BubbleHuntInit(&capped, 640u, 480u, 10u, 88u));
+ for (i = 0u; i < 10u; ++i) {
+  unsigned int j;
+  for (j = 0u; j < NU_BUBBLE_HUNT_MAX_TARGETS; ++j) {
+   if (capped.targets[j].active) {
+    assert(NU_BubbleHuntActivate(&capped, capped.targets[j].x,
+                                 capped.targets[j].y, &event));
+    break;
+   }
+  }
+  assert(event.hit);
+ }
+ assert(event.wave_completed && !event.hp_restored && capped.hp == 10u);
  assert(NU_BubbleHuntTick(&a));
  puts("N.U Bubble Hunt native model tests passed");
  return 0;
