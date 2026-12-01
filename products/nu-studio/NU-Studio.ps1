@@ -80,7 +80,7 @@ function Open-Local($relative,$acceptsLanguage=$false) {
  elseif ($extension -eq ".md") { Start-Process -FilePath "notepad.exe" -ArgumentList ('"' + $full + '"' ) }
  else { Start-Process -FilePath $full }
 }
-Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" }
+Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" $true }
 Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" $true }
 Add-ActionButton $script:Words[$script:Lang].games { Open-Local "modules\NU-Game-Discovery-GUI.ps1" }
 Add-ActionButton $script:Words[$script:Lang].projects {
