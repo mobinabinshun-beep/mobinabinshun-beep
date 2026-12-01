@@ -28,7 +28,7 @@ def main():
     if not ICON_SOURCE.is_file():
         raise SystemExit("Canonical N.U launcher ICO source is missing.")
     icon_bytes = base64.b64decode(ICON_SOURCE.read_text(encoding="ascii").strip(), validate=True)
-    if len(icon_bytes) < 22 or icon_bytes[:4] != b"\\x00\\x00\\x01\\x00":
+    if len(icon_bytes) < 22 or icon_bytes[:4] != b"\x00\x00\x01\x00":
         raise SystemExit("Canonical N.U launcher ICO header is invalid.")
     reserved, icon_type, icon_count = struct.unpack_from("<HHH", icon_bytes, 0)
     if reserved != 0 or icon_type != 1 or icon_count < 1 or len(icon_bytes) < 6 + icon_count * 16:
