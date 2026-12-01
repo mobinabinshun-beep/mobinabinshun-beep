@@ -128,3 +128,13 @@
 - run #234 فقط Windows Server 2022 runner را ثابت می‌کند؛ آزمون روی رایانهٔ صاحب محصول، تعامل GUI واقعی، Save/Open، RTL چشمی، uninstall/data preservation، Windows 7 و پذیرش انسانی هنوز انجام نشده‌اند.
 
 **تصمیم:** بستهٔ اصلاح‌شده برای یک آزمون محدود روی دستگاه واقعی آماده است، اما برای انتشار عمومی یا استفادهٔ مستقل کودک تأیید نشده است.
+
+
+## آخرین build با manifest به‌روزشده — run #237
+
+- Workflow run #237: [N.U Studio standalone offline package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46672733325) — **SUCCESS**.
+- Commit: `71d0fc23d01e6d89109cde86d37d5be81008ff65`.
+- Parser، LanguageContext هشت‌زبانه، smoke راه‌اندازی فرم و تغییر زندهٔ زبان، ICO هفت‌اندازه، ZIP allowlist، استخراج، Setup، shortcut/icon و smoke لانچر نصب‌شده — همگی PASS.
+- Artifact: `N.U-Studio-Standalone`, ID `15501546412`, size `105865 bytes`, uploaded-artifact digest `sha256:c807bfeee25a50f5463e5316139de19d2d67c8d33e8e6e0c4c81904d203a038f`.
+- SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `ef710753bf94344f5e4f3091ed8140b3d1d67abfce99fb2a4e0a4da2ca32a051`؛ ۲۲ فایل؛ تنها Setup.cmd در ریشه.
+- این build همچنان Preview داخلی است؛ هیچ تست GUI واقعی روی رایانهٔ مالک، Save/Open، RTL چشمی، uninstall/data preservation، Windows 7 یا پذیرش انسانی انجام نشده است.
