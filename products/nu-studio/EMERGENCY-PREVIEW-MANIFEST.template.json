@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "packageId": "NUGS-EMERGENCY-LIVEPACK",
+  "displayName": "N.U Studio Emergency Live-Pack",
+  "channel": "EMERGENCY-PREVIEW",
+  "canonical": false,
+  "demoOnly": true,
+  "deploymentAllowed": false,
+  "mergeEligibleByDefault": false,
+  "humanQaRequired": true,
+  "machineRevalidationRequiredAfterAccessRestored": true,
+  "ownerApprovalRequiredForMerge": true,
+  "sourceRepository": "mobinabinshun-beep/mobinabinshun-beep",
+  "sourceRef": "feat/nu-game-studio-foundation-v1",
+  "sourceCommit": "${GITHUB_SHA}",
+  "workflowRunId": "${GITHUB_RUN_ID}",
+  "artifact": "N.U-Studio-Standalone.zip",
+  "artifactSha256": "${PACKAGE_SHA256}",
+  "createdAtUtc": "${CREATED_AT_UTC}",
+  "status": "EMERGENCY-PREVIEW — NOT CANONICAL — NOT HUMAN-APPROVED",
+  "gates": {
+    "packageMachineChecks": "REQUIRED",
+    "ownerHumanDrill": "PENDING",
+    "machineRevalidationAfterRestore": "PENDING",
+    "humanReview": "PENDING",
+    "ownerApproval": "PENDING",
+    "merge": "BLOCKED-UNTIL-ALL-GATES-PASS",
+    "deployment": "PROHIBITED-FROM-THIS-ARTIFACT"
+  }
+}
