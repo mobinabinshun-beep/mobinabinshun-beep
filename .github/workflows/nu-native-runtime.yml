@@ -77,6 +77,11 @@ jobs:
           path: dist
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
+      - name: Build native Win32 host and run Wallet store integration tests
+        run: |
+          cmake -S native -B native-build -A Win32
+          cmake --build native-build --config Release --parallel
+          ctest --test-dir native-build -C Release --output-on-failure
       - name: Compile branded per-user setup
         shell: pwsh
         run: |
