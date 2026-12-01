@@ -2,16 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/blob/main/schemas/l3-main-route-authorization.schema.json",
   "title": "N.U L3 Main Route Authorization",
-  "description": "A route authorization envelope bound to one exact Handoff ID, Product source SHA, and owner-authored decision comment.",
+  "description": "A route authorization envelope bound to one exact Handoff ID, Product source SHA, and owner-authored decision comment. SELF binds the manifest to the exact commit that triggered the workflow.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schema_version",
-    "handoff_id",
-    "source_sha",
-    "route",
-    "governance"
-  ],
+  "required": ["schema_version", "handoff_id", "source_sha", "route", "governance"],
   "properties": {
     "schema_version": {
       "const": "1.0"
@@ -22,7 +16,10 @@
     },
     "source_sha": {
       "type": "string",
-      "anyOf": [\n        { "pattern": "^[0-9a-f]{40}$" },\n        { "const": "SELF" }\n      ]
+      "anyOf": [
+        { "pattern": "^[0-9a-f]{40}$" },
+        { "const": "SELF" }
+      ]
     },
     "route": {
       "const": "MAIN"
@@ -30,12 +27,7 @@
     "governance": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "repository",
-        "issue_number",
-        "comment_id",
-        "owner_login"
-      ],
+      "required": ["repository", "issue_number", "comment_id", "owner_login"],
       "properties": {
         "repository": {
           "const": "mobinabinshun-beep/Repository"
@@ -55,10 +47,7 @@
     },
     "requested_action": {
       "type": "string",
-      "enum": [
-        "BUILD_AND_QA_HANDOFF",
-        "MAIN_PROMOTION"
-      ],
+      "enum": ["BUILD_AND_QA_HANDOFF", "MAIN_PROMOTION"],
       "default": "BUILD_AND_QA_HANDOFF"
     }
   }
