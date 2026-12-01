@@ -191,7 +191,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   }
   break;
  case WM_KEYDOWN:if(wp=='O'){load_package(hwnd);return 0;}if(wp==VK_ESCAPE){DestroyWindow(hwnd);return 0;}break;
- case WM_TIMER:if(wp==1u){scheduler_tick(hwnd);return 0;}if(wp==2u&&bubble_active&&active_game){active_game->tick(game_storage.bytes);active_game->snapshot(game_storage.bytes,bubble_wallet.xp,bubble_wallet.hp,&bubble_snapshot);InvalidateRect(hwnd,&bubble_area,FALSE);return 0;}break;
+ case WM_TIMER:if(wp==1u){scheduler_tick(hwnd);return 0;}if(wp==2u&&bubble_active&&active_game){if(!active_game->tick(game_storage.bytes)||!active_game->snapshot(game_storage.bytes,bubble_wallet.xp,bubble_wallet.hp,&bubble_snapshot)){bubble_active=0;KillTimer(hwnd,2u);lstrcpyA(status_text,"Generation 1 adapter stopped after an invalid simulation state.");}InvalidateRect(hwnd,&bubble_area,FALSE);return 0;}break;
  case WM_PAINT:{
   RECT rc;HDC memory_dc;HBITMAP previous_bitmap;HBRUSH background_brush;
   int client_width,client_height,draw_width,draw_height,draw_x,draw_y;
