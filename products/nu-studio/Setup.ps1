@@ -1,12 +1,14 @@
 $ErrorActionPreference = "Stop"
 $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 $files = @(
- "N.U-Studio.ico","NU-Studio.ps1","NU-Studio.cmd","NU-Tiny-World.ps1","NU-Pixel-Workshop.ps1",
- "Uninstall.ps1","Uninstall.cmd","USER-GUIDE-fa.md","product.json",
- "modules\NU-Hardware-Intelligence-GUI.ps1",
- "modules\NU-Hardware-Inventory.ps1",
- "modules\NU-Game-Discovery-GUI.ps1",
- "modules\NU-Game-Discovery.ps1"
+ "N.U-Studio.ico","app\NU-Studio.ps1","app\NU-Studio.cmd","app\NU-Tiny-World.ps1","app\NU-Pixel-Workshop.ps1",
+ "app\Uninstall.ps1","app\Uninstall.cmd",
+ "app\modules\NU-LanguageContext.ps1",
+ "app\modules\NU-Hardware-Intelligence-GUI.ps1",
+ "app\modules\NU-Hardware-Inventory.ps1",
+ "app\modules\NU-Game-Discovery-GUI.ps1",
+ "app\modules\NU-Game-Discovery.ps1",
+ "USER-GUIDE-fa.md","START-HERE.txt","product.json"
 )
 foreach ($item in $files) { if (-not (Test-Path -LiteralPath (Join-Path $source $item))) { throw ("Package is incomplete. Missing: " + $item) } }
 if ([string]::IsNullOrEmpty($env:LOCALAPPDATA)) { throw "LocalAppData is not available." }
@@ -14,7 +16,9 @@ $target = Join-Path $env:LOCALAPPDATA "Programs\NU-Studio"
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $target "modules") -Force | Out-Null
 foreach ($item in $files) {
- $destination = Join-Path $target $item
+ $relative = $item
+ if ($relative.StartsWith("app\",[System.StringComparison]::OrdinalIgnoreCase)) { $relative = $relative.Substring(4) }
+ $destination = Join-Path $target $relative
  $parent = Split-Path -Parent $destination
  if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
  Copy-Item -LiteralPath (Join-Path $source $item) -Destination $destination -Force

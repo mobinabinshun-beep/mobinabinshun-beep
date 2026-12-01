@@ -1,51 +1,93 @@
-# N.U Studio Standalone 0.1.0
+# N.U Studio Standalone 0.2 — راهنمای عملیاتی تیم
 
-A small, offline-first Windows workbench prototype. The main Tiny World experience is a native Windows Forms application and does not launch a browser.
+**وضعیت:** شاخهٔ ادغام در انتظار CI جدید؛ Preview داخلی، نه انتشار عمومی  
+**مسیر ادغام:** PR #270 به `feat/nu-studio-child-first-ux-v0.2`  
+**قانون تیم:** شاخهٔ کاری یا PR موازی جدید نسازید. کارهای N.U Studio روی همین مسیر ادغام شوند. Driver مستقل ادامه می‌دهد و به این تحویل وابسته نیست.
 
-## User-facing package
-The release ZIP is assembled from an explicit allowlist only:
-- Setup.cmd / Setup.ps1
-- NU-Studio.cmd / NU-Studio.ps1
-- NU-Tiny-World.ps1 (native editor and tiny playable preview)
-- Uninstall.cmd / Uninstall.ps1
-- USER-GUIDE-fa.md
-- Four required read-only hardware/game discovery scripts under modules/
-- SHA256SUMS.txt
+## 1. محصول تحویلی چیست؟
 
-No repository archive, backup, browser profile, credentials, team archive, prototype HTML, or unrelated module is included.
+یک میزکار بومی Windows، آفلاین و per-user شامل:
+- سه ورودی بزرگ در لانچر: ساخت دنیای تازه، بازی‌های من، بازی کن و یاد بگیر
+- Tiny World بومی با چهار پیش‌تنظیم دنیا، اشیای تصویری، drag، پاک‌کن، Undo، Play، حرکت صفحه‌کلید/دکمه‌ای و ذخیره/بازکردن پروژه
+- Pixel Workshop اولیه با بوم 16×16، رنگ‌ها، سه شابلون، نقش Player/NPC/Companion/Enemy/Neutral، ذخیرهٔ `.nupixel` و خروجی PNG
+- Hardware Intelligence و Game Discovery به‌عنوان ابزارهای بزرگ‌ترها؛ اسکن سخت‌افزار و بازی فقط‌خواندنی است
+- هشت زبان: en, zh, hi, es, pt, fr, fa, ar
 
-## Member testing documents
-- `QA-PLAN-fa.md`: repeatable test cases and platform matrix.
-- `TEST-REPORT-fa.md`: fillable per-device feedback form.
-- `CHANGELOG.md`: preview scope and known limitations.
-- `DEPENDENCIES-AND-LICENSES-fa.md`: runtime dependencies and current license status.
+این نسخه موتور کامل بازی‌سازی، ویرایشگر حرفه‌ای 2D، انیمیشن‌ساز، موتور سه‌بعدی، GTA Optimizer یا به‌روزرسان درایور نیست. قابلیت‌های مرورگر Pixel Art Studio فقط مرجع آینده‌اند و داخل این ZIP نیستند.
 
-These documents are included in the standalone ZIP for offline testing. `QA-RESULTS-fa.md` remains the repository-side evidence ledger.
+## 2. ساخت بسته از GitHub
 
-## Install and data safety
-- Per-user install under LocalAppData; no administrator permission intended.
-- Installer copies only known N.U-owned files and does not erase the existing install directory.
-- Uninstaller removes only known N.U-owned files and preserves unrelated files.
-- User projects are saved through a native Save dialog to a location selected by the user; they are not saved to Downloads by default.
-- No network or browser is needed for the Tiny World core test.
-- Hardware and game discovery modules are read-only and optional.
+1. در مخزن، تب **Actions** را باز کنید.
+2. workflow با نام **N.U Studio standalone offline package** را انتخاب کنید.
+3. برای ساخت دستی، **Run workflow** را روی شاخهٔ ادغام `feat/nu-studio-child-first-ux-v0.2` اجرا کنید؛ شاخهٔ تازه نسازید.
+4. فقط وقتی job سبز شد، Artifact با نام `N.U-Studio-Standalone` را دریافت کنید.
+5. SHA-256 فایل ZIP را با مقدار همان اجرای workflow مقایسه کنید.
+6. Artifact از اجرای قدیمی را به‌جای آخرین build استفاده نکنید.
 
-## Platform and limitations
-Windows PowerShell and .NET Windows Forms are Windows components. Windows 7 SP1 x86/x64 is a target requiring physical-device validation, not a verified compatibility claim. This is a starter prototype, not the complete N.U native engine, Windows emulator, DirectX installer, driver updater, or automatic optimizer for third-party games.
+Workflow این کنترل‌ها را اجرا می‌کند: PowerShell parser روی همهٔ فایل‌های runtime از جمله LanguageContext، تست ذخیره/بازیابی هشت زبان، تولید ICO، ساخت ZIP از allowlist، کنترل محتوای ZIP و بارگذاری artifact. موفقیت این مراحل جایگزین تست نصب و UI واقعی نیست.
 
-## Build
-Workflow: `.github/workflows/nu-studio-package.yml`. Successful run publishes the artifact `N.U-Studio-Standalone`. Install only after the workflow completes successfully.
+## 3. نصب کاربر
 
+1. ZIP را در پوشه‌ای تازه Extract کنید؛ از داخل ZIP اجرا نکنید.
+2. تنها فایل نصب در ریشه `Setup.cmd` است؛ روی آن دوبار کلیک کنید.
+3. نصب برای حساب جاری در `%LOCALAPPDATA%\Programs\NU-Studio` انجام می‌شود.
+4. میانبر `N.U Studio.lnk` روی Desktop ساخته می‌شود.
+5. لانچر را از میانبر اجرا کنید.
 
-## Human usability gate (2026-12-01)
-The first human usability test failed the child-first experience: install/start discovery was unclear, visual cues were insufficient, the builder/game flow was confusing, and letter-based grid symbols were not meaningful to the tester. Public release is paused. See CHILD-FIRST-UX-REDESIGN-fa.md and HUMAN-TEST-REPORT-2026-12-01-fa.md. CI packaging success is not a usability pass.
+نصب به‌صورت per-user طراحی شده و نباید نیازمند Administrator باشد. اگر Windows یا سیاست سازمانی اجرای PowerShell را مسدود کرد، آن را دور نزنید؛ خطای دقیق را ثبت کنید.
 
+## 4. اولین استفاده
 
-## Pixel Workshop 0.2 — first creative step
-The primary creation entry opens `NU-Pixel-Workshop.ps1`. It provides a 16×16 paint canvas, color swatches, editable starter stencils (hero/tree/rock), native `.nupixel` save/open and PNG export. It is an initial 2D asset sketchpad, not yet a full game engine, animation timeline, 3D model editor, SVG importer, camera system or multiplayer collaboration tool. Those are tracked as future increments; do not advertise them as implemented.
+- **بازی تازه بساز:** یکی از Meadow / Island / Sky / Empty را انتخاب کنید؛ ابزار را انتخاب و روی بوم کلیک یا drag کنید؛ Undo و Play را امتحان کنید.
+- **بازی‌های من:** پوشهٔ `Documents\N.U Projects` را باز می‌کند.
+- **بازی کن و یاد بگیر:** نمونهٔ آمادهٔ Tiny World را مستقیماً در حالت بازی باز می‌کند.
+- **ابزارهای بیشتر برای بزرگ‌ترها:** Pixel Workshop، شناخت رایانه، Game Discovery، راهنما و حذف برنامه را نشان می‌دهد.
 
+Tiny World نام فایل را از کاربر نمی‌پرسد؛ پروژه با نام یکتا در Documents ذخیره می‌شود. در خروج، اگر تغییرات ذخیره‌نشده باشد، تلاش برای ذخیره انجام می‌شود. هنگام جایگزینی فایل موجود، نسخهٔ قبلی با پسوند `.bak` نگه داشته می‌شود.
 
-## Human test 2 — 2026-12-01: release blocked
-The second owner test is recorded in `HUMAN-TEST-REPORT-2026-12-01-02-fa.md`. Result: FAIL. Critical blockers include missing official N.U installer/shortcut icon, language changes that terminate or fail to propagate to child tools and reports, hard-coded Persian in the Pixel Workshop, confusing package/file identity, insufficient professional-tool visual language, unclear character-template role, and no GTA optimizer in this package. The package currently includes read-only game discovery only. Do not describe it as a GTA optimizer.
+## 5. زبان
 
-The mandatory P0–P3 remediation plan and non-regression gates are in the second human-test report and QA-PLAN-fa.md. Public release remains paused until all critical gates pass on real target devices. Existing professional 2D tool inventory is documented at `docs/creative-studio/NU-2D-STUDIO-TOOL-INVENTORY-AND-ICON-EXPORT-2026-11-16.md`; use it as the reference for professional editor structure, without claiming its browser implementation is already part of this standalone build.
+انتخاب زبان در لانچر در `%LOCALAPPDATA%\N.U\language.txt` ذخیره می‌شود. ترتیب انتخاب زبان: پارامتر صریح ابزار، متغیر محیطی `NU_STUDIO_LANGUAGE`، زبان ذخیره‌شده، سپس زبان رابط Windows و در پایان انگلیسی. زبان به فرایندهای فرزند منتقل می‌شود.
+
+برای آزمون دستی، هر هشت زبان را در لانچر انتخاب کنید، برنامه را ببندید و دوباره باز کنید؛ سپس هر ابزار بزرگ‌ترها را اجرا و زبان رابط/گزارش را بررسی کنید. فارسی و عربی به بررسی چشمی RTL نیاز دارند.
+
+## 6. مسیر داده و حریم خصوصی
+
+| داده | محل | حذف توسط Uninstall |
+|---|---|---|
+| برنامه | `%LOCALAPPDATA%\Programs\NU-Studio` | فقط فایل‌های شناخته‌شدهٔ برنامه |
+| ترجیح زبان | `%LOCALAPPDATA%\N.U\language.txt` | حفظ می‌شود |
+| پروژه‌های Tiny World | `Documents\N.U Projects` | حفظ می‌شود |
+| فایل‌های کاربر و فایل‌های ناشناخته | محل انتخابی کاربر | حفظ می‌شود |
+
+Game Discovery و Hardware Inventory فقط‌خواندنی‌اند. هیچ installer یا بازی اجرا نمی‌شود و فایل GTA تغییر نمی‌کند.
+
+## 7. حذف برنامه
+
+از لانچر، **ابزارهای بیشتر برای بزرگ‌ترها → حذف برنامه** را انتخاب کنید؛ یا در پوشهٔ نصب `Uninstall.cmd` را اجرا کنید. میانبر متعلق به N.U و فایل‌های شناخته‌شدهٔ برنامه حذف می‌شوند. پروژه‌ها، تنظیم زبان و فایل‌های ناشناخته حفظ می‌شوند.
+
+## 8. تست پذیرش عملیاتی
+
+گزارش هر دستگاه باید در `TEST-REPORT-fa.md` ثبت شود و شامل build/commit، SHA-256، Windows edition/build، x86/x64، PowerShell، .NET، شناسهٔ تست، PASS/FAIL/BLOCKED و مراحل بازتولید باشد.
+
+**Gateهای اجباری پیش از انتشار عمومی:**
+- نصب، اجرای لانچر و حذف روی Windows واقعی
+- تست Save/Open و schema-1 migration، backup/restore و نگهداری پروژه‌ها
+- هر هشت زبان، به‌ویژه RTL فارسی/عربی
+- مسیر آفلاین
+- Windows 7 SP1 x86/x64 فقط در صورت دسترسی به دستگاه واقعی
+- آزمون انسانی کودک‌محور؛ تا قبولی، ادعای «آماده برای کودک» ممنوع است
+
+## 9. گزارش اشکال و بازگشت
+
+برای هر اشکال: نسخه و SHA، سیستم‌عامل/معماری، شناسهٔ تست، مراحل بازتولید، نتیجهٔ مورد انتظار/واقعی و لاگ بدون دادهٔ شخصی را ثبت کنید. اگر داده‌ای در خطر است، تست را متوقف و کپی پروژه و فایل `.bak` را حفظ کنید. برای بازگشت نرم‌افزاری، Uninstall را اجرا کنید؛ پروژه‌ها و ترجیح زبان عمداً حفظ می‌شوند. برای بازگشت کد، PR #270 را مبنا قرار دهید و فقط commitهای تأییدشده را revert کنید؛ تاریخچه را بازنویسی نکنید.
+
+## 10. مسئولیت‌های عملیاتی
+
+- **Maintainer N.U Studio:** ادغام PR #270، نگهداری workflow، نسخه و artifact
+- **توسعه‌دهندهٔ Windows/UX:** رفع خطاهای CI و اجرای تست‌های واقعی نصب، اجرا، ذخیره و RTL
+- **تستر انسانی:** اجرای فرم QA و گزارش عینی، بدون اعلام PASS از روی ظاهر کد
+- **تیم Driver:** توسعهٔ مستقل؛ قرارداد اتصال آینده به Base Platform/Launcher در سند مادر ثبت می‌شود و این کار نباید مسیر فعلی را مسدود کند
+- **مالک محصول:** تعیین مجوز رسمی و اجازهٔ انتشار عمومی
+
+**قانون انتشار:** CI سبز یعنی parser و بسته‌سازی موفق؛ نه قبولی محصول. وضعیت نسخه تا تکمیل gateهای دستگاه و تست انسانی، Preview داخلی باقی می‌ماند.

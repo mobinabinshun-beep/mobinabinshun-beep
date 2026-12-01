@@ -1,58 +1,78 @@
-# نتایج آزمون — N.U Studio Standalone 0.1.0
+# دفتر شواهد آزمون — N.U Studio 0.2
 
-**وضعیت:** CI بسته‌بندی موفق؛ تست انسانی و آزمون دستگاه هنوز در انتظار است.
+**وضعیت فعلی:** Preview داخلی؛ ادغام توسعه مجاز پس از CI جدید، انتشار عمومی همچنان مسدود تا تست دستگاه و پذیرش انسانی.
 
-## شواهد CI و بستهٔ فعلی
-- Workflow: [N.U Studio standalone offline package — run #61](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788)
-- نتیجه: **SUCCESS**
-- SHA دقیق build: `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96`
-- Artifact: `N.U-Studio-Standalone`
-- Artifact ID: `15440255341`
-- حجم: `28,684 bytes`
-- SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `dcc4f7db4b5a4a6e1f804a7601010033d244a53baf07f398f9d9be45f4d782de`
-- تاریخ ایجاد: 2026-12-01
-- انقضای artifact: 2026-12-31
-- نتیجهٔ مراحل: parse هشت اسکریپت PowerShell، ساخت بسته از allowlist، کنترل ZIP و آپلود artifact همگی PASS.
+## شواهد تاریخی
 
-## اصلاح‌های لازم برای رسیدن به CI PASS
-1. خواندن صریح UTF-8 برای parse کردن متن‌های چندزبانه در Windows PowerShell.
-2. اصلاح serialization خانه‌های grid در ذخیرهٔ پروژه با دسترسی صریح به آرایهٔ دوبعدی.
-3. ساده‌سازی دو رشتهٔ UI چینی که parser ویندوزی رد می‌کرد.
-4. نرمال‌سازی جداکنندهٔ مسیرهای داخل ZIP و اصلاح indentation مرحلهٔ اعتبارسنجی.
+### Build اولیه 0.1
+- Workflow run #61 در 2026-12-01 برای commit `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96` موفق شد.
+- این build prototype بود و تست انسانی کودک‌محور را رد کرد؛ برای نسخهٔ جاری artifact معتبر نیست.
 
-## وضعیت آزمون‌ها
-| حوزه | وضعیت | توضیح |
+### Candidate 0.2 — run #171
+- Workflow run #171 روی commit `237e44aa52c8b7aacc178235069790d8bf4d1ef3` موفق شد.
+- Artifact: `N.U-Studio-Standalone`, ID `15462722985`, حجم `269845 bytes`.
+- SHA-256 ZIP: `5206cce3e61666a9d1a724c4fb8a25955ab95351b33ee13c1f55c24dfa00c549`.
+- اجرای #171 قبل از اضافه‌شدن LanguageContext به parser allowlist بود؛ بنابراین parser همهٔ فایل‌های فعلی را ثابت نمی‌کند و این artifact برای توزیع نسخهٔ فعلی superseded است.
+- Emergency preview envelope با manifest غیرcanonical، demoOnly و deploymentAllowed=false ساخته شد؛ این artifact Live-Pack عمومی نیست.
+
+## وضعیت فعلی
+
+| حوزه | وضعیت | معیار اثبات |
 |---|---|---|
-| Parse اسکریپت‌ها | PASS | هشت فایل با UTF-8 صریح parse شدند |
-| ساخت ZIP و allowlist | PASS | مرحلهٔ اعتبارسنجی محتویات ZIP موفق شد |
-| آپلود artifact | PASS | artifact بالا ساخته و ثبت شد |
-| نصب واقعی Windows | NOT RUN | نیازمند دستگاه واقعی |
-| اجرای لانچر و Tiny World | NOT RUN | نیازمند دستگاه واقعی |
-| Save/Open پروژه | NOT RUN | منطق parse شده؛ round-trip واقعی هنوز تست نشده |
-| Read-only hardware/game discovery | NOT RUN | نیازمند دستگاه واقعی |
-| Uninstall و حفظ داده | NOT RUN | نیازمند دستگاه واقعی |
-| Windows 7 x86/x64 | NOT RUN | ادعای سازگاری ممنوع تا تست فیزیکی |
+| PowerShell parser فعلی | PENDING latest run | CI-01 سبز روی head فعلی و شامل LanguageContext |
+| LanguageContext persistence/fallback | PENDING latest run | CI-02 سبز برای هر هشت زبان |
+| ICO و ZIP allowlist | PASS تاریخی؛ PENDING latest run | CI-03 تا CI-05 روی head فعلی |
+| نصب واقعی Windows | NOT RUN | INS-01 تا INS-03 در گزارش دستگاه |
+| Tiny World runtime و Save/Open | NOT RUN | WORLD-01 تا WORLD-10 |
+| Pixel Workshop | NOT RUN | PIX-01 تا PIX-04 |
+| هشت زبان و RTL | NOT RUN | LANG-01 تا LANG-06 |
+| Hardware/Game read-only | NOT RUN | HW-01 و GAME-01 |
+| آفلاین | NOT RUN | OFF-01 |
+| Uninstall/data preservation | NOT RUN | UNI-01 و UNI-02 |
+| Windows 7 x86/x64 | NOT RUN | دستگاه فیزیکی جداگانه |
+| Human child-first acceptance | BLOCKED / PENDING | تستر بدون راهنمای شفاهی، گزارش مستقل |
+| مجوز رسمی محصول | OPEN | تأیید مالک محصول |
 
-## قانون انتشار
-CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت‌شده ثابت می‌کند؛ اجرای واقعی WinForms، نصب، ذخیره/بازگشایی، حذف امن و قبولی انسانی را ثابت نمی‌کند. محصول همچنان Preview است و نتیجهٔ تست اعضا باید با فرم `TEST-REPORT-fa.md` ثبت شود.
+## Gate تصمیم
+
+- **ادغام به شاخهٔ توسعه:** آخرین CI مربوط به PR #270 باید سبز باشد و mergeability برقرار باشد. این کار برای بازکردن مسیر تیم است و release approval نیست.
+- **انتشار عمومی:** همهٔ موارد بحرانی در QA-PLAN روی دستگاه واقعی PASS؛ RTL و تست انسانی قبول؛ مجوز و provenance artifact ثبت.
+- **عدم دسترسی به دستگاه:** BLOCKED ثبت شود، نه PASS.
+- **هر از دست‌رفتن داده یا تغییر ناخواستهٔ سیستم:** FAIL بحرانی؛ توزیع همان build متوقف شود.
+
+## ثبت گزارش‌های جدید
+
+هر تستر یک نسخه از `TEST-REPORT-fa.md` را برای دستگاه خود تکمیل کند. فایل گزارش خامی که اطلاعات شخصی دارد به مخزن commit نشود؛ نسخهٔ پالایش‌شده و بدون دادهٔ حساس ثبت شود.
 
 
-## افزودهٔ Emergency Live-Pack — run #61
-- Workflow run: [#61](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788) — SUCCESS
-- Source SHA: `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96`
-- Emergency artifact: `N.U-Studio-Emergency-LivePack`
-- Artifact ID: `15437679992`
-- Size: `35,548 bytes`
-- SHA-256 فایل ZIP مربوط به Emergency envelope (از log): `2f42e9c3edd90a94d2b6ab9cb172fcb0cf80801bd19a252929bdb83e5badc1e5`
-- GitHub uploaded-artifact digest: `sha256:dcaab8d867f5b6c2bfdc0674ab47ebafae581570bc18d8712359d18b194f828c`
-- Expiry: 2026-12-31
-- Standalone artifact ID: `15440255341`; GitHub uploaded-artifact digest: `sha256:ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`; inner ZIP SHA-256: `dcc4f7db4b5a4a6e1f804a7601010033d244a53baf07f398f9d9be45f4d782de`.
-- Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
+## اجرای جاری PR #270 — run #201
+
+- PR head: `1861bc5f6175d8d6f7a24e53b8179044ca73061b`
+- Workflow run #201: [N.U Studio standalone offline package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46601455242) — **SUCCESS**
+- PowerShell 5.1 parser: **PASS** برای هر ۱۰ فایل runtime، شامل `NU-LanguageContext.ps1`.
+- LanguageContext test: **PASS** برای ذخیره/بازیابی هر ۸ زبان، رد کد نامعتبر، fallback به culture فارسی Windows، و متغیر زبان فرزند.
+- ICO: **PASS**؛ اندازه‌های 16/24/32/48/64/128/256 px تولید شد.
+- ZIP allowlist: **PASS**؛ ۲۲ فایل مورد انتظار و تنها `Setup.cmd` در ریشه.
+- Standalone artifact: ID `15464336143`, size `269198 bytes`, uploaded-artifact digest `sha256:a3048c74a643c5f61da849615bb6d6f9f9d2c7f05fb91bc68dad6da521d9fb52`.
+- SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `2681979cad7436c856d7e1f9e1212facf6719e5882f4acc1b8a9667642b642a2`.
+- Emergency preview envelope: ID `15464560494`, size `279507 bytes`, uploaded-artifact digest `sha256:073dacff24705571f74a5a4513152b7d6a7508cb5bff39b7331dfe653a8982d9`; SHA-256 ZIP داخلی `E43B818FB6DB129A1BC90EF279851ECA74092B50B5E8021A5C838C177222FCD7`. Manifest همچنان `canonical=false`, `demoOnly=true`, `deploymentAllowed=false`.
+- انقضای فعلی artifactها: 2026-12-31؛ تنظیم retention workflow برابر 30 روز است.
+- Workflow مستقل Hardware Intelligence، run #109 / ID `46601455327`، هنگام ثبت هنوز queued است؛ نتیجهٔ PASS/FAIL اعلام نمی‌شود.
+- هیچ نصب یا اجرای GUI روی Windows واقعی، تست RTL چشمی، Save/Open round-trip، Uninstall یا پذیرش انسانی از این run اثبات نمی‌شود.
+
+**تصمیم:** بسته‌سازی و آزمون خودکار زبان برای PR فعلی PASS است؛ PR برای ادغام توسعه آماده می‌شود. انتشار عمومی همچنان تا تکمیل تست‌های دستگاه و انسانی ممنوع است.
 
 
-## تست انسانی — 2026-12-01 — UX-FAIL
-- گزارش: [HUMAN-TEST-REPORT-2026-12-01-fa.md](HUMAN-TEST-REPORT-2026-12-01-fa.md)
-- بازطراحی لازم: [CHILD-FIRST-UX-REDESIGN-fa.md](CHILD-FIRST-UX-REDESIGN-fa.md)
-- نتیجه: تستر نتوانست بدون تکیه بر توضیح بیرونی مسیر شروع، بازی‌ساز و بازی را بفهمد؛ رابط بصری برای کودک ناکافی و نمادگذاری حرفی grid نامفهوم بود.
-- تصمیم: توقف انتشار عمومی؛ نسخهٔ 0.1 فقط prototype داخلی. این گزارش کیفی یک تستر است و ادعای پژوهش روان‌شناختی ندارد.
-- هیچ معیار نصب/ذخیره/حذف یا سازگاری سیستم‌عامل با این تست UX تأیید نشده است.
+## اجرای PR #270 پس از عملیاتی‌سازی مستندات — run #203
+
+- Head: `e9b88b90800429d19985cf904ecf946c8acab684`
+- Workflow run #203: [N.U Studio standalone offline package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46601674269) — **SUCCESS**
+- PowerShell 5.1 parser: 10/10 فایل runtime، شامل LanguageContext — PASS.
+- LanguageContext: هر هشت زبان، رد کد نامعتبر، fallback به فرهنگ فارسی Windows و انتقال متغیر فرزند — PASS.
+- تولید ICO هفت‌اندازه — PASS.
+- ZIP allowlist و تنها Setup.cmd در ریشه — PASS.
+- Artifact `N.U-Studio-Standalone`: ID `15463897365`، حجم `269197 bytes`، GitHub digest `sha256:8ba1dc8067cd35256878912e76cc2ad822430de3bd6d5d12d232a01f2a7f3a10`.
+- SHA-256 ZIP داخلی: `1f9221bc03a432e225487b94fd6b24b447a5f9a99c924f94b639bb3a9442bc04`.
+- Emergency preview: ID `15463518200`، GitHub digest `sha256:53c784dc5fee547854762ef7f0212e12125744f64b2bc3b7a2303e8790d53ba7`؛ SHA-256 envelope `BAF6BD7B912F1999AD6E375C6F880B2CACDCC810F2940B1D77DD5A9C43891ACC`. همچنان demo-only و غیرقابل deployment.
+- Hardware Intelligence validation run #111 / ID `46601674375` هنگام ثبت هنوز queued بود.
+- تست نصب و runtime، RTL چشمی، Save/Open روی Windows واقعی، Windows 7 و تست انسانی هنوز NOT RUN/BLOCKED هستند.
