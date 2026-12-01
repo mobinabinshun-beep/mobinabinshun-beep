@@ -48,7 +48,7 @@ void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
  }
  display_hits = (active_count == 0u && game->wave_number > 1u) ? 10u : (unsigned int)game->successful_hits;
  SetBkMode(dc, TRANSPARENT); SetTextColor(dc, RGB(235, 244, 250));
- wsprintfA(line, "BUBBLE HUNT  |  WAVE %lu  |  HITS %u/10  |  SESSION XP %lu  |  HP %u/10  |  TARGETS %u",
+ wsprintfA(line, "BUBBLE HUNT  |  WAVE %lu  |  HITS %u/10  |  XP %lu  |  HP %u/10  |  TARGETS %u",
   (unsigned long)game->wave_number,
   display_hits,
   (unsigned long)game->xp_earned,
