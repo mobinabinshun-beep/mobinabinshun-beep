@@ -21,7 +21,7 @@ Only this master index determines document precedence. Dated reports and paralle
 - Unsigned NUPK/1 development-container builder carrying NUVM/1 bytecode; structural manifest parser.
 - Fail-closed crypto-provider boundary; no production signing keys/trust roots.
 - Bounded dependency resolver, cleanup planner, component reconciliation, in-memory journal state model, and NUDb/1 user-data bundle builder/parser for Save/Wallet/Profile/Assets/Settings classes.
-- Minimal Win32/GDI host targeting XP-era subsystem metadata; loads one canonical still BMP from beside the executable and scales it with GDI. No animation, Canvas, WebGL, shader, browser or decorative image layers.
+- Minimal Win32/GDI host targeting XP-era subsystem metadata; loads one canonical still BMP from beside the executable and scales it with GDI. It also hosts a mouse-playable Bubble Hunt engineering prototype with a separate GDI renderer and per-user Wallet storage. No browser, Canvas, WebGL or shader runtime is used.
 
 ## Important format compatibility warning
 
@@ -29,9 +29,9 @@ Parallel candidate branches used the label `NUVM/1` for incompatible text and bi
 
 ## Not yet implemented
 
-No native playable ports of Bubble Hunt, Mana Collector or Chaos Attack; no complete translator registry/canonical IR; no production signature verification; no filesystem-transactional Package Manager; no three-stage installer/uninstaller; no data-bundle export/import; no complete RAM-ledger integration; no native GPU renderer; no actual Windows XP runtime certification.
+No production NUPK/1 game modules for Bubble Hunt, Mana Collector or Chaos Attack (Bubble Hunt exists only as a host-linked prototype); no complete translator registry/canonical IR; no production signature verification; no full filesystem-transactional Package Manager; no three-stage installer/uninstaller; no data-bundle export/import or browser-save migration; no complete RAM-ledger integration; no native GPU renderer; no actual Windows XP runtime certification.
 
-The current Win32 executable is not an installer and does not contain playable games. The build extracts the canonical SVG's embedded PNG to a single BMP; the host draws only that still image using software GDI scaling. This is not a GPU game renderer. PE subsystem 5.01 is not XP certification.
+The Win32 executable is included in a per-user Setup engineering candidate and contains one host-linked Bubble Hunt prototype. It is not a three-game pack and Bubble Hunt is not loaded through the Package Manager/NUPK/1 yet. The build extracts the canonical SVG's embedded PNG to a single BMP; the host draws that still image and the prototype's bubbles using software GDI. This is not a GPU game renderer. PE subsystem 5.01 is not XP certification.
 
 Build artwork: `python3 native/build.py` (requires Pillow). The CI artifact contains `NULauncher.exe`, `background.bmp`, `README.txt` and `SHA256SUMS.txt`; these files are a test payload, not a setup installer.
 
@@ -43,14 +43,14 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 - The original N.U launcher artwork is reused from [Repository commit c5e0b861e5a84df2f7df80ec3e954041dc30b74e](https://github.com/mobinabinshun-beep/Repository/commit/c5e0b861e5a84df2f7df80ec3e954041dc30b74e); see [icon provenance](assets/ICON-PROVENANCE.md) and [engineering report](../docs/operations/2026-12-01/NU-LAUNCHER-BRANDING-SETUP-CANDIDATE-fa.md).
 - The editable SVG source is retained under `native/assets`; the original ICO bytes are validated and decoded during `python3 native/build.py`.
 - The native EXE embeds the icon resource. The Inno Setup candidate uses the same ICO for the setup wizard, uninstaller identity, Start Menu shortcut and optional-by-choice desktop shortcut (selected by default on first install).
-- The setup is a per-user, non-elevated **engineering candidate**. It contains the native host and static artwork only; it is not yet a playable three-game pack, a signed production installer, or Windows XP runtime certification.
+- The setup is a per-user, non-elevated **engineering candidate**. It contains the native host, static artwork and a host-linked Bubble Hunt prototype with per-user Wallet persistence; it is not yet a three-game pack, a signed production installer, or Windows XP runtime certification.
 
 
-## Native Bubble Hunt port — first model slice
+## Native Bubble Hunt port — first host-playable prototype
 
 - A portable C90 Bubble Hunt model is implemented in `nu_bubble_hunt.c` / `nu_bubble_hunt.h`; `nu_bubble_gdi.c` renders it and the Win32 host exposes a Play Bubble Hunt button with mouse input and a host-owned timer.
 - Its CTest target is registered in `CMakeLists.txt`; the scope and remaining acceptance gates are documented in `NU-BUBBLE-HUNT-NATIVE-PORT.md`.
-- This is a playable engineering prototype, not a production module: XP/HP are session-only, Save/Wallet persistence is not connected, the prototype is linked into the host rather than loaded from NUPK/1, and behavioral parity/human Windows tests remain open.
+- This is a playable engineering prototype, not a production module: Wallet XP/level/HP persist per-user, but full transaction history, Save/Profile/User Assets, browser migration, NUPK/1 module binding, behavioral parity and human Windows tests remain open.
 
 - A two-phase Bubble Wallet model (NUWB/1, fixed 84-byte CRC-protected state) applies per-target idempotent XP, level thresholds, wave settlement and conditional HP restoration. The Win32 host stores it as a Wallet entry in NUDb/1 under `%APPDATA%\\N.U\\Save\\profile.nudb`, using a flushed sibling temp file and write-through replacement. Browser-save migration, full transaction history and Profile/Save/User Assets persistence remain open.
 
