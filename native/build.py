@@ -38,7 +38,7 @@ def main():
     (DIST / "README.txt").write_text(
         "N.U Native Runtime candidate\n"
         "Single canonical still background image; no animated layers or browser runtime.\n"
-        "The host includes a Bubble Hunt engineering prototype; session XP/HP are not saved and the game is not yet a NUPK/1 module.\n"
+        "The host includes a Bubble Hunt prototype with a per-user NUDb/1 Wallet save; browser migration and NUPK/1 module binding are not yet implemented.\n"
         "Windows XP SP3 x86 runtime compatibility is not yet certified.\n",
         encoding="utf-8",
     )
