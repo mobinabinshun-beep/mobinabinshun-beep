@@ -11,6 +11,10 @@ trap {
     if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
     Add-Content -LiteralPath $logPath -Value ("[" + [DateTime]::Now.ToString("s") + "] STARTUP FAILURE" + [Environment]::NewLine + $failure + [Environment]::NewLine) -Encoding UTF8
   } catch { }
+  if ($SmokeTest) {
+    Write-Error ("Smoke test startup failure. Details: " + $logPath + [Environment]::NewLine + $failure)
+    exit 1
+  }
   try {
     Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
     [System.Windows.Forms.MessageBox]::Show(("N.U Studio could not start. The error was saved to:" + [Environment]::NewLine + $logPath),"N.U Studio startup error") | Out-Null
