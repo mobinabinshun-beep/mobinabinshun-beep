@@ -66,7 +66,7 @@ jobs:
             Write-Host ('Parsed UTF-8 source: ' + $file)
           }
 
-      - name: Generate N.U application icon from the official repository artwork
+      - name: Generate multi-resolution N.U application icon from official artwork
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -77,20 +77,84 @@ jobs:
           $side = [Math]::Min($source.Width,$source.Height)
           $left = [int](($source.Width-$side)/2)
           $top = [int](($source.Height-$side)/2)
-          $canvas = New-Object System.Drawing.Bitmap(48,48,[System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-          $graphics = [System.Drawing.Graphics]::FromImage($canvas)
-          $graphics.Clear([System.Drawing.Color]::Transparent)
-          $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-          $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
-          $graphics.DrawImage($source,(New-Object System.Drawing.Rectangle(0,0,48,48)),(New-Object System.Drawing.Rectangle($left,$top,$side,$side)),[System.Drawing.GraphicsUnit]::Pixel)
-          $handle = $canvas.GetHicon()
-          $icon = [System.Drawing.Icon]::FromHandle($handle)
+          $sizes = @(16,24,32,48,64,128,256)
+          $images = New-Object System.Collections.ArrayList
+          foreach ($size in $sizes) {
+            $bitmap = New-Object System.Drawing.Bitmap($size,$size,[System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.Clear([System.Drawing.Color]::Transparent)
+            $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+            $graphics.DrawImage($source,(New-Object System.Drawing.Rectangle(0,0,$size,$size)),(New-Object System.Drawing.Rectangle($left,$top,$side,$side)),[System.Drawing.GraphicsUnit]::Pixel)
+            $pixels = New-Object byte[] ($size * $size * 4)
+            $maskStride = [int]([Math]::Ceiling($size / 32.0) * 4)
+            $mask = New-Object byte[] ($maskStride * $size)
+            for ($row = 0; $row -lt $size; $row++) {
+              $sourceY = $size - 1 - $row
+              for ($x = 0; $x -lt $size; $x++) {
+                $color = $bitmap.GetPixel($x,$sourceY)
+                $pixelIndex = (($row * $size) + $x) * 4
+                $pixels[$pixelIndex] = [byte]$color.B
+                $pixels[$pixelIndex + 1] = [byte]$color.G
+                $pixels[$pixelIndex + 2] = [byte]$color.R
+                $pixels[$pixelIndex + 3] = [byte]$color.A
+                if ($color.A -lt 128) {
+                  $maskIndex = ($row * $maskStride) + [int]($x / 8)
+                  $maskBit = 0x80 -shr ($x % 8)
+                  $mask[$maskIndex] = [byte]($mask[$maskIndex] -bor $maskBit)
+                }
+              }
+            }
+            $imageStream = New-Object System.IO.MemoryStream
+            $imageWriter = New-Object System.IO.BinaryWriter($imageStream)
+            $imageWriter.Write([UInt32]40)
+            $imageWriter.Write([Int32]$size)
+            $imageWriter.Write([Int32]($size * 2))
+            $imageWriter.Write([UInt16]1)
+            $imageWriter.Write([UInt16]32)
+            $imageWriter.Write([UInt32]0)
+            $imageWriter.Write([UInt32]$pixels.Length)
+            $imageWriter.Write([Int32]0)
+            $imageWriter.Write([Int32]0)
+            $imageWriter.Write([UInt32]0)
+            $imageWriter.Write([UInt32]0)
+            $imageWriter.Write($pixels)
+            $imageWriter.Write($mask)
+            $imageWriter.Flush()
+            [void]$images.Add($imageStream.ToArray())
+            $imageWriter.Dispose()
+            $imageStream.Dispose()
+            $graphics.Dispose()
+            $bitmap.Dispose()
+          }
           $iconPath = Join-Path $env:RUNNER_TEMP 'N.U-Studio.ico'
-          $stream = [System.IO.File]::Create($iconPath)
-          try { $icon.Save($stream) } finally { $stream.Dispose(); $icon.Dispose(); $graphics.Dispose(); $canvas.Dispose(); $source.Dispose() }
-          if ((Get-Item $iconPath).Length -lt 100) { throw 'Generated N.U ICO is unexpectedly small.' }
-          Write-Host ('Generated branded ICO from official source: ' + $iconPath)
-
+          $iconStream = [System.IO.File]::Create($iconPath)
+          $iconWriter = New-Object System.IO.BinaryWriter($iconStream)
+          $iconWriter.Write([UInt16]0)
+          $iconWriter.Write([UInt16]1)
+          $iconWriter.Write([UInt16]$sizes.Count)
+          $offset = 6 + (16 * $sizes.Count)
+          for ($i = 0; $i -lt $sizes.Count; $i++) {
+            $size = $sizes[$i]
+            $dimension = if ($size -eq 256) { [byte]0 } else { [byte]$size }
+            $iconWriter.Write($dimension)
+            $iconWriter.Write($dimension)
+            $iconWriter.Write([byte]0)
+            $iconWriter.Write([byte]0)
+            $iconWriter.Write([UInt16]1)
+            $iconWriter.Write([UInt16]32)
+            $iconWriter.Write([UInt32]$images[$i].Length)
+            $iconWriter.Write([UInt32]$offset)
+            $offset += $images[$i].Length
+          }
+          foreach ($imageData in $images) { $iconWriter.Write([byte[]]$imageData) }
+          $iconWriter.Flush()
+          $iconWriter.Dispose()
+          $iconStream.Dispose()
+          $source.Dispose()
+          if ((Get-Item $iconPath).Length -lt 1000) { throw 'Generated multi-resolution N.U ICO is unexpectedly small.' }
+          Write-Host ('Generated ICO entries: ' + ($sizes -join ', ') + ' px; ' + (Get-Item $iconPath).Length + ' bytes')
       - name: Assemble strict allowlist package
         shell: powershell
         run: |
