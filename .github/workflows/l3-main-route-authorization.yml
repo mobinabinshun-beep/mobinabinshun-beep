@@ -1,0 +1,80 @@
+name: N.U L3 Main route authorization guard
+
+on:
+  workflow_dispatch:
+    inputs:
+      handoff_id:
+        description: "Exact N.U Handoff ID"
+        required: true
+        type: string
+      source_sha:
+        description: "Exact Product default-branch HEAD SHA"
+        required: true
+        type: string
+      route_issue_number:
+        description: "Repository governance issue containing the Handoff ID and source SHA"
+        required: true
+        type: string
+      route_comment_id:
+        description: "Owner-authored route approval comment ID"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      handoff_id:
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+      route_issue_number:
+        required: true
+        type: string
+      route_comment_id:
+        required: true
+        type: string
+    outputs:
+      verified:
+        description: "True only when the exact owner-authored MAIN route decision is verified"
+        value: ${{ jobs.validate.outputs.verified }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: l3-main-route-${{ inputs.handoff_id }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify explicit owner route decision
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      verified: ${{ steps.guard.outputs.verified }}
+    steps:
+      - name: Check out the current Product default branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Validate exact source and owner-authored route approval
+        id: guard
+        env:
+          HANDOFF_ID: ${{ inputs.handoff_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          ROUTE_ISSUE_NUMBER: ${{ inputs.route_issue_number }}
+          ROUTE_COMMENT_ID: ${{ inputs.route_comment_id }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OWNER_LOGIN: mobinabinshun-beep
+        run: |
+          set -euo pipefail
+          node scripts/l3/validate-main-route-authorization.js
+          echo "verified=true" >> "$GITHUB_OUTPUT"
