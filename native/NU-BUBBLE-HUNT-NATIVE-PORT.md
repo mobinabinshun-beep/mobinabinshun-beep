@@ -21,7 +21,7 @@ The native port must preserve the shared economy and must not mutate the locked 
 
 - native/nu_bubble_hunt.h and native/nu_bubble_hunt.c: portable C90 deterministic model.
 - native/nu_gen1_game.h: versioned Generation 1 adapter ABI (generation, ABI major/minor, state size, init/tick/activate/snapshot callbacks and generic render/event structures).
-- native/nu_bubble_hunt_adapter.c and native/nu_gen1_registry.c/.h: official ID nu.gen1.bubble-hunt registered behind the adapter ABI; the host resolves by ID and consumes generic snapshots rather than calling the game model directly.
+- native/nu_bubble_hunt_adapter.c and native/nu_gen1_registry.c/.h: official ID nu.gen1.bubble-hunt registered behind the adapter ABI; the host resolves by ID and consumes generic snapshots rather than calling the game model directly. NU_G1ResolveManifest matches parsed manifest ID/generation/ABI metadata to a registered adapter, but does not authenticate it and is not yet called by Package Manager.
 - native/nu_bubble_gdi.h and native/nu_bubble_gdi.c: Win32 GDI renderer consumes only the generic Generation 1 render snapshot.
 - native/win32_host.c: Play Bubble Hunt entrypoint, host-owned 33 ms simulation timer, client-coordinate input mapping and mouse activation. This does not alter the browser Gateway/controller contract.
 - Ten moving targets per wave, deterministic seeded target generation, fractional pixel drift and wall reflection; bubble radii follow the source range (25–39 logical pixels).
