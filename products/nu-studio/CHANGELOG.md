@@ -13,3 +13,12 @@
 - اجرای فیزیکی Windows 7 SP1 x86/x64 هنوز تأیید نشده است.
 - آزمون واقعی نصب، اجرا، ذخیره/بازگشایی و حذف باید روی دستگاه انجام شود.
 - وضعیت انتشار فقط Preview است تا CI، بسته و تست انسانی تکمیل شوند.
+
+
+## Unreleased — 0.2.0 UX redesign
+- Stop public release after first human usability test failed.
+- Add child-first visual onboarding and guided creation requirements.
+- Replace letter-based grid symbols as primary interaction with recognizable object artwork.
+- Require first-run path to create, play, and save without verbal guidance.
+- Keep hardware/game inspection outside the child flow and read-only.
+- No claim of child suitability until acceptance tests pass.
