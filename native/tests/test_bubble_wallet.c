@@ -23,7 +23,7 @@ int main(void) {
   wallet=next; assert(wallet.xp==100u+i); assert(wallet.wave_hits==i+1u);
  }
  assert(wallet.level==2u);
- assert(!NU_BubbleWalletRecordHit(&wallet,&next,77u,1u,&event));
+ assert(!NU_BubbleWalletRecordHit(&wallet,&next,1u,1u,&event));
  assert(NU_BubbleWalletCompleteWave(&wallet,&next,1u,&event)); wallet=next;
  assert(event.wave_completed&&event.wave_xp==10u&&event.hp_delta==1u);
  assert(wallet.hp==10u&&wallet.last_settled_wave_id==1u);
