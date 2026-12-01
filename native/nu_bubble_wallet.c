@@ -40,7 +40,8 @@ static int wallet_has_transaction(const NU_BubbleWallet *w,uint32_t wave_id,
 }
 int NU_BubbleWalletHasSettledWave(const NU_BubbleWallet *w,uint32_t wave_id) {
  unsigned int i;
- if(!w||!wave_id)return 0;
+ if(!w||!wave_id||w->settled_count>NU_BUBBLE_WALLET_MAX_SETTLED_WAVES||
+    w->transaction_count>NU_BUBBLE_WALLET_MAX_TRANSACTIONS)return 0;
  for(i=0u;i<w->settled_count;++i)
   if(w->settled_wave_ids[i]==wave_id)return 1;
  for(i=0u;i<w->transaction_count;++i)
