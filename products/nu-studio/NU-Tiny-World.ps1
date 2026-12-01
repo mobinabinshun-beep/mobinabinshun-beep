@@ -189,7 +189,18 @@ function Save-WorldProject {
  if(-not (Test-Path -LiteralPath $folder)){New-Item -ItemType Directory -Path $folder -Force|Out-Null}
  $xml=New-Object Xml.XmlDocument;$root=$xml.CreateElement("NUWorld");$root.SetAttribute("schema","2");$root.SetAttribute("width",[string]$script:Cols);$root.SetAttribute("height",[string]$script:Rows);$root.SetAttribute("preset",$script:Preset);$xml.AppendChild($root)|Out-Null
  $objects=$xml.CreateElement("Objects");$root.AppendChild($objects)|Out-Null
- for($x=0;$x -lt $script:Cols;$x++){for($y=0;$y -lt $script:Rows;$y++){if($script:World[$x,$y] -ne "empty"){$e=$xml.CreateElement("Object");$e.SetAttribute("x",[string]$x);$e.SetAttribute("y",[string]$y);$e.SetAttribute("kind",$script:World[$x,$y]);[void]$objects.AppendChild($e)}}}
+ for($x=0;$x -lt $script:Cols;$x++){
+  for($y=0;$y -lt $script:Rows;$y++){
+   $cellKind = $script:World.GetValue($x,$y)
+   if($cellKind -ne "empty"){
+    $e=$xml.CreateElement("Object")
+    $e.SetAttribute("x",[string]$x)
+    $e.SetAttribute("y",[string]$y)
+    $e.SetAttribute("kind",[string]$cellKind)
+    [void]$objects.AppendChild($e)
+   }
+  }
+ }
  $player=$xml.CreateElement("Player");$player.SetAttribute("x",[string]$script:PlayerX);$player.SetAttribute("y",[string]$script:PlayerY);$root.AppendChild($player)|Out-Null
  $temp=$script:ProjectPath+".tmp";$xml.Save($temp)
  if(Test-Path -LiteralPath $script:ProjectPath){
