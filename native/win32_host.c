@@ -218,6 +218,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  WNDCLASSEXA wc;HWND hwnd;MSG msg;MEMORYSTATUS mem;SYSTEM_INFO si;(void)prev;(void)cmd;
  ZeroMemory(&mem,sizeof(mem));mem.dwLength=sizeof(mem);GlobalMemoryStatus(&mem);GetSystemInfo(&si);
  NU_BudgetInit(&budget,(uint64_t)mem.dwTotalPhys,(uint64_t)mem.dwAvailPhys,(uint32_t)si.dwNumberOfProcessors);
+ SetLastError(ERROR_SUCCESS);
  wallet_mutex=CreateMutexA(NULL,TRUE,"Local\\N.U.Native.Profile.v1");
  if(!wallet_mutex || GetLastError()==ERROR_ALREADY_EXISTS){if(wallet_mutex)CloseHandle(wallet_mutex);MessageBoxA(NULL,"Another N.U process is already using this profile. Close it before starting another copy.","N.U Wallet is in use",MB_OK|MB_ICONWARNING);return 1;}
  if(!NU_BubbleWalletInit(&bubble_wallet,0u,1u,10u)){ReleaseMutex(wallet_mutex);CloseHandle(wallet_mutex);wallet_mutex=NULL;return 1;}
