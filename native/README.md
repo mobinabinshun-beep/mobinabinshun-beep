@@ -44,3 +44,10 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 - The editable SVG source is retained under `native/assets`; the original ICO bytes are validated and decoded during `python3 native/build.py`.
 - The native EXE embeds the icon resource. The Inno Setup candidate uses the same ICO for the setup wizard, uninstaller identity, Start Menu shortcut and optional-by-choice desktop shortcut (selected by default on first install).
 - The setup is a per-user, non-elevated **engineering candidate**. It contains the native host and static artwork only; it is not yet a playable three-game pack, a signed production installer, or Windows XP runtime certification.
+
+
+## Native Bubble Hunt port — first model slice
+
+- A portable C90 Bubble Hunt simulation model is implemented in `nu_bubble_hunt.c` / `nu_bubble_hunt.h` with deterministic targets, bounded movement, hit testing, ten-hit waves and XP/HP delta events.
+- Its CTest target is registered in `CMakeLists.txt`; the scope and remaining acceptance gates are documented in `NU-BUBBLE-HUNT-NATIVE-PORT.md`.
+- This is a game-logic slice only. It is not yet a playable native game: host input/rendering, durable Save/Wallet integration, NUPK/1 payload binding and behavioral parity tests remain open.
