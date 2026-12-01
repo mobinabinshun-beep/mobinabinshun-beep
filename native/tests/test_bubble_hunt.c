@@ -16,6 +16,14 @@ int main(void) {
   assert(a.targets[i].y >= 70 && a.targets[i].y <= 442);
   assert(a.targets[i].id == b.targets[i].id);
  }
+ for (i=0u;i<NU_BUBBLE_HUNT_MAX_TARGETS;++i) {
+  unsigned int j;
+  for (j=i+1u;j<NU_BUBBLE_HUNT_MAX_TARGETS;++j) {
+   int32_t dx=a.targets[i].x-a.targets[j].x;
+   int32_t dy=a.targets[i].y-a.targets[j].y;
+   assert(dx*dx+dy*dy >= 23*23);
+  }
+ }
  assert(!NU_BubbleHuntInit(&a, 10u, 480u, 9u, 1u));
  assert(!NU_BubbleHuntInit(&a, 640u, 480u, 11u, 1u));
  for (i = 0u; i < 1000u; ++i) {
