@@ -4,16 +4,12 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
-$script:LanguageCodes = @("en","zh","hi","es","pt","fr","fa","ar")
-$script:LanguagePath = Join-Path (Join-Path $env:LOCALAPPDATA "N.U") "language.txt"
-$script:Lang = "en"
-if (Test-Path -LiteralPath $script:LanguagePath) {
- try {
-  $savedLanguage = ([System.IO.File]::ReadAllText($script:LanguagePath,[System.Text.Encoding]::UTF8)).Trim()
-  if ($script:LanguageCodes -contains $savedLanguage) { $script:Lang = $savedLanguage }
- } catch { $script:Lang = "en" }
-}
-$env:NU_STUDIO_LANGUAGE = $script:Lang
+$languageContextPath = Join-Path $base "modules\NU-LanguageContext.ps1"
+if (-not (Test-Path -LiteralPath $languageContextPath)) { throw "N.U language context module is missing." }
+. $languageContextPath
+$script:LanguageCodes = $script:NULanguageCodes
+$script:Lang = Get-NULanguage
+
 $script:Words = @{
  fa = @{title="N.U Studio | میزکار خلاقیت";welcome="سلام! به میزکار N.U خوش آمدی";intro="یک کار را انتخاب کن. فایل‌های تو روی همین رایانه می‌مانند.";create="✎ نقاشی و ساخت شخصیت و دنیا";hardware="▣ شناخت رایانه";games="⌕ پیدا کردن بازی و فایل نصب";projects="▤ پروژه‌های من";guide="؟ راهنمای استفاده";uninstall="حذف برنامه";footer="آفلاین • بدون موتور خارجی • ابزارهای بررسی فقط‌خواندنی";missing="فایل لازم پیدا نشد:";created="پوشهٔ پروژه‌ها باز شد."}
  en = @{title="N.U Studio | Creative Workbench";welcome="Hello! Welcome to N.U Studio";intro="Choose one task. Your files stay on this computer.";create="✎ Draw characters and build a world";hardware="▣ Know your computer";games="⌕ Find a game or setup file";projects="▤ My projects";guide="? User guide";uninstall="Uninstall";footer="Offline • No external engine • Read-only inspection";missing="Required file was not found:";created="Project folder opened."}
@@ -94,11 +90,8 @@ $lang.Add_SelectedIndexChanged({
  $map = @("en","zh","hi","es","pt","fr","fa","ar")
  $script:Lang = $map[$lang.SelectedIndex]
  $env:NU_STUDIO_LANGUAGE = $script:Lang
- try {
-  $languageFolder = Split-Path -Parent $script:LanguagePath
-  if (-not (Test-Path -LiteralPath $languageFolder)) { New-Item -ItemType Directory -Path $languageFolder -Force | Out-Null }
-  [System.IO.File]::WriteAllText($script:LanguagePath,$script:Lang,(New-Object System.Text.UTF8Encoding($true)))
- } catch { $status.Text = "Language preference could not be saved." }
+ try { $script:Lang = Set-NULanguage $script:Lang }
+ catch { $status.Text = "Language preference could not be saved." }
  $keys = @("create","hardware","games","projects","guide","uninstall")
  for ($i=0; $i -lt $script:ActionButtons.Count; $i++) { $script:ActionButtons[$i].Text = $script:Words[$script:Lang][$keys[$i]] }
  if ($script:Lang -eq "fa" -or $script:Lang -eq "ar") { $form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes; $form.RightToLeftLayout = $true } else { $form.RightToLeft = [System.Windows.Forms.RightToLeft]::No; $form.RightToLeftLayout = $false }
