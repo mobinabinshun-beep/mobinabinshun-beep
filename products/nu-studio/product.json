@@ -1,7 +1,7 @@
 {
   "id": "nu.studio.standalone",
   "name": "N.U Studio Standalone",
-  "version": "0.1.0",
+  "version": "0.2.0-preview.1",
   "channel": "preview",
   "package_kind": "offline-user-installer",
   "entrypoint": "NU-Studio.cmd",
@@ -19,7 +19,8 @@
   "browser_required": false,
   "admin_required": false,
   "modules": [
-    "native-tiny-world",
+    "native-pixel-workshop-2d",
+    "native-tiny-world-legacy-preview",
     "hardware-inventory-readonly",
     "game-discovery-readonly"
   ],
@@ -28,5 +29,5 @@
     "telemetry": false,
     "include_user_data_in_package": false
   },
-  "validation_status": "ci-package-passed; human-device-validation-pending"
+  "validation_status": "source-committed; CI-and-device-validation-pending"
 }
