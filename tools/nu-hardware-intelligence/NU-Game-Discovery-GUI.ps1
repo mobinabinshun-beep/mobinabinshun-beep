@@ -14,7 +14,7 @@ $strings = @{
  fa = @{missing="ماژول شناسایی بازی پیدا نشد. N.U را دوباره نصب کن.";description="پوشهٔ بازی یا پوشهٔ فایل‌های نصب را انتخاب کن. N.U فقط نام فایل‌ها و اطلاعات آن‌ها را می‌خواند.";title="N.U | شناسایی بازی";failed="بررسی گزارشی تولید نکرد.";error="شناسایی بازی کامل نشد:"}
  ar = @{missing="وحدة اكتشاف الألعاب غير موجودة. أعد تثبيت N.U.";description="اختر مجلد اللعبة أو المجلد الذي يحتوي على ملفات التثبيت. يقرأ N.U أسماء الملفات والبيانات الوصفية فقط.";title="N.U | اكتشاف الألعاب";failed="لم ينتج الفحص تقريراً.";error="تعذر إكمال اكتشاف الألعاب:"}
 }
-if (-not $strings.ContainsKey($Language)) { $Language = "en" }
+if ([string]::IsNullOrEmpty($Language) -or -not $strings.ContainsKey($Language)) { $Language = "en" }
 $L = $strings[$Language]
 if (-not (Test-Path -LiteralPath $scanner)) { [System.Windows.Forms.MessageBox]::Show($L.missing,$L.title) | Out-Null; exit 1 }
 $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
