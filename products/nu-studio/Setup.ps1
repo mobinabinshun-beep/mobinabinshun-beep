@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 $files = @(
- "NU-Studio.ps1","NU-Studio.cmd","NU-Tiny-World.ps1",
+ "NU-Studio.ps1","NU-Studio.cmd","NU-Tiny-World.ps1","NU-Pixel-Workshop.ps1",
  "Uninstall.ps1","Uninstall.cmd","USER-GUIDE-fa.md","product.json",
  "modules\NU-Hardware-Intelligence-GUI.ps1",
  "modules\NU-Hardware-Inventory.ps1",
