@@ -81,7 +81,7 @@
 ## وضعیت recovery و اجرای تست
 
 - شاخهٔ پایهٔ بدون تغییر و نقطهٔ شروع کاندید: `feat/nu-studio-child-first-ux-v0.2` @ `65c2445455cdb90e58d65d8402e5015710107a17`.
-- شاخهٔ کاری فعلی: `work/nu-studio-child-first-ux-p0-p1`; PR پیش‌نویس #270؛ head فعلی `3f28a9252e1e26f640b2f76917c68288f730405c`؛ هنوز ادغام نشده است.
+- شاخهٔ کاری فعلی: `work/nu-studio-child-first-ux-p0-p1`; PR پیش‌نویس #270؛ head فعلی `a632cace585154eea191a8dbfee0b475379ffa92`؛ هنوز ادغام نشده است.
 - شاخهٔ پایه دست‌نخورده و برای مقایسه/بازیابی موجود است. snapshot محتوایی در N.U-Game-Studio-Archive برای این تغییرات هنوز ساخته نشده؛ بنابراین هیچ وضعیت BACKUP-VERIFIED ادعا نمی‌شود.
 - برای head اولیه وضعیت Actions خالی بود؛ پس از اصلاح، اجرای package workflow شمارهٔ 171 با موفقیت تمام شد. آخرین تغییر فهرست parser و QA plan پس از آن انجام شده و parser فایل NU-LanguageContext در اجرای جدید هنوز تأیید نشده است.
 - هیچ PowerShell parser، ZIP build، Windows runtime، install/upgrade/uninstall، Windows 7 x86/x64، RTL visual یا human acceptance به‌عنوان PASS اعلام نمی‌شود.
