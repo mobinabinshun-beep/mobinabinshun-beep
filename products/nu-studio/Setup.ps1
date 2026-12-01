@@ -3,6 +3,7 @@ $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 $files = @(
  "N.U-Studio.ico","app\NU-Studio.ps1","app\NU-Studio.cmd","app\NU-Tiny-World.ps1","app\NU-Pixel-Workshop.ps1",
  "app\Uninstall.ps1","app\Uninstall.cmd",
+ "app\modules\NU-LanguageContext.ps1",
  "app\modules\NU-Hardware-Intelligence-GUI.ps1",
  "app\modules\NU-Hardware-Inventory.ps1",
  "app\modules\NU-Game-Discovery-GUI.ps1",
