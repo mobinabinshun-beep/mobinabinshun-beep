@@ -44,3 +44,26 @@
 - The current Gateway/controller contract is [GATEWAY-AND-CONTROLLER-INPUT-CONTRACT-2026-11-17.md](./docs/operations/GATEWAY-AND-CONTROLLER-INPUT-CONTRACT-2026-11-17.md). The older Gateway navigation report is historical only.
 - Record decisions, affected files, focused tests, backup/recovery, demo status and remaining risks in the relevant change record.
 - Do not claim tests, backup, deployment, human acceptance or locks that were not actually verified.
+
+
+## اصلاحیهٔ مالک — سه خط توسعه، Emergency Web Demo و Main (2026-12-01)
+
+- خط یک Development/ChatGPT Engineering است؛ گزارش و خواسته را به قابلیت، کد و تغییر قابل‌اجرا تبدیل می‌کند.
+- مسیر پیش‌فرض خط یک به خط دو است. خط دو باید یک Emergency Web Demo آنلاین و مرورگرمحورِ قابل‌تعامل فراهم کند تا مالک بتواند قابلیت را مستقیماً تجربه کند. ZIP دانلودی به‌تنهایی Demo آنلاین نیست.
+- پس از تجربهٔ خط دو، مالک/نمایندهٔ مجاز می‌تواند ادامهٔ کار را در Emergency نگه دارد یا همان SHA را برای ادامهٔ مسیر به خط سه/Main تحویل دهد.
+- خط سه تنها ریل canonical برای Live-Pack اصلی است.
+- ممیزی‌ها و کنترل‌های پروژه در خطوط یک و دو باید خودکار، پیوسته و موازی با توسعه اجرا و ثبت شوند. audit status و یافته‌های غیرحیاتی گیت توقف عمومی نیستند؛ نقص واقعی فقط همان قابلیت را محدود می‌کند و کارهای مستقل ادامه می‌یابند. عدم اجرای ممیزی PASS نیست.
+- وضعیت فعلی workflow و صفحهٔ Emergency که فقط ZIP می‌سازند/ارائه می‌دهند، به‌عنوان Emergency Web Demo قابل‌تجربه محسوب نمی‌شود. تا زمان پیاده‌سازی و smoke test مرورگر، وضعیت Web Demo برابر NOT IMPLEMENTED / NOT VERIFIED است.
+- جزئیات الزام‌آور: پروتکل NU-3LANE-ROUTING-001، بخش 12 در مخزن Repository.
+
+
+## اصلاح نهایی مالک — موتور مشترک سه خط (2026-12-01)
+
+این دستور بر هر تعریف قدیمی سه خط در این فایل مقدم است:
+- هر سه خط چرخهٔ کامل و مشابه دارند: intake، مطالعهٔ مخازن/سوابق، تبدیل گزارش به نیازمندی/عملیات/کد، اجرا، بررسی/تست متناسب، نسخه‌بندی، backup/restore، ثبت گزارش و handoff.
+- خط 1 تحت مدیریت کامل ChatGPT است؛ عملیات مهندسی را از صفر تا صد انجام می‌دهد، اما Live-Pack مستقل ChatGPT نمی‌سازد و هیچ خط دیگری را دور نمی‌زند.
+- خط 2 همان عملیات را دستی اجرا می‌کند: فایل‌ها و کدها را می‌خواند/جابه‌جا می‌کند، اصلاحات و نسخهٔ Emergency Live را می‌سازد و گزارش/backup/recovery را نگه می‌دارد. این خط به CI، GitHub Actions، workflow، token یا GitHub App وابسته نیست.
+- خط 3 همان عملیات را با automation، گیت‌ها، ممیزی‌ها و قواعد سخت Main انجام می‌دهد و تنها ریل canonical است.
+- گزارش‌های انسانی به نسخه و SHA Emergency وصل می‌شوند؛ اصلاحات روی همان نسخه یا successor کنترل‌شده اعمال و با backup ثبت می‌شوند؛ گزارش خام و تاریخچه حذف نمی‌شود.
+- تحویل به Main با change-set، diff، provenance، گزارش‌ها، تست‌ها و backup reference انجام می‌شود؛ گیت‌های Main فقط در خط 3 اعمال می‌شوند.
+- راهنمای credential فقط برای Main است: Repository/Governance/NU-GITHUB-AUTOMATION-CREDENTIALS-AND-RECOVERY-fa.md. هرگز secret واقعی را در repository یا chat قرار نده.
