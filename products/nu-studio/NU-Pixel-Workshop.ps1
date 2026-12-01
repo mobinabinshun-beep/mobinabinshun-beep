@@ -62,11 +62,11 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
  $sw.Tag=$idx;$sw.Add_Click({$script:Selected=[int]$this.Tag;$status.Text="رنگ انتخاب شد: "+$script:Names[$script:Selected]})
  [void]$colorPanel.Controls.Add($sw)
 }
-[void](New-Tool "🙂 قهرمان" {Apply-Stencil "hero"} 100)
-[void](New-Tool "🌳 درخت" {Apply-Stencil "tree"} 90)
-[void](New-Tool "🪨 سنگ" {Apply-Stencil "rock"} 90)
+[void](New-Tool "☺ قهرمان" {Apply-Stencil "hero"} 100)
+[void](New-Tool "♣ درخت" {Apply-Stencil "tree"} 90)
+[void](New-Tool "◆ سنگ" {Apply-Stencil "rock"} 90)
 [void](New-Tool "↶ پاک‌کردن همه" {for($x=0;$x -lt $script:W;$x++){for($y=0;$y -lt $script:H;$y++){$script:Pixels[$x,$y]=0}};$canvas.Invalidate()} 115)
-[void](New-Tool "💾 ذخیره" {
+[void](New-Tool "▣ ذخیره" {
  $d=New-Object System.Windows.Forms.SaveFileDialog;$d.Filter="N.U Pixel (*.nupixel)|*.nupixel";$d.DefaultExt="nupixel";$d.AddExtension=$true
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
   $xml=New-Object Xml.XmlDocument;$root=$xml.CreateElement("NUPixel");$root.SetAttribute("schema","1");$root.SetAttribute("width","16");$root.SetAttribute("height","16");$xml.AppendChild($root)|Out-Null
@@ -74,7 +74,7 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
   $xml.Save($d.FileName);$script:Project=$d.FileName;$status.Text="آفرین! طرح تو ذخیره شد."
  };$d.Dispose()
 } 90)
-[void](New-Tool "📂 بازکردن" {
+[void](New-Tool "▤ بازکردن" {
  $d=New-Object System.Windows.Forms.OpenFileDialog;$d.Filter="N.U Pixel (*.nupixel)|*.nupixel"
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){try{$xml=New-Object Xml.XmlDocument;$xml.Load($d.FileName);if($xml.DocumentElement.Name -ne "NUPixel" -or $xml.DocumentElement.GetAttribute("schema") -ne "1"){throw "format"}
   for($x=0;$x -lt 16;$x++){for($y=0;$y -lt 16;$y++){$script:Pixels[$x,$y]=0}}
@@ -82,7 +82,7 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
   $script:Project=$d.FileName;$canvas.Invalidate();$status.Text="طرح تو دوباره باز شد."
  }catch{[System.Windows.Forms.MessageBox]::Show("این فایل طرح معتبر نیست.","N.U")|Out-Null}};$d.Dispose()
 } 90)
-[void](New-Tool "🖼 خروجی PNG" {
+[void](New-Tool "▧ خروجی PNG" {
  $d=New-Object System.Windows.Forms.SaveFileDialog;$d.Filter="PNG image (*.png)|*.png";$d.DefaultExt="png";$d.AddExtension=$true
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){$bmp=New-Object System.Drawing.Bitmap(256,256);$g=[System.Drawing.Graphics]::FromImage($bmp);$g.Clear([System.Drawing.Color]::Transparent);for($x=0;$x -lt 16;$x++){for($y=0;$y -lt 16;$y++){$c=$script:Pixels[$x,$y];if($c -gt 0){$b=New-Object System.Drawing.SolidBrush($script:Palette[$c]);$g.FillRectangle($b,$x*16,$y*16,16,16);$b.Dispose()}}};$bmp.Save($d.FileName,[System.Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$bmp.Dispose();$status.Text="تصویر PNG آماده شد."};$d.Dispose()
 } 105)
