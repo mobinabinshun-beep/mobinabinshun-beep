@@ -129,3 +129,13 @@ test("reusable route guard is manual/callable, read-only and pins its actions", 
   assert.match(workflow, /actions\/checkout@11bd71901bbe5b1630ceea73d27597364c9af683/);
   assert.match(workflow, /actions\/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020/);
 });
+
+test("reports the exact mismatched binding for a route decision", () => {
+  const wrongSha = fixture();
+  wrongSha.comment.body = wrongSha.comment.body.replace(sourceSha, "0".repeat(40));
+  assert.throws(() => validateMainRouteAuthorization(wrongSha), /exact source SHA/);
+
+  const wrongHandoff = fixture();
+  wrongHandoff.comment.body = wrongHandoff.comment.body.replace(handoffId, "NUGS-HO-20261201-OTHER-01");
+  assert.throws(() => validateMainRouteAuthorization(wrongHandoff), /requested Handoff ID/);
+});
