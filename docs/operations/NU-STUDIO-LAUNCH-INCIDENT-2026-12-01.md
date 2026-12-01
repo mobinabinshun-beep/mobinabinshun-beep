@@ -50,7 +50,7 @@ PowerShell نسبت به بزرگی/کوچکی حروف حساس نیست؛ بن
 **GitHub artifact digest:** `sha256:c42620e9db3b0643486e5c277406c34915bdf9b37c06083ec74036f1fd750b98`  
 **SHA-256 فایل ZIP داخلی:** `b70cf66f6a1a3b0ed33ba187ec52f6604375bcd480e621231f707ab9c9ebbf4e`
 
-پس از ثبت مستندات رخداد، workflow run #234 نیز روی commit مستندات جاری موفق شد: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46672516685. Artifact نهایی آن ID `15501362990` و SHA-256 ZIP داخلی `abdbec757fc639c50b6ef07d99de1199e238fd3ef3fd27d56628ab70643fe5e7` دارد. این run تمام smokeهای بسته‌سازی، نصب و راه‌اندازی را روی Windows Server 2022 runner پاس کرد؛ محدودیت‌های آزمون دستگاه واقعی و پذیرش انسانی همچنان برقرارند.
+پس از به‌روزرسانی manifest و QA، workflow run #237 نیز موفق شد: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46672733325. Commit آزموده‌شده `71d0fc23d01e6d89109cde86d37d5be81008ff65` است. Artifact نهایی ID `15501546412`، GitHub digest `sha256:c807bfeee25a50f5463e5316139de19d2d67c8d33e8e6e0c4c81904d203a038f` و SHA-256 فایل ZIP داخلی `ef710753bf94344f5e4f3091ed8140b3d1d67abfce99fb2a4e0a4da2ca32a051` دارد. تمام smokeهای بسته‌سازی، نصب و راه‌اندازی روی Windows Server 2022 runner پاس شدند؛ محدودیت‌های آزمون دستگاه واقعی و پذیرش انسانی همچنان برقرارند.
 
 ## 5. مواردی که هنوز اثبات نشده‌اند
 
