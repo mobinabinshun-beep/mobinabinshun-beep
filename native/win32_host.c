@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "nu_runtime.h"
+#include "nu_bubble_gdi.h"
 static NU_Budget budget;
 static HBITMAP background_bitmap=NULL;
 static uint8_t *package_data=NULL;
@@ -15,6 +16,10 @@ static int runtime_memory_ready=0;
 static BITMAP background_info;
 #define ID_OPEN_PACKAGE 1001
 #define ID_EXIT_HOST 1002
+#define ID_START_BUBBLE 1003
+static NU_BubbleHunt bubble_game;
+static RECT bubble_area;
+static int bubble_active=0;
 static NU_VM active_vm;
 static int vm_active=0;
 static uint32_t scheduler_slot=0u;
@@ -45,6 +50,17 @@ static void load_background(void){
  GetObjectA(background_bitmap,sizeof(background_info),&background_info);
 }
 
+static void start_bubble_game(HWND hwnd){
+ if(!NU_BubbleHuntInit(&bubble_game,640u,360u,10u,(uint32_t)GetTickCount())){
+  lstrcpyA(status_text,"Bubble Hunt initialization failed.");
+  InvalidateRect(hwnd,NULL,TRUE);return;
+ }
+ bubble_active=1;
+ if(!SetTimer(hwnd,2u,33u,NULL)){
+  bubble_active=0;lstrcpyA(status_text,"Bubble Hunt timer unavailable.");
+ }else lstrcpyA(status_text,"Bubble Hunt started. Click each of the ten bubbles. XP is session-only in this candidate.");
+ InvalidateRect(hwnd,NULL,TRUE);
+}
 static void load_package(HWND hwnd){
  OPENFILENAMEA ofn;FILE *fp;long size;size_t got;NU_PackageView view;char path[MAX_PATH];
  path[0]='\0';if(!runtime_memory_ready||!package_data){lstrcpyA(status_text,"Insufficient N.U memory budget for module loading.");InvalidateRect(hwnd,NULL,TRUE);return;}ZeroMemory(&ofn,sizeof(ofn));ofn.lStructSize=sizeof(ofn);ofn.hwndOwner=hwnd;
@@ -81,17 +97,33 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
  case WM_CREATE:
   SetPriorityClass(GetCurrentProcess(),BELOW_NORMAL_PRIORITY_CLASS);
   load_background();
+  CreateWindowA("BUTTON","Play Bubble Hunt",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
+      24,610,140,30,hwnd,(HMENU)ID_START_BUBBLE,GetModuleHandleA(NULL),NULL);
   CreateWindowA("BUTTON","Open module",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
-      24,292,132,30,hwnd,(HMENU)ID_OPEN_PACKAGE,GetModuleHandleA(NULL),NULL);
+      174,610,132,30,hwnd,(HMENU)ID_OPEN_PACKAGE,GetModuleHandleA(NULL),NULL);
   CreateWindowA("BUTTON","Exit N.U",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
-      166,292,100,30,hwnd,(HMENU)ID_EXIT_HOST,GetModuleHandleA(NULL),NULL);
+      316,610,100,30,hwnd,(HMENU)ID_EXIT_HOST,GetModuleHandleA(NULL),NULL);
   return 0;
  case WM_COMMAND:
+  if(LOWORD(wp)==ID_START_BUBBLE){start_bubble_game(hwnd);return 0;}
   if(LOWORD(wp)==ID_OPEN_PACKAGE){load_package(hwnd);return 0;}
   if(LOWORD(wp)==ID_EXIT_HOST){PostQuitMessage(0);return 0;}
   break;
+ case WM_SIZE:{RECT client;GetClientRect(hwnd,&client);bubble_area.left=24; bubble_area.top=210; bubble_area.right=client.right-24; bubble_area.bottom=client.bottom-90;return 0;}
+ case WM_LBUTTONDOWN:
+  if(bubble_active&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
+   int x=(int)((long)(LOWORD(lp)-bubble_area.left)*640L/(long)(bubble_area.right-bubble_area.left));
+   int y=(int)((long)(HIWORD(lp)-bubble_area.top)*360L/(long)(bubble_area.bottom-bubble_area.top));
+   NU_BubbleEvent event;
+   if(NU_BubbleHuntActivate(&bubble_game,x,y,&event)&&event.hit){
+    if(event.wave_completed){bubble_active=0;KillTimer(hwnd,2u);wsprintfA(status_text,"Bubble Hunt wave complete. Session XP: %lu; HP: %u/10.",(unsigned long)bubble_game.xp_earned,(unsigned int)bubble_game.hp);}
+    else wsprintfA(status_text,"Bubble hit: +1 session XP. Progress %u/10.",(unsigned int)bubble_game.successful_hits);
+   }
+   InvalidateRect(hwnd,NULL,TRUE);return 0;
+  }
+  break;
  case WM_KEYDOWN:if(wp=='O'){load_package(hwnd);return 0;}if(wp==VK_ESCAPE){PostQuitMessage(0);return 0;}break;
- case WM_TIMER:if(wp==1u){scheduler_tick(hwnd);return 0;}break;
+ case WM_TIMER:if(wp==1u){scheduler_tick(hwnd);return 0;}if(wp==2u&&bubble_active){NU_BubbleHuntTick(&bubble_game);InvalidateRect(hwnd,&bubble_area,FALSE);return 0;}break;
  case WM_PAINT:{
   RECT rc;HDC memory_dc;HBITMAP previous_bitmap;HBRUSH background_brush;
   int client_width,client_height,draw_width,draw_height,draw_x,draw_y;
@@ -115,6 +147,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
     SelectObject(memory_dc,previous_bitmap);DeleteDC(memory_dc);
    }
   }
+  if(bubble_game.wave_number>0u)NU_BubbleGDI_Draw(dc,&bubble_area,&bubble_game);
   SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(255,255,255));
   TextOutA(dc,24,22,"N.U / NIROO UNIVERSE",20);
   TextOutA(dc,24,48,"Native Runtime Host - Generation 1 - NUPK/1 + NUVM/1",52);
@@ -125,7 +158,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   TextOutA(dc,24,186,status_text,lstrlenA(status_text));
   EndPaint(hwnd,&ps);return 0;
  }
- case WM_DESTROY:KillTimer(hwnd,1u);vm_active=0;if(background_bitmap)DeleteObject(background_bitmap);if(background_reserved_bytes)NU_BudgetRelease(&budget,background_reserved_bytes);if(package_data)free(package_data);if(package_reserved_bytes)NU_BudgetRelease(&budget,package_reserved_bytes);if(vm_reserved_bytes)NU_BudgetRelease(&budget,vm_reserved_bytes);PostQuitMessage(0);return 0;
+ case WM_DESTROY:KillTimer(hwnd,1u);KillTimer(hwnd,2u);bubble_active=0;vm_active=0;if(background_bitmap)DeleteObject(background_bitmap);if(background_reserved_bytes)NU_BudgetRelease(&budget,background_reserved_bytes);if(package_data)free(package_data);if(package_reserved_bytes)NU_BudgetRelease(&budget,package_reserved_bytes);if(vm_reserved_bytes)NU_BudgetRelease(&budget,vm_reserved_bytes);PostQuitMessage(0);return 0;
  }
  return DefWindowProcA(hwnd,msg,wp,lp);
 }
@@ -145,6 +178,6 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  if(!runtime_memory_ready)lstrcpyA(status_text,"N.U memory budget too small; module loading disabled.");
  ZeroMemory(&wc,sizeof(wc));wc.cbSize=sizeof(wc);wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=window_proc;wc.hInstance=inst;wc.hIcon=(HICON)LoadImageA(inst,MAKEINTRESOURCEA(1),IMAGE_ICON,32,32,LR_DEFAULTCOLOR);wc.hIconSm=(HICON)LoadImageA(inst,MAKEINTRESOURCEA(1),IMAGE_ICON,16,16,LR_DEFAULTCOLOR);wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);wc.lpszClassName="NU_NATIVE_RUNTIME_HOST";
  if(!RegisterClassExA(&wc))return 1;
- hwnd=CreateWindowA(wc.lpszClassName,"N.U Launcher - Generation 1",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,720,360,NULL,NULL,inst,NULL);if(!hwnd)return 1;
+ hwnd=CreateWindowA(wc.lpszClassName,"N.U Launcher - Generation 1",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,760,700,NULL,NULL,inst,NULL);if(!hwnd)return 1;
  ShowWindow(hwnd,show);UpdateWindow(hwnd);while(GetMessageA(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return (int)msg.wParam;
 }
