@@ -25,6 +25,12 @@ function Get-NULanguage([string]$Requested = "") {
       if (Test-NULanguage $saved) { $selected = $saved }
     } catch { $selected = "en" }
   }
+  else {
+    try {
+      $osLanguage = [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
+      if (Test-NULanguage $osLanguage) { $selected = $osLanguage }
+    } catch { $selected = "en" }
+  }
   $env:NU_STUDIO_LANGUAGE = $selected
   return $selected
 }
