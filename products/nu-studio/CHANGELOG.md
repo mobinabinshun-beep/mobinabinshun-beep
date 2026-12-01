@@ -22,3 +22,11 @@
 - Require first-run path to create, play, and save without verbal guidance.
 - Keep hardware/game inspection outside the child flow and read-only.
 - No claim of child suitability until acceptance tests pass.
+
+
+## Unreleased — 0.2.0 first creative-workbench increment
+- Add an offline native 16×16 pixel-art workshop as the primary create entry.
+- Add editable hero, tree and rock starter stencils, color swatches, freehand painting, N.U Pixel save/open and PNG export.
+- Include the new editor in the installer copy list and strict standalone ZIP allowlist/parser checks.
+- Redesign launcher actions as larger two-column visual cards and prioritize drawing/character creation.
+- Future scope (not implemented): sprite animation timeline, multi-angle camera, tile/material editor, SVG/asset import, 3D editing/skinning, photo/drawing import, asset packs and collaboration.
