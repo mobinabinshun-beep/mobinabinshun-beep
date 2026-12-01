@@ -4,7 +4,16 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
+$script:LanguageCodes = @("en","zh","hi","es","pt","fr","fa","ar")
+$script:LanguagePath = Join-Path $env:LOCALAPPDATA "N.U\\language.txt"
 $script:Lang = "en"
+if (Test-Path -LiteralPath $script:LanguagePath) {
+ try {
+  $savedLanguage = ([System.IO.File]::ReadAllText($script:LanguagePath,[System.Text.Encoding]::UTF8)).Trim()
+  if ($script:LanguageCodes -contains $savedLanguage) { $script:Lang = $savedLanguage }
+ } catch { $script:Lang = "en" }
+}
+$env:NU_STUDIO_LANGUAGE = $script:Lang
 $script:Words = @{
  fa = @{title="N.U Studio | میزکار خلاقیت";welcome="سلام! به میزکار N.U خوش آمدی";intro="یک کار را انتخاب کن. فایل‌های تو روی همین رایانه می‌مانند.";create="✎ نقاشی و ساخت شخصیت و دنیا";hardware="▣ شناخت رایانه";games="⌕ پیدا کردن بازی و فایل نصب";projects="▤ پروژه‌های من";guide="؟ راهنمای استفاده";uninstall="حذف برنامه";footer="آفلاین • بدون موتور خارجی • ابزارهای بررسی فقط‌خواندنی";missing="فایل لازم پیدا نشد:";created="پوشهٔ پروژه‌ها باز شد."}
  en = @{title="N.U Studio | Creative Workbench";welcome="Hello! Welcome to N.U Studio";intro="Choose one task. Your files stay on this computer.";create="✎ Draw characters and build a world";hardware="▣ Know your computer";games="⌕ Find a game or setup file";projects="▤ My projects";guide="? User guide";uninstall="Uninstall";footer="Offline • No external engine • Read-only inspection";missing="Required file was not found:";created="Project folder opened."}
@@ -38,7 +47,7 @@ $intro.Text = $script:Words[$script:Lang].intro; $form.Controls.Add($intro)
 $lang = New-Object System.Windows.Forms.ComboBox
 $lang.DropDownStyle = "DropDownList"; $lang.Location = New-Object System.Drawing.Point(30,120); $lang.Size = New-Object System.Drawing.Size(210,30)
 @("🇬🇧 English","🇨🇳 中文","🇮🇳 हिन्दी","🇪🇸 Español","🇧🇷 Português","🇫🇷 Français","🇮🇷 فارسی","🇸🇦 العربية") | ForEach-Object { [void]$lang.Items.Add($_) }
-$lang.SelectedIndex = 0; $form.Controls.Add($lang)
+$lang.SelectedIndex = [Array]::IndexOf($script:LanguageCodes,$script:Lang); if ($lang.SelectedIndex -lt 0) { $lang.SelectedIndex = 0 }; $form.Controls.Add($lang)
 $panel = New-Object System.Windows.Forms.FlowLayoutPanel
 $panel.Location = New-Object System.Drawing.Point(25,165); $panel.Size = New-Object System.Drawing.Size(700,300)
 $panel.Anchor = "Top,Bottom,Left,Right"; $panel.FlowDirection = "LeftToRight"; $panel.WrapContents = $true; $panel.AutoScroll = $true
@@ -58,7 +67,7 @@ $status.ForeColor = [System.Drawing.Color]::FromArgb(120,220,180); $form.Control
 $footer = New-Object System.Windows.Forms.Label
 $footer.Location = New-Object System.Drawing.Point(30,520); $footer.Size = New-Object System.Drawing.Size(680,25); $footer.Anchor = "Bottom,Left,Right"
 $footer.Text = $script:Words[$script:Lang].footer; $form.Controls.Add($footer)
-function Open-Local($relative) {
+function Open-Local($relative,$acceptsLanguage=$false) {
  $full = Join-Path $base $relative
  if (-not (Test-Path -LiteralPath $full)) { [System.Windows.Forms.MessageBox]::Show(($script:Words[$script:Lang].missing + " " + $relative),"N.U Studio") | Out-Null; return }
  $extension = [System.IO.Path]::GetExtension($full).ToLowerInvariant()
@@ -66,7 +75,7 @@ function Open-Local($relative) {
  elseif ($extension -eq ".md") { Start-Process -FilePath "notepad.exe" -ArgumentList ('"' + $full + '"' ) }
  else { Start-Process -FilePath $full }
 }
-Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" }
+Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" $true }
 Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" }
 Add-ActionButton $script:Words[$script:Lang].games { Open-Local "modules\NU-Game-Discovery-GUI.ps1" }
 Add-ActionButton $script:Words[$script:Lang].projects {
@@ -79,6 +88,12 @@ Add-ActionButton $script:Words[$script:Lang].uninstall { Open-Local "Uninstall.c
 $lang.Add_SelectedIndexChanged({
  $map = @("en","zh","hi","es","pt","fr","fa","ar")
  $script:Lang = $map[$lang.SelectedIndex]
+ $env:NU_STUDIO_LANGUAGE = $script:Lang
+ try {
+  $languageFolder = Split-Path -Parent $script:LanguagePath
+  if (-not (Test-Path -LiteralPath $languageFolder)) { New-Item -ItemType Directory -Path $languageFolder -Force | Out-Null }
+  [System.IO.File]::WriteAllText($script:LanguagePath,$script:Lang,(New-Object System.Text.UTF8Encoding($true)))
+ } catch { $status.Text = "Language preference could not be saved." }
  $keys = @("create","hardware","games","projects","guide","uninstall")
  for ($i=0; $i -lt $script:ActionButtons.Count; $i++) { $script:ActionButtons[$i].Text = $script:Words[$script:Lang][$keys[$i]] }
  if ($script:Lang -eq "fa" -or $script:Lang -eq "ar") { $form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes; $form.RightToLeftLayout = $true } else { $form.RightToLeft = [System.Windows.Forms.RightToLeft]::No; $form.RightToLeftLayout = $false }
