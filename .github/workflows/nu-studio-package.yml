@@ -6,6 +6,7 @@ on:
       - feat/nu-game-studio-foundation-v1
     paths:
       - "products/nu-studio/**"
+      - "!products/nu-studio/QA-RESULTS-fa.md"
       - "tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1"
       - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
       - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
