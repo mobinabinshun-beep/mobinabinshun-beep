@@ -143,8 +143,8 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  }
  runtime_memory_ready=(package_data!=NULL&&vm_reserved_bytes!=0u);
  if(!runtime_memory_ready)lstrcpyA(status_text,"N.U memory budget too small; module loading disabled.");
- ZeroMemory(&wc,sizeof(wc));wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=window_proc;wc.hInstance=inst;wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);wc.lpszClassName="NU_NATIVE_RUNTIME_HOST";
+ ZeroMemory(&wc,sizeof(wc));wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=window_proc;wc.hInstance=inst;wc.hIcon=(HICON)LoadImageA(inst,MAKEINTRESOURCEA(1),IMAGE_ICON,32,32,LR_DEFAULTCOLOR);wc.hIconSm=(HICON)LoadImageA(inst,MAKEINTRESOURCEA(1),IMAGE_ICON,16,16,LR_DEFAULTCOLOR);wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);wc.lpszClassName="NU_NATIVE_RUNTIME_HOST";
  if(!RegisterClassA(&wc))return 1;
- hwnd=CreateWindowA(wc.lpszClassName,"N.U Native Runtime",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,720,360,NULL,NULL,inst,NULL);if(!hwnd)return 1;
+ hwnd=CreateWindowA(wc.lpszClassName,"N.U Launcher - Generation 1",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,720,360,NULL,NULL,inst,NULL);if(!hwnd)return 1;
  ShowWindow(hwnd,show);UpdateWindow(hwnd);while(GetMessageA(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return (int)msg.wParam;
 }
