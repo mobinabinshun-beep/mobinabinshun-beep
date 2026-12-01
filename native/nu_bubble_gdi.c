@@ -1,5 +1,4 @@
 #include "nu_bubble_gdi.h"
-#include <stdio.h>
 
 void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
                        const NU_BubbleHunt *game) {
@@ -19,6 +18,16 @@ void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
  bubble_pen = CreatePen(PS_SOLID, 2, RGB(255, 202, 111));
  shine_brush = CreateSolidBrush(RGB(220, 245, 255));
  shine_pen = CreatePen(PS_SOLID, 1, RGB(220, 245, 255));
+ if (!field_brush || !field_pen || !bubble_brush || !bubble_pen ||
+     !shine_brush || !shine_pen) {
+  if (field_brush) DeleteObject(field_brush);
+  if (field_pen) DeleteObject(field_pen);
+  if (bubble_brush) DeleteObject(bubble_brush);
+  if (bubble_pen) DeleteObject(bubble_pen);
+  if (shine_brush) DeleteObject(shine_brush);
+  if (shine_pen) DeleteObject(shine_pen);
+  return;
+ }
  old_brush = SelectObject(dc, field_brush);
  old_pen = SelectObject(dc, field_pen);
  Rectangle(dc, r.left, r.top, r.right, r.bottom);
