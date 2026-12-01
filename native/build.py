@@ -3,12 +3,14 @@
 import base64
 import pathlib
 import re
+import struct
 from io import BytesIO
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets" / "backgrounds" / "niroo-universe-background.svg"
 DIST = ROOT / "dist"
+ICON_SOURCE = ROOT / "native" / "assets" / "nu-launcher-icon.ico.b64"
 
 def main():
     if not SOURCE.is_file():
@@ -23,6 +25,15 @@ def main():
         raise SystemExit("Unexpected canonical image dimensions: %r" % (image.size,))
     DIST.mkdir(parents=True, exist_ok=True)
     image.save(DIST / "background.bmp", format="BMP")
+    if not ICON_SOURCE.is_file():
+        raise SystemExit("Canonical N.U launcher ICO source is missing.")
+    icon_bytes = base64.b64decode(ICON_SOURCE.read_text(encoding="ascii").strip(), validate=True)
+    if len(icon_bytes) < 22 or icon_bytes[:4] != b"\\x00\\x00\\x01\\x00":
+        raise SystemExit("Canonical N.U launcher ICO header is invalid.")
+    reserved, icon_type, icon_count = struct.unpack_from("<HHH", icon_bytes, 0)
+    if reserved != 0 or icon_type != 1 or icon_count < 1 or len(icon_bytes) < 6 + icon_count * 16:
+        raise SystemExit("Canonical N.U launcher ICO directory is invalid.")
+    (DIST / "nu-launcher.ico").write_bytes(icon_bytes)
     (DIST / "README.txt").write_text(
         "N.U Native Runtime candidate\n"
         "Single canonical still background image; no animated layers or browser runtime.\n"
@@ -30,7 +41,7 @@ def main():
         "Windows XP SP3 x86 runtime compatibility is not yet certified.\n",
         encoding="utf-8",
     )
-    print("Extracted canonical static background: %dx%d" % image.size)
+    print("Extracted canonical static background: %dx%d; validated N.U launcher icon (%d bytes)" % (image.size[0], image.size[1], len(icon_bytes)))
 
 if __name__ == "__main__":
     main()
