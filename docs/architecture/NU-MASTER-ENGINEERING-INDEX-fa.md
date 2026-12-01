@@ -202,7 +202,7 @@ The install journal state model now has a fixed 24-byte NUJR/1 encoder/decoder w
 - آیکن اختصاصی N.U از مخزن `mobinabinshun-beep/Repository` و commit `c5e0b861e5a84df2f7df80ec3e954041dc30b74e` بازیابی شده است؛ SVG قابل ویرایش و ICO چنداندازه با provenance ثبت‌شده در `native/assets/ICON-PROVENANCE.md` نگهداری می‌شوند.
 - شاخهٔ مستقل `feat/nu-native-g1-branding-installer-entrypoints` و PR #269 این هویت را به resource اجرایی Win32، آیکن پنجره/Taskbar، Setup، Start Menu و میانبر Desktop متصل می‌کند.
 - Setup فقط per-user و بدون elevation طراحی شده و در CI باید به‌عنوان artifact کاندید ساخته شود؛ هنوز release، امضای ناشر، QA نصب/حذف انسانی یا XP SP3 runtime certification نیست.
-- محتوای فعلی Setup میزبان Native و تصویر ثابت است؛ سه بازی Generation 1 هنوز payload بومی متصل به NUPK/1 ندارند. پس «Setup کاندید» به معنی «پک بازی قابل تجربه» نیست.
-- گیت پذیرش هویت/Setup به چک‌لیست ماشینی و انسانی افزوده شده است؛ مسیر انتشار همچنان Private Packaging → General Package و با gateهای مستقل باقی می‌ماند.
+- میزبان Win32 اکنون یک prototype قابل‌بازی Bubble Hunt دارد که با GDI رسم و با mouse کنترل می‌شود؛ Wallet این prototype با NUWB/1 در یک NUDb/1 per-user زیر `%APPDATA%\\N.U\\Save\\profile.nudb` ذخیره می‌شود. با این حال Bubble Hunt هنوز به‌صورت host-linked prototype است، نه ماژول مستقل NUPK/1؛ Mana Collector و Chaos Attack هنوز پورت Native ندارند. پس Setup کاندید شامل یک تجربهٔ اولیه است، نه پک کامل سه‌بازی یا انتشار تولیدی.
+- CI برای portable C90، Win32 x86 cross-build، NUDb Wallet store و Inno Setup candidate موفق شده است؛ تست‌های Windows runner برای atomic Wallet file replacement و corruption recovery نیز به workflow افزوده شده‌اند. نصب انسانی، XP SP3 واقعی، امضای ناشر و مسیر انتشار همچنان gateهای مستقل‌اند؛ مسیر انتشار Private Packaging → General Package باقی می‌ماند.
 
 گزارش تغییر: `docs/operations/2026-12-01/NU-LAUNCHER-BRANDING-SETUP-CANDIDATE-fa.md`.
