@@ -191,6 +191,10 @@ $languagePicker.Add_SelectedIndexChanged({
 })
 $form.Add_FormClosed({ foreach ($img in $script:CardImages) { if ($img) { $img.Dispose() } } })
 if ($SmokeTest) {
+ $languagePicker.SelectedIndex = 6
+ if ($script:Lang -ne "fa") { throw "Language picker did not switch the launcher to Persian." }
+ $languagePicker.SelectedIndex = 0
+ if ($script:Lang -ne "en") { throw "Language picker did not switch the launcher back to English." }
  foreach ($img in $script:CardImages) { if ($img) { $img.Dispose() } }
  $form.Dispose()
  exit 0
