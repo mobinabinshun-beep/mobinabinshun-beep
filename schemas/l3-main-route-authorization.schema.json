@@ -22,7 +22,7 @@
     },
     "source_sha": {
       "type": "string",
-      "pattern": "^[0-9a-f]{40}$"
+      "anyOf": [\n        { "pattern": "^[0-9a-f]{40}$" },\n        { "const": "SELF" }\n      ]
     },
     "route": {
       "const": "MAIN"
