@@ -43,3 +43,21 @@
 ## ثبت گزارش‌های جدید
 
 هر تستر یک نسخه از `TEST-REPORT-fa.md` را برای دستگاه خود تکمیل کند. فایل گزارش خامی که اطلاعات شخصی دارد به مخزن commit نشود؛ نسخهٔ پالایش‌شده و بدون دادهٔ حساس ثبت شود.
+
+
+## اجرای جاری PR #270 — run #201
+
+- PR head: `1861bc5f6175d8d6f7a24e53b8179044ca73061b`
+- Workflow run #201: [N.U Studio standalone offline package](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46601455242) — **SUCCESS**
+- PowerShell 5.1 parser: **PASS** برای هر ۱۰ فایل runtime، شامل `NU-LanguageContext.ps1`.
+- LanguageContext test: **PASS** برای ذخیره/بازیابی هر ۸ زبان، رد کد نامعتبر، fallback به culture فارسی Windows، و متغیر زبان فرزند.
+- ICO: **PASS**؛ اندازه‌های 16/24/32/48/64/128/256 px تولید شد.
+- ZIP allowlist: **PASS**؛ ۲۲ فایل مورد انتظار و تنها `Setup.cmd` در ریشه.
+- Standalone artifact: ID `15464336143`, size `269198 bytes`, uploaded-artifact digest `sha256:a3048c74a643c5f61da849615bb6d6f9f9d2c7f05fb91bc68dad6da521d9fb52`.
+- SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `2681979cad7436c856d7e1f9e1212facf6719e5882f4acc1b8a9667642b642a2`.
+- Emergency preview envelope: ID `15464560494`, size `279507 bytes`, uploaded-artifact digest `sha256:073dacff24705571f74a5a4513152b7d6a7508cb5bff39b7331dfe653a8982d9`; SHA-256 ZIP داخلی `E43B818FB6DB129A1BC90EF279851ECA74092B50B5E8021A5C838C177222FCD7`. Manifest همچنان `canonical=false`, `demoOnly=true`, `deploymentAllowed=false`.
+- انقضای فعلی artifactها: 2026-12-31؛ تنظیم retention workflow برابر 30 روز است.
+- Workflow مستقل Hardware Intelligence، run #109 / ID `46601455327`، هنگام ثبت هنوز queued است؛ نتیجهٔ PASS/FAIL اعلام نمی‌شود.
+- هیچ نصب یا اجرای GUI روی Windows واقعی، تست RTL چشمی، Save/Open round-trip، Uninstall یا پذیرش انسانی از این run اثبات نمی‌شود.
+
+**تصمیم:** بسته‌سازی و آزمون خودکار زبان برای PR فعلی PASS است؛ PR برای ادغام توسعه آماده می‌شود. انتشار عمومی همچنان تا تکمیل تست‌های دستگاه و انسانی ممنوع است.
