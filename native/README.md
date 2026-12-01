@@ -51,3 +51,5 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 - A portable C90 Bubble Hunt model is implemented in `nu_bubble_hunt.c` / `nu_bubble_hunt.h`; `nu_bubble_gdi.c` renders it and the Win32 host exposes a Play Bubble Hunt button with mouse input and a host-owned timer.
 - Its CTest target is registered in `CMakeLists.txt`; the scope and remaining acceptance gates are documented in `NU-BUBBLE-HUNT-NATIVE-PORT.md`.
 - This is a playable engineering prototype, not a production module: XP/HP are session-only, Save/Wallet persistence is not connected, the prototype is linked into the host rather than loaded from NUPK/1, and behavioral parity/human Windows tests remain open.
+
+- A two-phase Bubble Wallet model (NUWB/1, fixed 84-byte CRC-protected state) now applies per-target idempotent XP, level thresholds, wave settlement and conditional HP restoration. It is not yet persisted to disk or wrapped in NUDb/1; balances remain session-only.
