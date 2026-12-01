@@ -2,8 +2,11 @@
 # Windows PowerShell 2.0 / .NET Framework 3.5+ target; validate on real Windows 7 x86/x64.
 param([string]$Language = $env:NU_STUDIO_LANGUAGE)
 $ErrorActionPreference = "Stop"
-$script:Language = "en"
-if (@("en","zh","hi","es","pt","fr","fa","ar") -contains $Language) { $script:Language = $Language }
+$base = Split-Path -Parent $MyInvocation.MyCommand.Path
+$languageContextPath = Join-Path $base "modules\NU-LanguageContext.ps1"
+if (-not (Test-Path -LiteralPath $languageContextPath)) { throw "N.U language context module is missing." }
+. $languageContextPath
+$script:Language = Get-NULanguage $Language
 $script:Words = @{
  en = @{title="N.U | Pixel Workshop";header="Create your world | Choose a color and paint";status="16×16 canvas • Start with a stencil, then make it yours";stencil="Starter opened. Change any color or pixel.";selected="Selected color: ";saved="Your artwork is saved.";opened="Your artwork is open.";invalid="This project file is not valid.";png="PNG image exported.";roleLabel="Character role";roles=@("Player","NPC","Companion","Enemy","Neutral");hero="Character starter";tree="Tree";rock="Rock";clear="Clear canvas";save="Save";open="Open";export="Export PNG";colors=@("Eraser","Charcoal","White","Red","Orange","Yellow","Green","Blue","Purple","Brown","Pink")}
  zh = @{title="N.U | 像素工作室";header="创造你的世界 | 选择颜色并绘画";status="16×16 画布 • 从模板开始，创造自己的作品";stencil="模板已打开。你可以修改任何颜色和像素。";selected="已选择颜色：";saved="作品已保存。";opened="作品已打开。";invalid="项目文件无效。";png="PNG 图片已导出。";roleLabel="角色类型";roles=@("玩家","非玩家角色","伙伴","敌人","中立");hero="角色模板";tree="树";rock="石头";clear="清空画布";save="保存";open="打开";export="导出 PNG";colors=@("橡皮擦","炭黑","白色","红色","橙色","黄色","绿色","蓝色","紫色","棕色","粉色")}
