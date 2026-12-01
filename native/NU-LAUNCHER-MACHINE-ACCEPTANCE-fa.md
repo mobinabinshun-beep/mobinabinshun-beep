@@ -59,17 +59,20 @@
 - [ ] Verify repair/reinstall does not create duplicate shortcuts or remove unrelated add-ons.
 - [ ] Run the same install/launch/uninstall sequence on a real Windows XP SP3 x86 machine or verified VM before claiming XP support; PE subsystem metadata is insufficient.
 
-Current state: implementation candidate in PR #269; automated build and human install QA are pending until CI and manual runs provide evidence.
+Current state: PR #269 remains Draft. Portable C90, Win32 x86 cross-build and Inno Setup CI have passed; Win32 wallet-store integration tests are being added to the Windows runner. Human install/launch/uninstall QA and real XP SP3 runtime testing remain pending.
 
 
 ## Bubble Hunt native host prototype — machine/human checks
 
-- [ ] Verify CTest includes `nu_bubble_hunt_tests` and passes deterministic 10-target / 10-hit / +1 XP / conditional +1 HP / boundary-bounce checks.
-- [ ] Verify Win32 cross-build includes `nu_bubble_hunt.c` and `nu_bubble_gdi.c` with the XP-era API target; this is build evidence only, not XP runtime certification.
-- [ ] On a supported Windows test host, launch the installed candidate, choose **Play Bubble Hunt**, click all ten targets and verify wave completion and visible session counters.
+- [ ] Verify CTest includes `nu_bubble_hunt_tests` and `nu_bubble_wallet_tests`: deterministic 10-target / 10-hit / +1 XP / conditional +1 HP / boundary-bounce, XP level threshold, duplicate-target rejection, active-wave serialization and partial-wave settlement.
+- [ ] Verify Win32 cross-build includes `nu_bubble_hunt.c`, `nu_bubble_wallet.c`, `nu_bubble_gdi.c`, `nu_wallet_store_win32.c` and `nu_data_bundle.c` with the XP-era API target; this is build evidence only, not XP runtime certification.
+- [ ] Run `nu_wallet_store_tests` on Windows: initial save/load, persisted active-wave recovery, failed atomic replace preserving prior valid data, corruption rejection and explicit repair.
+- [ ] On a supported Windows test host, launch the installed candidate, choose **Play Bubble Hunt**, click all ten targets and verify wave completion and visible XP/level/HP balances.
 - [ ] Verify a miss does not grant XP and a target cannot be collected twice.
-- [ ] Confirm the current prototype explicitly labels XP/HP as session-only; do not treat these values as persisted Wallet/Save data.
+- [ ] Restart the launcher and verify Wallet XP/level/HP persist from `%APPDATA%\\N.U\\Save\\profile.nudb`.
+- [ ] Simulate an interrupted partial wave and verify saved XP remains but no completion HP is awarded; simulate a persisted ten-hit wave and verify the HP completion reward is applied once.
+- [ ] Confirm browser `nu-world-save-v1` has not been silently imported; migration remains a separate explicit user action.
 - [ ] Confirm the existing Open module/Exit controls still work and the browser Gateway/controller contract is unchanged.
 - [ ] Record display scaling, input behavior, timer behavior and any rendering defects; human QA remains required.
 
-Current prototype state: host-linked and mouse-playable; NUPK/1 module binding, persistent Save/Wallet, keyboard navigation and human Windows QA remain pending.
+Current prototype state: host-linked and mouse-playable; Wallet-only NUDb/1 persistence is implemented. Full Save/Profile/User Assets, transaction history, browser migration, NUPK/1 module binding, keyboard navigation and human Windows QA remain pending.
