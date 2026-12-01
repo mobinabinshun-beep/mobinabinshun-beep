@@ -60,7 +60,7 @@ function New-World($preset) {
  $script:PlayerX=1;$script:PlayerY=1
  if($preset -eq "island"){$script:PlayerX=2;$script:PlayerY=2}
  if($preset -eq "meadow"){$script:World[3,2]="tree";$script:World[8,2]="star";$script:World[7,5]="water";$script:World[9,5]="star"}
- elseif($preset -eq "island"){$script:World[4,3]="house";$script:World[7,4]="star";$script:World[6,5]="bridge";$script:World[9,2]="star"}
+ elseif($preset -eq "island"){$script:World[4,3]="house";$script:World[7,4]="star";$script:World[1,4]="bridge";$script:World[9,2]="star"}
  elseif($preset -eq "sky"){$script:World[3,3]="star";$script:World[8,2]="star";$script:World[5,5]="bridge"}
  $script:History.Clear();$script:Dirty=$true
 }
@@ -161,7 +161,8 @@ function Place-Tool($x,$y) {
  if($x -lt 0 -or $x -ge $script:Cols -or $y -lt 0 -or $y -ge $script:Rows){return}
  if($script:Tool -eq "player"){$script:PlayerX=$x;$script:PlayerY=$y}
  elseif($script:Tool -eq "erase"){$script:World[$x,$y]="empty"}
- else{$script:World[$x,$y]=$script:Tool}
+ elseif($script:Tool -eq "player"){if((Get-BaseKind $x $y) -eq "water" -or @("tree","house","water") -contains $script:World[$x,$y]){return};$script:PlayerX=$x;$script:PlayerY=$y}
+ else{if($x -eq $script:PlayerX -and $y -eq $script:PlayerY -and @("tree","house","water") -contains $script:Tool){return};$script:World[$x,$y]=$script:Tool}
  $script:Dirty=$true;$canvas.Invalidate()
 }
 function Move-Player($dx,$dy) {
@@ -250,7 +251,7 @@ function Add-ToolButton($kind,$label) {
 Add-ToolButton "tree" $script:L.tree;Add-ToolButton "star" $script:L.star;Add-ToolButton "water" $script:L.water;Add-ToolButton "house" $script:L.house;Add-ToolButton "bridge" $script:L.bridge;Add-ToolButton "player" $script:L.player;Add-ToolButton "erase" $script:L.erase
 function Add-Action($label,$action,$width=100,$modeControl=$false){$b=New-Object System.Windows.Forms.Button;$b.Text=$label;$b.Width=$width;$b.Height=50;$b.Margin=New-Object System.Windows.Forms.Padding(3);$b.Font=New-Object System.Drawing.Font("Tahoma",9,[System.Drawing.FontStyle]::Bold);$b.BackColor=[System.Drawing.Color]::FromArgb(250,253,254);$b.Add_Click($action);[void]$top.Controls.Add($b);if(-not $modeControl){$script:BuildActionButtons += $b};return $b}
 $script:BuildActionButtons=@()
-[void](Add-Action $script:L.new {if($script:Dirty){try{Save-WorldProject}catch{}};$p=Select-WorldPreset;if(-not [string]::IsNullOrEmpty($p)){New-World $p;$script:ProjectPath=New-DefaultProjectPath;$canvas.Invalidate()}} 95)
+[void](Add-Action $script:L.new {if($script:Dirty){try{Save-WorldProject}catch{[System.Windows.Forms.MessageBox]::Show($script:L.saveError,$script:L.title)|Out-Null;return}};$p=Select-WorldPreset;if(-not [string]::IsNullOrEmpty($p)){New-World $p;$script:ProjectPath=New-DefaultProjectPath;$canvas.Invalidate()}} 95)
 [void](Add-Action $script:L.undo {Undo-World} 90)
 [void](Add-Action $script:L.clear {Save-History;for($x=0;$x -lt $script:Cols;$x++){for($y=0;$y -lt $script:Rows;$y++){$script:World[$x,$y]="empty"}};$script:Dirty=$true;$canvas.Invalidate()} 90)
 [void](Add-Action $script:L.save {try{Save-WorldProject}catch{[System.Windows.Forms.MessageBox]::Show($script:L.saveError,$script:L.title)|Out-Null}} 120)
