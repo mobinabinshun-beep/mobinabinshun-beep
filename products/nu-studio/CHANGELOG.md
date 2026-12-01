@@ -37,3 +37,15 @@
 - Add P0–P3 remediation plan: official icon integration, unified language context, professional editor alignment, role-aware character templates, explicit separation of read-only game discovery and future reversible GTA optimizer.
 - Add release acceptance tests for branding, all eight languages, RTL, persistence, icon assets, character roles, navigation, and optimizer backup/restore.
 - Public release remains blocked. No implementation completion is implied by this record.
+
+
+## Unreleased — P0/P1 remediation candidate (2026-12-01)
+- Persist the selected launcher language under the current user's LocalAppData and restore it on the next launch.
+- Pass the selected language to Pixel Workshop, Hardware Intelligence and Game Discovery child tools.
+- Localize Pixel Workshop controls, statuses, color names and dialogs across all eight supported languages; apply RTL for Persian and Arabic.
+- Add a selectable Player / NPC / Companion / Enemy / Neutral role to character artwork and store the role in the .nupixel project metadata. Older schema-1 files without role metadata default to Player.
+- Localize Game Discovery UI and generated report headings/safety statements across all eight languages.
+- Localize Hardware Inventory report headings, fields, status and safety text across all eight languages.
+- Restructure the standalone ZIP so only Setup.cmd is the root .cmd entry point; runtime scripts and tools are staged under app/ and installed into the existing flat per-user program folder.
+- Add START-HERE.txt with first-run instructions in all eight languages.
+- Machine parse/package checks, Windows runtime tests and human acceptance are still pending. These changes are an implementation candidate, not a release approval.
