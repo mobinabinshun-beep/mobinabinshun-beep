@@ -45,6 +45,6 @@
     "telemetry": false,
     "include_user_data_in_package": false
   },
-  "validation_status": "CI package checks passed on run #201; Windows runtime, device matrix and human acceptance pending",
+  "validation_status": "Post-merge CI package run #206 passed; device, Windows GUI and human acceptance pending",
   "release_allowed": false
 }
