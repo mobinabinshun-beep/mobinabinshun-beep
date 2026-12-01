@@ -55,3 +55,5 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 - A two-phase Bubble Wallet model (NUWB/1, fixed 84-byte CRC-protected state) applies per-target idempotent XP, level thresholds, wave settlement and conditional HP restoration. The Win32 host stores it as a Wallet entry in NUDb/1 under `%APPDATA%\\N.U\\Save\\profile.nudb`, using a flushed sibling temp file and write-through replacement. Browser-save migration, full transaction history and Profile/Save/User Assets persistence remain open.
 
 - Interrupted active waves are recovered on startup: partial waves retain already-persisted XP without a completion HP reward; a persisted 10-hit wave receives its HP reward once during settlement. Corrupt Wallet files are rejected and are not overwritten automatically.
+
+- Bubble Hunt is registered under the official ID `nu.gen1.bubble-hunt` through the versioned `NU_G1GameAdapter` ABI. The Win32 host and GDI renderer consume generic adapter snapshots; the registry is still statically linked and NUPK/1 dynamic module loading remains open.
