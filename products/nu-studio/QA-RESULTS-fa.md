@@ -48,3 +48,11 @@ CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت�
 - Expiry: 2026-12-31
 - Standalone artifact ID: `15440255341`; GitHub uploaded-artifact digest: `sha256:ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`; inner ZIP SHA-256: `dcc4f7db4b5a4a6e1f804a7601010033d244a53baf07f398f9d9be45f4d782de`.
 - Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
+
+
+## تست انسانی — 2026-12-01 — UX-FAIL
+- گزارش: [HUMAN-TEST-REPORT-2026-12-01-fa.md](HUMAN-TEST-REPORT-2026-12-01-fa.md)
+- بازطراحی لازم: [CHILD-FIRST-UX-REDESIGN-fa.md](CHILD-FIRST-UX-REDESIGN-fa.md)
+- نتیجه: تستر نتوانست بدون تکیه بر توضیح بیرونی مسیر شروع، بازی‌ساز و بازی را بفهمد؛ رابط بصری برای کودک ناکافی و نمادگذاری حرفی grid نامفهوم بود.
+- تصمیم: توقف انتشار عمومی؛ نسخهٔ 0.1 فقط prototype داخلی. این گزارش کیفی یک تستر است و ادعای پژوهش روان‌شناختی ندارد.
+- هیچ معیار نصب/ذخیره/حذف یا سازگاری سیستم‌عامل با این تست UX تأیید نشده است.
