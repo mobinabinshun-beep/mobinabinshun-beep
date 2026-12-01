@@ -62,3 +62,27 @@
 | انتشار عمومی | BLOCKED |
 
 هیچ تست PowerShell، نصب واقعی، آزمون دستگاه، پذیرش انسانی یا انتشار موفق در این گزارش ادعا نشده است. در صورت شکست CI، ابتدا خطاها اصلاح می‌شوند و تا قبولی مجدد بسته توزیع نمی‌شود.
+
+
+## یافتهٔ مهم reuse-first و مرزبندی 2D
+
+- در default branch مخزن Product، ابزار browser-based Pixel Art Studio وجود دارد: `pixel-art-studio.html`، `nu-pixel-art-studio.js` و `nu-studio-pro-tools.js`.
+- قابلیت‌های آن در سند `docs/creative-studio/NU-2D-STUDIO-TOOL-INVENTORY-AND-ICON-EXPORT-2026-11-16.md` ثبت شده و PRهای #163، #238، #239 و #241 در تاریخچهٔ آن دیده می‌شوند.
+- سند `NU-2D-PRO-TOOLS-LOCK-2026-11-16.md` این ابزار مرورگری را در scope مشخص freeze کرده است؛ این شاخه هیچ فایل browser-based Studio را تغییر نداده و نباید بدون دستور صریح جداگانه آن freeze را باز کند.
+- سند مادر P-N.U تصریح می‌کند ابزار browser-based را نباید با Pixel Workshop بومی یکی دانست یا وجود قابلیت‌های مرورگری را در بستهٔ مستقل ادعا کرد.
+- تصمیم فنی ادامه: قابلیت‌های حرفه‌ای باید به‌صورت مرحله‌ای و native به WinForms Pixel Workshop منتقل شوند؛ نه اینکه مرورگر، CDN یا فایل HTML به وابستگی بستهٔ آفلاین تبدیل شود. پیش از هر مرحله، ADR کوچک، allowlist فایل، تست و مرزهای freeze لازم است.
+
+## تکمیل بررسی بسته‌بندی
+
+- بازبینی پس از ساختاردهی ZIP نشان داد لانچر هنوز `USER-GUIDE-fa.md` را از پوشهٔ نصب باز می‌کند؛ بنابراین `Setup.ps1` باید آن فایل و `product.json` را نیز از ریشهٔ بسته به مسیر نصب کپی کند.
+- این دو فایل به allowlist نصب اضافه شدند؛ Uninstaller از قبل آن‌ها را در فهرست حذف امن شناخته بود.
+- Setup.cmd در ریشه تنها ورودی CMD باقی مانده، اما خود فایل CMD هنوز آیکن embedded ندارد. ICO چنداندازه به shortcut و launcher می‌رسد؛ نمایش آیکن Setup در Explorer هنوز حل/آزموده نشده و P0 کامل نیست.
+
+## وضعیت recovery و اجرای تست
+
+- شاخهٔ پایهٔ بدون تغییر و نقطهٔ شروع کاندید: `feat/nu-studio-child-first-ux-v0.2` @ `65c2445455cdb90e58d65d8402e5015710107a17`.
+- شاخهٔ کاری فعلی: `work/nu-studio-child-first-ux-p0-p1`; PR پیش‌نویس #270؛ هنوز ادغام نشده است.
+- شاخهٔ پایه دست‌نخورده و برای مقایسه/بازیابی موجود است. snapshot محتوایی در N.U-Game-Studio-Archive برای این تغییرات هنوز ساخته نشده؛ بنابراین هیچ وضعیت BACKUP-VERIFIED ادعا نمی‌شود.
+- وضعیت Actions و commit status برای head ثبت‌شدهٔ `08e8f2a26554741c0a9d4c4fbd1ecdf6e324ce42` از مسیرهای در دسترس این نشست خالی برگشت؛ اجرای parser/package workflow اثبات نشده است.
+- هیچ PowerShell parser، ZIP build، Windows runtime، install/upgrade/uninstall، Windows 7 x86/x64، RTL visual یا human acceptance به‌عنوان PASS اعلام نمی‌شود.
+- چون این کاندیدا هنوز draft و machine-unverified است، به demo/Live-Pack منتقل نمی‌شود و انتشار عمومی همچنان BLOCKED می‌ماند.
