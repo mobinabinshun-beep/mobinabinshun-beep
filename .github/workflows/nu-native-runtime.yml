@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/nu-native-runtime-gen1-foundation
+      - feat/nu-native-g1-branding-installer-entrypoints
   pull_request:
     paths:
       - "native/**"
@@ -30,11 +31,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 python3-pil
       - name: Extract canonical still background image
         run: python3 native/build.py
+      - name: Compile N.U launcher icon resource
+        run: i686-w64-mingw32-windres native/nu_launcher.rc -O coff -o dist/nu_launcher_icon.o
       - name: Compile Win32 host with XP API target and PE subsystem 5.01
         run: >
           i686-w64-mingw32-gcc -std=c90 -Wall -Wextra -Werror -pedantic -Os
           -DWINVER=0x0501 -D_WIN32_WINNT=0x0501
-          native/nu_runtime.c native/win32_host.c
+          native/nu_runtime.c native/win32_host.c dist/nu_launcher_icon.o
           -o dist/NULauncher.exe -mwindows -lcomdlg32 -lgdi32
           -Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,1
       - name: Inspect PE subsystem
@@ -46,7 +49,7 @@ jobs:
       - name: Create candidate checksums
         run: |
           cd dist
-          sha256sum NULauncher.exe background.bmp README.txt > SHA256SUMS.txt
+          sha256sum NULauncher.exe background.bmp nu-launcher.ico README.txt > SHA256SUMS.txt
       - name: Upload Windows candidate executable and static artwork
         uses: actions/upload-artifact@v4
         with:
@@ -54,7 +57,34 @@ jobs:
           path: |
             dist/NULauncher.exe
             dist/background.bmp
+            dist/nu-launcher.ico
             dist/README.txt
             dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  installer-candidate:
+    runs-on: windows-latest
+    needs: win32-xp-api-cross-build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download XP-target host candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: nu-launcher-win32-xp-candidate
+          path: dist
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Compile branded per-user setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\\ISCC.exe"
+          & $iscc "native\\installer\\N.U-Launcher.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload branded setup candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: nu-launcher-gen1-setup-candidate
+          path: dist/installer/*.exe
           if-no-files-found: error
           retention-days: 14
