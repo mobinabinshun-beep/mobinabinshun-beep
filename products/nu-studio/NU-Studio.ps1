@@ -17,6 +17,8 @@ $script:Words = @{
 }
 $form = New-Object System.Windows.Forms.Form
 $form.Text = $script:Words[$script:Lang].title
+$iconPath = Join-Path $base "N.U-Studio.ico"
+if (Test-Path -LiteralPath $iconPath) { try { $form.Icon = New-Object System.Drawing.Icon($iconPath) } catch { } }
 $form.StartPosition = "CenterScreen"
 $form.Size = New-Object System.Drawing.Size(760,590)
 $form.MinimumSize = New-Object System.Drawing.Size(650,520)
