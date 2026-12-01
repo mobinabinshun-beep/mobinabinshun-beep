@@ -31,6 +31,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 python3-pil
       - name: Extract canonical still background image
         run: python3 native/build.py
+      - name: Validate canonical N.U launcher icon and setup wiring
+        run: python3 native/test_launcher_assets.py
       - name: Compile N.U launcher icon resource
         run: i686-w64-mingw32-windres native/nu_launcher.rc -O coff -o dist/nu_launcher_icon.o
       - name: Compile Win32 host with XP API target and PE subsystem 5.01
@@ -81,10 +83,23 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           & $iscc "native\installer\N.U-Launcher.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Create setup candidate provenance and checksum
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "dist/installer/*.exe" | Select-Object -First 1
+          if (-not $setup) { throw "Setup executable was not produced." }
+          $hash = (Get-FileHash -Algorithm SHA256 $setup.FullName).Hash.ToLowerInvariant()
+          "file=$($setup.Name)" | Set-Content "dist/installer/SHA256SUMS.txt"
+          "sha256=$hash" | Add-Content "dist/installer/SHA256SUMS.txt"
+          "work_id=L2-DRIVER-G1-20261201-001" | Set-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "source_commit=$env:GITHUB_SHA" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "workflow_run_id=$env:GITHUB_RUN_ID" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "candidate_status=TEST CANDIDATE - NOT HUMAN-APPROVED" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
+          "xp_sp3_runtime=NOT CERTIFIED" | Add-Content "dist/installer/CANDIDATE-METADATA.txt"
       - name: Upload branded setup candidate
         uses: actions/upload-artifact@v4
         with:
           name: nu-launcher-gen1-setup-candidate
-          path: dist/installer/*.exe
+          path: dist/installer/*
           if-no-files-found: error
           retention-days: 14
