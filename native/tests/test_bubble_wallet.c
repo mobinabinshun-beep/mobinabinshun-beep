@@ -37,5 +37,12 @@ int main(void) {
  for(i=0u;i<10u;++i){assert(NU_BubbleWalletRecordHit(&cap_wallet,&next,78u,100u+i,&event));cap_wallet=next;}
  assert(NU_BubbleWalletCompleteWave(&cap_wallet,&next,78u,&event));
  assert(event.hp_delta==0u&&next.hp==10u);
+ assert(NU_BubbleWalletInit(&cap_wallet,0u,1u,8u));
+ assert(NU_BubbleWalletBeginWave(&cap_wallet,&next,79u)); cap_wallet=next;
+ for(i=0u;i<3u;++i){assert(NU_BubbleWalletRecordHit(&cap_wallet,&next,79u,200u+i,&event));cap_wallet=next;}
+ assert(NU_BubbleWalletSettleWave(&cap_wallet,&next,79u,&event));
+ assert(!event.wave_completed && event.wave_hits==3u && event.hp_delta==0u);
+ assert(next.hp==8u && next.xp==3u && next.last_settled_xp==3u);
+ assert(!NU_BubbleWalletBeginWave(&next,&cap_wallet,79u));
  puts("N.U Bubble Wallet transaction model tests passed"); return 0;
 }
