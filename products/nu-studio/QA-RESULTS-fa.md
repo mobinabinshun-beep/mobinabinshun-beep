@@ -37,7 +37,7 @@
 CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت‌شده ثابت می‌کند؛ اجرای واقعی WinForms، نصب، ذخیره/بازگشایی، حذف امن و قبولی انسانی را ثابت نمی‌کند. محصول همچنان Preview است و نتیجهٔ تست اعضا باید با فرم `TEST-REPORT-fa.md` ثبت شود.
 
 
-## افزودهٔ Emergency Live-Pack — run #60
+## افزودهٔ Emergency Live-Pack — run #61
 - Workflow run: [#60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788) — SUCCESS
 - Source SHA: `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96`
 - Emergency artifact: `N.U-Studio-Emergency-LivePack`
