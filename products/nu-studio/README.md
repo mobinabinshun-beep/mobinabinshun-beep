@@ -39,3 +39,7 @@ Workflow: `.github/workflows/nu-studio-package.yml`. Successful run publishes th
 
 ## Human usability gate (2026-12-01)
 The first human usability test failed the child-first experience: install/start discovery was unclear, visual cues were insufficient, the builder/game flow was confusing, and letter-based grid symbols were not meaningful to the tester. Public release is paused. See CHILD-FIRST-UX-REDESIGN-fa.md and HUMAN-TEST-REPORT-2026-12-01-fa.md. CI packaging success is not a usability pass.
+
+
+## Pixel Workshop 0.2 — first creative step
+The primary creation entry opens `NU-Pixel-Workshop.ps1`. It provides a 16×16 paint canvas, color swatches, editable starter stencils (hero/tree/rock), native `.nupixel` save/open and PNG export. It is an initial 2D asset sketchpad, not yet a full game engine, animation timeline, 3D model editor, SVG importer, camera system or multiplayer collaboration tool. Those are tracked as future increments; do not advertise them as implemented.
