@@ -44,3 +44,14 @@
 - The current Gateway/controller contract is [GATEWAY-AND-CONTROLLER-INPUT-CONTRACT-2026-11-17.md](./docs/operations/GATEWAY-AND-CONTROLLER-INPUT-CONTRACT-2026-11-17.md). The older Gateway navigation report is historical only.
 - Record decisions, affected files, focused tests, backup/recovery, demo status and remaining risks in the relevant change record.
 - Do not claim tests, backup, deployment, human acceptance or locks that were not actually verified.
+
+
+## اصلاحیهٔ مالک — سه خط توسعه، Emergency Web Demo و Main (2026-12-01)
+
+- خط یک Development/ChatGPT Engineering است؛ گزارش و خواسته را به قابلیت، کد و تغییر قابل‌اجرا تبدیل می‌کند.
+- مسیر پیش‌فرض خط یک به خط دو است. خط دو باید یک Emergency Web Demo آنلاین و مرورگرمحورِ قابل‌تعامل فراهم کند تا مالک بتواند قابلیت را مستقیماً تجربه کند. ZIP دانلودی به‌تنهایی Demo آنلاین نیست.
+- پس از تجربهٔ خط دو، مالک/نمایندهٔ مجاز می‌تواند ادامهٔ کار را در Emergency نگه دارد یا همان SHA را برای ادامهٔ مسیر به خط سه/Main تحویل دهد.
+- خط سه تنها ریل canonical برای Live-Pack اصلی است.
+- ممیزی‌ها و کنترل‌های پروژه در خطوط یک و دو باید خودکار، پیوسته و موازی با توسعه اجرا و ثبت شوند. audit status و یافته‌های غیرحیاتی گیت توقف عمومی نیستند؛ نقص واقعی فقط همان قابلیت را محدود می‌کند و کارهای مستقل ادامه می‌یابند. عدم اجرای ممیزی PASS نیست.
+- وضعیت فعلی workflow و صفحهٔ Emergency که فقط ZIP می‌سازند/ارائه می‌دهند، به‌عنوان Emergency Web Demo قابل‌تجربه محسوب نمی‌شود. تا زمان پیاده‌سازی و smoke test مرورگر، وضعیت Web Demo برابر NOT IMPLEMENTED / NOT VERIFIED است.
+- جزئیات الزام‌آور: پروتکل NU-3LANE-ROUTING-001، بخش 12 در مخزن Repository.
