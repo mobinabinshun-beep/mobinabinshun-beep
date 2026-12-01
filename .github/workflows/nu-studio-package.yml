@@ -181,7 +181,7 @@ jobs:
                 $pixels[$pixelIndex + 2] = [byte]$color.R
                 $pixels[$pixelIndex + 3] = [byte]$color.A
                 if ($color.A -lt 128) {
-                  $maskIndex = ($row * $maskStride) + [int]($x / 8)
+                  $maskIndex = ($row * $maskStride) + [int][Math]::Floor($x / 8.0)
                   $maskBit = 0x80 -shr ($x % 8)
                   $mask[$maskIndex] = [byte]($mask[$maskIndex] -bor $maskBit)
                 }
