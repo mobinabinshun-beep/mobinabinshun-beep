@@ -110,4 +110,4 @@
 - هنوز اثبات نشده: تعامل GUI واقعی با کاربر، Tiny World Save/Open و migration، backup/restore پروژه، RTL چشمی، uninstall/data preservation، Windows 7 x86/x64 و پذیرش کودک‌محور.
 - `release_allowed` همچنان `false` است؛ وضعیت Preview داخلی حفظ می‌شود. هیچ انتشار عمومی یا ادعای پذیرش انسانی انجام نشده است.
 
-جزئیات incident، اصلاح‌ها و rollback reference در [گزارش رخداد راه‌اندازی N.U Studio](../docs/operations/NU-STUDIO-LAUNCH-INCIDENT-2026-12-01.md) ثبت شده است.
+جزئیات incident، اصلاح‌ها و rollback reference در [گزارش رخداد راه‌اندازی N.U Studio](../../docs/operations/NU-STUDIO-LAUNCH-INCIDENT-2026-12-01.md) ثبت شده است.
