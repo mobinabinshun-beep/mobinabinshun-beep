@@ -145,6 +145,19 @@ jobs:
           [System.IO.File]::WriteAllText((Join-Path $stage 'EMERGENCY-PREVIEW-MANIFEST.json'),$manifest,(New-Object System.Text.UTF8Encoding($true)))
           $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Emergency-LivePack.zip'
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
+            foreach ($required in @('N.U-Studio-Standalone.zip','EMERGENCY-HUMAN-DRILL-fa.md','QA-PLAN-fa.md','USER-GUIDE-fa.md','EMERGENCY-PREVIEW-MANIFEST.json')) {
+              if ($entries -notcontains $required) { throw ('Emergency envelope missing: ' + $required) }
+            }
+            $manifestEntry = $archive.GetEntry('EMERGENCY-PREVIEW-MANIFEST.json')
+            $reader = New-Object System.IO.StreamReader($manifestEntry.Open(),[System.Text.Encoding]::UTF8)
+            try { $verifiedManifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+            if ($verifiedManifest.sourceCommit -ne $env:SOURCE_SHA -or $verifiedManifest.artifactSha256 -ne $sha256) { throw 'Emergency manifest provenance/hash mismatch.' }
+            if ($verifiedManifest.canonical -ne $false -or $verifiedManifest.demoOnly -ne $true -or $verifiedManifest.deploymentAllowed -ne $false) { throw 'Emergency manifest safety flags invalid.' }
+          } finally { $archive.Dispose() }
           Write-Host ('Emergency preview envelope SHA256: ' + (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)
           Write-Host ('Standalone package SHA256: ' + $sha256)
 
