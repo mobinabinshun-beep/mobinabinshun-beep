@@ -9,7 +9,14 @@ int main(void) {
  size_t size; unsigned int i;
  assert(NU_BubbleWalletInit(&wallet,99u,1u,9u));
  assert(NU_BubbleWalletBeginWave(&wallet,&next,77u)); wallet=next;
- for(i=0u;i<10u;++i){
+ assert(NU_BubbleWalletRecordHit(&wallet,&next,77u,1u,&event));
+ assert(wallet.xp==99u && wallet.wave_hits==0u);
+ size=NU_BubbleWalletEncode(&next,bytes,sizeof(bytes));
+ assert(size==NU_BUBBLE_WALLET_DISK_SIZE);
+ assert(NU_BubbleWalletDecode(bytes,size,&decoded));
+ assert(decoded.wave_active && decoded.wave_hits==1u && decoded.xp==100u);
+ wallet=next;
+ for(i=1u;i<10u;++i){
   assert(NU_BubbleWalletRecordHit(&wallet,&next,77u,i+1u,&event));
   wallet=next; assert(wallet.xp==100u+i); assert(wallet.wave_hits==i+1u);
  }
