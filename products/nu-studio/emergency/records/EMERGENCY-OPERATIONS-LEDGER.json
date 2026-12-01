@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "lane": "EMERGENCY",
+  "canonical": false,
+  "demoOnly": true,
+  "deploymentAllowed": false,
+  "sequence": 0,
+  "idPrefix": "NU-EMG-",
+  "records": [],
+  "notes": [
+    "Emergency records are isolated from Main records.",
+    "Never reuse an emergency case ID.",
+    "A record is not a PASS claim; evidence is required for every completed gate."
+  ]
+}
