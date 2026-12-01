@@ -68,16 +68,26 @@ jobs:
             Write-Host ('Parsed UTF-8 source: ' + $file)
           }
 
-      - name: Smoke-test native launcher initialization on Windows
+      - name: Smoke-test BOM-packaged native launcher initialization on Windows
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'NU-Studio-Smoke'
           New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
+          $smokeRoot = Join-Path $env:RUNNER_TEMP 'NU-Studio-Smoke-Package'
+          $moduleRoot = Join-Path $smokeRoot 'modules'
+          New-Item -ItemType Directory -Path $moduleRoot -Force | Out-Null
+          $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+          $launcherText = [System.IO.File]::ReadAllText('products/nu-studio/NU-Studio.ps1',[System.Text.Encoding]::UTF8)
+          $languageText = [System.IO.File]::ReadAllText('products/nu-studio/modules/NU-LanguageContext.ps1',[System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText((Join-Path $smokeRoot 'NU-Studio.ps1'),$launcherText,$utf8Bom)
+          [System.IO.File]::WriteAllText((Join-Path $moduleRoot 'NU-LanguageContext.ps1'),$languageText,$utf8Bom)
+          $launcherBytes = [System.IO.File]::ReadAllBytes((Join-Path $smokeRoot 'NU-Studio.ps1'))
+          if ($launcherBytes[0] -ne 239 -or $launcherBytes[1] -ne 187 -or $launcherBytes[2] -ne 191) { throw 'Launcher UTF-8 BOM is missing from the packaged test copy.' }
           $env:NU_STUDIO_LANGUAGE = 'en'
-          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File 'products/nu-studio/NU-Studio.ps1' -SmokeTest
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $smokeRoot 'NU-Studio.ps1') -SmokeTest
           if ($LASTEXITCODE -ne 0) { throw ('Native launcher initialization failed with exit code ' + $LASTEXITCODE) }
-          Write-Host 'Native launcher form/control initialization passed.'
+          Write-Host 'BOM-packaged native launcher form/control initialization passed.'
 
       - name: Test shared language persistence, validation and culture fallback
         shell: powershell
