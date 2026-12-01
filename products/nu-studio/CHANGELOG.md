@@ -30,3 +30,10 @@
 - Include the new editor in the installer copy list and strict standalone ZIP allowlist/parser checks.
 - Redesign launcher actions as larger two-column visual cards and prioritize drawing/character creation.
 - Future scope (not implemented): sprite animation timeline, multi-angle camera, tile/material editor, SVG/asset import, 3D editing/skinning, photo/drawing import, asset packs and collaboration.
+
+
+## 0.2.0-preview.2 — human test 2 / release blocked
+- Record owner-reported failures: N.U identity/icon missing from installer and shortcut; language change crash/propagation gaps; hard-coded Persian in child tools and reports; confusing setup file identity; insufficient professional 2D tool alignment; unclear hero stencil role; GTA optimizer absent.
+- Add P0–P3 remediation plan: official icon integration, unified language context, professional editor alignment, role-aware character templates, explicit separation of read-only game discovery and future reversible GTA optimizer.
+- Add release acceptance tests for branding, all eight languages, RTL, persistence, icon assets, character roles, navigation, and optimizer backup/restore.
+- Public release remains blocked. No implementation completion is implied by this record.
