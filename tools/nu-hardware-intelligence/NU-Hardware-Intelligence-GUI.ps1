@@ -28,8 +28,7 @@ $nl = [Environment]::NewLine; $view.Text = "گزارش هنوز ساخته نش�
 $foot = New-Object System.Windows.Forms.Label; $foot.Text = "N.U از داشته‌هایت محافظت می‌کند. این نسخه فقط‌خواندنی و آفلاین است."; $foot.Location = New-Object System.Drawing.Point(28,550); $foot.Size = New-Object System.Drawing.Size(680,25); $foot.Anchor = "Bottom,Left,Right"; $form.Controls.Add($foot)
 
 # Local UI strings: no translation engine, network, or runtime translation work.
-$script:Language = "en"
-if (@("en","zh","hi","es","pt","fr","fa","ar") -contains $Language) { $script:Language = $Language }
+$script:Language = Get-NULanguage $Language
 $script:Strings = @{
  en = @{name="🇬🇧 English"; title="N.U | Know your PC"; header="Hello! Let's get to know your computer"; intro="This check only reads information; it does not change drivers or Windows settings."; run="Scan computer"; save="Open report"; help="What does this app do?"; status="Press Scan computer to begin."; waiting="Checking computer hardware... Please wait."; working="Checking processor, memory, graphics and disk space..."; done="Scan complete. Report saved to Desktop."; missing="Report was not created. Check disk space and Desktop write access."; fail="Could not complete scan:"; footer="N.U protects what you have. This version is offline and read-only."; empty="No report has been created yet."; step1="1) Select Scan computer."; step2="2) Wait for the scan to finish."; step3="3) Review the report and check for private information before sharing."; helpText="This version reads computer specifications and creates a text report. No drivers are installed or removed. Internet is not required. Review private information before sharing."; need="Attention required"; language="Language" }
  zh = @{name="🇨🇳 中文"; title="N.U | 认识你的电脑"; header="你好！让我们了解你的电脑"; intro="此检查仅读取信息，不会更改驱动程序或 Windows 设置。"; run="检查电脑"; save="打开报告"; help="此程序有什么作用？"; status="点击检查电脑开始。"; waiting="正在识别电脑硬件…请稍候。"; working="正在检查处理器、内存、显卡和磁盘空间…"; done="检查完成。报告已保存到桌面。"; missing="未能生成报告。请检查磁盘空间和桌面写入权限。"; fail="检查未能完成："; footer="N.U 保护你已有的一切。此版本离线运行且仅读取信息。"; empty="尚未生成报告。"; step1="1）点击检查电脑。"; step2="2）等待检查完成。"; step3="3）阅读报告，分享前请检查私人信息。"; helpText="此版本只读取电脑配置并生成文本报告。不会安装或删除驱动程序。无需联网。分享前请检查私人信息。"; need="需要注意"; language="语言" }
@@ -41,7 +40,7 @@ $script:Strings = @{
  ar = @{name="🇸🇦 العربية"; title="N.U | تعرّف على حاسوبك"; header="مرحباً! لنتعرّف على حاسوبك"; intro="هذا الفحص يقرأ المعلومات فقط؛ ولا يغيّر برامج التشغيل أو إعدادات Windows."; run="فحص الكمبيوتر"; save="فتح التقرير"; help="ماذا يفعل هذا التطبيق؟"; status="اضغط على فحص الكمبيوتر للبدء."; waiting="جارٍ فحص مكونات الجهاز... يرجى الانتظار."; working="جارٍ فحص المعالج والذاكرة والرسوميات ومساحة القرص..."; done="اكتمل الفحص. حُفظ التقرير على سطح المكتب."; missing="لم يُنشأ التقرير. تحقق من مساحة القرص وأذونات سطح المكتب."; fail="تعذر إكمال الفحص:"; footer="N.U يحمي ما تملكه. هذا الإصدار يعمل دون اتصال وبوضع القراءة فقط."; empty="لم يتم إنشاء تقرير بعد."; step1="1) اختر فحص الكمبيوتر."; step2="2) انتظر حتى يكتمل الفحص."; step3="3) راجع التقرير وتحقق من المعلومات الخاصة قبل مشاركته."; helpText="هذا الإصدار يقرأ مواصفات الكمبيوتر وينشئ تقريراً نصياً فقط. لا يثبت برامج التشغيل ولا يزيلها. لا يحتاج إلى الإنترنت. راجع المعلومات الخاصة قبل المشاركة."; need="يلزم الانتباه"; language="اللغة" }
 }
 function Set-Language([string]$code) {
- $script:Language = $code
+ try { $script:Language = Set-NULanguage $code } catch { $script:Language = Get-NULanguage $code }
  $s = $script:Strings[$code]
  $form.Text = $s.title; $header.Text = $s.header; $intro.Text = $s.intro
  $run.Text = $s.run; $save.Text = $s.save; $help.Text = $s.help
