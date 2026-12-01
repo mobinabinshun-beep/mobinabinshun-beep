@@ -6,14 +6,14 @@ Add-Type -AssemblyName System.Drawing
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
 $script:Lang = "en"
 $script:Words = @{
- fa = @{title="N.U Studio | میزکار خلاقیت";welcome="سلام! به میزکار N.U خوش آمدی";intro="یک کار را انتخاب کن. فایل‌های تو روی همین رایانه می‌مانند.";create="🎨 ساخت و بازی در دنیای کوچک";hardware="🖥️ شناخت رایانه";games="🎮 پیدا کردن بازی و فایل نصب";projects="📁 پروژه‌های من";guide="📖 راهنمای استفاده";uninstall="حذف برنامه";footer="آفلاین • بدون موتور خارجی • ابزارهای بررسی فقط‌خواندنی";missing="فایل لازم پیدا نشد:";created="پوشهٔ پروژه‌ها باز شد."}
- en = @{title="N.U Studio | Creative Workbench";welcome="Hello! Welcome to N.U Studio";intro="Choose one task. Your files stay on this computer.";create="Create and play a tiny world";hardware="Know your computer";games="Find a game or setup file";projects="My projects";guide="User guide";uninstall="Uninstall";footer="Offline • No external engine • Read-only inspection";missing="Required file was not found:";created="Project folder opened."}
- zh = @{title="N.U Studio | 创作工作台";welcome="你好！欢迎来到 N.U Studio";intro="选择一项任务。文件保存在这台电脑上。";create="创建并玩一个小世界";hardware="了解电脑";games="查找游戏或安装文件";projects="我的项目";guide="使用指南";uninstall="卸载";footer="离线 • 无外部引擎 • 只读检查";missing="未找到所需文件：";created="项目文件夹已打开。"}
- hi = @{title="N.U Studio | रचनात्मक कार्यक्षेत्र";welcome="नमस्ते! N.U Studio में आपका स्वागत है";intro="एक काम चुनें। आपकी फ़ाइलें इसी कंप्यूटर पर रहेंगी।";create="छोटी दुनिया बनाएँ और खेलें";hardware="कंप्यूटर की जानकारी";games="गेम या सेटअप फ़ाइल खोजें";projects="मेरे प्रोजेक्ट";guide="उपयोगकर्ता मार्गदर्शिका";uninstall="अनइंस्टॉल";footer="ऑफ़लाइन • बाहरी इंजन नहीं • केवल-पठन जाँच";missing="आवश्यक फ़ाइल नहीं मिली:";created="प्रोजेक्ट फ़ोल्डर खुल गया।"}
- es = @{title="N.U Studio | Espacio creativo";welcome="¡Hola! Bienvenido a N.U Studio";intro="Elige una tarea. Tus archivos permanecen en este equipo.";create="Crear y jugar un mundo pequeño";hardware="Conocer el equipo";games="Buscar juego o instalador";projects="Mis proyectos";guide="Guía de usuario";uninstall="Desinstalar";footer="Sin conexión • Sin motor externo • Solo lectura";missing="No se encontró el archivo:";created="Carpeta de proyectos abierta."}
- pt = @{title="N.U Studio | Espaço criativo";welcome="Olá! Bem-vindo ao N.U Studio";intro="Escolha uma tarefa. Seus arquivos ficam neste computador.";create="Criar e jogar em um pequeno mundo";hardware="Conhecer o computador";games="Encontrar jogo ou instalador";projects="Meus projetos";guide="Guia do usuário";uninstall="Desinstalar";footer="Offline • Sem motor externo • Somente leitura";missing="Arquivo necessário não encontrado:";created="Pasta de projetos aberta."}
- fr = @{title="N.U Studio | Atelier créatif";welcome="Bonjour ! Bienvenue dans N.U Studio";intro="Choisissez une tâche. Vos fichiers restent sur cet ordinateur.";create="Créer et jouer dans un petit monde";hardware="Découvrir l’ordinateur";games="Trouver un jeu ou installateur";projects="Mes projets";guide="Guide utilisateur";uninstall="Désinstaller";footer="Hors ligne • Sans moteur externe • Lecture seule";missing="Fichier requis introuvable :";created="Dossier de projets ouvert."}
- ar = @{title="N.U Studio | مساحة الإبداع";welcome="مرحباً! أهلاً بك في N.U Studio";intro="اختر مهمة. تبقى ملفاتك على هذا الكمبيوتر.";create="أنشئ والعب في عالم صغير";hardware="تعرّف على الكمبيوتر";games="ابحث عن لعبة أو ملف تثبيت";projects="مشاريعي";guide="دليل المستخدم";uninstall="إزالة التثبيت";footer="دون اتصال • بلا محرك خارجي • فحص للقراءة فقط";missing="الملف المطلوب غير موجود:";created="تم فتح مجلد المشاريع."}
+ fa = @{title="N.U Studio | میزکار خلاقیت";welcome="سلام! به میزکار N.U خوش آمدی";intro="یک کار را انتخاب کن. فایل‌های تو روی همین رایانه می‌مانند.";create="🎨 نقاشی و ساخت شخصیت و دنیا";hardware="🖥️ شناخت رایانه";games="🎮 پیدا کردن بازی و فایل نصب";projects="📁 پروژه‌های من";guide="📖 راهنمای استفاده";uninstall="حذف برنامه";footer="آفلاین • بدون موتور خارجی • ابزارهای بررسی فقط‌خواندنی";missing="فایل لازم پیدا نشد:";created="پوشهٔ پروژه‌ها باز شد."}
+ en = @{title="N.U Studio | Creative Workbench";welcome="Hello! Welcome to N.U Studio";intro="Choose one task. Your files stay on this computer.";create="🎨 Draw characters and build a world";hardware="Know your computer";games="Find a game or setup file";projects="My projects";guide="User guide";uninstall="Uninstall";footer="Offline • No external engine • Read-only inspection";missing="Required file was not found:";created="Project folder opened."}
+ zh = @{title="N.U Studio | 创作工作台";welcome="你好！欢迎来到 N.U Studio";intro="选择一项任务。文件保存在这台电脑上。";create="🎨 绘制角色并创造世界";hardware="了解电脑";games="查找游戏或安装文件";projects="我的项目";guide="使用指南";uninstall="卸载";footer="离线 • 无外部引擎 • 只读检查";missing="未找到所需文件：";created="项目文件夹已打开。"}
+ hi = @{title="N.U Studio | रचनात्मक कार्यक्षेत्र";welcome="नमस्ते! N.U Studio में आपका स्वागत है";intro="एक काम चुनें। आपकी फ़ाइलें इसी कंप्यूटर पर रहेंगी।";create="🎨 पात्र बनाएँ और दुनिया रचें";hardware="कंप्यूटर की जानकारी";games="गेम या सेटअप फ़ाइल खोजें";projects="मेरे प्रोजेक्ट";guide="उपयोगकर्ता मार्गदर्शिका";uninstall="अनइंस्टॉल";footer="ऑफ़लाइन • बाहरी इंजन नहीं • केवल-पठन जाँच";missing="आवश्यक फ़ाइल नहीं मिली:";created="प्रोजेक्ट फ़ोल्डर खुल गया।"}
+ es = @{title="N.U Studio | Espacio creativo";welcome="¡Hola! Bienvenido a N.U Studio";intro="Elige una tarea. Tus archivos permanecen en este equipo.";create="🎨 Dibujar personajes y crear mundos";hardware="Conocer el equipo";games="Buscar juego o instalador";projects="Mis proyectos";guide="Guía de usuario";uninstall="Desinstalar";footer="Sin conexión • Sin motor externo • Solo lectura";missing="No se encontró el archivo:";created="Carpeta de proyectos abierta."}
+ pt = @{title="N.U Studio | Espaço criativo";welcome="Olá! Bem-vindo ao N.U Studio";intro="Escolha uma tarefa. Seus arquivos ficam neste computador.";create="🎨 Desenhar personagens e criar mundos";hardware="Conhecer o computador";games="Encontrar jogo ou instalador";projects="Meus projetos";guide="Guia do usuário";uninstall="Desinstalar";footer="Offline • Sem motor externo • Somente leitura";missing="Arquivo necessário não encontrado:";created="Pasta de projetos aberta."}
+ fr = @{title="N.U Studio | Atelier créatif";welcome="Bonjour ! Bienvenue dans N.U Studio";intro="Choisissez une tâche. Vos fichiers restent sur cet ordinateur.";create="🎨 Dessiner des personnages et créer un monde";hardware="Découvrir l’ordinateur";games="Trouver un jeu ou installateur";projects="Mes projets";guide="Guide utilisateur";uninstall="Désinstaller";footer="Hors ligne • Sans moteur externe • Lecture seule";missing="Fichier requis introuvable :";created="Dossier de projets ouvert."}
+ ar = @{title="N.U Studio | مساحة الإبداع";welcome="مرحباً! أهلاً بك في N.U Studio";intro="اختر مهمة. تبقى ملفاتك على هذا الكمبيوتر.";create="🎨 ارسم الشخصيات واصنع عالماً";hardware="تعرّف على الكمبيوتر";games="ابحث عن لعبة أو ملف تثبيت";projects="مشاريعي";guide="دليل المستخدم";uninstall="إزالة التثبيت";footer="دون اتصال • بلا محرك خارجي • فحص للقراءة فقط";missing="الملف المطلوب غير موجود:";created="تم فتح مجلد المشاريع."}
 }
 $form = New-Object System.Windows.Forms.Form
 $form.Text = $script:Words[$script:Lang].title
@@ -39,14 +39,14 @@ $lang.DropDownStyle = "DropDownList"; $lang.Location = New-Object System.Drawing
 $lang.SelectedIndex = 0; $form.Controls.Add($lang)
 $panel = New-Object System.Windows.Forms.FlowLayoutPanel
 $panel.Location = New-Object System.Drawing.Point(25,165); $panel.Size = New-Object System.Drawing.Size(700,300)
-$panel.Anchor = "Top,Bottom,Left,Right"; $panel.FlowDirection = "TopDown"; $panel.WrapContents = $false; $panel.AutoScroll = $true
+$panel.Anchor = "Top,Bottom,Left,Right"; $panel.FlowDirection = "LeftToRight"; $panel.WrapContents = $true; $panel.AutoScroll = $true
 $form.Controls.Add($panel)
 function Add-ActionButton($text,$action) {
  $b = New-Object System.Windows.Forms.Button
- $b.Text = $text; $b.Width = 650; $b.Height = 54; $b.Margin = New-Object System.Windows.Forms.Padding(5,5,5,5)
- $b.Font = New-Object System.Drawing.Font("Tahoma",11,[System.Drawing.FontStyle]::Bold)
- $b.BackColor = [System.Drawing.Color]::FromArgb(37,57,82); $b.ForeColor = [System.Drawing.Color]::White
- $b.FlatStyle = "Flat"; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(90,120,150)
+ $b.Text = $text; $b.Width = 315; $b.Height = 88; $b.Margin = New-Object System.Windows.Forms.Padding(5,5,5,5)
+ $b.Font = New-Object System.Drawing.Font("Tahoma",12,[System.Drawing.FontStyle]::Bold)
+ $b.BackColor = [System.Drawing.Color]::FromArgb(242,248,250); $b.ForeColor = [System.Drawing.Color]::FromArgb(35,65,90)
+ $b.FlatStyle = "Flat"; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(150,190,205)
  $b.Add_Click($action); [void]$panel.Controls.Add($b); $script:ActionButtons += $b
 }
 $script:ActionButtons = @()
@@ -64,7 +64,7 @@ function Open-Local($relative) {
  elseif ($extension -eq ".md") { Start-Process -FilePath "notepad.exe" -ArgumentList ('"' + $full + '"' ) }
  else { Start-Process -FilePath $full }
 }
-Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Tiny-World.ps1" }
+Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" }
 Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" }
 Add-ActionButton $script:Words[$script:Lang].games { Open-Local "modules\NU-Game-Discovery-GUI.ps1" }
 Add-ActionButton $script:Words[$script:Lang].projects {
