@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
 $script:LanguageCodes = @("en","zh","hi","es","pt","fr","fa","ar")
-$script:LanguagePath = Join-Path $env:LOCALAPPDATA "N.U\\language.txt"
+$script:LanguagePath = Join-Path (Join-Path $env:LOCALAPPDATA "N.U") "language.txt"
 $script:Lang = "en"
 if (Test-Path -LiteralPath $script:LanguagePath) {
  try {
@@ -71,12 +71,17 @@ function Open-Local($relative,$acceptsLanguage=$false) {
  $full = Join-Path $base $relative
  if (-not (Test-Path -LiteralPath $full)) { [System.Windows.Forms.MessageBox]::Show(($script:Words[$script:Lang].missing + " " + $relative),"N.U Studio") | Out-Null; return }
  $extension = [System.IO.Path]::GetExtension($full).ToLowerInvariant()
- if ($extension -eq ".ps1") { $powershell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"; Start-Process -FilePath $powershell -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "' + $full + '"' ) }
+ if ($extension -eq ".ps1") {
+  $powershell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+  $arguments = '-NoProfile -ExecutionPolicy Bypass -STA -File "' + $full + '"'
+  if ($acceptsLanguage) { $arguments += ' -Language "' + $script:Lang + '"' }
+  Start-Process -FilePath $powershell -ArgumentList $arguments
+ }
  elseif ($extension -eq ".md") { Start-Process -FilePath "notepad.exe" -ArgumentList ('"' + $full + '"' ) }
  else { Start-Process -FilePath $full }
 }
-Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" $true }
-Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" }
+Add-ActionButton $script:Words[$script:Lang].create { Open-Local "NU-Pixel-Workshop.ps1" }
+Add-ActionButton $script:Words[$script:Lang].hardware { Open-Local "modules\NU-Hardware-Intelligence-GUI.ps1" $true }
 Add-ActionButton $script:Words[$script:Lang].games { Open-Local "modules\NU-Game-Discovery-GUI.ps1" }
 Add-ActionButton $script:Words[$script:Lang].projects {
  $folder = Join-Path $env:USERPROFILE "Documents\N.U Projects"
