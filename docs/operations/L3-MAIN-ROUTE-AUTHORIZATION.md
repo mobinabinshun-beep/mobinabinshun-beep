@@ -1,6 +1,6 @@
 # N.U L3 Main Route Authorization Guard
 
-- Status: `IMPLEMENTED / NOT-YET-INTEGRATED-WITH-PROMOTION`
+- Status: `IMPLEMENTED-IN-PR / PROMOTION-GUARD-INTEGRATION-PENDING-MERGE`
 - Scope: read-only authorization guard for one exact Handoff ID and Product source SHA.
 - Workflow: `.github/workflows/l3-main-route-authorization.yml`
 - Validator: `scripts/l3/validate-main-route-authorization.js`
@@ -40,10 +40,18 @@ A comment that is not authored by the owner, belongs to another issue, contains 
 
 ## Invocation
 
-The reusable workflow accepts four inputs: `handoff_id`, `source_sha`, `route_issue_number`, and `route_comment_id`. It can be called by a future Main Orchestrator or dispatched directly for a read-only authorization check.
+The reusable workflow accepts four inputs: `handoff_id`, `source_sha`, `route_issue_number`, and `route_comment_id`. It can be called by the promotion workflow or dispatched directly for a read-only authorization check.
+
+## Active route manifest
+
+The promotion workflow reads `.github/l3/main-route-approval.json` from the exact Product source SHA. The inactive template is `.github/l3/main-route-approval.template.json`. The manifest must include the Handoff ID, `route: MAIN`, the Repository issue number, the owner comment ID and owner login. `source_sha: SELF` binds the manifest to the exact commit that triggered the pre-transfer workflow; the owner issue body and comment must contain the actual 40-character SHA of that commit.
+
+The operational sequence for one-command execution is: create/update the governance issue, commit the active manifest, read the resulting commit SHA, update the owner decision comment to bind that SHA, then let the pre-transfer gate and promotion workflow run. If the owner comment is not ready when the guard runs, the guard fails closed; rerun the gate only after the record is complete.
+
+The promotion workflow now has a reusable route-authorization job dependency in this PR. Without the active manifest, preflight records `SKIP` and does not attempt promotion. With a manifest, promotion proceeds only when the owner comment is verified for the same Handoff ID and SHA.
 
 The guard has only `contents: read`. It does not write to Product, Archive, Live-Pack, Pages, Issues or Releases. It does not deploy, promote or create artifacts. Passing this guard is necessary but not sufficient for promotion.
 
 ## Current integration status
 
-This is the first additive L3 code component. It is not yet wired into `promote-live-pack-candidate.yml`; therefore the existing promotion workflow remains a separate unresolved P0 integration gap. Do not treat this guard's existence as proof that the current promotion workflow enforces route authorization.
+This is the first additive L3 code component and the route guard has been wired into `promote-live-pack-candidate.yml` in draft PR #273. It is not active on the default branch until that PR is accepted and merged. The template is inactive and no real route approval manifest has been created. Do not treat the PR branch as an active production safeguard before merge.
