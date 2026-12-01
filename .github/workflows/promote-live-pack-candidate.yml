@@ -13,8 +13,7 @@ on:
       - ".github/workflows/promote-live-pack-candidate.yml"
 
 permissions:
-  actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: nu-live-pack-promotion-${{ github.event.workflow_run.head_sha || github.sha }}
@@ -24,8 +23,10 @@ jobs:
   workflow-contract:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Check promotion safety contract
         shell: bash
         run: |
@@ -33,9 +34,14 @@ jobs:
           ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true) }; puts "YAML parse PASS"' \
             .github/workflows/promote-live-pack-candidate.yml \
             .github/workflows/capture-live-runtime-baseline.yml \
-            .github/workflows/deploy-live-pack-pages.yml
+            .github/workflows/deploy-live-pack-pages.yml \
+            .github/workflows/l3-main-route-authorization.yml
           FILE=.github/workflows/promote-live-pack-candidate.yml
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
+          grep -Fq 'l3-main-route-authorization.yml' "$FILE"
+          grep -Fq 'main-route-approval.json' "$FILE"
+          grep -Fq "needs.route-authorization.outputs.verified" "$FILE"
+          grep -Fq 'NUGS_MAIN_ROUTE_APPROVAL' scripts/l3/validate-main-route-authorization.js
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
           BASELINE=.github/workflows/capture-live-runtime-baseline.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
@@ -71,6 +77,9 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
+          assert "main-route-approval.json" in promotion
+          assert "route-authorization:" in promotion
+          assert "needs.route-authorization.outputs.verified" in promotion
           assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           print("PASS: no-op and public capture precede private Archive token gates.")
@@ -99,16 +108,29 @@ jobs:
   preflight:
     if: github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       ready: ${{ steps.guard.outputs.ready }}
+      handoff_id: ${{ steps.guard.outputs.handoff_id }}
+      route_issue_number: ${{ steps.guard.outputs.route_issue_number }}
+      route_comment_id: ${{ steps.guard.outputs.route_comment_id }}
     steps:
-      - name: Validate exact source gate identity
+      - name: Check out the exact gate source SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate source gate identity and resolve the Main route manifest
         id: guard
         env:
           GATE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           GATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           GATE_SHA: ${{ github.event.workflow_run.head_sha }}
           DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+          MAIN_ROUTE_MANIFEST_PATH: ".github/l3/main-route-approval.json"
         run: |
           set -euo pipefail
           block() {
@@ -118,13 +140,32 @@ jobs:
           if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 1; fi
           if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 1; fi
           if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 1; fi
+          if [[ ! -f "$MAIN_ROUTE_MANIFEST_PATH" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "SKIP: no active Main route manifest for this source SHA; no promotion attempted." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/l3/resolve-main-route-manifest.js
           echo "ready=true" >> "$GITHUB_OUTPUT"
-          echo "PASS: source gate, default branch and exact source SHA are valid; runtime diff and write credentials are checked later." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "PASS: source gate and Main route manifest are structurally valid; owner authorization is verified in the next job." | tee -a "$GITHUB_STEP_SUMMARY"
 
-  promote:
+  route-authorization:
     needs: preflight
     if: github.event_name == 'workflow_run' && needs.preflight.outputs.ready == 'true'
+    uses: ./.github/workflows/l3-main-route-authorization.yml
+    with:
+      handoff_id: ${{ needs.preflight.outputs.handoff_id }}
+      source_sha: ${{ github.event.workflow_run.head_sha }}
+      route_issue_number: ${{ needs.preflight.outputs.route_issue_number }}
+      route_comment_id: ${{ needs.preflight.outputs.route_comment_id }}
+
+  promote:
+    needs: [preflight, route-authorization]
+    if: github.event_name == 'workflow_run' && needs.preflight.outputs.ready == 'true' && needs.route-authorization.outputs.verified == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
     timeout-minutes: 90
     env:
       SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -135,7 +176,7 @@ jobs:
       PRODUCT_DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
     steps:
       - name: Check out the exact machine-tested Product source SHA
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
