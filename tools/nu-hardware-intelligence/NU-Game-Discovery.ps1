@@ -15,7 +15,7 @@ $labels = @{
  fa = @{missing="پوشهٔ انتخاب‌شده وجود ندارد.";title="گزارش شناسایی بازی N.U 0.1";folder="پوشهٔ انتخاب‌شده: ";time="زمان بررسی: ";count="تعداد فایل‌های بررسی‌شده: ";games="=== نشانه‌های بازی شناسایی‌شده ===";noGames="نشانه‌ای از فایل اجرایی بازی پشتیبانی‌شده پیدا نشد.";installers="=== فایل‌های احتمالی نصب (اجرا نشده‌اند) ===";noInstallers="فایل نصب احتمالی یا بستهٔ MSI در پوشه پیدا نشد.";safety="ایمنی: این گزارش بر پایهٔ حدس و نشانه‌هاست و اصالت، مالکیت، نسخه، سلامت یا امنیت را اثبات نمی‌کند.";unchanged="هیچ فایل نصبی اجرا نشد. هیچ فایل بازی یا تنظیم ویندوزی تغییر نکرد.";gta="فایل اجرایی GTA San Andreas: ";possible="فایل نصب احتمالی (اجرا نشده): "}
  ar = @{missing="المجلد المحدد غير موجود.";title="N.U | اكتشاف الألعاب 0.1";folder="المجلد المحدد: ";time="وقت الفحص: ";count="الملفات التي تم فحصها: ";games="=== مؤشرات الألعاب المعروفة ===";noGames="لم يتم العثور على مؤشر لملف لعبة مدعوم.";installers="=== ملفات تثبيت محتملة (لم يتم تشغيلها) ===";noInstallers="لم يتم العثور على ملف تثبيت محتمل أو حزمة MSI.";safety="السلامة: هذا التقرير استدلالي ولا يثبت الأصالة أو الملكية أو الإصدار أو السلامة.";unchanged="لم يتم تشغيل أي ملف تثبيت. لم يتم تغيير ملفات اللعبة أو إعدادات Windows.";gta="ملف GTA San Andreas التنفيذي: ";possible="ملف تثبيت محتمل (لم يتم تشغيله):"}
 }
-if (-not $labels.ContainsKey($Language)) { $Language = "en" }
+if ([string]::IsNullOrEmpty($Language) -or -not $labels.ContainsKey($Language)) { $Language = "en" }
 $L = $labels[$Language]
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path -LiteralPath $Path -PathType Container)) { throw $L.missing }
