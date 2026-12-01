@@ -85,3 +85,11 @@
 - محصول قابل تست: [N.U Studio Standalone](../../products/nu-studio/README.md)
 - نمونهٔ بومی WinForms: `products/nu-studio/NU-Tiny-World.ps1`
 - بستهٔ انتشار فقط از allowlist فایل‌های لازم ساخته می‌شود؛ prototype مرورگری قدیمی در بستهٔ مستقل قرار نمی‌گیرد.
+
+## مسیر محصول مستقل P-N.U
+- [منشور و نقطهٔ شروع P-N.U](../P-N.U/README-fa.md)
+- [دفتر ثبت محصولات](../P-N.U/PRODUCT-REGISTER-fa.md)
+- [نقشهٔ عملیاتی و چک‌لیست](../P-N.U/ROADMAP-CHECKLIST-fa.md)
+- [سیاست بسته‌بندی و حریم خصوصی](../P-N.U/RELEASE-AND-PRIVACY-fa.md)
+
+در حال حاضر فقط N.U Studio Standalone برای تست انسانی فعال است. این محصول باید بدون مرورگر و بدون آرشیوهای اضافی نصب و اجرا شود؛ سایر محصولات تا پایان تست در backlog می‌مانند.
