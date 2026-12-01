@@ -21,6 +21,12 @@ static uint32_t wallet_read32(const uint8_t *p) {
  return (uint32_t)p[0]|((uint32_t)p[1]<<8)|
         ((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);
 }
+static int wallet_is_settled_id(const NU_BubbleWallet *w,uint32_t wave_id) {
+ unsigned int i;
+ for(i=0u;i<w->settled_count;++i)
+  if(w->settled_wave_ids[i]==wave_id)return 1;
+ return 0;
+}
 static int wallet_has_transaction(const NU_BubbleWallet *w,uint32_t wave_id,
                                   uint8_t asset,uint8_t category) {
  unsigned int i;
@@ -64,6 +70,8 @@ static int wallet_valid(const NU_BubbleWallet *w) {
   for(j=0u;j<i;++j)
    if(w->settled_wave_ids[j]==w->settled_wave_ids[i])return 0;
  }
+ for(i=w->settled_count;i<NU_BUBBLE_WALLET_MAX_SETTLED_WAVES;++i)
+  if(w->settled_wave_ids[i])return 0;
  if(w->settled_count) {
   if(w->last_settled_wave_id!=w->settled_wave_ids[w->settled_count-1u])return 0;
  } else if(w->last_settled_wave_id) return 0;
@@ -72,7 +80,7 @@ static int wallet_valid(const NU_BubbleWallet *w) {
   if(!tx->wave_id||!tx->amount||!tx->sequence||
      (tx->asset!=NU_BUBBLE_WALLET_ASSET_XP &&
       tx->asset!=NU_BUBBLE_WALLET_ASSET_HP) ||
-     !NU_BubbleWalletHasSettledWave(w,tx->wave_id))return 0;
+     !wallet_is_settled_id(w,tx->wave_id))return 0;
   if(tx->asset==NU_BUBBLE_WALLET_ASSET_XP) {
    if(tx->category!=NU_BUBBLE_WALLET_CATEGORY_GAME_REWARD ||
       tx->amount<1 || tx->amount>10 ||
@@ -85,6 +93,11 @@ static int wallet_valid(const NU_BubbleWallet *w) {
    if(w->transactions[j].wave_id==tx->wave_id &&
       w->transactions[j].asset==tx->asset &&
       w->transactions[j].category==tx->category)return 0;
+ }
+ for(i=w->transaction_count;i<NU_BUBBLE_WALLET_MAX_TRANSACTIONS;++i) {
+  const NU_BubbleWalletTransaction *tx=&w->transactions[i];
+  if(tx->wave_id||tx->amount||tx->resulting_balance||tx->sequence||
+     tx->successful_interactions||tx->asset||tx->category)return 0;
  }
  if(w->transaction_count &&
     w->next_transaction_sequence<=w->transactions[w->transaction_count-1u].sequence)
@@ -288,6 +301,8 @@ int NU_BubbleWalletDecode(const uint8_t *data,size_t size,
   parsed.consumed_target_ids[i]=wallet_read32(data+48u+i*4u);
  for(i=0u;i<parsed.settled_count;++i)
   parsed.settled_wave_ids[i]=wallet_read32(data+NU_WALLET_V2_SETTLED_OFFSET+i*4u);
+ for(i=parsed.settled_count;i<NU_BUBBLE_WALLET_MAX_SETTLED_WAVES;++i)
+  if(wallet_read32(data+NU_WALLET_V2_SETTLED_OFFSET+i*4u))return 0;
  for(i=0u;i<parsed.transaction_count;++i) {
   NU_BubbleWalletTransaction *item=&parsed.transactions[i];
   tx=data+NU_WALLET_V2_TX_OFFSET+i*NU_WALLET_V2_TX_SIZE;
