@@ -8,6 +8,7 @@
 #include <string.h>
 #include "nu_runtime.h"
 #include "nu_bubble_gdi.h"
+#include "nu_bubble_wallet.h"
 static NU_Budget budget;
 static HBITMAP background_bitmap=NULL;
 static uint8_t *package_data=NULL;
@@ -20,6 +21,8 @@ static BITMAP background_info;
 static NU_BubbleHunt bubble_game;
 static RECT bubble_area;
 static int bubble_active=0;
+static NU_BubbleWallet bubble_wallet;
+static uint32_t bubble_wave_id=0u;
 static NU_VM active_vm;
 static int vm_active=0;
 static uint32_t scheduler_slot=0u;
@@ -51,7 +54,21 @@ static void load_background(void){
 }
 
 static void start_bubble_game(HWND hwnd){
- if(!NU_BubbleHuntInit(&bubble_game,640u,360u,10u,(uint32_t)GetTickCount())){
+ NU_BubbleWallet next_wallet;
+ uint32_t next_wave_id=(uint32_t)GetTickCount();
+ if(bubble_wallet.wave_active){
+  lstrcpyA(status_text,"Complete the active Bubble Hunt wave before starting another.");
+  InvalidateRect(hwnd,NULL,TRUE);return;
+ }
+ if(next_wave_id==0u||next_wave_id==bubble_wallet.last_settled_wave_id)
+  next_wave_id=bubble_wallet.last_settled_wave_id+1u;
+ if(next_wave_id==0u)next_wave_id=1u;
+ if(!NU_BubbleWalletBeginWave(&bubble_wallet,&next_wallet,next_wave_id)){
+  lstrcpyA(status_text,"Bubble Hunt Wallet could not begin a new wave.");
+  InvalidateRect(hwnd,NULL,TRUE);return;
+ }
+ bubble_wallet=next_wallet;bubble_wave_id=next_wave_id;
+ if(!NU_BubbleHuntInit(&bubble_game,640u,360u,bubble_wallet.hp,next_wave_id)){
   lstrcpyA(status_text,"Bubble Hunt initialization failed.");
   InvalidateRect(hwnd,NULL,TRUE);return;
  }
@@ -114,10 +131,24 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   if(bubble_active&&bubble_area.right>bubble_area.left&&bubble_area.bottom>bubble_area.top&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
    int x=(int)((long)(LOWORD(lp)-bubble_area.left)*640L/(long)(bubble_area.right-bubble_area.left));
    int y=(int)((long)(HIWORD(lp)-bubble_area.top)*360L/(long)(bubble_area.bottom-bubble_area.top));
-   NU_BubbleEvent event;
+   NU_BubbleEvent event;NU_BubbleWallet next_wallet;NU_BubbleWalletEvent wallet_event;
    if(NU_BubbleHuntActivate(&bubble_game,x,y,&event)&&event.hit){
-    if(event.wave_completed){bubble_active=0;KillTimer(hwnd,2u);wsprintfA(status_text,"Bubble Hunt wave complete. Session XP: %lu; HP: %u/10.",(unsigned long)bubble_game.xp_earned,(unsigned int)bubble_game.hp);}
-    else wsprintfA(status_text,"Bubble hit: +1 session XP. Progress %u/10.",(unsigned int)bubble_game.successful_hits);
+    if(!NU_BubbleWalletRecordHit(&bubble_wallet,&next_wallet,bubble_wave_id,event.target_id,&wallet_event)){
+     lstrcpyA(status_text,"Bubble hit rejected by Wallet transaction rules.");
+    }else{
+     bubble_wallet=next_wallet;
+     bubble_game.xp_earned=bubble_wallet.xp;
+     bubble_game.hp=bubble_wallet.hp;
+     if(event.wave_completed){
+      if(!NU_BubbleWalletCompleteWave(&bubble_wallet,&next_wallet,bubble_wave_id,&wallet_event)){
+       lstrcpyA(status_text,"Bubble wave settlement rejected by Wallet.");
+      }else{
+       bubble_wallet=next_wallet;bubble_game.hp=bubble_wallet.hp;
+       bubble_active=0;KillTimer(hwnd,2u);
+       wsprintfA(status_text,"Bubble Hunt wave complete. XP: %lu; LV: %lu; HP: %u/10 (session only).",(unsigned long)bubble_wallet.xp,(unsigned long)bubble_wallet.level,(unsigned int)bubble_wallet.hp);
+      }
+     }else wsprintfA(status_text,"Bubble hit: +1 session XP. Progress %u/10.",(unsigned int)bubble_wallet.wave_hits);
+    }
    }
    InvalidateRect(hwnd,NULL,TRUE);return 0;
   }
@@ -166,6 +197,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  WNDCLASSEXA wc;HWND hwnd;MSG msg;MEMORYSTATUS mem;SYSTEM_INFO si;(void)prev;(void)cmd;
  ZeroMemory(&mem,sizeof(mem));mem.dwLength=sizeof(mem);GlobalMemoryStatus(&mem);GetSystemInfo(&si);
  NU_BudgetInit(&budget,(uint64_t)mem.dwTotalPhys,(uint64_t)mem.dwAvailPhys,(uint32_t)si.dwNumberOfProcessors);
+ if(!NU_BubbleWalletInit(&bubble_wallet,0u,1u,10u))return 1;
  if(NU_BudgetReserve(&budget,(uint64_t)sizeof(active_vm))){
   vm_reserved_bytes=(uint64_t)sizeof(active_vm);
   if(NU_BudgetReserve(&budget,(uint64_t)(NU_PACKAGE_MAX_CODE+NU_PACKAGE_HEADER_SIZE))){
