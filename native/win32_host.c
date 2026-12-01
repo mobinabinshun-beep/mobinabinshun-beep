@@ -9,6 +9,7 @@
 #include "nu_runtime.h"
 #include "nu_bubble_gdi.h"
 #include "nu_bubble_wallet.h"
+#include "nu_wallet_store.h"
 static NU_Budget budget;
 static HBITMAP background_bitmap=NULL;
 static uint8_t *package_data=NULL;
@@ -23,6 +24,9 @@ static RECT bubble_area;
 static int bubble_active=0;
 static NU_BubbleWallet bubble_wallet;
 static uint32_t bubble_wave_id=0u;
+static char wallet_store_path[MAX_PATH];
+static int wallet_store_ready=0;
+static HWND start_bubble_button=NULL;
 static NU_VM active_vm;
 static int vm_active=0;
 static uint32_t scheduler_slot=0u;
@@ -54,17 +58,26 @@ static void load_background(void){
 }
 
 static void start_bubble_game(HWND hwnd){
- NU_BubbleWallet next_wallet;
+ NU_BubbleWallet next_wallet;NU_BubbleWalletEvent wallet_event;
  uint32_t next_wave_id=(uint32_t)GetTickCount();
- if(bubble_wallet.wave_active){
-  lstrcpyA(status_text,"Complete the active Bubble Hunt wave before starting another.");
+ if(!wallet_store_ready){
+  lstrcpyA(status_text,"Wallet storage unavailable; gameplay is disabled.");
   InvalidateRect(hwnd,NULL,TRUE);return;
+ }
+ if(bubble_wallet.wave_active){
+  if(!NU_BubbleWalletSettleWave(&bubble_wallet,&next_wallet,bubble_wallet.wave_id,&wallet_event) ||
+     !NU_WalletStoreSave(wallet_store_path,&next_wallet)){
+   lstrcpyA(status_text,"Could not safely settle the previous wave; no new wave started.");
+   InvalidateRect(hwnd,NULL,TRUE);return;
+  }
+  bubble_wallet=next_wallet;
  }
  if(next_wave_id==0u||next_wave_id==bubble_wallet.last_settled_wave_id)
   next_wave_id=bubble_wallet.last_settled_wave_id+1u;
  if(next_wave_id==0u)next_wave_id=1u;
- if(!NU_BubbleWalletBeginWave(&bubble_wallet,&next_wallet,next_wave_id)){
-  lstrcpyA(status_text,"Bubble Hunt Wallet could not begin a new wave.");
+ if(!NU_BubbleWalletBeginWave(&bubble_wallet,&next_wallet,next_wave_id) ||
+    !NU_WalletStoreSave(wallet_store_path,&next_wallet)){
+  lstrcpyA(status_text,"Wallet could not save a new wave; no state was changed.");
   InvalidateRect(hwnd,NULL,TRUE);return;
  }
  bubble_wallet=next_wallet;bubble_wave_id=next_wave_id;
@@ -114,8 +127,9 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
  case WM_CREATE:
   SetPriorityClass(GetCurrentProcess(),BELOW_NORMAL_PRIORITY_CLASS);
   load_background();
-  CreateWindowA("BUTTON","Play Bubble Hunt",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
+  start_bubble_button=CreateWindowA("BUTTON","Play Bubble Hunt",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
       24,610,140,30,hwnd,(HMENU)ID_START_BUBBLE,GetModuleHandleA(NULL),NULL);
+  if(!wallet_store_ready)EnableWindow(start_bubble_button,FALSE);
   CreateWindowA("BUTTON","Open module",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
       174,610,132,30,hwnd,(HMENU)ID_OPEN_PACKAGE,GetModuleHandleA(NULL),NULL);
   CreateWindowA("BUTTON","Exit N.U",WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON,
@@ -131,24 +145,27 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   if(bubble_active&&bubble_area.right>bubble_area.left&&bubble_area.bottom>bubble_area.top&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
    int x=(int)((long)(LOWORD(lp)-bubble_area.left)*640L/(long)(bubble_area.right-bubble_area.left));
    int y=(int)((long)(HIWORD(lp)-bubble_area.top)*360L/(long)(bubble_area.bottom-bubble_area.top));
-   NU_BubbleEvent event;NU_BubbleWallet next_wallet,previous_wallet;NU_BubbleWalletEvent wallet_event;NU_BubbleHunt previous_game;
+   NU_BubbleEvent event;NU_BubbleWallet next_wallet,settled_wallet,previous_wallet;NU_BubbleWalletEvent wallet_event;NU_BubbleHunt previous_game;
    previous_game=bubble_game;previous_wallet=bubble_wallet;
    if(NU_BubbleHuntActivate(&bubble_game,x,y,&event)&&event.hit){
-    if(!NU_BubbleWalletRecordHit(&bubble_wallet,&next_wallet,bubble_wave_id,event.target_id,&wallet_event)){
-     bubble_game=previous_game;lstrcpyA(status_text,"Bubble hit rejected by Wallet transaction rules.");
+    if(!NU_BubbleWalletRecordHit(&bubble_wallet,&next_wallet,bubble_wave_id,event.target_id,&wallet_event) ||
+       !NU_WalletStoreSave(wallet_store_path,&next_wallet)){
+     bubble_game=previous_game;lstrcpyA(status_text,"Wallet save failed; hit was rolled back.");
     }else{
      bubble_wallet=next_wallet;
      bubble_game.xp_earned=bubble_wallet.xp;
      bubble_game.hp=bubble_wallet.hp;
      if(event.wave_completed){
-      if(!NU_BubbleWalletCompleteWave(&bubble_wallet,&next_wallet,bubble_wave_id,&wallet_event)){
-       bubble_game=previous_game;bubble_wallet=previous_wallet;lstrcpyA(status_text,"Bubble wave settlement rejected by Wallet.");
-      }else{
-       bubble_wallet=next_wallet;bubble_game.hp=bubble_wallet.hp;
+      if(!NU_BubbleWalletSettleWave(&bubble_wallet,&settled_wallet,bubble_wave_id,&wallet_event) ||
+         !NU_WalletStoreSave(wallet_store_path,&settled_wallet)){
        bubble_active=0;KillTimer(hwnd,2u);
-       wsprintfA(status_text,"Bubble Hunt wave complete. XP: %lu; LV: %lu; HP: %u/10 (session only).",(unsigned long)bubble_wallet.xp,(unsigned long)bubble_wallet.level,(unsigned int)bubble_wallet.hp);
+       lstrcpyA(status_text,"Wave complete; settlement is pending. Press Play Bubble Hunt to retry safely.");
+      }else{
+       bubble_wallet=settled_wallet;bubble_game.hp=bubble_wallet.hp;
+       bubble_active=0;KillTimer(hwnd,2u);
+       wsprintfA(status_text,"Bubble Hunt wave complete. XP: %lu; LV: %lu; HP: %u/10.",(unsigned long)bubble_wallet.xp,(unsigned long)bubble_wallet.level,(unsigned int)bubble_wallet.hp);
       }
-     }else wsprintfA(status_text,"Bubble hit: +1 session XP. Progress %u/10.",(unsigned int)bubble_wallet.wave_hits);
+     }else wsprintfA(status_text,"Bubble hit: +1 XP saved. Progress %u/10.",(unsigned int)bubble_wallet.wave_hits);
     }
    }
    InvalidateRect(hwnd,NULL,TRUE);return 0;
@@ -199,6 +216,21 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  ZeroMemory(&mem,sizeof(mem));mem.dwLength=sizeof(mem);GlobalMemoryStatus(&mem);GetSystemInfo(&si);
  NU_BudgetInit(&budget,(uint64_t)mem.dwTotalPhys,(uint64_t)mem.dwAvailPhys,(uint32_t)si.dwNumberOfProcessors);
  if(!NU_BubbleWalletInit(&bubble_wallet,0u,1u,10u))return 1;
+ if(NU_WalletStorePath(wallet_store_path,sizeof(wallet_store_path))){
+  int wallet_load=NU_WalletStoreLoad(wallet_store_path,&bubble_wallet);
+  if(wallet_load==0){
+   if(NU_WalletStoreSave(wallet_store_path,&bubble_wallet))wallet_store_ready=1;
+  }else if(wallet_load==1){
+   wallet_store_ready=1;
+   if(bubble_wallet.wave_active){
+    NU_BubbleWallet recovered;NU_BubbleWalletEvent recovery_event;
+    if(NU_BubbleWalletSettleWave(&bubble_wallet,&recovered,bubble_wallet.wave_id,&recovery_event) &&
+       NU_WalletStoreSave(wallet_store_path,&recovered))bubble_wallet=recovered;
+    else wallet_store_ready=0;
+   }
+  }
+ }
+ if(!wallet_store_ready)lstrcpyA(status_text,"N.U Wallet save unavailable or invalid; existing data will not be overwritten.");
  if(NU_BudgetReserve(&budget,(uint64_t)sizeof(active_vm))){
   vm_reserved_bytes=(uint64_t)sizeof(active_vm);
   if(NU_BudgetReserve(&budget,(uint64_t)(NU_PACKAGE_MAX_CODE+NU_PACKAGE_HEADER_SIZE))){
