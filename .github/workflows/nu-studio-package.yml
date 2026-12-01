@@ -97,12 +97,19 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline'
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          $appFiles = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','NU-Pixel-Workshop.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json')
-          foreach ($file in $appFiles) { if ($file -eq 'N.U-Studio.ico') { Copy-Item (Join-Path $env:RUNNER_TEMP $file) $stage -Force } else { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force } }
-          $moduleNames = @('NU-Hardware-Intelligence-GUI.ps1','NU-Hardware-Inventory.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.ps1')
-          $moduleDir = Join-Path $stage 'modules'
-          New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
-          foreach ($file in $moduleNames) { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' $file) $moduleDir -Force }
+          $appFiles = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
+          foreach ($file in $appFiles) {
+            if ($file -eq 'N.U-Studio.ico') { Copy-Item (Join-Path $env:RUNNER_TEMP $file) $stage -Force }
+            elseif ($file.StartsWith('app/')) {
+              $relative = $file.Replace('/','\\')
+              $destination = Join-Path $stage $relative
+              $parent = Split-Path -Parent $destination
+              New-Item -ItemType Directory -Path $parent -Force | Out-Null
+              if ($file -like 'app/modules/*') { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' (Split-Path -Leaf $file)) $destination -Force }
+              else { Copy-Item (Join-Path 'products/nu-studio' (Split-Path -Leaf $file)) $destination -Force }
+            }
+            else { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force }
+          }
           # Windows PowerShell 2 on legacy Windows needs a UTF-8 BOM for Persian/Chinese UI strings.
           $utf8Bom = New-Object System.Text.UTF8Encoding($true)
           Get-ChildItem $stage -Filter '*.ps1' -Recurse | ForEach-Object {
@@ -112,7 +119,7 @@ jobs:
           $guidePath = Join-Path $stage 'USER-GUIDE-fa.md'
           $guideText = [System.IO.File]::ReadAllText($guidePath,[System.Text.Encoding]::UTF8)
           [System.IO.File]::WriteAllText($guidePath,$guideText,$utf8Bom)
-          $allowed = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','NU-Pixel-Workshop.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
+          $allowed = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
           $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
           foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
           foreach ($file in $allowed) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing: ' + $file) } }
@@ -136,9 +143,11 @@ jobs:
           try {
             $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
             Write-Host ('ZIP entries: ' + ($names -join ', '))
-            foreach ($name in @('N.U-Studio.ico','Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','NU-Pixel-Workshop.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
+            foreach ($name in @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/modules/NU-Game-Discovery.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','SHA256SUMS.txt')) {
               if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
             }
+            $rootCmd = @($names | Where-Object { ($_ -notmatch '/') -and ($_ -like '*.cmd') })
+            if (($rootCmd.Count -ne 1) -or ($rootCmd[0] -ne 'Setup.cmd')) { throw 'The ZIP root must contain exactly one obvious .cmd entry point: Setup.cmd.' }
             foreach ($name in $names) {
               if ($name -match '(^|/)(\.git|archive|backup|private|secrets|node_modules)(/|$)' -or $name -match '\.(zip|7z|rar|bak|csv)$') { throw ('Unexpected archive or sensitive-looking file: ' + $name) }
               if ($name -match 'tiny-world-lab\.html') { throw 'Browser prototype must not ship in standalone package.' }
