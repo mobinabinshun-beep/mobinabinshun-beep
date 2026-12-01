@@ -19,7 +19,7 @@ int main(void) {
  assert(decoded.wave_active && decoded.wave_hits==1u && decoded.xp==100u);
  wallet=next;
  for(i=1u;i<10u;++i){
-  assert(NU_BubbleWalletRecordHit(&wallet,&next,77u,i+1u,&event));
+  assert(NU_BubbleWalletRecordHit(&wallet,&next,1u,i+1u,&event));
   wallet=next; assert(wallet.xp==100u+i); assert(wallet.wave_hits==i+1u);
  }
  assert(wallet.level==2u);
@@ -33,7 +33,7 @@ int main(void) {
  assert(wallet.transactions[1].asset==NU_BUBBLE_WALLET_ASSET_HP);
  assert(wallet.transactions[1].amount==1 && wallet.transactions[1].resulting_balance==10u);
  assert(NU_BubbleWalletHasSettledWave(&wallet,1u) && wallet.next_wave_id==2u);
- assert(!NU_BubbleWalletCompleteWave(&wallet,&next,77u,&event));
+ assert(!NU_BubbleWalletCompleteWave(&wallet,&next,1u,&event));
  assert(!NU_BubbleWalletBeginWave(&wallet,&next,1u));
  size=NU_BubbleWalletEncode(&wallet,bytes,sizeof(bytes));
  assert(size==NU_BUBBLE_WALLET_DISK_SIZE);
@@ -65,6 +65,6 @@ int main(void) {
  assert(next.hp==8u && next.xp==3u && next.last_settled_xp==3u);
  assert(next.transaction_count==1u && next.transactions[0].amount==3);
  assert(next.transactions[0].successful_interactions==3u);
- assert(!NU_BubbleWalletBeginWave(&next,&cap_wallet,1u);
+ assert(!NU_BubbleWalletBeginWave(&next,&cap_wallet,1u));
  puts("N.U Bubble Wallet transaction model tests passed"); return 0;
 }
