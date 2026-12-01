@@ -75,7 +75,7 @@ static void start_bubble_game(HWND hwnd){
  bubble_active=1;
  if(!SetTimer(hwnd,2u,33u,NULL)){
   bubble_active=0;lstrcpyA(status_text,"Bubble Hunt timer unavailable.");
- }else lstrcpyA(status_text,"Bubble Hunt started. Click each of the ten bubbles. XP is session-only in this candidate.");
+ }else lstrcpyA(status_text,"Bubble Hunt started. Click all ten bubbles; XP and HP are session-only in this candidate.");
  InvalidateRect(hwnd,NULL,TRUE);
 }
 static void load_package(HWND hwnd){
