@@ -39,7 +39,7 @@ jobs:
         run: >
           i686-w64-mingw32-gcc -std=c90 -Wall -Wextra -Werror -pedantic -Os
           -DWINVER=0x0501 -D_WIN32_WINNT=0x0501
-          native/nu_runtime.c native/nu_data_bundle.c native/nu_bubble_hunt.c native/nu_bubble_wallet.c native/nu_bubble_gdi.c native/nu_wallet_store_win32.c native/win32_host.c dist/nu_launcher_icon.o
+          native/nu_runtime.c native/nu_data_bundle.c native/nu_bubble_hunt.c native/nu_bubble_wallet.c native/nu_bubble_hunt_adapter.c native/nu_gen1_registry.c native/nu_bubble_gdi.c native/nu_wallet_store_win32.c native/win32_host.c dist/nu_launcher_icon.o
           -o dist/NULauncher.exe -mwindows -lcomdlg32 -lgdi32
           -Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,1
       - name: Inspect PE subsystem
