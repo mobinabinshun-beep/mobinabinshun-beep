@@ -85,10 +85,11 @@ static void start_bubble_game(HWND hwnd){
   lstrcpyA(status_text,"Bubble Hunt initialization failed.");
   InvalidateRect(hwnd,NULL,TRUE);return;
  }
+ bubble_game.xp_earned=bubble_wallet.xp;bubble_game.hp=bubble_wallet.hp;
  bubble_active=1;
  if(!SetTimer(hwnd,2u,33u,NULL)){
   bubble_active=0;lstrcpyA(status_text,"Bubble Hunt timer unavailable.");
- }else lstrcpyA(status_text,"Bubble Hunt started. Click all ten bubbles; XP and HP are session-only in this candidate.");
+ }else lstrcpyA(status_text,"Bubble Hunt started. Click all ten bubbles; XP and HP save to your N.U user profile.");
  InvalidateRect(hwnd,NULL,TRUE);
 }
 static void load_package(HWND hwnd){
@@ -145,8 +146,8 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   if(bubble_active&&bubble_area.right>bubble_area.left&&bubble_area.bottom>bubble_area.top&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
    int x=(int)((long)(LOWORD(lp)-bubble_area.left)*640L/(long)(bubble_area.right-bubble_area.left));
    int y=(int)((long)(HIWORD(lp)-bubble_area.top)*360L/(long)(bubble_area.bottom-bubble_area.top));
-   NU_BubbleEvent event;NU_BubbleWallet next_wallet,settled_wallet,previous_wallet;NU_BubbleWalletEvent wallet_event;NU_BubbleHunt previous_game;
-   previous_game=bubble_game;previous_wallet=bubble_wallet;
+   NU_BubbleEvent event;NU_BubbleWallet next_wallet,settled_wallet;NU_BubbleWalletEvent wallet_event;NU_BubbleHunt previous_game;
+   previous_game=bubble_game;
    if(NU_BubbleHuntActivate(&bubble_game,x,y,&event)&&event.hit){
     if(!NU_BubbleWalletRecordHit(&bubble_wallet,&next_wallet,bubble_wave_id,event.target_id,&wallet_event) ||
        !NU_WalletStoreSave(wallet_store_path,&next_wallet)){
