@@ -109,9 +109,9 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   if(LOWORD(wp)==ID_OPEN_PACKAGE){load_package(hwnd);return 0;}
   if(LOWORD(wp)==ID_EXIT_HOST){PostQuitMessage(0);return 0;}
   break;
- case WM_SIZE:{RECT client;GetClientRect(hwnd,&client);bubble_area.left=24; bubble_area.top=210; bubble_area.right=client.right-24; bubble_area.bottom=client.bottom-90;return 0;}
+ case WM_SIZE:{RECT client;int width,height;GetClientRect(hwnd,&client);width=client.right-48;height=client.bottom-280;if(width>0&&height>0){if(width*360>height*640)width=height*640/360;else height=width*360/640;bubble_area.left=(client.right-width)/2;bubble_area.top=190+(client.bottom-90-190-height)/2;bubble_area.right=bubble_area.left+width;bubble_area.bottom=bubble_area.top+height;}return 0;}
  case WM_LBUTTONDOWN:
-  if(bubble_active&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
+  if(bubble_active&&bubble_area.right>bubble_area.left&&bubble_area.bottom>bubble_area.top&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
    int x=(int)((long)(LOWORD(lp)-bubble_area.left)*640L/(long)(bubble_area.right-bubble_area.left));
    int y=(int)((long)(HIWORD(lp)-bubble_area.top)*360L/(long)(bubble_area.bottom-bubble_area.top));
    NU_BubbleEvent event;
