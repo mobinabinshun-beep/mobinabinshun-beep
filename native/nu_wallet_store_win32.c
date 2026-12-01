@@ -64,6 +64,8 @@ int NU_WalletStoreLoad(const char *path, NU_BubbleWallet *wallet) {
   if (entry->data_class==NU_BUNDLE_WALLET &&
       lstrcmpA(entry->id,"wallet.shared")==0) {
    if (!NU_BubbleWalletDecode(entry->data,(size_t)entry->size,wallet)) return -1;
+   if (entry->size==NU_BUBBLE_WALLET_DISK_SIZE_V1 &&
+       !NU_WalletStoreSave(path,wallet)) return -1;
    found=1;
   }
  }
