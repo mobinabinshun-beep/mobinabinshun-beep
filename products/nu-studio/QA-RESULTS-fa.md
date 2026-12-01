@@ -38,12 +38,12 @@ CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت�
 
 
 ## افزودهٔ Emergency Live-Pack — run #61
-- Workflow run: [#60](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788) — SUCCESS
+- Workflow run: [#61](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46547556788) — SUCCESS
 - Source SHA: `c2288e8b71ac58e2a8522e9c1a93b6d1c44e8f96`
 - Emergency artifact: `N.U-Studio-Emergency-LivePack`
 - Artifact ID: `15437679992`
 - Size: `35,548 bytes`
 - Artifact digest: `sha256:dcaab8d867f5b6c2bfdc0674ab47ebafae581570bc18d8712359d18b194f828c`
 - Expiry: 2026-12-31
-- Standalone ZIP artifact ID: `15440255341`; digest: `sha256:530b32d6bd95922ef09a970c7d6714b4eee3a2d67df0683277c4a32cfb102b6b`.
+- Standalone ZIP artifact ID: `15440255341`; digest: `sha256:ff66b28f137452fa208ae5b08ed09e7c7fcb2a242ca9c4884cd910c93d7a662a`.
 - Emergency envelope assembly and upload passed. Manifest labels the package as non-canonical/demo-only and prohibits deployment. Human drill remains PENDING; this run does not prove installation/runtime behavior or authorize merge/deploy.
