@@ -45,8 +45,8 @@ The host now has a playable **engineering prototype**: start Bubble Hunt, click 
 ## Next L2 acceptance gates
 
 1. Confirm the new Windows-runner CTest job executes nu_wallet_store_tests with assertions enabled in Release mode; prove failed atomic replacement preserves the previous valid profile.
-2. Inject write/flush failures and test restart recovery on real Windows; add durable transaction history and settlement idempotency across restart, including duplicate wave and target replay tests.
-3. Extend the NUDb bundle with separate Save, Profile, User Assets and Settings entries without dropping existing entries during Wallet updates.
+2. Inject write/flush failures and test restart recovery on real Windows; add a native transaction-history view and replay tests for duplicate wave/target IDs, transaction sequence rollover and 500-wave retention.
+3. Extend the NUDb bundle with separate Save, Profile, User Assets and Settings entries while preserving unknown/existing entries during Wallet updates.
 4. Implement browser localStorage export/import with preview, schema validation and explicit merge/replace confirmation.
 5. Add keyboard target navigation and compare input semantics with the browser source.
 6. Add replay fixtures from the browser implementation and compare wave, XP, level and HP transitions.
