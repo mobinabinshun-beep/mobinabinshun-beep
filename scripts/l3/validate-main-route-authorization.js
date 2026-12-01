@@ -64,13 +64,9 @@ function validateMainRouteAuthorization({
   if (!issueLines.has(`SOURCE_SHA=${sha}`)) fail("Governance issue does not bind the exact source SHA.");
 
   const commentLines = exactLines(comment.body);
-  const required = [
-    "NUGS_MAIN_ROUTE_APPROVAL",
-    `HANDOFF_ID=${id}`,
-    `SOURCE_SHA=${sha}`,
-    "ROUTE=MAIN",
-    "DECISION=APPROVED"
-  ];
+  if (!commentLines.has(`HANDOFF_ID=${id}`)) fail("Owner route decision is not bound to the requested Handoff ID.");
+  if (!commentLines.has(`SOURCE_SHA=${sha}`)) fail("Owner route decision is not bound to the exact source SHA.");
+  const required = ["NUGS_MAIN_ROUTE_APPROVAL", "ROUTE=MAIN", "DECISION=APPROVED"];
   for (const line of required) {
     if (!commentLines.has(line)) fail("Owner route decision is missing required line: " + line);
   }
