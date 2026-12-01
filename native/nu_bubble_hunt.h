@@ -2,12 +2,12 @@
 #define NU_BUBBLE_HUNT_H
 #include <stdint.h>
 
-#define NU_BUBBLE_HUNT_MAX_TARGETS 8u
+#define NU_BUBBLE_HUNT_MAX_TARGETS 10u
 #define NU_BUBBLE_HUNT_HITS_PER_WAVE 10u
 #define NU_BUBBLE_HUNT_MAX_HP 10u
 
 typedef struct NU_BubbleTarget {
- int32_t x, y, vx, vy, radius;
+ int32_t x, y, vx, vy, rem_x, rem_y, radius;
  uint32_t id;
  uint8_t active;
 } NU_BubbleTarget;
