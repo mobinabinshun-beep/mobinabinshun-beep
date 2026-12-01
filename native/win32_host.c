@@ -131,17 +131,18 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
   if(bubble_active&&bubble_area.right>bubble_area.left&&bubble_area.bottom>bubble_area.top&&LOWORD(lp)>=(WORD)bubble_area.left&&LOWORD(lp)<(WORD)bubble_area.right&&HIWORD(lp)>=(WORD)bubble_area.top&&HIWORD(lp)<(WORD)bubble_area.bottom){
    int x=(int)((long)(LOWORD(lp)-bubble_area.left)*640L/(long)(bubble_area.right-bubble_area.left));
    int y=(int)((long)(HIWORD(lp)-bubble_area.top)*360L/(long)(bubble_area.bottom-bubble_area.top));
-   NU_BubbleEvent event;NU_BubbleWallet next_wallet;NU_BubbleWalletEvent wallet_event;
+   NU_BubbleEvent event;NU_BubbleWallet next_wallet,previous_wallet;NU_BubbleWalletEvent wallet_event;NU_BubbleHunt previous_game;
+   previous_game=bubble_game;previous_wallet=bubble_wallet;
    if(NU_BubbleHuntActivate(&bubble_game,x,y,&event)&&event.hit){
     if(!NU_BubbleWalletRecordHit(&bubble_wallet,&next_wallet,bubble_wave_id,event.target_id,&wallet_event)){
-     lstrcpyA(status_text,"Bubble hit rejected by Wallet transaction rules.");
+     bubble_game=previous_game;lstrcpyA(status_text,"Bubble hit rejected by Wallet transaction rules.");
     }else{
      bubble_wallet=next_wallet;
      bubble_game.xp_earned=bubble_wallet.xp;
      bubble_game.hp=bubble_wallet.hp;
      if(event.wave_completed){
       if(!NU_BubbleWalletCompleteWave(&bubble_wallet,&next_wallet,bubble_wave_id,&wallet_event)){
-       lstrcpyA(status_text,"Bubble wave settlement rejected by Wallet.");
+       bubble_game=previous_game;bubble_wallet=previous_wallet;lstrcpyA(status_text,"Bubble wave settlement rejected by Wallet.");
       }else{
        bubble_wallet=next_wallet;bubble_game.hp=bubble_wallet.hp;
        bubble_active=0;KillTimer(hwnd,2u);
