@@ -7,7 +7,7 @@ void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
  HGDIOBJ old_brush, old_pen;
  RECT r;
  char line[160];
- unsigned int i, active_count = 0u;
+ unsigned int i, active_count = 0u, display_hits;
  int width, height;
  if (!dc || !area || !game) return;
  r = *area; width = r.right - r.left; height = r.bottom - r.top;
@@ -46,10 +46,11 @@ void NU_BubbleGDI_Draw(HDC dc, const RECT *area,
   Ellipse(dc, x-radius/2, y-radius/2, x-radius/5, y-radius/5);
   SelectObject(dc, bubble_brush); SelectObject(dc, bubble_pen);
  }
+ display_hits = (active_count == 0u && game->wave_number > 1u) ? 10u : (unsigned int)game->successful_hits;
  SetBkMode(dc, TRANSPARENT); SetTextColor(dc, RGB(235, 244, 250));
  wsprintfA(line, "BUBBLE HUNT  |  WAVE %lu  |  HITS %u/10  |  SESSION XP %lu  |  HP %u/10  |  TARGETS %u",
   (unsigned long)game->wave_number,
-  (unsigned int)game->successful_hits,
+  display_hits,
   (unsigned long)game->xp_earned,
   (unsigned int)game->hp, active_count);
  TextOutA(dc, r.left+8, r.top+8, line, lstrlenA(line));
