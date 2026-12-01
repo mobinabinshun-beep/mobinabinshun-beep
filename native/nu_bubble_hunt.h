@@ -13,7 +13,7 @@ typedef struct NU_BubbleTarget {
 } NU_BubbleTarget;
 
 typedef struct NU_BubbleHunt {
- uint32_t tick_count, next_target_id, wave_number;
+ uint32_t tick_count, next_target_id, wave_number, rng_state;
  uint16_t width, height;
  uint8_t successful_hits, hp;
  uint32_t xp_earned;
