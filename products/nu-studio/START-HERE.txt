@@ -41,3 +41,62 @@ FRANÇAIS
 ٣. بعد انتهاء التثبيت، افتح اختصار N.U Studio على سطح المكتب.
 
 Only Setup.cmd is the installer entry point. Do not run individual PowerShell files.
+
+
+USING N.U STUDIO
+
+ENGLISH
+- Build a new world: choose a world, add trees, stars, water, houses and bridges, then press Play.
+- My games: open your saved projects.
+- Play and learn: move with the arrow keys or on-screen arrows and collect stars.
+- More tools for grown-ups: Pixel Workshop, computer information and read-only game discovery.
+- Your world is saved in Documents\N.U Projects. The editor also saves changes when it closes.
+
+فارسی
+- بازی تازه بساز: یک دنیا انتخاب کن، درخت، ستاره، آب، خانه و پل اضافه کن و سپس بازی را امتحان کن.
+- بازی‌های من: پروژه‌های ذخیره‌شده را باز کن.
+- بازی کن و یاد بگیر: با کلیدهای جهت‌نما یا پیکان‌های روی صفحه حرکت کن و ستاره‌ها را جمع کن.
+- ابزارهای بیشتر برای بزرگ‌ترها: کارگاه پیکسل، اطلاعات رایانه و شناسایی فقط‌خواندنی بازی.
+- دنیاها در Documents\N.U Projects ذخیره می‌شوند و هنگام بستن ویرایشگر نیز ذخیرهٔ خودکار انجام می‌شود.
+
+中文
+- 创建新世界：选择世界，添加树木、星星、水、房子和桥，然后按“试玩”。
+- 我的游戏：打开已保存的项目。
+- 玩游戏和学习：使用方向键或屏幕箭头移动并收集星星。
+- 更多成人工具：像素工作室、电脑信息和只读游戏发现。
+- 世界保存在 Documents\N.U Projects；关闭编辑器时也会自动保存更改。
+
+हिन्दी
+- नई दुनिया बनाएँ: दुनिया चुनें, पेड़, तारे, पानी, घर और पुल जोड़ें, फिर खेल आज़माएँ।
+- मेरे गेम: सहेजे गए प्रोजेक्ट खोलें।
+- खेलें और सीखें: तीर कुंजियों या स्क्रीन के तीरों से चलें और तारे इकट्ठा करें।
+- बड़ों के लिए और टूल: पिक्सेल कार्यशाला, कंप्यूटर जानकारी और केवल-पठन गेम खोज।
+- दुनिया Documents\N.U Projects में सहेजी जाती है; संपादक बंद होने पर बदलाव भी सहेजे जाते हैं।
+
+ESPAÑOL
+- Crear un mundo nuevo: elige un mundo, añade árboles, estrellas, agua, casas y puentes; después pulsa Jugar.
+- Mis juegos: abre tus proyectos guardados.
+- Jugar y aprender: muévete con las flechas del teclado o de la pantalla y recoge las estrellas.
+- Más herramientas para adultos: Taller de píxeles, información del equipo y detección de juegos de solo lectura.
+- Los mundos se guardan en Documents\N.U Projects y los cambios se guardan al cerrar el editor.
+
+PORTUGUÊS
+- Criar um mundo novo: escolha um mundo, adicione árvores, estrelas, água, casas e pontes; depois experimente jogar.
+- Meus jogos: abra seus projetos salvos.
+- Jogar e aprender: mova-se pelas setas do teclado ou da tela e colete as estrelas.
+- Mais ferramentas para adultos: Oficina de pixels, informações do computador e descoberta de jogos somente de leitura.
+- Os mundos ficam em Documents\N.U Projects e as alterações são salvas ao fechar o editor.
+
+FRANÇAIS
+- Créer un nouveau monde : choisis un monde, ajoute des arbres, étoiles, eau, maisons et ponts, puis lance le jeu.
+- Mes jeux : ouvre tes projets enregistrés.
+- Jouer et apprendre : déplace-toi avec les flèches du clavier ou de l’écran et ramasse les étoiles.
+- Outils supplémentaires pour adultes : Atelier pixel, informations du PC et découverte de jeux en lecture seule.
+- Les mondes sont enregistrés dans Documents\N.U Projects et les changements sont sauvegardés à la fermeture.
+
+العربية
+- أنشئ عالماً جديداً: اختر عالماً وأضف الأشجار والنجوم والماء والمنازل والجسور، ثم جرّب اللعب.
+- ألعابي: افتح مشاريعك المحفوظة.
+- العب وتعلّم: تحرك بمفاتيح الأسهم أو الأسهم على الشاشة واجمع النجوم.
+- أدوات إضافية للكبار: ورشة البكسل ومعلومات الكمبيوتر واكتشاف الألعاب للقراءة فقط.
+- تُحفظ العوالم في Documents\N.U Projects وتُحفظ التغييرات عند إغلاق المحرر.
