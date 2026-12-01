@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path $target -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $target "modules") -Force | Out-Null
 foreach ($item in $files) {
  $relative = $item
- if ($relative.StartsWith("app\\",[System.StringComparison]::OrdinalIgnoreCase)) { $relative = $relative.Substring(4) }
+ if ($relative.StartsWith("app\",[System.StringComparison]::OrdinalIgnoreCase)) { $relative = $relative.Substring(4) }
  $destination = Join-Path $target $relative
  $parent = Split-Path -Parent $destination
  if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
