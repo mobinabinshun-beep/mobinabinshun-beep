@@ -12,6 +12,8 @@ typedef union TestGameStorage {
 int main(void) {
  const NU_G1GameAdapter *adapter;
  NU_G1GameAdapter invalid;
+ NU_Manifest manifest;
+ uint8_t dummy_package[17];
  TestGameStorage storage;
  NU_G1GameSnapshot snapshot;
  NU_G1GameEvent event;
@@ -23,6 +25,14 @@ int main(void) {
  assert(NU_G1FindGame("nu.gen1.mana-collector")==NULL);
  invalid=*adapter; invalid.abi_major=2u;
  assert(!NU_G1ValidateGameAdapter(&invalid));
+ memset(&manifest,0,sizeof(manifest));
+ strcpy(manifest.id,"nu.gen1.bubble-hunt");
+ manifest.generation=1u;manifest.abi_major=1u;manifest.abi_minor=0u;
+ manifest.package_size=17u;strcpy(manifest.key_id,"none");
+ strcpy(manifest.signature,"unsigned");
+ assert(NU_G1ResolveManifest(&manifest)==adapter);
+ assert(!NU_ManifestVerify(&manifest,dummy_package,sizeof(dummy_package),NULL,NULL));
+ manifest.abi_major=2u;assert(NU_G1ResolveManifest(&manifest)==NULL);
  assert(adapter->init(storage.bytes,640u,360u,9u,123u));
  assert(adapter->snapshot(storage.bytes,25u,9u,&snapshot));
  assert(snapshot.target_count==NU_G1_GAME_MAX_TARGETS);
