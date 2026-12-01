@@ -45,6 +45,6 @@
     "telemetry": false,
     "include_user_data_in_package": false
   },
-  "validation_status": "Windows CI run #229 passed: 10-script parser, 8-language persistence/fallback, launcher startup and live language-switch smoke, 7-size N.U app mark, ZIP allowlist, extracted Setup, desktop shortcut/icon and installed-launcher smoke; physical device UI, Save/Open, RTL visual QA and human acceptance pending",
+  "validation_status": "Windows CI launcher and extracted-installer smoke checks passed; see QA-RESULTS-fa.md for latest run and artifact. Physical device, Save/Open, RTL visual QA and human acceptance remain pending",
   "release_allowed": false
 }
