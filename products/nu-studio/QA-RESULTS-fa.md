@@ -56,3 +56,38 @@ CI PASS فقط سلامت parse و بسته‌بندی را برای SHA ثبت�
 - نتیجه: تستر نتوانست بدون تکیه بر توضیح بیرونی مسیر شروع، بازی‌ساز و بازی را بفهمد؛ رابط بصری برای کودک ناکافی و نمادگذاری حرفی grid نامفهوم بود.
 - تصمیم: توقف انتشار عمومی؛ نسخهٔ 0.1 فقط prototype داخلی. این گزارش کیفی یک تستر است و ادعای پژوهش روان‌شناختی ندارد.
 - هیچ معیار نصب/ذخیره/حذف یا سازگاری سیستم‌عامل با این تست UX تأیید نشده است.
+
+
+## N.U Studio 0.2 child-first candidate — CI run #171
+
+- Workflow run: [#171](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46598726944) — SUCCESS
+- Source commit at the time of this run: `237e44aa52c8b7aacc178235069790d8bf4d1ef3`
+- Standalone artifact: `N.U-Studio-Standalone`
+- Artifact ID: `15462722985`
+- Size: `269845 bytes`
+- SHA-256 of the package ZIP: `5206cce3e61666a9d1a724c4fb8a25955ab95351b33ee13c1f55c24dfa00c549`
+- GitHub uploaded-artifact ZIP digest: `87f398c4e8388d904ca378f57007cd9a567f731e17d16fa36646cc5a671003af`
+- Emergency preview envelope: `N.U-Studio-Emergency-LivePack`, artifact ID `15462722984`, size `279634 bytes`
+- Emergency envelope SHA-256: `574A4A0C4C744FBAA5B235D7AF18FD8D90EC87C6D9515A126316186FC68EC5E5`
+- Emergency uploaded-artifact digest: `db6445f4c28e418410b9c1fcf5ec9d54b7cf91de51133f5a3802613bc87918a5`
+- The emergency manifest explicitly marks the envelope `canonical=false`, `demoOnly=true`, `deploymentAllowed=false`; it is not a public release or canonical Live-Pack.
+
+### Results for run #171
+
+| حوزه | وضعیت | توضیح |
+|---|---|---|
+| PowerShell 5.1 parser | PASS WITH SCOPE LIMIT | 9 files in the then-current parser allowlist passed; shared NU-LanguageContext.ps1 was included in the ZIP but not yet in the parser list |
+| ICO generation | PASS | seven icon sizes generated from official artwork |
+| ZIP allowlist/content verification | PASS | exact expected package entries verified |
+| Standalone ZIP build | PASS | artifact above created |
+| Artifact upload | PASS | standalone and non-canonical preview envelope uploaded |
+| Shared LanguageContext parser | PENDING | parser allowlist was updated after run #171; no subsequent run is available in this record |
+| Hardware Intelligence validation workflow | QUEUED | run ID 46598726926; no result recorded |
+| Static delimiter/quote scan | PASS | 10 changed PowerShell files had balanced delimiters and quotes; this is not a parser result |
+| Windows install/runtime | NOT RUN | no physical Windows test |
+| Windows 7 x86/x64 | NOT RUN | no compatibility claim |
+| RTL visual and child usability | NOT RUN | new UI awaits human acceptance |
+| Save/open round-trip and schema-1 migration | NOT RUN | code path exists; runtime data test remains open |
+| Upgrade/uninstall/data preservation | NOT RUN | no physical test |
+
+**Decision:** the 0.2 package is a CI-built preview candidate only. Do not merge, publish, or deploy it as a canonical Live-Pack until the pending parser scope, Windows runtime, data-safety and human acceptance gates pass.
