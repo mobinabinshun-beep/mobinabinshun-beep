@@ -1,0 +1,172 @@
+name: N.U Studio emergency preview pipeline
+
+on:
+  push:
+    branches:
+      - feat/nu-game-studio-foundation-v1
+      - feat/nu-studio-independent-pipelines
+    paths:
+      - "products/nu-studio/**"
+      - "!products/nu-studio/QA-RESULTS-fa.md"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
+      - ".github/workflows/nu-studio-emergency-preview.yml"
+      - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
+      - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
+  pull_request:
+    paths:
+      - "products/nu-studio/**"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1"
+      - "tools/nu-hardware-intelligence/NU-Game-Discovery.ps1"
+      - ".github/workflows/nu-studio-emergency-preview.yml"
+      - "products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md"
+      - "products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse only shipped PowerShell files
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(
+            'products/nu-studio/Setup.ps1',
+            'products/nu-studio/NU-Studio.ps1',
+            'products/nu-studio/NU-Tiny-World.ps1',
+            'products/nu-studio/Uninstall.ps1',
+            'tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1',
+            'tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1',
+            'tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1',
+            'tools/nu-hardware-intelligence/NU-Game-Discovery.ps1'
+          )
+          foreach ($file in $files) {
+            $fullPath = Join-Path $env:GITHUB_WORKSPACE $file
+            # Read UTF-8 explicitly: Windows PowerShell 5.1 ParseFile may decode
+            # BOM-less UTF-8 as the active ANSI code page and corrupt localized strings.
+            $source = [System.IO.File]::ReadAllText($fullPath, [System.Text.Encoding]::UTF8)
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseInput($source, $fullPath, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error ($file + ': ' + $_.Message + ' at line ' + $_.Extent.StartLineNumber) }
+              throw ('PowerShell parse failed: ' + $file)
+            }
+            Write-Host ('Parsed UTF-8 source: ' + $file)
+          }
+
+      - name: Assemble strict allowlist package
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          $appFiles = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json')
+          foreach ($file in $appFiles) { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force }
+          $moduleNames = @('NU-Hardware-Intelligence-GUI.ps1','NU-Hardware-Inventory.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.ps1')
+          $moduleDir = Join-Path $stage 'modules'
+          New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
+          foreach ($file in $moduleNames) { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' $file) $moduleDir -Force }
+          # Windows PowerShell 2 on legacy Windows needs a UTF-8 BOM for Persian/Chinese UI strings.
+          $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+          Get-ChildItem $stage -Filter '*.ps1' -Recurse | ForEach-Object {
+            $text = [System.IO.File]::ReadAllText($_.FullName,[System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName,$text,$utf8Bom)
+          }
+          $guidePath = Join-Path $stage 'USER-GUIDE-fa.md'
+          $guideText = [System.IO.File]::ReadAllText($guidePath,[System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($guidePath,$guideText,$utf8Bom)
+          $allowed = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
+          $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
+          foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
+          foreach ($file in $allowed) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing: ' + $file) } }
+          $hashLines = @()
+          Get-ChildItem $stage -File -Recurse | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+            $relative = $_.FullName.Substring($stage.Length + 1).Replace('\','/')
+            $hashLines += ($hash + '  ' + $relative)
+          }
+          $hashLines | Out-File (Join-Path $stage 'SHA256SUMS.txt') -Encoding ASCII
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+          Write-Host ('Created allowlisted standalone package: ' + $zip)
+
+      - name: Verify ZIP contents and reject unrelated archives
+        shell: powershell
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
+            Write-Host ('ZIP entries: ' + ($names -join ', '))
+            foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
+              if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
+            }
+            foreach ($name in $names) {
+              if ($name -match '(^|/)(\.git|archive|backup|private|secrets|node_modules)(/|$)' -or $name -match '\.(zip|7z|rar|bak|csv)$') { throw ('Unexpected archive or sensitive-looking file: ' + $name) }
+              if ($name -match 'tiny-world-lab\.html') { throw 'Browser prototype must not ship in standalone package.' }
+            }
+          } finally { $archive.Dispose() }
+          Write-Host 'Standalone ZIP allowlist verification passed.'
+
+
+      - name: Assemble isolated emergency preview envelope
+        shell: powershell
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
+          if (-not (Test-Path $package)) { throw 'Standalone package missing; emergency envelope cannot be assembled.' }
+          $sha256 = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          $created = [DateTime]::UtcNow.ToString('o')
+          $template = [System.IO.File]::ReadAllText('products/nu-studio/EMERGENCY-PREVIEW-MANIFEST.template.json',[System.Text.Encoding]::UTF8)
+          $manifest = $template.Replace('__GITHUB_SHA__',$env:SOURCE_SHA).Replace('__GITHUB_RUN_ID__',$env:RUN_ID).Replace('__PACKAGE_SHA256__',$sha256).Replace('__CREATED_AT_UTC__',$created)
+          $parsed = $manifest | ConvertFrom-Json
+          if ($parsed.canonical -ne $false -or $parsed.deploymentAllowed -ne $false -or $parsed.demoOnly -ne $true) { throw 'Emergency manifest safety invariants failed.' }
+          $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Emergency-LivePack'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item $package (Join-Path $stage 'N.U-Studio-Standalone.zip')
+          Copy-Item 'products/nu-studio/EMERGENCY-HUMAN-DRILL-fa.md' $stage
+          Copy-Item 'products/nu-studio/QA-PLAN-fa.md' $stage
+          Copy-Item 'products/nu-studio/USER-GUIDE-fa.md' $stage
+          [System.IO.File]::WriteAllText((Join-Path $stage 'EMERGENCY-PREVIEW-MANIFEST.json'),$manifest,(New-Object System.Text.UTF8Encoding($true)))
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Emergency-LivePack.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
+            foreach ($required in @('N.U-Studio-Standalone.zip','EMERGENCY-HUMAN-DRILL-fa.md','QA-PLAN-fa.md','USER-GUIDE-fa.md','EMERGENCY-PREVIEW-MANIFEST.json')) {
+              if ($entries -notcontains $required) { throw ('Emergency envelope missing: ' + $required) }
+            }
+            $manifestEntry = $archive.GetEntry('EMERGENCY-PREVIEW-MANIFEST.json')
+            $reader = New-Object System.IO.StreamReader($manifestEntry.Open(),[System.Text.Encoding]::UTF8)
+            try { $verifiedManifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+            if ($verifiedManifest.sourceCommit -ne $env:SOURCE_SHA -or $verifiedManifest.artifactSha256 -ne $sha256) { throw 'Emergency manifest provenance/hash mismatch.' }
+            if ($verifiedManifest.canonical -ne $false -or $verifiedManifest.demoOnly -ne $true -or $verifiedManifest.deploymentAllowed -ne $false) { throw 'Emergency manifest safety flags invalid.' }
+          } finally { $archive.Dispose() }
+          Write-Host ('Emergency preview envelope SHA256: ' + (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)
+          Write-Host ('Standalone package SHA256: ' + $sha256)
+
+      - name: Upload isolated emergency preview envelope
+        uses: actions/upload-artifact@v4
+        with:
+          name: N.U-Studio-Emergency-LivePack
+          path: ${{ runner.temp }}/N.U-Studio-Emergency-LivePack.zip
+          if-no-files-found: error
+          retention-days: 30
+
