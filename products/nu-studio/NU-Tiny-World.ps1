@@ -159,10 +159,15 @@ function Select-WorldPreset {
 }
 function Place-Tool($x,$y) {
  if($x -lt 0 -or $x -ge $script:Cols -or $y -lt 0 -or $y -ge $script:Rows){return}
- if($script:Tool -eq "player"){$script:PlayerX=$x;$script:PlayerY=$y}
- elseif($script:Tool -eq "erase"){$script:World[$x,$y]="empty"}
- elseif($script:Tool -eq "player"){if((Get-BaseKind $x $y) -eq "water" -or @("tree","house","water") -contains $script:World[$x,$y]){return};$script:PlayerX=$x;$script:PlayerY=$y}
- else{if($x -eq $script:PlayerX -and $y -eq $script:PlayerY -and @("tree","house","water") -contains $script:Tool){return};$script:World[$x,$y]=$script:Tool}
+ if($script:Tool -eq "erase"){$script:World[$x,$y]="empty"}
+ elseif($script:Tool -eq "player"){
+  if((Get-BaseKind $x $y) -eq "water" -or @("tree","house","water") -contains $script:World[$x,$y]){return}
+  $script:PlayerX=$x;$script:PlayerY=$y
+ }
+ else{
+  if($x -eq $script:PlayerX -and $y -eq $script:PlayerY -and @("tree","house","water") -contains $script:Tool){return}
+  $script:World[$x,$y]=$script:Tool
+ }
  $script:Dirty=$true;$canvas.Invalidate()
 }
 function Move-Player($dx,$dy) {
