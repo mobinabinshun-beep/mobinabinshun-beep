@@ -19,17 +19,20 @@ function Get-NULanguage([string]$Requested = "") {
   elseif (Test-NULanguage $env:NU_STUDIO_LANGUAGE) {
     $selected = $env:NU_STUDIO_LANGUAGE
   }
-  elseif (-not [string]::IsNullOrEmpty($script:NULanguagePath) -and (Test-Path -LiteralPath $script:NULanguagePath)) {
-    try {
-      $saved = ([System.IO.File]::ReadAllText($script:NULanguagePath,[System.Text.Encoding]::UTF8)).Trim()
-      if (Test-NULanguage $saved) { $selected = $saved }
-    } catch { $selected = "en" }
-  }
   else {
-    try {
-      $osLanguage = [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
-      if (Test-NULanguage $osLanguage) { $selected = $osLanguage }
-    } catch { $selected = "en" }
+    $hasSavedLanguage = $false
+    if (-not [string]::IsNullOrEmpty($script:NULanguagePath) -and (Test-Path -LiteralPath $script:NULanguagePath)) {
+      try {
+        $saved = ([System.IO.File]::ReadAllText($script:NULanguagePath,[System.Text.Encoding]::UTF8)).Trim()
+        if (Test-NULanguage $saved) { $selected = $saved; $hasSavedLanguage = $true }
+      } catch { $hasSavedLanguage = $false }
+    }
+    if (-not $hasSavedLanguage) {
+      try {
+        $osLanguage = [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
+        if (Test-NULanguage $osLanguage) { $selected = $osLanguage }
+      } catch { $selected = "en" }
+    }
   }
   $env:NU_STUDIO_LANGUAGE = $selected
   return $selected
