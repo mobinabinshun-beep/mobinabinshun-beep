@@ -46,3 +46,17 @@
 - تست duplicate import برای جلوگیری از دوباره‌اعمال شدن reward/wallet transaction؛
 - رد schema ناشناخته، digest نادرست، مسیر ناامن و bundle ناقص؛
 - تأیید انسانی مقدار XP/Mana/HP/Wallet قبل و بعد از انتقال.
+
+
+## 2026-12-01 — Launcher identity and setup entrypoint checks
+
+- [ ] Verify the embedded PE icon resource contains the canonical N.U icon and is visible in Explorer, taskbar and the launcher window on supported Windows versions.
+- [ ] Verify Setup wizard and Add/Remove Programs display the same N.U icon and product identity.
+- [ ] Install as a standard user without elevation; verify the Start Menu entry is created and launches the installed executable.
+- [ ] Verify the desktop shortcut task is selected by default on first install and can be deselected; when created, verify its target, working directory and icon.
+- [ ] Verify post-install launch starts the installed copy, not a build-tree path.
+- [ ] Verify uninstall removes application files and shortcuts without deleting user Save/Wallet/Profile/User Assets/Settings or the separately downloaded installer archive.
+- [ ] Verify repair/reinstall does not create duplicate shortcuts or remove unrelated add-ons.
+- [ ] Run the same install/launch/uninstall sequence on a real Windows XP SP3 x86 machine or verified VM before claiming XP support; PE subsystem metadata is insufficient.
+
+Current state: implementation candidate in PR #269; automated build and human install QA are pending until CI and manual runs provide evidence.
