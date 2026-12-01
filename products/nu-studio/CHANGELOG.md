@@ -53,3 +53,15 @@
 - Generate a true multi-resolution Windows ICO from official artwork with 16, 24, 32, 48, 64, 128 and 256 px DIB entries, including alpha and transparency masks. Explorer/Windows visual verification remains pending.
 
 - Preserve USER-GUIDE-fa.md and product.json in the installed per-user folder so the launcher guide action continues to work after the ZIP runtime is nested under app/.
+
+
+## Child-first UX and native Tiny World — 0.2 candidate (2026-12-01)
+- Replace the six-button home with three large, illustrated child-first actions: Build a new world, My games, and Play and learn. Extra tools are hidden under a separate grown-up tools section.
+- Draw the three home-card icons locally with System.Drawing; no browser, CDN or remote asset is required.
+- Add native Tiny World world selection (Meadow, Island, Sky, Empty), visual vector objects (tree, star, water, house, bridge and character), click/drag placement, eraser, undo, play mode, keyboard and on-screen arrow controls.
+- Save worlds to Documents/N.U Projects without requiring a typed project name; auto-save dirty work on close and keep a .bak copy when replacing an existing project.
+- Write schema-2 world projects and retain schema-1 import compatibility. Reject oversized, malformed, out-of-bounds and unknown-object project data.
+- Add one shared NU-LanguageContext.ps1 for supported-language validation, Windows UI-culture fallback, LocalAppData persistence and child-process propagation.
+- Use the multilingual START-HERE.txt from the launcher and install it alongside the Persian detailed guide.
+- Browser-based Pixel Art Studio remains a separate frozen reference; this branch does not alter its files or claim browser features are available in the offline native package.
+- All new UI, save/load, schema migration, visual layout and Windows 7 compatibility tests remain pending.
