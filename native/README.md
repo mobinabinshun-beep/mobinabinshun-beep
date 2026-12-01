@@ -48,6 +48,6 @@ NUDb/1 entries carry their own schema major/minor as well as the data-class ID, 
 
 ## Native Bubble Hunt port — first model slice
 
-- A portable C90 Bubble Hunt simulation model is implemented in `nu_bubble_hunt.c` / `nu_bubble_hunt.h` with deterministic targets, bounded movement, hit testing, ten-hit waves and XP/HP delta events.
+- A portable C90 Bubble Hunt model is implemented in `nu_bubble_hunt.c` / `nu_bubble_hunt.h`; `nu_bubble_gdi.c` renders it and the Win32 host exposes a Play Bubble Hunt button with mouse input and a host-owned timer.
 - Its CTest target is registered in `CMakeLists.txt`; the scope and remaining acceptance gates are documented in `NU-BUBBLE-HUNT-NATIVE-PORT.md`.
-- This is a game-logic slice only. It is not yet a playable native game: host input/rendering, durable Save/Wallet integration, NUPK/1 payload binding and behavioral parity tests remain open.
+- This is a playable engineering prototype, not a production module: XP/HP are session-only, Save/Wallet persistence is not connected, the prototype is linked into the host rather than loaded from NUPK/1, and behavioral parity/human Windows tests remain open.
