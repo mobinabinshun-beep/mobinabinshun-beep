@@ -8,7 +8,7 @@ $files = @(
  "app\modules\NU-Hardware-Inventory.ps1",
  "app\modules\NU-Game-Discovery-GUI.ps1",
  "app\modules\NU-Game-Discovery.ps1",
- "USER-GUIDE-fa.md","product.json"
+ "USER-GUIDE-fa.md","START-HERE.txt","product.json"
 )
 foreach ($item in $files) { if (-not (Test-Path -LiteralPath (Join-Path $source $item))) { throw ("Package is incomplete. Missing: " + $item) } }
 if ([string]::IsNullOrEmpty($env:LOCALAPPDATA)) { throw "LocalAppData is not available." }
