@@ -20,9 +20,9 @@ The native port must preserve the shared economy and must not mutate the locked 
 ## Implemented in this slice
 
 - native/nu_bubble_hunt.h and native/nu_bubble_hunt.c: portable C90 deterministic model.
-- Eight moving targets, deterministic seeded target generation, bounded integer movement and wall reflection.
-- Coordinate activation with circular hit testing and invalid-coordinate rejection.
-- Target replenishment after a hit so a full ten-hit wave can complete.
+- Ten moving targets per wave, deterministic seeded target generation, fractional pixel drift and wall reflection; bubble radii follow the source range (25–39 logical pixels).
+- Coordinate activation with circular hit testing using the source's radius + 10 interaction margin and invalid-coordinate rejection. A target is consumed once and is not respawned during the wave.
+- Ten initial targets, matching the browser round's ten target objects.
 - Explicit event output for hit identity, XP delta, wave completion and optional HP restoration.
 - native/tests/test_bubble_hunt.c: deterministic seed, invalid initialization/input, 10-hit reward, wave transition and HP cap checks.
 - CMake/CTest registration is wired into the portable core build.
