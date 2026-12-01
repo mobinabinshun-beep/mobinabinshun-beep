@@ -52,7 +52,7 @@ SVG به‌عنوان منبع برداری قابل ویرایش حفظ شده 
 
 ## 5. مرجع و سوابق
 
-- [آیکن و provenance](../../native/assets/ICON-PROVENANCE.md)
+- [آیکن و provenance](../../../native/assets/ICON-PROVENANCE.md)
 - [PR #269 — Branding and setup entrypoints](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/269)
 - [PR #195 — Native Runtime Foundation](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/195)
 - [چرخهٔ Private Packaging → General Package](https://github.com/mobinabinshun-beep/N.U-Driver-Private-Packaging/blob/main/01-PACKAGING/PACKAGE-TRANSFER-LIFECYCLE-fa.md)
