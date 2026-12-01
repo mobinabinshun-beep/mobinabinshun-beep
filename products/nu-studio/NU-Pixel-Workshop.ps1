@@ -43,7 +43,7 @@ $form=New-Object System.Windows.Forms.Form
 $form.Text=$script:Words.title
 $form.StartPosition="CenterScreen";$form.Size=New-Object System.Drawing.Size(850,650);$form.MinimumSize=New-Object System.Drawing.Size(760,590)
 $form.BackColor=[System.Drawing.Color]::FromArgb(241,246,250);$form.Font=New-Object System.Drawing.Font("Tahoma",9);if($script:Language -eq "fa" -or $script:Language -eq "ar"){$form.RightToLeft=[System.Windows.Forms.RightToLeft]::Yes;$form.RightToLeftLayout=$true}
-$header=New-Object System.Windows.Forms.Label;$header.Dock="Top";$header.Height=48;$header.Text="✦  "+$script:Words.header;$header.TextAlign="MiddleCenter";$header.Font=New-Object System.Drawing.Font("Tahoma",13,[System.Drawing.FontStyle]::Bold);$header.ForeColor=[System.Drawing.Color]::FromArgb(42,72,100);$form.Controls.Add($header)
+$header=New-Object System.Windows.Forms.Label;$header.Dock="Top";$header.Height=48;$header.Text=""+$script:Words.header;$header.TextAlign="MiddleCenter";$header.Font=New-Object System.Drawing.Font("Tahoma",13,[System.Drawing.FontStyle]::Bold);$header.ForeColor=[System.Drawing.Color]::FromArgb(42,72,100);$form.Controls.Add($header)
 $tools=New-Object System.Windows.Forms.FlowLayoutPanel;$tools.Dock="Top";$tools.Height=92;$tools.WrapContents=$true;$tools.BackColor=[System.Drawing.Color]::FromArgb(224,237,245);$form.Controls.Add($tools)
 $canvas=New-Object System.Windows.Forms.Panel;$canvas.Dock="Fill";$canvas.BackColor=[System.Drawing.Color]::White;$canvas.Margin=New-Object System.Windows.Forms.Padding(12);$form.Controls.Add($canvas)
 $status=New-Object System.Windows.Forms.Label;$status.Dock="Bottom";$status.Height=32;$status.Text=$script:Words.status;$status.TextAlign="MiddleCenter";$status.ForeColor=[System.Drawing.Color]::FromArgb(45,90,110);$form.Controls.Add($status)
@@ -84,11 +84,11 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
  $sw.Tag=$idx;$sw.Add_Click({$script:Selected=[int]$this.Tag;$status.Text=$script:Words.selected+$script:Names[$script:Selected]})
  [void]$colorPanel.Controls.Add($sw)
 }
-[void](New-Tool ("☺ "+$script:Words.hero) {Apply-Stencil "hero"} 100)
-[void](New-Tool ("♣ "+$script:Words.tree) {Apply-Stencil "tree"} 90)
-[void](New-Tool ("◆ "+$script:Words.rock) {Apply-Stencil "rock"} 90)
-[void](New-Tool ("↶ "+$script:Words.clear) {for($x=0;$x -lt $script:W;$x++){for($y=0;$y -lt $script:H;$y++){$script:Pixels[$x,$y]=0}};$canvas.Invalidate()} 115)
-[void](New-Tool ("▣ "+$script:Words.save) {
+[void](New-Tool (""+$script:Words.hero) {Apply-Stencil "hero"} 100)
+[void](New-Tool (""+$script:Words.tree) {Apply-Stencil "tree"} 90)
+[void](New-Tool (""+$script:Words.rock) {Apply-Stencil "rock"} 90)
+[void](New-Tool (""+$script:Words.clear) {for($x=0;$x -lt $script:W;$x++){for($y=0;$y -lt $script:H;$y++){$script:Pixels[$x,$y]=0}};$canvas.Invalidate()} 115)
+[void](New-Tool (""+$script:Words.save) {
  $d=New-Object System.Windows.Forms.SaveFileDialog;$d.Filter="N.U Pixel (*.nupixel)|*.nupixel";$d.DefaultExt="nupixel";$d.AddExtension=$true
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
   $xml=New-Object Xml.XmlDocument;$root=$xml.CreateElement("NUPixel");$root.SetAttribute("schema","1");$root.SetAttribute("width","16");$root.SetAttribute("height","16");$root.SetAttribute("role",$script:CharacterRole);$xml.AppendChild($root)|Out-Null
@@ -96,7 +96,7 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
   $xml.Save($d.FileName);$script:Project=$d.FileName;$status.Text=$script:Words.saved
  };$d.Dispose()
 } 90)
-[void](New-Tool ("▤ "+$script:Words.open) {
+[void](New-Tool (""+$script:Words.open) {
  $d=New-Object System.Windows.Forms.OpenFileDialog;$d.Filter="N.U Pixel (*.nupixel)|*.nupixel"
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){try{$xml=New-Object Xml.XmlDocument;$xml.Load($d.FileName);if($xml.DocumentElement.Name -ne "NUPixel" -or $xml.DocumentElement.GetAttribute("schema") -ne "1"){throw "format"}
   for($x=0;$x -lt 16;$x++){for($y=0;$y -lt 16;$y++){$script:Pixels[$x,$y]=0}}
@@ -109,7 +109,7 @@ for($i=0;$i -lt $script:Palette.Count;$i++){
   $canvas.Invalidate();$status.Text=$script:Words.opened
  }catch{[System.Windows.Forms.MessageBox]::Show($script:Words.invalid,"N.U")|Out-Null}};$d.Dispose()
 } 90)
-[void](New-Tool ("▧ "+$script:Words.export) {
+[void](New-Tool (""+$script:Words.export) {
  $d=New-Object System.Windows.Forms.SaveFileDialog;$d.Filter="PNG image (*.png)|*.png";$d.DefaultExt="png";$d.AddExtension=$true
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){$bmp=New-Object System.Drawing.Bitmap(256,256);$g=[System.Drawing.Graphics]::FromImage($bmp);$g.Clear([System.Drawing.Color]::Transparent);for($x=0;$x -lt 16;$x++){for($y=0;$y -lt 16;$y++){$c=$script:Pixels[$x,$y];if($c -gt 0){$b=New-Object System.Drawing.SolidBrush($script:Palette[$c]);$g.FillRectangle($b,$x*16,$y*16,16,16);$b.Dispose()}}};$bmp.Save($d.FileName,[System.Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$bmp.Dispose();$status.Text=$script:Words.png};$d.Dispose()
 } 105)
