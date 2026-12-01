@@ -51,6 +51,7 @@ function validateMainRouteAuthorization({
   const commentNo = positiveInteger(commentId, "route_comment_id");
 
   if (!issue || Number(issue.number) !== issueNo) fail("Route issue number does not match the requested issue.");
+  if (issue.pull_request) fail("Route decision must be recorded on a governance issue, not a pull request.");
   if (!comment || Number(comment.id) !== commentNo) fail("Route comment ID does not match the requested comment.");
 
   const expectedIssueUrl = `https://api.github.com/repos/${GOVERNANCE_REPOSITORY}/issues/${issueNo}`;
