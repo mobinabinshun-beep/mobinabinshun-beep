@@ -86,3 +86,15 @@
 - وضعیت Actions و commit status برای head ثبت‌شدهٔ `08e8f2a26554741c0a9d4c4fbd1ecdf6e324ce42` از مسیرهای در دسترس این نشست خالی برگشت؛ اجرای parser/package workflow اثبات نشده است.
 - هیچ PowerShell parser، ZIP build، Windows runtime، install/upgrade/uninstall، Windows 7 x86/x64، RTL visual یا human acceptance به‌عنوان PASS اعلام نمی‌شود.
 - چون این کاندیدا هنوز draft و machine-unverified است، به demo/Live-Pack منتقل نمی‌شود و انتشار عمومی همچنان BLOCKED می‌ماند.
+
+
+## افزوده‌های child-first و Tiny World بومی
+
+- خانهٔ لانچر به سه کارت تصویری بزرگ تبدیل شد: ساخت دنیای تازه، بازی‌های من، بازی و یادگیری. ابزارهای بزرگ‌ترها به پنل جداگانه و بسته منتقل شدند.
+- آیکن کارت‌ها با GDI/System.Drawing رسم می‌شوند؛ برای این سه کارت به فونت emoji یا شبکه نیاز نیست.
+- Tiny World اکنون چهار پیش‌نمایش Meadow/Island/Sky/Empty، اشیای تصویری درخت/ستاره/آب/خانه/پل/شخصیت، کلیک و drag، پاک‌کن، Undo، Play، کلیدهای جهت‌نما و دکمه‌های حرکتی روی صفحه دارد.
+- ذخیرهٔ پیش‌فرض در Documents/N.U Projects بدون تایپ نام، ذخیرهٔ خودکار هنگام خروج، فایل پشتیبان .bak و بازکردن schema=1 با ذخیرهٔ جدید schema=2 اضافه شده‌اند.
+- بارگذاری XML از resolver خارجی استفاده نمی‌کند، اندازهٔ فایل محدود است و مختصات/نوع شیء/سلول تکراری اعتبارسنجی می‌شوند.
+- یک ماژول مشترک NU-LanguageContext.ps1 انتخاب زبان، تشخیص culture ویندوز، ذخیره در LocalAppData و انتقال زبان به ابزارهای فرزند را مدیریت می‌کند.
+- راهنمای چندزبانه START-HERE.txt اکنون هم نصب و هم استفادهٔ اولیه از سه گزینهٔ اصلی را توضیح می‌دهد و از لانچر باز می‌شود.
+- همهٔ موارد بالا فقط candidate implementation هستند؛ تست parser واقعی PowerShell، نصب، runtime، RTL، migration و پذیرش انسانی هنوز PASS نشده‌اند.
