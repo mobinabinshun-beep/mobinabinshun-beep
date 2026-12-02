@@ -102,10 +102,16 @@ function verifyExactDefaultBranchHead({ sourceSha, defaultBranch, gitExec = args
   return { source_sha: sha, default_branch: branch };
 }
 
-async function githubJson(url) {
-  const response = await fetch(url, {
+async function githubJson(url, {
+  token = process.env.NUGS_REPOSITORY_ISSUES_READ_TOKEN,
+  fetchImpl = fetch
+} = {}) {
+  const credential = String(token ?? "").trim();
+  if (!credential) fail("NUGS_REPOSITORY_ISSUES_READ_TOKEN is required for private Repository issue/comment reads.");
+  const response = await fetchImpl(url, {
     headers: {
       Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${credential}`,
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": "NUGS-L3-Main-Route-Guard"
     }
@@ -121,13 +127,15 @@ async function main(env = process.env) {
   const commentId = positiveInteger(env.ROUTE_COMMENT_ID, "ROUTE_COMMENT_ID");
   const ownerLogin = env.OWNER_LOGIN || DEFAULT_OWNER_LOGIN;
   const defaultBranch = env.DEFAULT_BRANCH;
+  const apiToken = String(env.NUGS_REPOSITORY_ISSUES_READ_TOKEN ?? "").trim();
+  if (!apiToken) fail("NUGS_REPOSITORY_ISSUES_READ_TOKEN is required for private Repository issue/comment reads.");
 
   verifyExactDefaultBranchHead({ sourceSha, defaultBranch });
 
   const root = `${API_BASE}/repos/${GOVERNANCE_REPOSITORY}`;
   const [issue, comment] = await Promise.all([
-    githubJson(`${root}/issues/${issueNumber}`),
-    githubJson(`${root}/issues/comments/${commentId}`)
+    githubJson(`${root}/issues/${issueNumber}`, { token: apiToken }),
+    githubJson(`${root}/issues/comments/${commentId}`, { token: apiToken })
   ]);
 
   const result = validateMainRouteAuthorization({
@@ -155,5 +163,6 @@ module.exports = {
   verifyExactDefaultBranchHead,
   requireHandoffId,
   requireSourceSha,
-  positiveInteger
+  positiveInteger,
+  githubJson
 };
