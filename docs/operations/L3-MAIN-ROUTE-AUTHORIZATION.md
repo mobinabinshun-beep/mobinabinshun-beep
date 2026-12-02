@@ -42,7 +42,7 @@ A comment that is not authored by the owner, belongs to another issue, contains 
 
 The Repository is private, so the guard must not make anonymous REST requests. Configure the repository secret `NUGS_REPOSITORY_ISSUES_READ_TOKEN` as a dedicated read-only credential for the canonical Repository issue/comment endpoints. Prefer a short-lived GitHub App installation token with only the required Issues read permission. Do not reuse `NUGS_ARCHIVE_TOKEN`, `LIVE_PACK_WRITE_TOKEN`, or a token with Contents/Actions/Pages write access.
 
-The reusable workflow declares this secret as required and the Product promotion workflow passes only that named secret. The validator fails closed if it is absent, sends it only in the HTTPS Authorization header, and never prints it. A 401/404/other non-success response blocks authorization. Secret provisioning is an operator/repository-administrator task and is not performed by this PR.
+The reusable workflow declares this secret as required and the Product promotion workflow passes only that named secret. The validator fails closed if it is absent, sends it only in the HTTPS Authorization header, and never prints it. A 401/404/other non-success response blocks authorization. Secret provisioning is an operator/repository-administrator task and is not performed by this PR. Cross-repository Issue comments use a separate `NUGS_REPOSITORY_ISSUES_WRITE_TOKEN`; baseline capture and promotion must not use the Archive credential for Repository Issues writes. Keep the read token and write token separate, with only Issues read or Issues write respectively.
 
 ## Invocation
 
@@ -66,3 +66,8 @@ This is the first additive L3 code component and the route guard has been wired 
 ## Authenticated-read hardening
 
 The validator now authenticates both private Repository reads (governance issue and owner comment) with `NUGS_REPOSITORY_ISSUES_READ_TOKEN`. Tests cover missing credentials, authenticated success, rejected API responses and the reusable-workflow secret handoff. This does not resolve the separate Archive authentication failure or credential split in the promotion job.
+
+
+## Archive and Issue credential separation
+
+The baseline capture and promotion workflows now use `NUGS_REPOSITORY_ISSUES_WRITE_TOKEN` for Repository Issue 76 comments. `NUGS_ARCHIVE_TOKEN` remains dedicated to Archive Contents operations. Promotion preflight requires the Archive, Repository Issues write, and Live-Pack credentials independently. The operator must provision the new Issue-write secret with only the required Repository Issues write permission; this PR does not create or inspect secret values. Archive authentication still requires a separate successful clone/read-back test.
