@@ -19,7 +19,7 @@
 
 | حوزه | وضعیت | معیار اثبات |
 |---|---|---|
-| PowerShell parser فعلی | PASS — run #229 | ۱۰ فایل runtime، شامل LanguageContext |
+| PowerShell parser فعلی | PASS — run #240 | ۱۰ فایل runtime، شامل LanguageContext |
 | LanguageContext persistence/fallback | PASS — run #229 | هر هشت زبان، کد نامعتبر، fallback فارسی و env فرزند |
 | لانچر و تغییر زندهٔ زبان | PASS — run #229 | اجرای فرم و تغییر fa → en روی Windows runner |
 | ICO و ZIP allowlist | PASS — run #229 | نشان N.U اختصاصی، ۷ اندازه و ۲۲ فایل مجاز |
@@ -138,3 +138,16 @@
 - Artifact: `N.U-Studio-Standalone`, ID `15501546412`, size `105865 bytes`, uploaded-artifact digest `sha256:c807bfeee25a50f5463e5316139de19d2d67c8d33e8e6e0c4c81904d203a038f`.
 - SHA-256 فایل داخلی `N.U-Studio-Standalone.zip`: `ef710753bf94344f5e4f3091ed8140b3d1d67abfce99fb2a4e0a4da2ca32a051`؛ ۲۲ فایل؛ تنها Setup.cmd در ریشه.
 - این build همچنان Preview داخلی است؛ هیچ تست GUI واقعی روی رایانهٔ مالک، Save/Open، RTL چشمی، uninstall/data preservation، Windows 7 یا پذیرش انسانی انجام نشده است.
+
+
+## آخرین build مرجع برای ادامهٔ تیم — run #240
+
+- وضعیت: **SUCCESS**؛ آخرین run بررسی‌شده روی commit `4f938c4e0ef1648c3ec74cc9fe4ae5783ae12cf7`.
+- [مشاهدهٔ GitHub Actions run #240](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46672936608).
+- تمام مراحل job بسته‌بندی موفق: parser ۱۰ فایل runtime؛ smoke لانچر BOM و تغییر زبان fa → en؛ LanguageContext هشت‌زبانه؛ تولید ICO؛ ZIP allowlist؛ استخراج و نصب؛ بررسی shortcut/icon؛ smoke لانچر نصب‌شده.
+- Artifact: `N.U-Studio-Standalone`، ID `15502440418`، حجم `105865 bytes`، digest آرشیو بیرونی GitHub: `sha256:d1816c0387662ddb73445b5a53de490e1d339a9e6de8364ee553a0139812e7df`.
+- ZIP بیرونی فقط یک عضو دارد: `N.U-Studio-Standalone.zip`. SHA-256 فایل ZIP داخلی: `33b0925dedffa58e1effbe0234069da94f04df5fc79535685cbbecaa6a712e74`؛ ۲۲ فایل؛ ورودی نصب `Setup.cmd`.
+- Artifact تا 2026-12-31 در GitHub Actions نگه‌داری می‌شود.
+- Emergency LivePack ID `15503005053` و digest `sha256:d80c65c3e0337e4c016b7f78bccb167dfb6494dedebc85139910023f377f0903` است؛ این بسته demo-only است و برای نصب standalone استفاده نشود.
+- شواهد فوق فقط Windows Server 2022 runner را پوشش می‌دهد؛ نصب روی رایانهٔ کاربر، Save/Open واقعی، RTL چشمی، uninstall/data preservation، Windows 7 و پذیرش انسانی هنوز اثبات نشده‌اند.
+- تصمیم: `release_allowed=false`؛ Preview داخلی؛ انتشار عمومی و ادعای پذیرش انسانی ممنوع تا gateهای باز بسته شوند.
