@@ -6,7 +6,8 @@ const {
   validateMainRouteAuthorization,
   verifyExactDefaultBranchHead,
   requireHandoffId,
-  requireSourceSha
+  requireSourceSha,
+  githubJson
 } = require("../scripts/l3/validate-main-route-authorization.js");
 
 const handoffId = "NUGS-HO-20261201-STUDIO-01";
@@ -224,4 +225,50 @@ test("rejects a pull request thread as a governance route record", () => {
   const input = fixture();
   input.issue.pull_request = { url: "https://api.github.com/repos/mobinabinshun-beep/Repository/pulls/82" };
   assert.throws(() => validateMainRouteAuthorization(input), /not a pull request/);
+});
+
+
+test("requires a scoped credential before reading the private governance repository", async () => {
+  await assert.rejects(
+    githubJson("https://api.github.com/repos/mobinabinshun-beep/Repository/issues/82", {
+      token: "",
+      fetchImpl: async () => { throw new Error("fetch must not run without a token"); }
+    }),
+    /NUGS_REPOSITORY_ISSUES_READ_TOKEN is required/
+  );
+});
+
+test("sends the scoped bearer token and parses authenticated governance API responses", async () => {
+  let request;
+  const result = await githubJson("https://api.github.com/repos/mobinabinshun-beep/Repository/issues/82", {
+    token: "test-only-token",
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return { ok: true, json: async () => ({ number: 82 }) };
+    }
+  });
+  assert.equal(result.number, 82);
+  assert.equal(request.options.headers.Authorization, "Bearer test-only-token");
+  assert.equal(request.options.headers.Accept, "application/vnd.github+json");
+});
+
+test("fails closed when the private governance API rejects the scoped credential", async () => {
+  await assert.rejects(
+    githubJson("https://api.github.com/repos/mobinabinshun-beep/Repository/issues/82", {
+      token: "invalid-test-token",
+      fetchImpl: async () => ({ ok: false, status: 404 })
+    }),
+    /GitHub API request failed \(404\)/
+  );
+});
+
+test("reusable route workflow requires and forwards only the dedicated governance read token", () => {
+  const workflowPath = path.join(__dirname, "../.github/workflows/l3-main-route-authorization.yml");
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  assert.match(workflow, /NUGS_REPOSITORY_ISSUES_READ_TOKEN:/);
+  assert.match(workflow, /required: true/);
+  assert.doesNotMatch(workflow, /NUGS_ARCHIVE_TOKEN/);
+  const promotionPath = path.join(__dirname, "../.github/workflows/promote-live-pack-candidate.yml");
+  const promotion = fs.readFileSync(promotionPath, "utf8");
+  assert.match(promotion, /NUGS_REPOSITORY_ISSUES_READ_TOKEN: \$\{\{ secrets\.NUGS_REPOSITORY_ISSUES_READ_TOKEN \}\}/);
 });
