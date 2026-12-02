@@ -6,14 +6,17 @@
 
 ## 1. آماده‌سازی تست
 
-1. آخرین اجرای موفق workflow **N.U Studio standalone offline package** را باز کنید.
-2. فقط Artifact `N.U-Studio-Standalone` را دریافت و Extract کنید.
-3. SHA را ثبت کنید:
-   `Get-FileHash .\N.U-Studio-Standalone.zip -Algorithm SHA256`
-4. Windows edition/build، x86/x64، PowerShell، .NET و مدل دستگاه (اختیاری) را در فرم گزارش بنویسید.
-5. نصب را با حساب معمولی و بدون Run as Administrator امتحان کنید.
-6. برای تست آفلاین، پس از دریافت بسته اینترنت را قطع کنید.
-7. فایل‌ها و پروژه‌های شخصی تست را در پوشهٔ آزمایشی جدا نگه دارید.
+1. آخرین اجرای موفق workflow **N.U Studio standalone offline package** را روی HEAD فعلی شاخه باز کنید.
+2. فقط Artifact با نام `N.U-Studio-Standalone` را دریافت کنید؛ `N.U-Studio-Emergency-LivePack` برای نصب نیست.
+3. ZIP بیرونی GitHub را یک بار Extract کنید؛ داخل آن فایل `N.U-Studio-Standalone.zip` قرار دارد.
+4. SHA فایل ZIP داخلی را ثبت کنید:
+   `Get-FileHash .\\N.U-Studio-Standalone.zip -Algorithm SHA256`
+5. ZIP داخلی را هم در پوشه‌ای تازه Extract کنید؛ `Setup.cmd` در ریشهٔ همین پوشه است.
+6. Windows edition/build، x86/x64، PowerShell، .NET و مدل دستگاه (اختیاری) را در فرم گزارش بنویسید.
+7. نصب را با حساب معمولی و بدون Run as Administrator امتحان کنید.
+8. برای تست آفلاین، پس از دریافت بسته اینترنت را قطع کنید.
+9. فایل‌ها و پروژه‌های شخصی تست را در پوشهٔ آزمایشی جدا نگه دارید.
+10. در صورت شکست Setup یا لانچر، `%LOCALAPPDATA%\\N.U\\Logs\\setup.log` یا `launcher-startup.log` را بررسی کنید؛ اسکرین‌شات خطای سریع‌گذر الزامی نیست.
 
 ## 2. کنترل‌های خودکار CI
 
