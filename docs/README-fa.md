@@ -8,6 +8,11 @@
 - [استانداردهای توسعهٔ نرم‌افزار](SOFTWARE-DEVELOPMENT/README-fa.md)
 - [استودیوی بازی N.U](GAME-STUDIO/README-fa.md)
 
+## N.U Studio — تحویل تیم و QA
+- [تحویل عملیاتی تیم و مسیر ادامهٔ N.U Studio](operations/NU-STUDIO-TEAM-HANDOFF-2026-12-03-fa.md)
+- [گزارش رخداد و اصلاح راه‌اندازی N.U Studio](operations/NU-STUDIO-LAUNCH-INCIDENT-2026-12-01.md)
+- [دفتر شواهد QA](../products/nu-studio/QA-RESULTS-fa.md)
+
 ## اولین ابزار آفلاین
 - [راهنمای N.U Hardware Intelligence](../tools/nu-hardware-intelligence/README-fa.md)
 - [اسکریپت گزارش‌گیری سخت‌افزار](../tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1)
