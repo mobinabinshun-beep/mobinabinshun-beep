@@ -151,3 +151,15 @@
 - Emergency LivePack ID `15503005053` و digest `sha256:d80c65c3e0337e4c016b7f78bccb167dfb6494dedebc85139910023f377f0903` است؛ این بسته demo-only است و برای نصب standalone استفاده نشود.
 - شواهد فوق فقط Windows Server 2022 runner را پوشش می‌دهد؛ نصب روی رایانهٔ کاربر، Save/Open واقعی، RTL چشمی، uninstall/data preservation، Windows 7 و پذیرش انسانی هنوز اثبات نشده‌اند.
 - تصمیم: `release_allowed=false`؛ Preview داخلی؛ انتشار عمومی و ادعای پذیرش انسانی ممنوع تا gateهای باز بسته شوند.
+
+
+## آخرین build برای تحویل تیم — run #248
+
+- [GitHub Actions run #248](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46973679336) — **SUCCESS** روی commit `4bef8bd6851e612f6f27116c34b0dfc71d317beb`.
+- مراحل کامل job PASS: parser ده فایل runtime؛ smoke لانچر BOM و تغییر fa → en؛ LanguageContext هشت‌زبانه؛ تولید ICO؛ ZIP allowlist؛ Extract و Setup؛ بررسی shortcut/icon؛ smoke لانچر نصب‌شده.
+- Artifact standalone: ID `15655521999`، حجم `106629 bytes`، GitHub outer digest `sha256:0ac83d769a477aa25173fa23e90242da07318256ebdc8a39fa13b112c7ff8212`.
+- ZIP بیرونی فقط یک عضو دارد: `N.U-Studio-Standalone.zip`. SHA-256 ZIP داخلی: `a556ef926dbc190314bebb8c67bd193d5e5cb03ebd8d98428f4e39b5c59390bc`؛ ۲۲ فایل؛ تنها CMD ریشه `Setup.cmd`.
+- Artifact تا 2027-01-01 نگه‌داری می‌شود.
+- Emergency LivePack ID `15656740991` است؛ صرفاً demo-only و برای نصب standalone نیست.
+- نتیجه فقط Windows Server 2022 runner را پوشش می‌دهد. نصب روی رایانهٔ واقعی، Save/Open، RTL چشمی، uninstall/data preservation، Windows 7 و پذیرش انسانی هنوز PENDING/BLOCKED هستند.
+- `release_allowed=false` و internal-preview حفظ می‌شود.
