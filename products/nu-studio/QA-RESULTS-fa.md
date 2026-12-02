@@ -175,3 +175,14 @@
 - Emergency LivePack ID `15655986811`، demo-only؛ برای نصب standalone استفاده نشود.
 - CI روی Windows Server 2022 runner است و تست GUI واقعی/Save-Open/RTL انسانی/Windows 7 را اثبات نمی‌کند.
 - `release_allowed=false`؛ internal preview.
+
+
+## آخرین HEAD تأییدشده برای تحویل — run #254
+
+- [GitHub Actions run #254](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46974166632) — **SUCCESS** روی commit `506b93015a286dc1db45225cdf930c9028fdf325`.
+- همهٔ مراحل job PASS: parser ۱۰ فایل runtime؛ smoke فرم و تغییر زندهٔ زبان fa → en؛ LanguageContext هشت‌زبانه؛ ICO هفت‌اندازه؛ ZIP allowlist؛ استخراج/Setup؛ shortcut/icon؛ smoke لانچر نصب‌شده.
+- Artifact standalone ID `15658010316`، حجم `106841 bytes`، digest آرشیو بیرونی `sha256:713c7fcca1d1f96275e43e6eeedb928f34bde0199dcc2a3898d2600e6a2b031e`.
+- SHA-256 ZIP داخلی `f2ec9ca4732101cf4d16b252dd52de9848ef52159258cad90eb3a5df464f4f7a`؛ ۲۲ فایل؛ تنها CMD ریشه `Setup.cmd`.
+- Emergency LivePack ID `15657316293`؛ demo-only، برای نصب standalone نیست.
+- Artifact تا 2027-01-01 نگه‌داری می‌شود. نتیجه فقط Windows Server 2022 runner را پوشش می‌دهد.
+- دستگاه واقعی، Save/Open، RTL چشمی، uninstall/data preservation، Windows 7 و پذیرش انسانی هنوز PENDING/BLOCKED هستند؛ `release_allowed=false`.
