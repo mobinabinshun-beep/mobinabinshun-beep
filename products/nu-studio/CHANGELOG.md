@@ -24,3 +24,14 @@
 
 ## Current release decision
 Internal Preview only. CI package success does not equal runtime or child-usability acceptance. Do not publish a canonical Live-Pack or announce public readiness until all critical QA gates pass.
+
+
+## 0.2.0-preview.2-hotfix — launcher recovery and team handoff (2026-12-03)
+- Fixed the PowerShell case-insensitive variable collision between the language code and language-picker control that caused startup failure.
+- Added a non-interactive Windows launcher smoke mode covering form initialization and live fa → en language switching.
+- Added persistent setup/launcher diagnostics under `%LOCALAPPDATA%\N.U\Logs`.
+- Replaced scenic background-derived icon with a purpose-built transparent N.U mark generated in seven ICO sizes; corrected ICO mask byte indexing.
+- CI now extracts the standalone package, runs Setup, checks shortcut target/icon and smoke-tests the installed launcher.
+- Added a durable Persian team handoff with the current branch, test evidence, open QA gates, role suggestions, log paths, recovery rules and next actions.
+- Latest checked package evidence at handoff authoring: Windows CI run #240; see `QA-RESULTS-fa.md` and the team handoff for exact artifact identity.
+- Still internal preview: physical-device GUI, Save/Open, RTL visual QA, uninstall/data preservation, Windows 7 and renewed human child-first acceptance remain pending.
