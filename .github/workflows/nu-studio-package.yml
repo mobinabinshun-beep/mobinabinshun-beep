@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/nu-game-studio-foundation-v1
+      - feat/nu-studio-child-first-ux-v0.2
     paths:
       - "products/nu-studio/**"
       - "!products/nu-studio/QA-RESULTS-fa.md"
@@ -44,7 +45,9 @@ jobs:
             'products/nu-studio/Setup.ps1',
             'products/nu-studio/NU-Studio.ps1',
             'products/nu-studio/NU-Tiny-World.ps1',
+            'products/nu-studio/NU-Pixel-Workshop.ps1',
             'products/nu-studio/Uninstall.ps1',
+            'products/nu-studio/modules/NU-LanguageContext.ps1',
             'tools/nu-hardware-intelligence/NU-Hardware-Intelligence-GUI.ps1',
             'tools/nu-hardware-intelligence/NU-Hardware-Inventory.ps1',
             'tools/nu-hardware-intelligence/NU-Game-Discovery-GUI.ps1',
@@ -65,18 +68,194 @@ jobs:
             Write-Host ('Parsed UTF-8 source: ' + $file)
           }
 
+      - name: Smoke-test BOM-packaged native launcher initialization on Windows
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'NU-Studio-Smoke'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
+          $smokeRoot = Join-Path $env:RUNNER_TEMP 'NU-Studio-Smoke-Package'
+          $moduleRoot = Join-Path $smokeRoot 'modules'
+          New-Item -ItemType Directory -Path $moduleRoot -Force | Out-Null
+          $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+          $launcherText = [System.IO.File]::ReadAllText('products/nu-studio/NU-Studio.ps1',[System.Text.Encoding]::UTF8)
+          $languageText = [System.IO.File]::ReadAllText('products/nu-studio/modules/NU-LanguageContext.ps1',[System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText((Join-Path $smokeRoot 'NU-Studio.ps1'),$launcherText,$utf8Bom)
+          [System.IO.File]::WriteAllText((Join-Path $moduleRoot 'NU-LanguageContext.ps1'),$languageText,$utf8Bom)
+          $launcherBytes = [System.IO.File]::ReadAllBytes((Join-Path $smokeRoot 'NU-Studio.ps1'))
+          if ($launcherBytes[0] -ne 239 -or $launcherBytes[1] -ne 187 -or $launcherBytes[2] -ne 191) { throw 'Launcher UTF-8 BOM is missing from the packaged test copy.' }
+          $env:NU_STUDIO_LANGUAGE = 'en'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $smokeRoot 'NU-Studio.ps1') -SmokeTest
+          if ($LASTEXITCODE -ne 0) { throw ('Native launcher initialization failed with exit code ' + $LASTEXITCODE) }
+          Write-Host 'BOM-packaged native launcher form/control initialization passed.'
+
+      - name: Test shared language persistence, validation and culture fallback
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testRoot = Join-Path $env:RUNNER_TEMP 'NU-LanguageContext-Test'
+          New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
+          $env:LOCALAPPDATA = $testRoot
+          $env:NU_STUDIO_LANGUAGE = ''
+          . 'products/nu-studio/modules/NU-LanguageContext.ps1'
+          foreach ($language in @('en','zh','hi','es','pt','fr','fa','ar')) {
+            Set-NULanguage $language | Out-Null
+            $actual = Get-NULanguage
+            if ($actual -ne $language) { throw ('Language persistence failed: ' + $language + ' -> ' + $actual) }
+            Write-Host ('Language persistence passed: ' + $language)
+          }
+          $env:NU_STUDIO_LANGUAGE = ''
+          [System.IO.File]::WriteAllText($script:NULanguagePath,'not-a-language',[System.Text.Encoding]::UTF8)
+          [System.Threading.Thread]::CurrentThread.CurrentUICulture = New-Object System.Globalization.CultureInfo('fa')
+          $fallback = Get-NULanguage
+          if ($fallback -ne 'fa') { throw ('Invalid saved language did not fall back to Windows UI culture: ' + $fallback) }
+          if (Test-NULanguage 'xx') { throw 'Unsupported language code was accepted.' }
+          $env:NU_STUDIO_LANGUAGE = 'ar'
+          if ((Get-NULanguage) -ne 'ar') { throw 'Child-process language environment propagation failed.' }
+          Write-Host 'Shared language context checks passed.'
+
+      - name: Generate a multi-resolution N.U application mark
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          # Draw a purpose-built transparent application mark; do not crop scenic reference artwork into an icon.
+          $source = New-Object System.Drawing.Bitmap(512,512,[System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+          $canvas = [System.Drawing.Graphics]::FromImage($source)
+          $canvas.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+          $canvas.Clear([System.Drawing.Color]::Transparent)
+          $shape = New-Object System.Drawing.Drawing2D.GraphicsPath
+          $shape.AddArc(24,24,112,112,180,90)
+          $shape.AddArc(376,24,112,112,270,90)
+          $shape.AddArc(376,376,112,112,0,90)
+          $shape.AddArc(24,376,112,112,90,90)
+          $shape.CloseFigure()
+          $background = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(24,24,464,464)),[System.Drawing.Color]::FromArgb(17,35,61),[System.Drawing.Color]::FromArgb(35,91,112),45)
+          $canvas.FillPath($background,$shape)
+          $ring = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(105,115,225,205),12)
+          $canvas.DrawEllipse($ring,76,76,360,360)
+          $font = New-Object System.Drawing.Font('Segoe UI',156,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
+          $markBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+          $canvas.DrawString('N.U',$font,$markBrush,(New-Object System.Drawing.RectangleF(42,142,428,220)),$format)
+          $accent = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(115,235,181))
+          $diamond = New-Object 'System.Drawing.Point[]' 4
+          $diamond[0] = New-Object System.Drawing.Point(408,88)
+          $diamond[1] = New-Object System.Drawing.Point(432,112)
+          $diamond[2] = New-Object System.Drawing.Point(408,136)
+          $diamond[3] = New-Object System.Drawing.Point(384,112)
+          $canvas.FillPolygon($accent,$diamond)
+          $accent.Dispose()
+          $format.Dispose()
+          $markBrush.Dispose()
+          $font.Dispose()
+          $ring.Dispose()
+          $background.Dispose()
+          $shape.Dispose()
+          $canvas.Dispose()
+          $left = 0
+          $top = 0
+          $side = 512
+          $sizes = @(16,24,32,48,64,128,256)
+          $images = New-Object System.Collections.ArrayList
+          foreach ($size in $sizes) {
+            $bitmap = New-Object System.Drawing.Bitmap($size,$size,[System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.Clear([System.Drawing.Color]::Transparent)
+            $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+            $graphics.DrawImage($source,(New-Object System.Drawing.Rectangle(0,0,$size,$size)),(New-Object System.Drawing.Rectangle($left,$top,$side,$side)),[System.Drawing.GraphicsUnit]::Pixel)
+            $pixels = New-Object byte[] ($size * $size * 4)
+            $maskStride = [int]([Math]::Ceiling($size / 32.0) * 4)
+            $mask = New-Object byte[] ($maskStride * $size)
+            for ($row = 0; $row -lt $size; $row++) {
+              $sourceY = $size - 1 - $row
+              for ($x = 0; $x -lt $size; $x++) {
+                $color = $bitmap.GetPixel($x,$sourceY)
+                $pixelIndex = (($row * $size) + $x) * 4
+                $pixels[$pixelIndex] = [byte]$color.B
+                $pixels[$pixelIndex + 1] = [byte]$color.G
+                $pixels[$pixelIndex + 2] = [byte]$color.R
+                $pixels[$pixelIndex + 3] = [byte]$color.A
+                if ($color.A -lt 128) {
+                  $maskIndex = ($row * $maskStride) + [int][Math]::Floor($x / 8.0)
+                  $maskBit = 0x80 -shr ($x % 8)
+                  $mask[$maskIndex] = [byte]($mask[$maskIndex] -bor $maskBit)
+                }
+              }
+            }
+            $imageStream = New-Object System.IO.MemoryStream
+            $imageWriter = New-Object System.IO.BinaryWriter($imageStream)
+            $imageWriter.Write([UInt32]40)
+            $imageWriter.Write([Int32]$size)
+            $imageWriter.Write([Int32]($size * 2))
+            $imageWriter.Write([UInt16]1)
+            $imageWriter.Write([UInt16]32)
+            $imageWriter.Write([UInt32]0)
+            $imageWriter.Write([UInt32]$pixels.Length)
+            $imageWriter.Write([Int32]0)
+            $imageWriter.Write([Int32]0)
+            $imageWriter.Write([UInt32]0)
+            $imageWriter.Write([UInt32]0)
+            $imageWriter.Write($pixels)
+            $imageWriter.Write($mask)
+            $imageWriter.Flush()
+            [void]$images.Add($imageStream.ToArray())
+            $imageWriter.Dispose()
+            $imageStream.Dispose()
+            $graphics.Dispose()
+            $bitmap.Dispose()
+          }
+          $iconPath = Join-Path $env:RUNNER_TEMP 'N.U-Studio.ico'
+          $iconStream = [System.IO.File]::Create($iconPath)
+          $iconWriter = New-Object System.IO.BinaryWriter($iconStream)
+          $iconWriter.Write([UInt16]0)
+          $iconWriter.Write([UInt16]1)
+          $iconWriter.Write([UInt16]$sizes.Count)
+          $offset = 6 + (16 * $sizes.Count)
+          for ($i = 0; $i -lt $sizes.Count; $i++) {
+            $size = $sizes[$i]
+            $dimension = if ($size -eq 256) { [byte]0 } else { [byte]$size }
+            $iconWriter.Write($dimension)
+            $iconWriter.Write($dimension)
+            $iconWriter.Write([byte]0)
+            $iconWriter.Write([byte]0)
+            $iconWriter.Write([UInt16]1)
+            $iconWriter.Write([UInt16]32)
+            $iconWriter.Write([UInt32]$images[$i].Length)
+            $iconWriter.Write([UInt32]$offset)
+            $offset += $images[$i].Length
+          }
+          foreach ($imageData in $images) { $iconWriter.Write([byte[]]$imageData) }
+          $iconWriter.Flush()
+          $iconWriter.Dispose()
+          $iconStream.Dispose()
+          $source.Dispose()
+          if ((Get-Item $iconPath).Length -lt 1000) { throw 'Generated multi-resolution N.U ICO is unexpectedly small.' }
+          Write-Host ('Generated ICO entries: ' + ($sizes -join ', ') + ' px; ' + (Get-Item $iconPath).Length + ' bytes')
       - name: Assemble strict allowlist package
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Offline'
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          $appFiles = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json')
-          foreach ($file in $appFiles) { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force }
-          $moduleNames = @('NU-Hardware-Intelligence-GUI.ps1','NU-Hardware-Inventory.ps1','NU-Game-Discovery-GUI.ps1','NU-Game-Discovery.ps1')
-          $moduleDir = Join-Path $stage 'modules'
-          New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
-          foreach ($file in $moduleNames) { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' $file) $moduleDir -Force }
+          $appFiles = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
+          foreach ($file in $appFiles) {
+            if ($file -eq 'N.U-Studio.ico') { Copy-Item (Join-Path $env:RUNNER_TEMP $file) $stage -Force }
+            elseif ($file.StartsWith('app/')) {
+              $relative = $file.Replace('/','\')
+              $destination = Join-Path $stage $relative
+              $parent = Split-Path -Parent $destination
+              New-Item -ItemType Directory -Path $parent -Force | Out-Null
+              if ($file -eq 'app/modules/NU-LanguageContext.ps1') { Copy-Item 'products/nu-studio/modules/NU-LanguageContext.ps1' $destination -Force }
+              elseif ($file -like 'app/modules/*') { Copy-Item (Join-Path 'tools/nu-hardware-intelligence' (Split-Path -Leaf $file)) $destination -Force }
+              else { Copy-Item (Join-Path 'products/nu-studio' (Split-Path -Leaf $file)) $destination -Force }
+            }
+            else { Copy-Item (Join-Path 'products/nu-studio' $file) $stage -Force }
+          }
           # Windows PowerShell 2 on legacy Windows needs a UTF-8 BOM for Persian/Chinese UI strings.
           $utf8Bom = New-Object System.Text.UTF8Encoding($true)
           Get-ChildItem $stage -Filter '*.ps1' -Recurse | ForEach-Object {
@@ -86,7 +265,7 @@ jobs:
           $guidePath = Join-Path $stage 'USER-GUIDE-fa.md'
           $guideText = [System.IO.File]::ReadAllText($guidePath,[System.Text.Encoding]::UTF8)
           [System.IO.File]::WriteAllText($guidePath,$guideText,$utf8Bom)
-          $allowed = @('Setup.cmd','Setup.ps1','NU-Studio.cmd','NU-Studio.ps1','NU-Tiny-World.ps1','Uninstall.cmd','Uninstall.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','modules/NU-Hardware-Intelligence-GUI.ps1','modules/NU-Hardware-Inventory.ps1','modules/NU-Game-Discovery-GUI.ps1','modules/NU-Game-Discovery.ps1')
+          $allowed = @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','app/NU-Studio.cmd','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/Uninstall.cmd','app/Uninstall.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Hardware-Intelligence-GUI.ps1','app/modules/NU-Hardware-Inventory.ps1','app/modules/NU-Game-Discovery-GUI.ps1','app/modules/NU-Game-Discovery.ps1')
           $actual = @(Get-ChildItem $stage -File -Recurse | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\','/') })
           foreach ($file in $actual) { if ($allowed -notcontains $file) { throw ('Unexpected file in package: ' + $file) } }
           foreach ($file in $allowed) { if (-not (Test-Path (Join-Path $stage $file))) { throw ('Package missing: ' + $file) } }
@@ -110,15 +289,45 @@ jobs:
           try {
             $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace([string][char]92, '/') })
             Write-Host ('ZIP entries: ' + ($names -join ', '))
-            foreach ($name in @('Setup.cmd','Setup.ps1','NU-Studio.ps1','NU-Tiny-World.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','modules/NU-Game-Discovery.ps1','SHA256SUMS.txt')) {
+            foreach ($name in @('N.U-Studio.ico','Setup.cmd','Setup.ps1','START-HERE.txt','app/NU-Studio.ps1','app/NU-Tiny-World.ps1','app/NU-Pixel-Workshop.ps1','app/modules/NU-LanguageContext.ps1','app/modules/NU-Game-Discovery.ps1','USER-GUIDE-fa.md','QA-PLAN-fa.md','TEST-REPORT-fa.md','CHANGELOG.md','DEPENDENCIES-AND-LICENSES-fa.md','product.json','SHA256SUMS.txt')) {
               if ($names -notcontains $name) { throw ('ZIP is missing: ' + $name) }
             }
+            $rootCmd = @($names | Where-Object { ($_ -notmatch '/') -and ($_ -like '*.cmd') })
+            if (($rootCmd.Count -ne 1) -or ($rootCmd[0] -ne 'Setup.cmd')) { throw 'The ZIP root must contain exactly one obvious .cmd entry point: Setup.cmd.' }
             foreach ($name in $names) {
               if ($name -match '(^|/)(\.git|archive|backup|private|secrets|node_modules)(/|$)' -or $name -match '\.(zip|7z|rar|bak|csv)$') { throw ('Unexpected archive or sensitive-looking file: ' + $name) }
               if ($name -match 'tiny-world-lab\.html') { throw 'Browser prototype must not ship in standalone package.' }
             }
           } finally { $archive.Dispose() }
           Write-Host 'Standalone ZIP allowlist verification passed.'
+
+      - name: Install extracted package and smoke-test installed launcher
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = Join-Path $env:RUNNER_TEMP 'N.U-Studio-Standalone.zip'
+          $extractRoot = Join-Path $env:RUNNER_TEMP 'NU-Studio-Install-Package'
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($zip,$extractRoot)
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'NU-Studio-Install-LocalAppData'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $extractRoot 'Setup.ps1')
+          if ($LASTEXITCODE -ne 0) { throw ('Setup.ps1 failed with exit code ' + $LASTEXITCODE) }
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\NU-Studio'
+          foreach ($required in @('NU-Studio.ps1','NU-Studio.cmd','N.U-Studio.ico','modules\NU-LanguageContext.ps1')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $installed $required))) { throw ('Installed package missing: ' + $required) }
+          }
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $shortcutPath = Join-Path $desktop 'N.U Studio.lnk'
+          if (-not (Test-Path -LiteralPath $shortcutPath)) { throw 'Setup did not create the N.U Studio desktop shortcut.' }
+          $wsh = New-Object -ComObject WScript.Shell
+          $shortcut = $wsh.CreateShortcut($shortcutPath)
+          if ($shortcut.TargetPath -ne (Join-Path $installed 'NU-Studio.cmd')) { throw 'Desktop shortcut target does not point to the installed launcher.' }
+          $iconPath = ($shortcut.IconLocation -split ',')[0]
+          if (-not (Test-Path -LiteralPath $iconPath)) { throw 'Desktop shortcut icon path is missing.' }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $installed 'NU-Studio.ps1') -SmokeTest
+          if ($LASTEXITCODE -ne 0) { throw ('Installed launcher smoke test failed with exit code ' + $LASTEXITCODE) }
+          Write-Host 'Extract -> Setup -> shortcut/icon -> installed launcher initialization passed.'
 
 
       - name: Assemble isolated emergency preview envelope

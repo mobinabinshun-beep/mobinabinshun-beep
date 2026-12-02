@@ -1,32 +1,50 @@
 {
   "id": "nu.studio.standalone",
   "name": "N.U Studio Standalone",
-  "version": "0.1.0",
-  "channel": "preview",
+  "version": "0.2.0-preview.2",
+  "channel": "internal-preview",
   "package_kind": "offline-user-installer",
-  "entrypoint": "NU-Studio.cmd",
+  "installer_entrypoint": "Setup.cmd",
+  "installed_entrypoint": "NU-Studio.cmd",
   "architecture": [
     "x86",
     "x64"
   ],
   "supported_os": [
-    "Windows 7 SP1 (target; device validation pending)",
-    "Windows 8.1 (device validation pending)",
-    "Windows 10 (device validation pending)",
-    "Windows 11 (device validation pending)"
+    "Windows 7 SP1 (target; physical validation pending)",
+    "Windows 8.1 (target; physical validation pending)",
+    "Windows 10 (target; physical validation pending)",
+    "Windows 11 (target; physical validation pending)"
   ],
   "network_required": false,
   "browser_required": false,
   "admin_required": false,
+  "languages": [
+    "en",
+    "zh",
+    "hi",
+    "es",
+    "pt",
+    "fr",
+    "fa",
+    "ar"
+  ],
   "modules": [
-    "native-tiny-world",
+    "child-first-launcher",
+    "native-tiny-world-visual-builder",
+    "native-pixel-workshop-16x16",
     "hardware-inventory-readonly",
     "game-discovery-readonly"
   ],
   "data_policy": {
-    "project_storage": "user-selected-path",
+    "project_storage": "Documents/N.U Projects",
+    "language_preference": "%LOCALAPPDATA%/N.U/language.txt",
+    "uninstall_preserves_user_projects": true,
+    "uninstall_preserves_language_preference": true,
+    "uninstall_preserves_unowned_files": true,
     "telemetry": false,
     "include_user_data_in_package": false
   },
-  "validation_status": "ci-package-passed; human-device-validation-pending"
+  "validation_status": "Latest Windows CI run #258 passed parser, 8-language persistence/fallback, launcher form and live language-switch smoke, 7-size icon, ZIP allowlist, extracted Setup, desktop shortcut/icon and installed-launcher smoke; see QA-RESULTS-fa.md. Physical device, Save/Open, RTL visual QA and human acceptance remain pending",
+  "release_allowed": false
 }
