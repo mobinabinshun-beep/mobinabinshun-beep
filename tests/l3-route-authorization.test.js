@@ -272,3 +272,17 @@ test("reusable route workflow requires and forwards only the dedicated governanc
   const promotion = fs.readFileSync(promotionPath, "utf8");
   assert.match(promotion, /NUGS_REPOSITORY_ISSUES_READ_TOKEN: \$\{\{ secrets\.NUGS_REPOSITORY_ISSUES_READ_TOKEN \}\}/);
 });
+
+
+test("Archive and Repository Issues write credentials are separated in baseline and promotion workflows", () => {
+  const baselinePath = path.join(__dirname, "../.github/workflows/capture-live-runtime-baseline.yml");
+  const baseline = fs.readFileSync(baselinePath, "utf8");
+  assert.match(baseline, /GH_TOKEN: \$\{\{ secrets\.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN \}\}/);
+  assert.match(baseline, /NUGS_ARCHIVE_TOKEN: \$\{\{ secrets\.NUGS_ARCHIVE_TOKEN \}\}/);
+  const promotionPath = path.join(__dirname, "../.github/workflows/promote-live-pack-candidate.yml");
+  const promotion = fs.readFileSync(promotionPath, "utf8");
+  assert.match(promotion, /NUGS_ARCHIVE_TOKEN: Archive Contents read\/write/);
+  assert.match(promotion, /NUGS_REPOSITORY_ISSUES_WRITE_TOKEN: Repository Issues write/);
+  assert.match(promotion, /GH_TOKEN: \$\{\{ secrets\.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN \}\}/);
+  assert.doesNotMatch(promotion, /Archive Contents read\/write \+ Repository Issues write/);
+});
