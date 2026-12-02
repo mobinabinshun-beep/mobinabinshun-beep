@@ -158,6 +158,8 @@ jobs:
       source_sha: ${{ github.event.workflow_run.head_sha }}
       route_issue_number: ${{ needs.preflight.outputs.route_issue_number }}
       route_comment_id: ${{ needs.preflight.outputs.route_comment_id }}
+    secrets:
+      NUGS_REPOSITORY_ISSUES_READ_TOKEN: ${{ secrets.NUGS_REPOSITORY_ISSUES_READ_TOKEN }}
 
   promote:
     needs: [preflight, route-authorization]
