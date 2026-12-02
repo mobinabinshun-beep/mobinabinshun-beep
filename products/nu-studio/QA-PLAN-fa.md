@@ -23,7 +23,9 @@
 | CI-02 | LanguageContext | ذخیره/بازیابی هر ۸ زبان، رد کد نامعتبر، fallback به Windows UI culture، انتقال متغیر فرزند |
 | CI-03 | ICO | ورودی رسمی موجود و ۷ اندازهٔ 16/24/32/48/64/128/256 تولید شود |
 | CI-04 | ZIP allowlist | همهٔ فایل‌های ضروری وجود داشته باشند؛ فایل خارج از allowlist نباشد؛ تنها CMD ریشه Setup.cmd باشد |
-| CI-05 | provenance | SHA-256 بسته در گزارش همان run ثبت شود؛ emergency envelope همچنان demo-only و deploymentAllowed=false بماند |
+| CI-05 | provenance | SHA-256 ZIP داخلی و digest artifact بیرونی در گزارش همان run ثبت شود؛ emergency envelope همچنان demo-only و deploymentAllowed=false بماند |
+| CI-06 | Launcher smoke | فرم روی Windows runner initialize شود و تغییر زندهٔ fa → en موفق باشد |
+| CI-07 | Extract/install smoke | ZIP استخراج، Setup اجرا، shortcut و ICO بررسی و لانچر نصب‌شده smoke-test شود |
 
 CI PASS فقط parser، تست ماژول زبان و بسته‌سازی را تأیید می‌کند؛ runtime یا UX را تأیید نمی‌کند.
 
