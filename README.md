@@ -590,3 +590,7 @@ The public Generation 1 demo is the mandatory shared surface for real human test
 ## نقشهٔ شبکهٔ مخازن N.U Game Studio
 
 این مخزن بخشی از شبکهٔ N.U Game Studio است. برای دیدن مسیر ارتباط مخازن، source code، بسته‌بندی خصوصی، انتشار عمومی، QA و وضعیت مخازن دیگر به [نقشهٔ شبکهٔ مخازن](https://github.com/mobinabinshun-beep/Documentation/blob/docs/network-integration-2026-11-25/00-START-HERE/REPOSITORY-NETWORK-INDEX-fa.md) مراجعه کنید.
+
+## Canonical product identity
+
+The official native product name is **N.U-G.S (Andreas)**. This repository follows the binding [Product Naming Authority](./PRODUCT-NAMING-AUTHORITY.md).
