@@ -45,6 +45,6 @@
     "telemetry": false,
     "include_user_data_in_package": false
   },
-  "validation_status": "Latest Windows CI run #251 passed parser, 8-language persistence/fallback, launcher form and live language-switch smoke, 7-size icon, ZIP allowlist, extracted Setup, desktop shortcut/icon and installed-launcher smoke; see QA-RESULTS-fa.md. Physical device, Save/Open, RTL visual QA and human acceptance remain pending",
+  "validation_status": "Latest Windows CI run #254 passed parser, 8-language persistence/fallback, launcher form and live language-switch smoke, 7-size icon, ZIP allowlist, extracted Setup, desktop shortcut/icon and installed-launcher smoke; see QA-RESULTS-fa.md. Physical device, Save/Open, RTL visual QA and human acceptance remain pending",
   "release_allowed": false
 }
