@@ -17,7 +17,7 @@
 - اصلاح انجام شد: نام کنترل به `$languagePicker` تغییر یافت؛ کد زبان مستقل باقی ماند.
 - خطاهای شروع برنامه اکنون در فایل پایدار ثبت می‌شوند؛ لازم نیست تستر از خطای سریع‌گذر اسکرین‌شات بگیرد.
 - تصویر منظره دیگر به‌عنوان آیکن برنامه استفاده نمی‌شود؛ نشان اختصاصی N.U با زمینهٔ شفاف و هفت اندازه ساخته می‌شود.
-- آخرین run بررسی‌شده در زمان تحویل: [run #248](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46973679336)، SUCCESS روی commit `4bef8bd6851e612f6f27116c34b0dfc71d317beb`.
+- آخرین run بررسی‌شده در زمان تحویل: [run #251](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46973925347)، SUCCESS روی commit `7c997e8173be607aa96e073a546f81c241d3133d`.
 - نتیجهٔ CI فقط آزمون Windows Server 2022 runner است؛ تست GUI روی دستگاه مالک و پذیرش انسانی هنوز انجام نشده‌اند.
 - `release_allowed=false` را تغییر ندهید مگر همهٔ gateهای QA، مجوز و پذیرش طبق تصمیم مالک تکمیل شده باشند.
 
@@ -69,8 +69,8 @@
 
 آخرین run کامل که هنگام تحویل بررسی شد:
 
-- Workflow: [run #248](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46973679336) — SUCCESS.
-- Commit آزموده‌شده: `4bef8bd6851e612f6f27116c34b0dfc71d317beb`.
+- Workflow: [run #251](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/46973925347) — SUCCESS.
+- Commit آزموده‌شده: `7c997e8173be607aa96e073a546f81c241d3133d`.
 - PASS: PowerShell parser روی ۱۰ فایل runtime.
 - PASS: smoke ساخت فرم و کنترل‌ها از نسخهٔ BOM-encoded، تغییر زندهٔ زبان fa → en.
 - PASS: LanguageContext برای هشت زبان، اعتبارسنجی کد و fallback.
