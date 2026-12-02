@@ -38,6 +38,12 @@ The workflow validates:
 
 A comment that is not authored by the owner, belongs to another issue, contains a conflicting route/decision, or refers to another SHA is rejected.
 
+## Credential requirement for the private governance repository
+
+The Repository is private, so the guard must not make anonymous REST requests. Configure the repository secret `NUGS_REPOSITORY_ISSUES_READ_TOKEN` as a dedicated read-only credential for the canonical Repository issue/comment endpoints. Prefer a short-lived GitHub App installation token with only the required Issues read permission. Do not reuse `NUGS_ARCHIVE_TOKEN`, `LIVE_PACK_WRITE_TOKEN`, or a token with Contents/Actions/Pages write access.
+
+The reusable workflow declares this secret as required and the Product promotion workflow passes only that named secret. The validator fails closed if it is absent, sends it only in the HTTPS Authorization header, and never prints it. A 401/404/other non-success response blocks authorization. Secret provisioning is an operator/repository-administrator task and is not performed by this PR.
+
 ## Invocation
 
 The reusable workflow accepts four inputs: `handoff_id`, `source_sha`, `route_issue_number`, and `route_comment_id`. It can be called by the promotion workflow or dispatched directly for a read-only authorization check.
@@ -55,3 +61,8 @@ The guard has only `contents: read`. It does not write to Product, Archive, Live
 ## Current integration status
 
 This is the first additive L3 code component and the route guard has been wired into `promote-live-pack-candidate.yml` in draft PR #273. It is not active on the default branch until that PR is accepted and merged. The template is inactive and no real route approval manifest has been created. Do not treat the PR branch as an active production safeguard before merge.
+
+
+## Authenticated-read hardening
+
+The validator now authenticates both private Repository reads (governance issue and owner comment) with `NUGS_REPOSITORY_ISSUES_READ_TOKEN`. Tests cover missing credentials, authenticated success, rejected API responses and the reusable-workflow secret handoff. This does not resolve the separate Archive authentication failure or credential split in the promotion job.
