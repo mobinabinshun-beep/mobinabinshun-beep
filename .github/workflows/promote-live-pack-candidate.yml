@@ -12,9 +12,9 @@ on:
     paths:
       - ".github/workflows/promote-live-pack-candidate.yml"
 
+# Default-deny writes. Only the trusted promotion job receives write permissions.
 permissions:
-  actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: nu-live-pack-promotion-${{ github.event.workflow_run.head_sha || github.sha }}
@@ -24,8 +24,10 @@ jobs:
   workflow-contract:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check promotion safety contract
         shell: bash
         run: |
@@ -99,6 +101,8 @@ jobs:
   preflight:
     if: github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       ready: ${{ steps.guard.outputs.ready }}
     steps:
@@ -125,6 +129,9 @@ jobs:
     needs: preflight
     if: github.event_name == 'workflow_run' && needs.preflight.outputs.ready == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
     timeout-minutes: 90
     env:
       SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
