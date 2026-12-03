@@ -104,12 +104,17 @@ jobs:
           import re
           source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
           assert re.search(r"(?m)^permissions:\n  contents: read\s*$", source), "top-level permissions must be read-only"
+          def job_permissions(job_name):
+              block=re.search(r"(?ms)^  "+job_name+r":\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n|\Z)", source)
+              if not block:
+                  raise AssertionError("missing job: "+job_name)
+              match=re.search(r"(?ms)^    permissions:\n((?:^      [^\n]+\n)+)", block.group(1))
+              if not match:
+                  raise AssertionError("missing explicit permissions: "+job_name)
+              return match.group(1).strip().splitlines()
           for job in ("workflow-contract", "preflight"):
-              block=re.search(r"(?ms)^  "+job+r":\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n|\Z)", source)
-              assert block and re.search(r"(?m)^    permissions:\n      contents: read\s*$", block.group(1)), job+" must be read-only"
-              assert "actions: write" not in block.group(1) and "contents: write" not in block.group(1)
-          promote=re.search(r"(?ms)^  promote:\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n|\Z)", source)
-          assert promote and re.search(r"(?m)^    permissions:\n      actions: write\n      contents: write\s*$", promote.group(1))
+              assert job_permissions(job)==["contents: read"], job+" must be read-only"
+          assert job_permissions("promote")==["actions: write","contents: write"]
           assert len(re.findall(r"(?m)^\s+uses: actions/[^@]+@[0-9a-f]{40}\s+# v[0-9]+", source)) >= 1
           assert not re.search(r"(?m)^\s+uses: actions/[^@]+@v[0-9]+\s*$", source), "mutable action tag found"
           print("PASS: write permissions are isolated to the trusted promotion job; actions are SHA-pinned.")
