@@ -114,8 +114,8 @@ jobs:
           from pathlib import Path
           import re
           source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-          assert re.search(r"(?m)^\s+uses: actions/[^@]+@[0-9a-f]{40}\s+# v[0-9]+", source)
-          assert not re.search(r"(?m)^\s+uses: actions/[^@]+@v[0-9]+\s*$", source), "mutable action tag found"
+          assert re.search(r"(?m)^\s+- uses: actions/[^@]+@[0-9a-f]{40}\s+# v[0-9]+", source)
+          assert not re.search(r"(?m)^\s+- uses: actions/[^@]+@v[0-9]+\s*$", source), "mutable action tag found"
           print("PASS: actions are pinned to immutable revisions.")
           PY
 
