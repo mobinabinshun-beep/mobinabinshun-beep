@@ -61,6 +61,7 @@ jobs:
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'N.U-G.S-NAMING.md' "$FILE"
+          grep -Fq 'PRODUCT-NAMING-AUTHORITY.md' "$FILE"
           grep -Fq 'NUGS_REPOSITORY_ISSUES_WRITE_TOKEN' "$FILE"
           grep -Fq 'GH_TOKEN: ${{ secrets.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN }}' "$FILE"
           python - <<'PY'
@@ -364,7 +365,7 @@ jobs:
             "nu-studio-layout.js","build-info.json"
           }
           # Live-Pack-only governance/naming notes are preserved, not synchronized as Product runtime.
-          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md"}
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}
           def tree(repo):
               raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
               result={}
