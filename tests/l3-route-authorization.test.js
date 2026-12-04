@@ -210,6 +210,13 @@ test("inactive manifest template is structurally valid and uses SELF binding", (
   assert.equal(template.governance.repository, "mobinabinshun-beep/Repository");
 });
 
+test("promotion preserves independent-project naming authority as non-runtime metadata", () => {
+  const promotionPath = path.join(__dirname, "../.github/workflows/promote-live-pack-candidate.yml");
+  const promotion = fs.readFileSync(promotionPath, "utf8");
+  assert.match(promotion, /PRODUCT-NAMING-AUTHORITY\.md/);
+  assert.match(promotion, /N\.U-G\.S-NAMING\.md/);
+});
+
 test("current promotion workflow fails closed without an owner route manifest", () => {
   const promotionPath = path.join(__dirname, "../.github/workflows/promote-live-pack-candidate.yml");
   const promotion = fs.readFileSync(promotionPath, "utf8");
