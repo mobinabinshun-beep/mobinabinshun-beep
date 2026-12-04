@@ -1,6 +1,8 @@
 # N.U contributor operating rules — fast, safe, owner-directed
 
 ## Mandatory protocol-first execution order
+- **Mandatory project identity boundary:** before classifying a repository, workflow, product, tool or production line, follow [NUGS-PROJECT-BOUNDARIES-001](https://github.com/mobinabinshun-beep/Repository-of-protocols-principles-norms-manifestos-and-rules-for-the-Game-N.U-Studio-project./blob/main/01-PROTOCOL-REGISTRY/NUGS-PROJECT-BOUNDARIES-001-fa.md). N.U.G.S is the N.U Game Studio division; N.U-G.S (Andreas) is a separate member project and is outside N.U.G.S automation. `N.U_G_S_Tools` is for internal N.U.G.S repository automation, not every installable product/tool.
+
 - For software change intake, fail-closed operational assessment, continuous documentation and versioned backup/archive, follow the canonical [four execution-governance protocols](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-11-19/NU-FOUR-EXECUTION-GOVERNANCE-PROTOCOLS-fa.md). This is the software lifecycle overlay; product-specific locks, demo sequence and human QA remain governed by this file and the unified archive protocol.
 - Start every task by reading this repository's AGENTS.md and the canonical N.U operating/change protocols in the Repository archive. Read the protocol instructions before inspecting implementation data or issuing write/deploy commands.
 - Next read the relevant product specifications, owner decisions, protected-area locks, recent change records, QA reports and related Issue/PR history.
