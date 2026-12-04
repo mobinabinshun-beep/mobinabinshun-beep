@@ -1,5 +1,8 @@
 # Product Naming Authority — N.U-G.S (Andreas)
 
+> **Scope clarification (2026-12-04):** This naming authority applies only to Andreas's independent project **N.U-G.S (Andreas)**. It does not name, own, or govern **N.U.G.S / N.U Game Studio**, which is the Game Studio division of N.U. Do not use this document to classify N.U.G.S repositories, tools, production lines, or releases. The binding project-boundary reference is [NUGS-PROJECT-BOUNDARIES-001](https://github.com/mobinabinshun-beep/Repository-of-protocols-principles-norms-manifestos-and-rules-for-the-Game-N.U-Studio-project./blob/main/01-PROTOCOL-REGISTRY/NUGS-PROJECT-BOUNDARIES-001-fa.md).
+
+
 **Status:** OWNER-DIRECTED · EFFECTIVE IMMEDIATELY  
 **Canonical product name:** **N.U-G.S (Andreas)**  
 **Classification:** Native, proprietary product of the N.U ecosystem.
