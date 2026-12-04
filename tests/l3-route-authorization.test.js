@@ -284,5 +284,5 @@ test("Archive and Repository Issues write credentials are separated in baseline 
   assert.match(promotion, /NUGS_ARCHIVE_TOKEN: Archive Contents read\/write/);
   assert.match(promotion, /NUGS_REPOSITORY_ISSUES_WRITE_TOKEN: Repository Issues write/);
   assert.match(promotion, /GH_TOKEN: \$\{\{ secrets\.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN \}\}/);
-  assert.doesNotMatch(promotion, /NUGS_ARCHIVE_TOKEN:.*Repository Issues write/);
+  assert.equal(promotion.split(/\r?\n/).some(line => line.includes("NUGS_ARCHIVE_TOKEN:") && line.includes("Repository Issues write")), false);
 });
