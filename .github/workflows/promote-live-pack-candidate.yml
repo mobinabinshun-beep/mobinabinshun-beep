@@ -116,6 +116,21 @@ jobs:
           assert normalized.endswith("return {fit,pixelAt};")
           print("PASS: layout fingerprint selects and normalizes only the final module export.")
           PY
+          ruby - <<'RUBY'
+          require "yaml"
+          workflow = YAML.load_file(".github/workflows/promote-live-pack-candidate.yml", aliases: true)
+          raise "workflow default permissions must be read-only" unless workflow.fetch("permissions") == {"contents" => "read"}
+          jobs = workflow.fetch("jobs")
+          %w[workflow-contract preflight].each do |name|
+            raise "#{name} must be read-only" unless jobs.fetch(name).fetch("permissions") == {"contents" => "read"}
+          end
+          raise "only promote may receive write permissions" unless jobs.fetch("promote").fetch("permissions") == {"actions" => "write", "contents" => "write"}
+          jobs.each do |name, job|
+            permissions = job.fetch("permissions", {})
+            raise "unexpected write permission in #{name}" if permissions.values.any? { |value| value == "write" } && name != "promote"
+          end
+          puts "PASS: only trusted promote job has write permissions."
+          RUBY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
   preflight:
