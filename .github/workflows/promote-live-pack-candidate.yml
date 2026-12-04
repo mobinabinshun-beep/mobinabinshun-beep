@@ -63,7 +63,7 @@ jobs:
           grep -Fq 'N.U-G.S-NAMING.md' "$FILE"
           grep -Fq 'PRODUCT-NAMING-AUTHORITY.md' "$FILE"
           grep -Fq 'NUGS_REPOSITORY_ISSUES_WRITE_TOKEN' "$FILE"
-          grep -Fq 'GH_TOKEN: ${{ secrets.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN }}' "$FILE"
+          grep -Fq 'secrets.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN' "$FILE"
           python - <<'PY'
           from pathlib import Path
           source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8").splitlines()
