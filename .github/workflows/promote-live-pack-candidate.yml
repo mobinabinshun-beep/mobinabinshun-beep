@@ -27,6 +27,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Check promotion safety contract
         shell: bash
         run: |
@@ -58,6 +60,7 @@ jobs:
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'N.U-G.S-NAMING.md' "$FILE"
           grep -Fq 'NUGS_REPOSITORY_ISSUES_WRITE_TOKEN' "$FILE"
           grep -Fq 'GH_TOKEN: ${{ secrets.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN }}' "$FILE"
           ! grep -Fq 'Archive Contents read/write + Repository Issues write' "$FILE"
@@ -338,7 +341,8 @@ jobs:
             "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
             "nu-studio-layout.js","build-info.json"
           }
-          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          # Live-Pack-only governance/naming notes are preserved, not synchronized as Product runtime.
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md"}
           def tree(repo):
               raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
               result={}
