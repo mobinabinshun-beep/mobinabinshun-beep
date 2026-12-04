@@ -63,7 +63,7 @@ jobs:
           grep -Fq 'N.U-G.S-NAMING.md' "$FILE"
           grep -Fq 'NUGS_REPOSITORY_ISSUES_WRITE_TOKEN' "$FILE"
           grep -Fq 'GH_TOKEN: ${{ secrets.NUGS_REPOSITORY_ISSUES_WRITE_TOKEN }}' "$FILE"
-          ! grep -Fq 'Archive Contents read/write + Repository Issues write' "$FILE"
+          ! grep -E '^ *NUGS_ARCHIVE_TOKEN:.*Repository Issues write' "$FILE"
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
