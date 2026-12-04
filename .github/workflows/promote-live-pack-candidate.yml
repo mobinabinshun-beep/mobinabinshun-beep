@@ -56,6 +56,7 @@ jobs:
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'N.U-G.S-NAMING.md' "$FILE"
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
@@ -320,7 +321,8 @@ jobs:
             "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
             "nu-studio-layout.js","build-info.json"
           }
-          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          # Preserve Live-Pack-only governance/naming metadata; these files are not Product runtime inputs.
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md"}
           def tree(repo):
               raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
               result={}
