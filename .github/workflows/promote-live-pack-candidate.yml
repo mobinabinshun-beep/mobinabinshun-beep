@@ -298,7 +298,7 @@ jobs:
             "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
             "nu-studio-layout.js","build-info.json"
           }
-          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}
           def tree(repo):
               raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
               result={}
@@ -844,7 +844,7 @@ jobs:
           echo "Timed out waiting for canonical Pages deployment" >&2
           exit 1
 
-      - name: Record exact demo QA handoff in Repository Issue 76
+      - name: Record exact demo QA handoff in Product automation log Issue 285
         if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
@@ -885,4 +885,4 @@ jobs:
           This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
           EOF
           )"
-          gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
+          gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments" --raw-field body="$BODY"
