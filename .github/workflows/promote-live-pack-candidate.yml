@@ -129,7 +129,12 @@ jobs:
           assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
           assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
-          print("PASS: publication guard precedes Live-Pack writes and Pages artifact upload.")
+          layout_step=promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
+          import re
+          for pattern in (r"function\s+([A-Za-z_$][\w$]*)\s*\(", r"return\s*\{([^}]*)\};", r"return\s*\{[^}]*\};"):
+              assert pattern in layout_step, "Destination layout validation regex missing or malformed"
+              re.compile(pattern)
+          print("PASS: publication guard precedes Live-Pack writes and destination regexes compile.")
           PY
           python - <<'PY'
           import re
@@ -808,10 +813,10 @@ jobs:
               raise SystemExit("Unclosed layout function")
           def norm(root):
               s=(root/"nu-studio-layout.js").read_text()
-              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",s))
+              names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",s))
               if not {"fit","pixelAt"}.issubset(names) or names-({"fit","pixelAt"}|allowed_new):
                   raise SystemExit("Unexpected destination layout API")
-              exp=re.search(r"return\\s*\\{([^}]*)\\};",s)
+              exp=re.search(r"return\s*\{([^}]*)\};",s)
               if not exp:raise SystemExit("Destination layout exports missing")
               keys={x.strip() for x in exp.group(1).split(",") if x.strip()}
               if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
@@ -819,7 +824,7 @@ jobs:
               for name in allowed_new:
                   b=block(s,name)
                   if b:s=s.replace(b,"")
-              s=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",s)
+              s=re.sub(r"return\s*\{[^}]*\};","return {fit,pixelAt};",s)
               return re.sub(r"(?m)^[\t]*\n","",s)
           for name in ("fit","pixelAt"):
               if block(Path(".").joinpath("nu-studio-layout.js").read_text(),name)!=block(Path("livepack").joinpath("nu-studio-layout.js").read_text(),name):
