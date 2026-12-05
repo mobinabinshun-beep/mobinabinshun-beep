@@ -20,7 +20,6 @@ jobs:
       - name: Assemble bundled local modules
         shell: pwsh
         run: |
-          Copy-Item 'prototypes/worldcraft-first-playable/index.html' 'desktop/web/prototype.html'
           Copy-Item 'pixel-art-studio.html' 'desktop/web/pixel-art-studio.html'
           Copy-Item 'sim-pixel-demo.html' 'desktop/web/sim-pixel-demo.html'
           Copy-Item 'nu-pixel-art-studio.js' 'desktop/web/nu-pixel-art-studio.js'
