@@ -17,6 +17,11 @@ This page is the navigation index for the Generation 1 implementation repository
 6. [Change and demo protocol](../CHANGE-AND-DEMO-PROTOCOL.md)
 7. [Four execution-governance protocols](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-11-19/NU-FOUR-EXECUTION-GOVERNANCE-PROTOCOLS-fa.md) — intake, fail-closed assessment, continuous change documentation and versioned backup/archive.
 
+## WorldCraft product work
+
+- [WorldCraft implementation entry point](worldcraft/README.md) — product master reference, reusable components, current prototype evidence and implementation status.
+- [WorldCraft desktop packaging decision](worldcraft/DESKTOP-PACKAGING-ADR-2026-12-05.md) — first Windows installer plan, local project format, runtime boundaries, QA matrix and blockers.
+
 ## Canonical architecture and product rules
 
 These documents define durable system behavior or architecture. If a dated implementation log disagrees with a current canonical contract, stop and reconcile the conflict before changing code.
