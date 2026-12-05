@@ -45,8 +45,9 @@ jobs:
           grep -Fq 'excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$BASELINE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
-          grep -Fq -- "--exclude='N.U-G.S-NAMING.md'" .github/workflows/deploy-live-pack-pages.yml
-          grep -Fq -- "--exclude='PRODUCT-NAMING-AUTHORITY.md'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'ref: 12940becb25eef16218c226ad033bb205f1357a9' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'tools/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'runtime-allowlist.txt' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
@@ -85,7 +86,11 @@ jobs:
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
-          print("PASS: no-op and public capture precede private Archive token gates.")
+          deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
+          assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
+          assert promotion.index("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
+          assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
+          print("PASS: publication guard precedes Live-Pack writes and Pages artifact upload.")
           PY
           python - <<'PY'
           import re
