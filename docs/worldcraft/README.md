@@ -2,7 +2,7 @@
 
 The canonical product requirements are maintained in the N.U Documentation repository:
 
-- [WorldCraft Product Master (Persian)](https://github.com/mobinabinshun-beep/Documentation/blob/main/worldcraft/WORLDCRAFT-PRODUCT-MASTER-fa.md)
+- [WorldCraft Product Master (Persian)](https://github.com/mobinabinshun-beep/Documentation/blob/docs/worldcraft-product-master-20261205/worldcraft/WORLDCRAFT-PRODUCT-MASTER-fa.md)
 
 **Status:** proposed product / work in progress. The name WorldCraft is a working name and is not the separate member project N.U-G.S (Andreas).
 
