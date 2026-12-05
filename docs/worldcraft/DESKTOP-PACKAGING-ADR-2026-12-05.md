@@ -224,12 +224,13 @@ Never link a guessed installer path. Link only an artifact successfully produced
 
 ## 12. Current execution status and blocker
 
-- Existing browser prototype: present on [PR #277](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/277); static validation passed for that candidate. It is not a desktop installer.
+- Existing browser prototype: present on [PR #277](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/277); it is not a desktop installer. At candidate SHA `310fecd9913880e08288ffb438accd55c8a657a9`, the graphics preview check passed, but the Live-Pack pre-transfer gate and Pixel Art Studio machine/browser checks failed. The observed Playwright failure is that the color-mixing brush is hidden in the default Beginner workspace while the existing browser smoke test tries to click it. PR #277 is therefore NOT machine-approved; fix the test/interaction contract on a successor candidate and rerun the affected suites before merge.
 - Existing reusable editor and simulation components: present in the product source branch; see `pixel-art-studio.html`, `nu-pixel-art-studio.js`, `nu-studio-pro-tools.js`, `sim-pixel-demo.html` and `sim-pixel-simulation-core.js`.
 - Frozen adaptive runtime: `nu-engine.js` remains read-only.
 - The single live runtime is hosted from [Live-Pack](https://github.com/mobinabinshun-beep/Live-Pack), not from this Product Source repository. Its current `build-info.json` reports source commit `2b80544b35e2be4145c6b696521859fcc46399d6`, status `TEST CANDIDATE — NOT HUMAN-APPROVED`, machine QA `ALL-SUCCESS`, and human QA / owner approval `PENDING`. It also points to archived baseline commit `a9668afc7f806aae634b0fd361f724a46a1f00b4` and candidate archive commit `ffb728488fe0412f17179434f9ebf3f1eb03328c`.
 - A prior decomposed runtime baseline and candidate archive therefore exist, but the public Pages URL could not be independently fetched during this task and the archived 2026-11-26 baseline has not been proven byte-identical to the currently served build. Treat current live identity as **UNVERIFIED**, not as a fresh snapshot.
 - Runtime code changes and demo deployment: **BLOCKED** until the current deployed build is identified and the existing snapshot is verified as its exact baseline, or a new decomposed snapshot is captured. This documentation-only decision does not change runtime behavior.
+- Documentation PR #278: pre-transfer regression and graphics preview workflows passed on initial documentation commit `ddad01e91fbb488c6ca6411d76b9565325eec9b9` (runs 47500852321 and 47500852315). A later documentation-only amendment at `af8ffedb050373976beaa1accf01a18f3c24b483` was fetched back successfully; no workflow result is yet recorded for that exact amended SHA.
 - Windows installer: **NOT BUILT**.
 - Windows 10/11 installation QA: **NOT RUN**.
 - Windows 98/XP/7/8.1: **NOT SUPPORTED / NOT TESTED** by the proposed first package.
