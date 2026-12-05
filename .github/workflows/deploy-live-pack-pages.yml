@@ -30,12 +30,6 @@ jobs:
     steps:
       - name: Check out deployment workflow repository
         uses: actions/checkout@v4
-      - name: Check out the pinned NUGS Publication Guard
-        uses: actions/checkout@v4
-        with:
-          repository: mobinabinshun-beep/N.U_G_S_Tools
-          ref: 12940becb25eef16218c226ad033bb205f1357a9
-          path: .nugs-tools
       - name: Fetch and pin the one canonical Live-Pack
         env:
           EXPECTED_LIVE_PACK_SHA: ${{ inputs.expected_live_pack_sha }}
@@ -60,10 +54,10 @@ jobs:
           test -s site/build-info.json
           test -s site/.github/workflows/continuous-pages-deploy.yml
           test -s site/N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md
-          python .nugs-tools/tools/publication-guard/publication_guard.py \
+          python .github/security/publication-guard/publication_guard.py \
             --source site \
             --destination publish \
-            --allowlist .nugs-tools/tools/publication-guard/runtime-allowlist.txt \
+            --allowlist  .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
           test "$(find publish -type f | wc -l | tr -d ' ')" = "63"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
