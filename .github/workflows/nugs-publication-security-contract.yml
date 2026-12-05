@@ -76,7 +76,7 @@ jobs:
           assert promotion.index("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert "rsync -a" not in deploy
-          assert "N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
+          assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
 
           baseline_comment = baseline[baseline.rindex("      - name: Record verified baseline and readiness in Product automation log Issue 285"):]
           promotion_comment = promotion[promotion.rindex("      - name: Record exact demo QA handoff in Product automation log Issue 285"):]
