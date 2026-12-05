@@ -67,6 +67,18 @@ jobs:
           grep -Fq 'GH_TOKEN:' "$BASELINE"
           grep -Fq 'issues: write' "$FILE"
           grep -Fq 'GH_TOKEN:' "$FILE"
+          python - <<'PY'
+          from pathlib import Path
+          baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
+          promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
+          baseline_comment=baseline[baseline.index("Record verified baseline and readiness in Product automation log Issue 285"):]
+          promotion_comment=promotion[promotion.index("Record exact demo QA handoff in Product automation log Issue 285"):]
+          for forbidden in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
+              assert forbidden not in baseline_comment, "Private archive metadata leaked into public baseline comment"
+          for forbidden in ("PRE_ARCHIVE:", "POST_ARCHIVE:", "$PRE_ARCHIVE", "$POST_ARCHIVE", "prearchive.outputs.archive_sha256", "postarchive.outputs.post_archive_sha256"):
+              assert forbidden not in promotion_comment, "Private archive metadata leaked into public promotion comment"
+          print("PASS: public automation comments contain no private Archive paths or hashes.")
+          PY
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
           grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
@@ -891,8 +903,6 @@ jobs:
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
           PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
           BACKUP_REF: ${{ steps.backup.outputs.backup_ref }}
-          PRE_ARCHIVE: ${{ steps.prearchive.outputs.archive_path }}
-          POST_ARCHIVE: ${{ steps.postarchive.outputs.post_archive_path }}
         run: |
           set -euo pipefail
           BODY="$(cat <<EOF
@@ -913,10 +923,8 @@ jobs:
           - Live-Pack recovery ref: $BACKUP_REF
           - Live-Pack validation: https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/$LIVE_PACK_VALIDATION_RUN_ID
           - Canonical Pages deployment: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
-          - Pre-write archive: $PRE_ARCHIVE
-          - Pre-write archive SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
-          - Post-write archive: $POST_ARCHIVE
-          - Post-write archive SHA-256: ${{ steps.postarchive.outputs.post_archive_sha256 }}
+          - Private pre-write recovery snapshot: written, read back and verified in the access-controlled Archive.
+          - Private post-write recovery snapshot: written, read back and verified in the access-controlled Archive.
           - Live-Pack exact-commit validation: PASS.
           - Canonical Product Pages deployment and served build identity: PASS.
           - Human QA: HUMAN-QA-PENDING.
