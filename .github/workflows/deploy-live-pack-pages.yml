@@ -55,7 +55,7 @@ jobs:
           test -s site/.github/workflows/continuous-pages-deploy.yml
           test -s site/N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md
           mkdir -p publish
-          rsync -a --exclude='.git' --exclude='.github' --exclude='N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md' site/ publish/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md' --exclude='N.U-G.S-NAMING.md' --exclude='PRODUCT-NAMING-AUTHORITY.md' site/ publish/
           test "$(find publish -type f | wc -l | tr -d ' ')" = "63"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
           test "$(find publish -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
