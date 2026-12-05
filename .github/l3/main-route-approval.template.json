@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "handoff_id": "NUGS-HO-YYYYMMDD-PROJECT-01",
+  "source_sha": "SELF",
+  "route": "MAIN",
+  "governance": {
+    "repository": "mobinabinshun-beep/Repository",
+    "issue_number": 1,
+    "comment_id": 1,
+    "owner_login": "mobinabinshun-beep"
+  },
+  "requested_action": "BUILD_AND_QA_HANDOFF"
+}
