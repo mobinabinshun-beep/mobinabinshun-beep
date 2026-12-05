@@ -17,6 +17,10 @@
       "#nu-workspace-mode-panel .mode-title{font-size:14px;font-weight:800;color:#eaf6ff}",
       "#nu-workspace-mode-panel .mode-subtitle{font-size:11px;color:#a9bdcb}",
       "#nu-workspace-mode-panel .mode-switch{display:flex;gap:7px;flex-wrap:wrap}",
+      "#nu-workspace-mode-panel .detail-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px;border:1px solid #65dcff44;border-radius:10px;background:#0b1c2a}",
+      "#nu-workspace-mode-panel .detail-control input{width:100%;accent-color:#ffc86b;grid-column:1/-1}",
+      "#nu-workspace-mode-panel .detail-control output{color:#ffe2a1;font-weight:800}",
+      "#nu-workspace-mode-panel .visual-hint{font-size:10px;color:#a9bdcb}",
       "#nu-workspace-mode-panel button{border:1px solid #65dcff66;background:#0b1c2a;color:#eaf6ff;border-radius:9px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer}",
       "#nu-workspace-mode-panel button[aria-pressed=true]{background:#24465b;border-color:#ffc86b;color:#fff0c8;box-shadow:inset 0 0 0 1px #ffc86b55}",
       "#nu-workspace-mode-panel button:focus-visible{outline:3px solid #ffc86b;outline-offset:3px}",
@@ -47,9 +51,15 @@
         '<div><div class="mode-title">میزکار خلاقیت · Creative Workspace</div>' +
         '<div class="mode-subtitle">از ساده شروع کن؛ هر زمان خواستی ابزارهای حرفه‌ای را باز کن.</div></div>' +
         '<div class="mode-switch" role="group" aria-label="Workspace mode">' +
-          '<button type="button" data-workspace-mode="beginner" aria-pressed="true">🌱 ساده و آموزشی</button>' +
+          '<button type="button" data-workspace-mode="beginner" aria-pressed="true">🌱 ساده</button>' +
+          '<button type="button" data-workspace-mode="creator" aria-pressed="false">🎨 میانی و تصویری</button>' +
           '<button type="button" data-workspace-mode="professional" aria-pressed="false">🛠 حرفه‌ای</button>' +
         '</div>' +
+      '</div>' +
+      '<div class="detail-control" data-creator-detail hidden>' +
+        '<label for="nu-creator-detail">میزان جزئیات ابزارها · کم تا کامل</label><output id="nu-creator-detail-value" for="nu-creator-detail">۳ از ۵</output>' +
+        '<input id="nu-creator-detail" type="range" min="1" max="5" step="1" value="3" aria-label="میزان جزئیات ابزارهای تصویری">' +
+        '<div class="visual-hint">با زیادکردن سطح، ابزارها و تنظیمات بیشتری آشکار می‌شوند؛ هیچ قابلیت پروژه حذف نمی‌شود.</div>' +
       '</div>' +
       '<div class="guide-steps" aria-label="شروع سریع">' +
         '<button class="guide-step" type="button" data-guide-action="pencil"><span class="step-icon">✏️</span><span>۱. نقاشی را شروع کن<small>قلم را انتخاب کن و روی بوم بکش</small></span></button>' +
@@ -63,17 +73,46 @@
     const modeButtons = Array.from(panel.querySelectorAll("[data-workspace-mode]"));
     const steps = Array.from(panel.querySelectorAll("[data-guide-action]"));
     const guideFoot = panel.querySelector(".guide-foot");
+    const detailWrap = panel.querySelector("[data-creator-detail]");
+    const detailSlider = panel.querySelector("#nu-creator-detail");
+    const detailValue = panel.querySelector("#nu-creator-detail-value");
+
+    function applyCreatorDetail() {
+      const level = Number(detailSlider.value);
+      detailValue.textContent = level + " از ۵";
+      const tools = Array.from(document.querySelectorAll("#studio-quick-tools [data-tool]"));
+      tools.forEach((tool, index) => {
+        tool.style.display = index < Math.min(tools.length, 2 + level * 2) ? "" : "none";
+      });
+      const tabs = Array.from(document.querySelectorAll("#studio-tabs [data-tab]"));
+      tabs.forEach((tab, index) => {
+        tab.style.display = index < Math.min(tabs.length, Math.max(1, level)) ? "" : "none";
+      });
+      const properties = document.getElementById("studio-properties-panel");
+      if (properties) properties.style.display = level >= 3 ? "" : "none";
+      guideFoot.textContent = "سطح " + level + " از ۵ فعال است؛ ابزارهای بیشتری برای تجربه عملی نمایش داده شدند. هیچ داده‌ای حذف نشده است.";
+    }
 
     function setMode(mode) {
-      const professional = mode === "professional";
-      document.body.dataset.nuStudioMode = professional ? "professional" : "beginner";
+      const selected = ["beginner", "creator", "professional"].includes(mode) ? mode : "beginner";
+      document.body.dataset.nuStudioMode = selected;
       modeButtons.forEach(button => {
-        button.setAttribute("aria-pressed", String(button.dataset.workspaceMode === (professional ? "professional" : "beginner")));
+        button.setAttribute("aria-pressed", String(button.dataset.workspaceMode === selected));
       });
-      guideFoot.textContent = professional
-        ? "میزکار حرفه‌ای فعال است؛ تمام ابزارها، لایه‌ها و تنظیمات پیشرفته در دسترس‌اند."
-        : "راهنما اختیاری است؛ می‌توانی هر زمان آزادانه طراحی کنی یا به میزکار حرفه‌ای بروی.";
+      detailWrap.hidden = selected !== "creator";
+      if (selected === "creator") {
+        applyCreatorDetail();
+      } else {
+        document.querySelectorAll("#studio-quick-tools [data-tool], #studio-tabs [data-tab]").forEach(item => { item.style.display = ""; });
+        const properties = document.getElementById("studio-properties-panel");
+        if (properties) properties.style.display = "";
+        guideFoot.textContent = selected === "professional"
+          ? "میزکار حرفه‌ای فعال است؛ تمام ابزارها، لایه‌ها و تنظیمات پیشرفته در دسترس‌اند."
+          : "میزکار ساده فعال است؛ راهنمای تصویری اختیاری است و هر زمان می‌توانی سطح را تغییر دهی.";
+      }
     }
+
+    detailSlider.addEventListener("input", applyCreatorDetail);
 
     function completeStep(action) {
       const button = steps.find(item => item.dataset.guideAction === action);
