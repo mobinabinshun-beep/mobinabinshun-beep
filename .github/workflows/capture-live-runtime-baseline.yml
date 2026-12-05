@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: nu-public-runtime-baseline-${{ github.sha }}
@@ -245,7 +246,7 @@ jobs:
 
       - name: Record verified baseline and readiness in Product automation log Issue 285
         env:
-          GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           ARCHIVE_PATH: ${{ steps.archive.outputs.archive_path }}
           ARCHIVE_SHA256: ${{ steps.archive.outputs.archive_sha256 }}
           SERVED_SOURCE_SHA: ${{ steps.capture.outputs.served_source_commit }}
