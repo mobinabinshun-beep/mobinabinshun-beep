@@ -42,8 +42,8 @@ jobs:
           BASELINE=.github/workflows/capture-live-runtime-baseline.yml
           grep -Fq "grep -v '^N.U-G.S-NAMING.md$'" "$BASELINE"
           grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md$'" "$BASELINE"
-          grep -Fq "--exclude='N.U-G.S-NAMING.md'" .github/workflows/deploy-live-pack-pages.yml
-          grep -Fq "--exclude='PRODUCT-NAMING-AUTHORITY.md'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq -- "--exclude='N.U-G.S-NAMING.md'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq -- "--exclude='PRODUCT-NAMING-AUTHORITY.md'" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
