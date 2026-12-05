@@ -54,7 +54,10 @@ jobs:
           mkdir -p "$ROOT/site" "$ROOT/headers" "$ROOT/browser"
           git -C livepack ls-tree -r --name-only HEAD \
             | grep -v '^\.github/' \
-            | grep -v '^N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md
+            | grep -v '^N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md$' \
+            | grep -v '^N.U-G.S-NAMING.md$' \
+            | grep -v '^PRODUCT-NAMING-AUTHORITY.md$' \
+            | sort > /tmp/runtime-paths.txt
           COUNT="$(wc -l < /tmp/runtime-paths.txt | tr -d ' ')"
           test "$COUNT" = "63"
           while IFS= read -r file; do
