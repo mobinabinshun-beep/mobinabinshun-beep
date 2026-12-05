@@ -30,20 +30,15 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Check out the pinned NUGS Publication Guard for contract validation
-        uses: actions/checkout@v4
-        with:
-          repository: mobinabinshun-beep/N.U_G_S_Tools
-          ref: 12940becb25eef16218c226ad033bb205f1357a9
-          path: .nugs-tools
-      - name: Validate guard against the current canonical Live-Pack without publishing
+      - name: Validate vendored guard against the canonical Live-Pack without publishing
         run: |
           set -euo pipefail
           git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
-          python .nugs-tools/tools/publication-guard/publication_guard.py \
+          grep -Fxq 'N.U_G_S_Tools@12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          python .github/security/publication-guard/publication_guard.py \
             --source livepack-contract \
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
-            --allowlist .nugs-tools/tools/publication-guard/runtime-allowlist.txt \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-contract-report.json"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
       - name: Check promotion safety contract
@@ -83,7 +78,7 @@ jobs:
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
-          grep -Fq 'ref: 12940becb25eef16218c226ad033bb205f1357a9' "$FILE"
+          grep -Fxq 'N.U_G_S_Tools@12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq 'tools/publication-guard/publication_guard.py' "$FILE"
           grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
@@ -177,12 +172,6 @@ jobs:
 
       - name: Clone the public canonical Live-Pack main read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
-      - name: Check out the pinned NUGS Publication Guard
-        uses: actions/checkout@v4
-        with:
-          repository: mobinabinshun-beep/N.U_G_S_Tools
-          ref: 12940becb25eef16218c226ad033bb205f1357a9
-          path: .nugs-tools
 
 
       - name: Verify exact source run, current destination and protected Fill behavior
@@ -634,10 +623,10 @@ jobs:
           };
           fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
           NODE
-          python .nugs-tools/tools/publication-guard/publication_guard.py \
+          python .github/security/publication-guard/publication_guard.py \
             --source livepack \
             --destination "$RUNNER_TEMP/nugs-public-runtime" \
-            --allowlist .nugs-tools/tools/publication-guard/runtime-allowlist.txt \
+            --allowlist  .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "63"
           git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
