@@ -26,7 +26,10 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#candidate-identity-list .identity-card button').textContent === 'COPIED'")
         copied=page.evaluate("navigator.clipboard.readText()")
         assert "N.U PRODUCT IDENTITY" in copied
-        assert "Build SHA: 2b80544b35e2be4145c6b696521859fcc46399d6" in copied
+        build_info = page.evaluate("async () => await (await fetch('/build-info.json')).json()")
+        expected_build_sha = build_info.get("sourceCommit", "")
+        assert len(expected_build_sha) == 40 and all(c in "0123456789abcdef" for c in expected_build_sha.lower())
+        assert f"Build SHA: {expected_build_sha}" in copied
         assert page.locator("#candidate-identity-list a").count() >= 1
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         for path,selector in [("/", "#nu-candidate-status"),("/pixel-art-studio.html","#nu-studio-test-candidate")]:
