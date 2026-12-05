@@ -57,7 +57,7 @@ jobs:
           python .github/security/publication-guard/publication_guard.py \
             --source site \
             --destination publish \
-            --allowlist  .github/security/publication-guard/runtime-allowlist.txt \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
           test "$(find publish -type f | wc -l | tr -d ' ')" = "63"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
