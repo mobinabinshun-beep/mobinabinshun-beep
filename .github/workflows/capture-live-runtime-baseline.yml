@@ -15,6 +15,7 @@ on:
       - "*.ico"
       - "build-info.json"
       - "assets/**"
+      - "tests/**"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"

@@ -70,6 +70,7 @@ jobs:
           promotion = Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline = Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           deploy = Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
+          assert '      - "tests/**"' in baseline, "Test-only source changes must trigger exact-SHA baseline capture"
 
           assert promotion.rindex("Check write credentials only when a real runtime promotion is required") < promotion.rindex("Configure authenticated Live-Pack remote for this run")
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.index('git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"')
