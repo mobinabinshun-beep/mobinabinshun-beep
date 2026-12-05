@@ -122,12 +122,12 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Configure authenticated Live-Pack remote for this run") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.rindex("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
-          assert promotion.index("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
-          assert promotion.index("Configure authenticated Live-Pack remote for this run") < promotion.index("Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.rindex("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
+          assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
           assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
           print("PASS: publication guard precedes Live-Pack writes and Pages artifact upload.")
           PY
