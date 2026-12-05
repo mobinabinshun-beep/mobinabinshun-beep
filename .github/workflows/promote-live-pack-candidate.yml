@@ -17,6 +17,7 @@ on:
 permissions:
   actions: write
   contents: write
+  issues: write
 
 concurrency:
   group: nu-live-pack-promotion-${{ github.event.workflow_run.head_sha || github.sha }}
@@ -47,7 +48,7 @@ jobs:
       - name: Check promotion safety contract
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true) }; puts "YAML parse PASS"' \
             .github/workflows/promote-live-pack-candidate.yml \
             .github/workflows/capture-live-runtime-baseline.yml \
@@ -60,6 +61,12 @@ jobs:
           grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md$'" "$BASELINE"
           grep -Fq 'excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$BASELINE"
+          grep -Fq 'Record verified baseline and readiness in Product automation log Issue 285' "$BASELINE"
+          ! grep -Fq 'Issue 76' "$BASELINE"
+          grep -Fq 'issues: write' "$BASELINE"
+          grep -Fq 'GH_TOKEN:' "$BASELINE"
+          grep -Fq 'issues: write' "$FILE"
+          grep -Fq 'GH_TOKEN:' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
           grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
@@ -880,7 +887,7 @@ jobs:
       - name: Record exact demo QA handoff in Product automation log Issue 285
         if: steps.allowlist.outputs.has_changes == 'true'
         env:
-          GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
           PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
           BACKUP_REF: ${{ steps.backup.outputs.backup_ref }}
