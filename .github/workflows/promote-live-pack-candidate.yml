@@ -126,7 +126,7 @@ jobs:
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
-          assert promotion.rindex("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
+          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
           assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
           print("PASS: publication guard precedes Live-Pack writes and Pages artifact upload.")
