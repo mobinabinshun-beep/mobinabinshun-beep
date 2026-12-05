@@ -247,8 +247,6 @@ jobs:
       - name: Record verified baseline and readiness in Product automation log Issue 285
         env:
           GH_TOKEN: ${{ github.token }}
-          ARCHIVE_PATH: ${{ steps.archive.outputs.archive_path }}
-          ARCHIVE_SHA256: ${{ steps.archive.outputs.archive_sha256 }}
           SERVED_SOURCE_SHA: ${{ steps.capture.outputs.served_source_commit }}
           FILE_COUNT: ${{ steps.capture.outputs.runtime_file_count }}
         run: |
@@ -261,9 +259,7 @@ jobs:
           - Served build sourceCommit: $SERVED_SOURCE_SHA
           - Runtime files fetched: $FILE_COUNT/63
           - Browser evidence: Chromium homepage + Pixel Art Studio screenshots; Studio canvas present.
-          - Archive: $ARCHIVE_PATH
-          - Archive SHA-256: $ARCHIVE_SHA256
-          - Archive was fetched back and SHA-256 plus extraction/diff restore were verified.
+          - Private Archive snapshot: written, fetched back, SHA-256 and extraction/diff restore verification passed. Exact path and hash remain in the access-controlled Archive.
           - Capture method: GitHub-hosted runner HTTP read-back; no user HAR required.
           - This is a baseline snapshot only; no runtime transfer/deployment or Human QA status changed.
           EOF
