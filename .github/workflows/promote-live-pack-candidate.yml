@@ -72,10 +72,10 @@ jobs:
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline_comment=baseline[baseline.index("Record verified baseline and readiness in Product automation log Issue 285"):]
-          promotion_comment=promotion[promotion.index("Record exact demo QA handoff in Product automation log Issue 285"):]
+          promotion_comment=promotion[promotion.rindex("      - name: Record exact demo QA handoff in Product automation log Issue 285"): ]
           for forbidden in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
               assert forbidden not in baseline_comment, "Private archive metadata leaked into public baseline comment"
-          for forbidden in ("PRE_ARCHIVE:", "POST_ARCHIVE:", "$PRE_ARCHIVE", "$POST_ARCHIVE", "prearchive.outputs.archive_sha256", "postarchive.outputs.post_archive_sha256"):
+          for forbidden in ("PRE_ARCHIVE:", "POST_ARCHIVE:", "$PRE_ARCHIVE", "$POST_ARCHIVE", "BACKUP_REF:", "product_backup_ref", "Live-Pack recovery ref", "Product candidate recovery ref", "prearchive.outputs.archive_sha256", "postarchive.outputs.post_archive_sha256"):
               assert forbidden not in promotion_comment, "Private archive metadata leaked into public promotion comment"
           print("PASS: public automation comments contain no private Archive paths or hashes.")
           PY
@@ -902,7 +902,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
           PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
-          BACKUP_REF: ${{ steps.backup.outputs.backup_ref }}
         run: |
           set -euo pipefail
           BODY="$(cat <<EOF
@@ -919,8 +918,6 @@ jobs:
           - Destination-content Studio/full regression and Chromium smoke: PASS in promotion run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GITHUB_RUN_ID
           - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
           - New Live-Pack SHA: $LIVE_PACK_SHA
-          - Product candidate recovery ref: ${{ steps.product-backup.outputs.product_backup_ref }}
-          - Live-Pack recovery ref: $BACKUP_REF
           - Live-Pack validation: https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/$LIVE_PACK_VALIDATION_RUN_ID
           - Canonical Pages deployment: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
           - Private pre-write recovery snapshot: written, read back and verified in the access-controlled Archive.
