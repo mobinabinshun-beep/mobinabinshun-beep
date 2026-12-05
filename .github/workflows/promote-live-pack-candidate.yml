@@ -98,6 +98,9 @@ jobs:
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
+          grep -Fq 'Configure authenticated Live-Pack remote for this run' "$FILE"
+          grep -Fq 'git -C livepack config http.https://github.com/.extraheader' "$FILE"
+          grep -Fq 'base64 -w0' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
           grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
@@ -119,7 +122,19 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Configure authenticated Live-Pack remote for this run
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$LIVE_PACK_WRITE_TOKEN"
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$LIVE_PACK_WRITE_TOKEN" | base64 -w0)"
+          git -C livepack config http.https://github.com/.extraheader "$AUTH_HEADER"
+          unset AUTH_HEADER
+          echo "PASS: the existing Live-Pack writer credential is configured only in the temporary clone's local Git config."
+
+      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
@@ -144,7 +159,8 @@ jobs:
           normalized=sample[:final.start()]+"return {fit,pixelAt};"+sample[final.end():]
           assert "return {scale:0,width:1};" in normalized
           assert normalized.endswith("return {fit,pixelAt};")
-          print("PASS: layout fingerprint selects and normalizes only the final module export.")
+          assert promotion.index("Configure authenticated Live-Pack remote for this run") < promotion.index("Clone the private N.U Archive after runtime diff and credential check")
+                    print("PASS: layout fingerprint selects and normalizes only the final module export.")
           PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
