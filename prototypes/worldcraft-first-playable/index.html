@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101c2c">
+<title>NU WorldCraft — First Playable</title>
+<style>
+:root{color-scheme:dark;--bg:#101c2c;--panel:#17283b;--line:#35506a;--gold:#ffd36b;--mint:#77e0bd;--ink:#f4f7fb;--muted:#a9bfd2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#243b55,#0c1522 70%);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #ffffff18;background:#0d1928dd;position:sticky;top:0;z-index:3}
+.brand{font-weight:900;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-weight:400;font-size:11px;margin-top:3px}
+button,select,input{font:inherit}button{border:1px solid var(--line);border-radius:12px;background:#20374f;color:var(--ink);padding:10px 13px;cursor:pointer}button:hover{border-color:var(--gold)}button.active{background:#795c25;border-color:var(--gold);color:#fff3c9}button.primary{background:#17664f;border-color:#50c99d}.wrap{max-width:1180px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+main,.side{background:#122236;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 36px #0005}
+.stageHead{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#1a3047;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+#game{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#91c8db;image-rendering:pixelated;touch-action:none}
+.hud{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#dceaf5}.pill{padding:6px 9px;border-radius:20px;background:#0d1a2a;border:1px solid #ffffff18}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line);background:#15283c}
+.side{padding:14px}.side h2{font-size:16px;margin:0 0 10px}.side p{color:var(--muted);font-size:12px;line-height:1.8}.group{border-top:1px solid #ffffff17;padding:12px 0}.group:first-of-type{border:0}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choices button{font-size:12px;padding:9px 5px}.label{font-size:12px;color:#c5d6e5;display:flex;justify-content:space-between;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--gold)}.hint{background:#20364c;border-radius:12px;padding:10px;font-size:12px;line-height:1.8;color:#d5e6f4}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#091522;border:1px solid #66849c;padding:10px 15px;border-radius:14px;z-index:10;opacity:0;transition:.2s;pointer-events:none}#toast.show{opacity:1}
+.touch{display:none;justify-content:space-between;padding:8px 12px;background:#0c1a29}.touch .cluster{display:flex;gap:8px}.touch button{width:54px;height:48px;font-size:18px;touch-action:none}
+footer{max-width:1180px;margin:0 auto 20px;padding:0 14px;color:#8298ac;font-size:11px;line-height:1.8}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}.side{order:2}.touch{display:flex}header{padding:10px}.wrap{padding:8px;gap:8px}}
+</style></head>
+<body>
+<header><div class="brand">🌍 NU WORLDCRAFT <small>اولین نمونه قابل‌بازی · نسخه آزمایشی محلی</small></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button id="save">💾 ذخیره</button><button id="export">⬇ خروجی دنیا</button><button id="import">⬆ ورود دنیا</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<div class="wrap">
+<main>
+ <div class="stageHead"><div class="hud"><span class="pill" id="modeLabel">🎮 حالت بازی</span><span class="pill" id="coins">🪙 ۰</span><span class="pill" id="health">❤️ ۳</span><span class="pill" id="coords">X: 0 · Z: 0</span></div><div style="display:flex;gap:6px"><button id="playMode" class="active">🎮 بازی</button><button id="buildMode">🧰 ساخت دنیا</button></div></div>
+ <canvas id="game" width="960" height="540" aria-label="دنیای قابل بازی"></canvas>
+ <div class="touch"><div class="cluster"><button data-key="ArrowRight">◀</button><button data-key="ArrowLeft">▶</button></div><div class="cluster"><button data-key="Space">⬆</button><button data-key="KeyJ">👊</button></div></div>
+ <div class="toolbar" id="tools"><button data-tool="tree" class="active">🌳 درخت</button><button data-tool="rock">🪨 سنگ</button><button data-tool="coin">🪙 سکه</button><button data-tool="house">🏠 خانه</button><button data-tool="npc">🧑 همسایه</button><button data-tool="dummy">🥊 هدف تمرین</button><button data-tool="erase">🧹 پاک‌کن</button><button id="reset">↺ شروع دوباره</button></div>
+</main>
+<aside class="side">
+ <h2>میزکار تصویری</h2><p>همین دنیا هم بازی توست و هم کارگاه ساخت آن. چیزی را انتخاب کن، روی زمین بگذار و بعد دکمه بازی را بزن.</p>
+ <div class="group"><div class="label">سطح میزکار <b id="levelText">میانی · ۳ از ۵</b></div><div class="choices"><button data-level="beginner">🌱 ساده</button><button data-level="creator" class="active">🎨 میانی</button><button data-level="pro">🛠 حرفه‌ای</button></div><div style="margin-top:12px" class="label"><span>مقدار جزئیات</span><b id="detailVal">۳</b></div><input id="detail" type="range" min="1" max="5" value="3"><p id="levelHelp">راهنمای تصویری و تنظیمات بیشتر را کم‌وزیاد کن؛ قابلیت‌های پروژه حذف نمی‌شوند.</p></div>
+ <div class="group"><h2>🎭 رفتار شخصیت</h2><div class="choices"><button data-anim="idle">🧍 ایستادن</button><button data-anim="walk">🚶 راه‌رفتن</button><button data-anim="sleep">😴 خواب</button><button data-anim="jump">🦘 پریدن</button><button data-anim="sit">🪑 نشستن</button><button data-anim="crawl">🐛 سینه‌خیز</button></div><p>این‌ها نمونه‌های آغازین هستند؛ در نسخه‌های بعدی ویرایشگر فریم و اسکلت اضافه می‌شود.</p></div>
+ <div class="group"><h2>⚡ آموزش اکشن</h2><div class="hint">کلید J را بزن تا مشت بزنی. چند بار پشت سر هم بزن تا زنجیره مشت و لگد را ببینی. در این نمونه، اکشن‌ها نمایشی و برای تمرین کنترل هستند.</div><div class="choices" style="margin-top:9px"><button id="punch">👊 مشت</button><button id="wave">👋 سلام</button></div></div>
+ <div class="group"><h2>📦 جعبه ابزار دنیا</h2><div class="hint" id="toolHelp">🌳 درخت را انتخاب کن و روی زمین کلیک کن تا در دنیایت قرار بگیرد.</div></div>
+ <div class="group"><h2>🧭 راهنمای بازی</h2><div class="hint">حرکت: کلیدهای جهت یا A و D<br>پرش: Space یا W<br>مشت: J<br>جمع‌کردن سکه: به آن نزدیک شو<br>ساخت: حالت «ساخت دنیا» را انتخاب کن و روی زمین بزن.</div></div>
+</aside>
+</div>
+<footer>NU WorldCraft First Playable · نمونه اولیه مستقل و سبک HTML5 Canvas. ذخیره‌سازی محلی در مرورگر انجام می‌شود. هنوز موتور نهایی، خروجی نصبی ویندوز یا نسخه تأییدشده برای Windows 98 تا 11 نیست.</footer>
+<div id="toast"></div>
+<script>
+(function(){
+"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),W=960,H=540;
+const $=id=>document.getElementById(id);
+let mode="play",tool="tree",level="creator",detail=3,coins=0,hp=3,combo=0,comboUntil=0,cam=0,toastTimer;
+const keys={};const player={x:120,y:390,vx:0,vy:0,w:34,h:58,ground:true,face:1,anim:"idle",frame:0,attack:0};
+let objects=[];
+function seed(){objects=[{type:"house",x:650,y:380},{type:"tree",x:400,y:380},{type:"rock",x:820,y:405},{type:"coin",x:300,y:340},{type:"coin",x:520,y:320},{type:"npc",x:730,y:390},{type:"dummy",x:900,y:390}];}
+seed();
+function say(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1700)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function groundY(){return 438}
+function setMode(m){mode=m;$("playMode").classList.toggle("active",m==="play");$("buildMode").classList.toggle("active",m==="build");$("modeLabel").textContent=m==="play"?"🎮 حالت بازی":"🧰 حالت ساخت";$("tools").style.opacity=m==="build"?"1":".62";say(m==="play"?"بازی شروع شد!":"حالت ساخت: روی زمین کلیک کن.");}
+$("playMode").onclick=()=>setMode("play");$("buildMode").onclick=()=>setMode("build");
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));$("toolHelp").textContent=({tree:"🌳 درخت: روی زمین کلیک کن تا درخت کاشته شود.",rock:"🪨 سنگ: برای ساخت مانع یا تزئین.",coin:"🪙 سکه: برای چیدن جایزه.",house:"🏠 خانه: یک خانه به محله اضافه کن.",npc:"🧑 همسایه: یک شخصیت به دنیا اضافه کن.",dummy:"🥊 هدف تمرین: برای تمرین مشت‌زدن.",erase:"🧹 پاک‌کن: روی شیء کلیک کن تا حذف شود."})[tool];});
+function setLevel(l){level=l;document.querySelectorAll("[data-level]").forEach(b=>b.classList.toggle("active",b.dataset.level===l));$("levelText").textContent=l==="beginner"?"ساده":l==="creator"?"میانی · "+detail+" از ۵":"حرفه‌ای";$("detail").parentElement.style.opacity=l==="pro"?"1":"1";$("levelHelp").textContent=l==="beginner"?"دکمه‌های کمتر و راهنمای بیشتر.":l==="creator"?"تنظیمات و راهنمای تصویری با هم.":"نمایش جزئیات بیشتر و کنترل‌های فنی.";say("میزکار تغییر کرد.");}
+document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>setLevel(b.dataset.level));
+$("detail").oninput=e=>{detail=+e.target.value;$("detailVal").textContent=detail;if(level==="creator")$("levelText").textContent="میانی · "+detail+" از ۵";};
+document.querySelectorAll("[data-anim]").forEach(b=>b.onclick=()=>{player.anim=b.dataset.anim;if(b.dataset.anim==="jump"){player.vy=-12;player.ground=false;}say("حالت "+b.textContent+" انتخاب شد.");});
+function action(){player.attack=16;combo=(combo+1)%5;comboUntil=Date.now()+650;player.anim="attack";say(["مشت! 👊","دو ضربه! 👊👊","گرفتن و پرتاب!","حرکت ویژه!","پرش و ضربه!"][combo]);}
+$("punch").onclick=action;$("wave").onclick=()=>{player.anim="wave";say("سلام! 👋");};
+window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==="KeyJ"&&!e.repeat)action();if((e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW")&&player.ground){player.vy=-13;player.ground=false;player.anim="jump";}});
+window.addEventListener("keyup",e=>keys[e.code]=false);
+document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;if(k==="Space"&&player.ground){player.vy=-13;player.ground=false;}});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+function placeAt(clientX,clientY){const r=canvas.getBoundingClientRect(),x=(clientX-r.left)*W/r.width+cam,y=(clientY-r.top)*H/r.height;if(mode!=="build")return;const worldX=Math.round(x/40)*40,worldY=groundY();if(tool==="erase"){let i=objects.findIndex(o=>Math.abs(o.x-worldX)<35);if(i>=0)objects.splice(i,1);return;}objects.push({type:tool,x:worldX,y:worldY});say("به دنیایت اضافه شد!");}
+canvas.addEventListener("pointerdown",e=>placeAt(e.clientX,e.clientY));
+function roundRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function drawBackground(){let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#86c7df");sky.addColorStop(1,"#e0e6b8");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#fff6c9";ctx.beginPath();ctx.arc(790,92,34,0,Math.PI*2);ctx.fill();
+for(let i=0;i<7;i++){let x=((i*210-cam*.22)%(W+180)+W+180)%(W+180)-70;ctx.fillStyle=i%2?"#8ebc9a":"#7da88d";ctx.beginPath();ctx.moveTo(x,340);ctx.lineTo(x+95,180+(i%3)*25);ctx.lineTo(x+190,340);ctx.fill();}
+ctx.fillStyle="#72b67b";ctx.fillRect(0,groundY(),W,H-groundY());ctx.fillStyle="#4b8c5a";ctx.fillRect(0,groundY(),W,9);
+for(let x=-(cam%40);x<W;x+=40){ctx.fillStyle="#5aa365";ctx.fillRect(x,450,20,3);}}
+function drawHouse(x,y){roundRect(x-35,y-72,90,72,5,"#e7c58c");ctx.fillStyle="#a94e42";ctx.beginPath();ctx.moveTo(x-45,y-70);ctx.lineTo(x+10,y-118);ctx.lineTo(x+65,y-70);ctx.fill();ctx.fillStyle="#74472e";ctx.fillRect(x-2,y-42,22,42);ctx.fillStyle="#8bd3e6";ctx.fillRect(x-27,y-55,17,17);ctx.fillRect(x+32,y-55,17,17);}
+function drawTree(x,y){ctx.fillStyle="#805432";ctx.fillRect(x-6,y-48,14,50);ctx.fillStyle="#267a50";ctx.beginPath();ctx.arc(x,y-65,31,0,Math.PI*2);ctx.arc(x-20,y-48,21,0,Math.PI*2);ctx.arc(x+19,y-48,21,0,Math.PI*2);ctx.fill();}
+function drawObject(o){let x=o.x-cam,y=o.y;if(x<-100||x>W+100)return;
+if(o.type==="tree")drawTree(x,y);
+if(o.type==="house")drawHouse(x,y);
+if(o.type==="rock"){ctx.fillStyle="#78899a";ctx.beginPath();ctx.moveTo(x-25,y);ctx.lineTo(x-17,y-30);ctx.lineTo(x+7,y-42);ctx.lineTo(x+29,y-18);ctx.lineTo(x+34,y);ctx.fill();}
+if(o.type==="coin"){ctx.fillStyle="#ffd34e";ctx.beginPath();ctx.arc(x,y-34,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff2a1";ctx.lineWidth=3;ctx.stroke();}
+if(o.type==="npc"){roundRect(x-12,y-50,25,30,7,"#d98d69");ctx.fillStyle="#293f60";ctx.fillRect(x-13,y-20,27,20);ctx.fillStyle="#f1c69c";ctx.beginPath();ctx.arc(x,y-58,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#523b32";ctx.fillRect(x-13,y-70,26,8);}
+if(o.type==="dummy"){roundRect(x-14,y-58,28,58,8,"#b76b42");ctx.fillStyle="#f4d0a6";ctx.beginPath();ctx.arc(x,y-67,14,0,Math.PI*2);ctx.fill();ctx.fillStyle="#5c3330";ctx.fillRect(x-22,y-45,44,8);}}
+function drawPlayer(){let x=player.x-cam,y=player.y;ctx.save();if(player.face<0){ctx.translate(x*2+player.w,0);ctx.scale(-1,1);x=player.x-cam;} 
+if(player.anim==="sleep"){ctx.fillStyle="#28506e";roundRect(x-7,y+24,50,24,12,"#315a78");}
+if(player.anim==="sit"){ctx.fillStyle="#243d5c";ctx.fillRect(x+3,y+30,30,18);}
+ctx.fillStyle="#263c5c";ctx.fillRect(x+5,y+35,10,23);ctx.fillRect(x+21,y+35,10,23);
+ctx.fillStyle=player.attack>0?"#ef936c":"#e7ae7a";roundRect(x+3,y+7,29,32,8,player.anim==="wave"?"#64a8a0":"#3e7ec0");
+ctx.fillStyle="#efc49a";ctx.beginPath();ctx.arc(x+18,y+1,15,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#4b342e";ctx.fillRect(x+5,y-12,27,9);ctx.fillStyle="#1d2738";ctx.fillRect(x+23,y-1,4,4);
+if(player.attack>0){ctx.strokeStyle="#fff0a8";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x+28,y+20);ctx.lineTo(x+52,y+13);ctx.stroke();}
+if(player.anim==="sleep"){ctx.fillStyle="#fff";ctx.font="bold 22px Arial";ctx.fillText("Z z",x+34,y-12);}
+ctx.restore();}
+function update(){if(mode==="play"){
+let left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
+player.vx=left?-3.2:right?3.2:0;if(player.vx)player.face=player.vx>0?1:-1;
+player.x=clamp(player.x+player.vx,25,100000);player.vy+=.62;player.y+=player.vy;
+if(player.y+player.h>=groundY()){player.y=groundY()-player.h;player.vy=0;player.ground=true;if(player.anim==="jump")player.anim="idle";}
+if(player.anim==="attack"&&player.attack<=0)player.anim="idle";
+if(player.anim==="walk"&&!player.vx)player.anim="idle";if(player.anim==="idle"&&player.vx)player.anim="walk";
+if(player.attack>0){player.attack--;if(player.attack===0)player.anim="idle";}
+for(let i=objects.length-1;i>=0;i--){let o=objects[i];if(o.type==="coin"&&Math.abs(o.x-player.x)<28&&Math.abs((o.y-34)-(player.y+25))<55){objects.splice(i,1);coins++;$("coins").textContent="🪙 "+coins; say("سکه گرفتی!");}}
+cam=clamp(player.x-330,0,Math.max(0,2500-W));$("coords").textContent="X: "+Math.round(player.x)+" · Z: 0";
+}
+player.frame+=.12;}
+function draw(){ctx.clearRect(0,0,W,H);drawBackground();for(const o of objects)drawObject(o);drawPlayer();
+if(mode==="build"){ctx.fillStyle="#0d1b2ccc";ctx.fillRect(12,12,235,40);ctx.fillStyle="#fff";ctx.font="bold 16px Tahoma";ctx.fillText("حالت ساخت · "+tool,25,38);}
+if(player.anim==="attack"&&player.attack>0){let target=objects.find(o=>o.type==="dummy"&&Math.abs(o.x-player.x)<100);if(target){ctx.fillStyle="#fff3a5";ctx.font="bold 18px Tahoma";ctx.fillText("ضربه!",target.x-cam-15,target.y-90);}}
+}
+function loop(){update();draw();requestAnimationFrame(loop);}loop();
+$("save").onclick=()=>{const data={version:1,objects,player:{x:player.x},coins};try{localStorage.setItem("nu-worldcraft-save",JSON.stringify(data));say("دنیایت روی همین دستگاه ذخیره شد.");}catch(e){say("ذخیره‌سازی در این مرورگر در دسترس نیست.");}};
+$("export").onclick=()=>{const data={version:1,objects,player:{x:player.x},coins};const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=url;a.download="my-worldcraft-world.json";a.click();URL.revokeObjectURL(url);say("فایل دنیایت آماده شد.");};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.objects))throw Error();objects=d.objects.filter(o=>["tree","rock","coin","house","npc","dummy"].includes(o.type));player.x=Number(d.player?.x)||120;coins=Number(d.coins)||0;$("coins").textContent="🪙 "+coins;say("دنیایت وارد شد!");}catch(err){say("این فایل دنیای معتبر نیست.");}e.target.value="";};
+$("reset").onclick=()=>{seed();player.x=120;player.y=380;player.vx=0;player.vy=0;coins=0;$("coins").textContent="🪙 ۰";say("دنیای نمونه از نو ساخته شد.");};
+window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
+})();
+</script></body></html>
