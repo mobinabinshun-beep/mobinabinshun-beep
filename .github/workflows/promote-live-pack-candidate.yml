@@ -40,7 +40,8 @@ jobs:
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
           BASELINE=.github/workflows/capture-live-runtime-baseline.yml
-          grep -Fq "grep -v '^N.U-G.S-NAMING.md
+          grep -Fq "grep -v '^N.U-G.S-NAMING.md$'" "$BASELINE"
+          grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md$'" "$BASELINE"
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
