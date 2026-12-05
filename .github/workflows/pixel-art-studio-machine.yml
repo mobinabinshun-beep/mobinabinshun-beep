@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "nu-pixel-art-studio.js"
+      - "nu-studio-workspace-modes.js"
       - "nu-studio-pro-tools.js"
       - "nu-studio-layout.js"
       - "pixel-art-studio.html"
@@ -28,10 +29,11 @@ jobs:
       - name: Syntax-check Studio modules
         run: |
           node --check nu-pixel-art-studio.js
+          node --check nu-studio-workspace-modes.js
           node --check nu-studio-pro-tools.js
           node --check nu-studio-layout.js
       - name: Run focused Studio regression tests
-        run: node --test tests/nu-studio-pro-tools.test.js tests/nu-studio-layout.test.js tests/nu-studio-advanced-tools.test.js tests/nu-studio-color-mix.test.js
+        run: node --test tests/nu-studio-pro-tools.test.js tests/nu-studio-layout.test.js tests/nu-studio-advanced-tools.test.js tests/nu-studio-color-mix.test.js tests/nu-studio-workspace-modes.test.js
 
   studio-browser:
     needs: studio-unit
