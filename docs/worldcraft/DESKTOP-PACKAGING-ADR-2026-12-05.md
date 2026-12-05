@@ -227,8 +227,9 @@ Never link a guessed installer path. Link only an artifact successfully produced
 - Existing browser prototype: present on [PR #277](https://github.com/mobinabinshun-beep/mobinabinshun-beep/pull/277); static validation passed for that candidate. It is not a desktop installer.
 - Existing reusable editor and simulation components: present in the product source branch; see `pixel-art-studio.html`, `nu-pixel-art-studio.js`, `nu-studio-pro-tools.js`, `sim-pixel-demo.html` and `sim-pixel-simulation-core.js`.
 - Frozen adaptive runtime: `nu-engine.js` remains read-only.
-- Live runtime baseline snapshot: **NOT CAPTURED**. The public demo URL could not be independently accessed during this task, so the exact live build identity and decomposed runtime baskets remain unverified.
-- Runtime code changes and demo deployment: **BLOCKED** until the required baseline snapshot is captured. This documentation-only decision does not change runtime behavior.
+- The single live runtime is hosted from [Live-Pack](https://github.com/mobinabinshun-beep/Live-Pack), not from this Product Source repository. Its current `build-info.json` reports source commit `2b80544b35e2be4145c6b696521859fcc46399d6`, status `TEST CANDIDATE — NOT HUMAN-APPROVED`, machine QA `ALL-SUCCESS`, and human QA / owner approval `PENDING`. It also points to archived baseline commit `a9668afc7f806aae634b0fd361f724a46a1f00b4` and candidate archive commit `ffb728488fe0412f17179434f9ebf3f1eb03328c`.
+- A prior decomposed runtime baseline and candidate archive therefore exist, but the public Pages URL could not be independently fetched during this task and the archived 2026-11-26 baseline has not been proven byte-identical to the currently served build. Treat current live identity as **UNVERIFIED**, not as a fresh snapshot.
+- Runtime code changes and demo deployment: **BLOCKED** until the current deployed build is identified and the existing snapshot is verified as its exact baseline, or a new decomposed snapshot is captured. This documentation-only decision does not change runtime behavior.
 - Windows installer: **NOT BUILT**.
 - Windows 10/11 installation QA: **NOT RUN**.
 - Windows 98/XP/7/8.1: **NOT SUPPORTED / NOT TESTED** by the proposed first package.
