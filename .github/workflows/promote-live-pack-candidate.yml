@@ -11,6 +11,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/promote-live-pack-candidate.yml"
+      - ".github/workflows/capture-live-runtime-baseline.yml"
+      - ".github/workflows/deploy-live-pack-pages.yml"
 
 permissions:
   actions: write
@@ -38,6 +40,1694 @@ jobs:
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
           BASELINE=.github/workflows/capture-live-runtime-baseline.yml
+          grep -Fq "grep -v '^N.U-G.S-NAMING.md
+          grep -Fq 'SHA256SUMS' "$BASELINE"
+          grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
+          grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
+          grep -Fq 'Clone the private N.U Archive after public capture artifact' "$BASELINE"
+          grep -Fq 'N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
+          grep -Fq 'urllib.parse import quote' "$BASELINE"
+          grep -Fq 'curl --globoff --fail' "$BASELINE"
+          grep -Fq 'html_without_scripts=re.sub' "$BASELINE"
+          grep -Fq 'css_url.findall(html_without_scripts)' "$BASELINE"
+          ! grep -Fq 'css_url.findall(html)' "$BASELINE"
+          grep -Fq 'sha256sum -c' "$BASELINE"
+          grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
+          grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
+          grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
+          grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
+          grep -Fq 'nu-studio-layout.js' "$FILE"
+          grep -Fq 'anchorScrollDelta' "$FILE"
+          grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
+          grep -Fq 'backup/pre-promotion-' "$FILE"
+          grep -Fq 'expected_live_pack_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -A3 -F 'expected_live_pack_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
+          grep -A3 -F 'expected_source_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
+          grep -Fq "machineQaStatus!=='SOURCE-GATES-PASS'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "TEST CANDIDATE — NOT HUMAN-APPROVED" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "sourceGateRunIds.length!==6" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'HUMAN-QA-PENDING' "$FILE"
+          python - <<'PY'
+          from pathlib import Path
+          promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
+          baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
+          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
+          print("PASS: no-op and public capture precede private Archive token gates.")
+          PY
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+          assert "export_matches=list(re.finditer" in source
+          assert "export_matches[-1]" in source
+          assert "export_spans[-1]" in source
+          assert "text[:final_export.start()]" in source
+          function_pattern=r"function\s+([A-Za-z_$][\w$]*)\s*\("
+          assert re.findall(function_pattern,"function fit(){return 1;}")==["fit"]
+          sample="function fit(){return {scale:0,width:1};}\nreturn {fit,pixelAt};"
+          spans=list(re.finditer(r"return\s*\{([^}]*)\};",sample))
+          assert len(spans)==2 and spans[-1].group(1)=="fit,pixelAt"
+          final=list(re.finditer(r"return\s*\{[^}]*\};",sample))[-1]
+          normalized=sample[:final.start()]+"return {fit,pixelAt};"+sample[final.end():]
+          assert "return {scale:0,width:1};" in normalized
+          assert normalized.endswith("return {fit,pixelAt};")
+          print("PASS: layout fingerprint selects and normalizes only the final module export.")
+          PY
+          echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
+
+  preflight:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.guard.outputs.ready }}
+    steps:
+      - name: Validate exact source gate identity
+        id: guard
+        env:
+          GATE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          GATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          GATE_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+        run: |
+          set -euo pipefail
+          block() {
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "BLOCKED: $1" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 1; fi
+          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 1; fi
+          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 1; fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "PASS: source gate, default branch and exact source SHA are valid; runtime diff and write credentials are checked later." | tee -a "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    needs: preflight
+    if: github.event_name == 'workflow_run' && needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      GATE_RUN_ID: ${{ github.event.workflow_run.id }}
+      GATE_RUN_URL: ${{ github.event.workflow_run.html_url }}
+      LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+      NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+      PRODUCT_DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+    steps:
+      - name: Check out the exact machine-tested Product source SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Clone the public canonical Live-Pack main read-only
+        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
+
+
+      - name: Verify exact source run, current destination and protected Fill behavior
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          test "$(git -C livepack branch --show-current)" = "main"
+          grep -Fq 'Live-Pack push validation' livepack/.github/workflows/continuous-pages-deploy.yml
+          ! grep -Eq 'actions/(configure-pages|upload-pages-artifact|deploy-pages)@' livepack/.github/workflows/continuous-pages-deploy.yml
+          LIVE_PACK_PRE_SHA="$(git -C livepack rev-parse HEAD)"
+          echo "live_pack_pre_sha=$LIVE_PACK_PRE_SHA" >> "$GITHUB_OUTPUT"
+          test -s build-info.json
+          node -e "const x=require('./build-info.json');if(x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING')process.exit(1)"
+          # Compare only Fill-owned code/UI fragments. Other Studio code in these files may evolve independently.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          def js_block(text, token):
+              start=text.find(token)
+              if start < 0: return None
+              opening=text.find("{",start)
+              if opening < 0: return None
+              depth=0; quote=None; escaped=False; line_comment=False; block_comment=False
+              i=opening
+              while i < len(text):
+                  ch=text[i]; nxt=text[i+1] if i+1<len(text) else ""
+                  if line_comment:
+                      if ch=="\n": line_comment=False
+                      i+=1; continue
+                  if block_comment:
+                      if ch=="*" and nxt=="/": block_comment=False; i+=2; continue
+                      i+=1; continue
+                  if quote:
+                      if escaped: escaped=False
+                      elif ch=="\\": escaped=True
+                      elif ch==quote: quote=None
+                      i+=1; continue
+                  if ch=="/" and nxt=="/": line_comment=True; i+=2; continue
+                  if ch=="/" and nxt=="*": block_comment=True; i+=2; continue
+                  if ch in ("'", '"', chr(96)): quote=ch; i+=1; continue
+                  if ch=="{": depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0: return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed Fill-owned JS block: "+token)
+
+          def fingerprint(root):
+              core=(root/"nu-pixel-art-studio.js").read_text(encoding="utf-8")
+              tools=(root/"nu-studio-pro-tools.js").read_text(encoding="utf-8")
+              html=(root/"pixel-art-studio.html").read_text(encoding="utf-8")
+              fragments={
+                  "fill_handler": js_block(core,"flood=function(x,y,next)"),
+                  "fill_tool_branch": re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
+                  "fill_picker_lifecycle": re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
+                  "fill_panel": re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
+                  "fill_tab": re.findall(r"""<button\b[^>]*id=["']tab-fill["'][^>]*>[\s\S]*?</button>""",core,re.I),
+                  "fill_settings_binding": re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
+                  "bucket_fill_helper": js_block(tools,"function bucketFill(")
+              }
+              required=("fill_handler","fill_tool_branch","fill_picker_lifecycle","fill_panel","fill_tab","fill_settings_binding")
+              for key in required:
+                  if not fragments[key]:
+                      raise SystemExit("Missing Fill fingerprint fragment: "+key)
+              return fragments
+          product=fingerprint(Path("."))
+          live=fingerprint(Path("livepack"))
+          for key in product:
+              if product[key] != live[key]:
+                  raise SystemExit("Fill lock fingerprint mismatch: "+key)
+          print("PASS: Fill implementation, controls and helper fingerprints are unchanged.")
+          PY
+
+          # Stage 5 permits only three pure viewport helpers in nu-studio-layout.js.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              token="function "+name+"("
+              start=text.find(token)
+              if start<0:return None
+              opening=text.find("{",start)
+              depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout helper: "+name)
+
+          def normalized(root):
+              text=(root/"nu-studio-layout.js").read_text(encoding="utf-8")
+              names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",text))
+              if not {"fit","pixelAt"}.issubset(names):raise SystemExit("Existing layout API missing")
+              if names-({"fit","pixelAt"}|allowed_new):raise SystemExit("Unauthorized layout function added")
+              export_matches=list(re.finditer(r"return\s*\{([^}]*)\};",text))
+              if not export_matches:raise SystemExit("Layout module export object missing")
+              # The final return object is the module export; earlier matches belong to helpers.
+              keys={x.strip() for x in export_matches[-1].group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unauthorized layout export change")
+              for name in allowed_new:
+                  b=block(text,name)
+                  if b:text=text.replace(b,"")
+              export_spans=list(re.finditer(r"return\s*\{[^}]*\};",text))
+              if not export_spans:raise SystemExit("Layout module export span missing after helper removal")
+              final_export=export_spans[-1]
+              text=text[:final_export.start()]+"return {fit,pixelAt};"+text[final_export.end():]
+              return re.sub(r"(?m)^[\t]*\n","",text)
+
+          product=Path(".")
+          live=Path("livepack")
+          for name in ("fit","pixelAt"):
+              if block((product/"nu-studio-layout.js").read_text(),name)!=block((live/"nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Existing layout function changed: "+name)
+          if normalized(product)!=normalized(live):
+              raise SystemExit("Layout module changed beyond the three authorized pure Stage 5 helpers")
+          print("PASS: Stage 5 layout helpers are additive; fit/pixelAt and wrapper are unchanged.")
+          PY
+          echo "SOURCE_SHA=$SOURCE_SHA"
+          echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
+
+      - name: Enforce the exact nine-file Studio/runtime promotion allow-list
+        id: allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+          allowed={
+            "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
+            "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
+            "nu-studio-layout.js","build-info.json"
+          }
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          def tree(repo):
+              raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
+              result={}
+              for entry in raw.split(b"\0"):
+                  if not entry: continue
+                  meta,path=entry.split(b"\t",1)
+                  mode,kind,sha=meta.decode().split()
+                  name=path.decode()
+                  if kind=="blob": result[name]=sha
+              return result
+          source=tree(".")
+          live=tree("livepack")
+          for path in live:
+              if path.startswith(".github/") or path in excluded: continue
+              if path not in source:
+                  raise SystemExit("Live-Pack file absent from Product source; refusing destructive sync: "+path)
+          unexpected=[]
+          changed=[]
+          for path,sha in live.items():
+              if path.startswith(".github/") or path in excluded or path not in source: continue
+              if source[path]!=sha:
+                  changed.append(path)
+                  if path not in allowed: unexpected.append(path)
+          if unexpected:
+              raise SystemExit("Out-of-allow-list runtime differences: "+", ".join(sorted(unexpected)))
+          missing=sorted(path for path in allowed if path not in source or path not in live)
+          if missing:
+              raise SystemExit("Allow-list path missing from one side: "+", ".join(missing))
+          print("Allowed differing files:",", ".join(sorted(changed)))
+          print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
+          import os
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
+              out.write("has_changes="+("true" if changed else "false")+"\n")
+          if not changed:
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as summary:
+                  summary.write("NO-OP: no allowed runtime blob differs from Live-Pack; promotion and deployment skipped.\n")
+          PY
+
+      - name: Check write credentials only when a real runtime promotion is required
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          missing=()
+          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then missing+=("LIVE_PACK_WRITE_TOKEN: Live-Pack Contents read/write + Actions read"); fi
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then missing+=("NUGS_ARCHIVE_TOKEN: Archive Contents read/write + Repository Issues write"); fi
+          if (( ${#missing[@]} )); then
+            printf -v missing_text '%s; ' "${missing[@]}"
+            echo "BLOCKED: Required Product Actions secrets missing: ${missing_text%; }" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "PASS: both write credentials are present for this runtime diff."
+
+      - name: Clone the private N.U Archive after runtime diff and credential check
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$NUGS_ARCHIVE_TOKEN"
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
+
+      - name: Wait for the exact-source public runtime baseline archive
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 60); do
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?per_page=50" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'" and .head_branch=="'"$PRODUCT_DEFAULT_BRANCH"'" and (.event=="push" or .event=="workflow_dispatch"))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            if [[ -n "$RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          if [[ -z "$RUN_ID" ]]; then
+            echo "No served-runtime baseline capture run exists for exact source SHA $SOURCE_SHA" >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Served-runtime baseline archive verified by run $RUN_ID."
+              echo "BASELINE_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Served-runtime baseline capture failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "Timed out waiting for exact-source served-runtime baseline capture" >&2
+          exit 1
+
+      - name: Refresh Archive checkout after the public baseline snapshot
+        if: steps.allowlist.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+
+      - name: Run all required Studio and cross-project gates on the exact source SHA
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHECK_DISPATCH_EPOCH="$(date -u +%s)"
+          for workflow in pixel-art-studio-machine.yml studio-export-regression.yml gateway-main-game.yml; do
+            gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/dispatches" -f "ref=$PRODUCT_DEFAULT_BRANCH"
+          done
+
+          wait_run() {
+            local workflow="$1"
+            local event="$2"
+            local require_new="$3"
+            local run_id=""
+            for attempt in $(seq 1 60); do
+              if [[ "$require_new" == "true" ]]; then
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'" and (.created_at | fromdateiso8601) >= '"$CHECK_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+              else
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'")) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+              fi
+              if [[ -n "$run_id" ]]; then break; fi
+              sleep 10
+            done
+            if [[ -z "$run_id" ]]; then
+              echo "No exact-SHA run found: $workflow ($event)" >&2
+              return 1
+            fi
+            for attempt in $(seq 1 60); do
+              local state
+              state="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id" --jq '.status + ":" + (.conclusion // "")')"
+              if [[ "$state" == "completed:success" ]]; then
+                echo "PASS $workflow run=$run_id sha=$SOURCE_SHA"
+                echo "$workflow=$run_id" >> "$GITHUB_STEP_SUMMARY"
+                case "$workflow" in
+                  pixel-art-studio-machine.yml) echo "STUDIO_MATRIX_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  studio-export-regression.yml) echo "STUDIO_EXPORT_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  gateway-main-game.yml) echo "GATEWAY_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  graphics-preview-check.yml) echo "GRAPHICS_PREVIEW_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  arcane-shield-regression.yml) echo "ARCANE_SHIELD_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                esac
+                return 0
+              fi
+              if [[ "$state" == completed:* ]]; then
+                echo "FAIL $workflow run=$run_id state=$state" >&2
+                return 1
+              fi
+              sleep 15
+            done
+            echo "Timed out: $workflow run=$run_id" >&2
+            return 1
+          }
+
+          wait_run pixel-art-studio-machine.yml workflow_dispatch true
+          wait_run studio-export-regression.yml workflow_dispatch true
+          wait_run gateway-main-game.yml workflow_dispatch true
+          wait_run graphics-preview-check.yml push false
+          wait_run arcane-shield-regression.yml push false
+          echo "PASS: all required exact-SHA Studio/cross-project gates completed." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Create and verify the independent pre-write Live-Pack archive
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: prearchive
+        shell: bash
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          git -C archive_repo remote set-url origin "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git"
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+          SHORT="${LIVE_PACK_PRE_SHA:0:12}"
+          ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
+          REL="$ROOT/PRE-WRITE/live-pack-${SHORT}.tar.gz"
+          PRODUCT_REL="$ROOT/PRE-WRITE/product-candidate-$SOURCE_SHA.tar.gz"
+          mkdir -p "archive_repo/$ROOT/PRE-WRITE"
+          tar -czf "/tmp/live-pack-prewrite.tar.gz" -C livepack --exclude=.git .
+          PRE_SHA256="$(sha256sum /tmp/live-pack-prewrite.tar.gz | awk '{print $1}')"
+          tar -czf "/tmp/product-candidate-prewrite.tar.gz" index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
+          PRODUCT_SHA256="$(sha256sum /tmp/product-candidate-prewrite.tar.gz | awk '{print $1}')"
+          cp /tmp/live-pack-prewrite.tar.gz "archive_repo/$REL"
+          cp /tmp/product-candidate-prewrite.tar.gz "archive_repo/$PRODUCT_REL"
+          cat > "archive_repo/$ROOT/PRE-WRITE/MANIFEST.md" <<EOF
+          # Live-Pack pre-write archive
+          - Product source SHA: $SOURCE_SHA
+          - Pre-write Live-Pack SHA: $LIVE_PACK_PRE_SHA
+          - Pre-transfer gate run: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Live-Pack archive: $REL
+          - Live-Pack SHA-256: $PRE_SHA256
+          - Product candidate runtime archive: $PRODUCT_REL
+          - Product candidate SHA-256: $PRODUCT_SHA256
+          - Product source files: index.html, launcher.html, nu-launcher.css, nu-launcher.js, pixel-art-studio.html, nu-pixel-art-studio.js, nu-studio-pro-tools.js, nu-studio-layout.js, build-info.json
+          - Both snapshots captured before any Product backup ref or Live-Pack runtime write.
+          - This archive does not include GitHub secrets or user data.
+          EOF
+          git -C archive_repo config user.name "N.U Promotion Automation"
+          git -C archive_repo config user.email "actions@users.noreply.github.com"
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: capture Live-Pack before promotion $SHORT"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$REL" > /tmp/live-pack-prewrite-readback.tar.gz
+          echo "$PRE_SHA256  /tmp/live-pack-prewrite-readback.tar.gz" | sha256sum -c -
+          git -C archive_repo show "origin/main:$PRODUCT_REL" > /tmp/product-candidate-prewrite-readback.tar.gz
+          echo "$PRODUCT_SHA256  /tmp/product-candidate-prewrite-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/live-pack-prewrite-restore /tmp/product-candidate-prewrite-restore
+          tar -xzf /tmp/live-pack-prewrite-readback.tar.gz -C /tmp/live-pack-prewrite-restore
+          diff -qr --exclude=.git livepack /tmp/live-pack-prewrite-restore
+          tar -xzf /tmp/product-candidate-prewrite-readback.tar.gz -C /tmp/product-candidate-prewrite-restore
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
+            cmp "$file" "/tmp/product-candidate-prewrite-restore/$file"
+          done
+          echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "archive_sha256=$PRE_SHA256" >> "$GITHUB_OUTPUT"
+          echo "product_archive_path=$PRODUCT_REL" >> "$GITHUB_OUTPUT"
+          echo "product_archive_sha256=$PRODUCT_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Create and read back the exact Product candidate recovery ref
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: product-backup
+        run: |
+          set -euo pipefail
+          SHORT="${SOURCE_SHA:0:12}"
+          BACKUP_REF="backup/pre-livepack-promotion-$SHORT-$GATE_RUN_ID"
+          git push origin "$SOURCE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$SOURCE_SHA"
+          echo "product_backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Create and read back the exact pre-promotion recovery ref
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: backup
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          SHORT="${LIVE_PACK_PRE_SHA:0:12}"
+          BACKUP_REF="backup/pre-promotion-$SHORT-$GITHUB_RUN_ID"
+          git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git -C livepack ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$LIVE_PACK_PRE_SHA"
+          echo "backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
+          echo "backup_sha=$READBACK" >> "$GITHUB_OUTPUT"
+
+      - name: Copy only approved runtime files and stamp exact source provenance
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: write
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          git -C livepack fetch origin main
+          test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
+          test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js; do
+            cp "$file" "livepack/$file"
+          done
+          cp build-info.json livepack/build-info.json
+          SOURCE_SHA="$SOURCE_SHA" LIVE_PACK_PRE_SHA="$LIVE_PACK_PRE_SHA" GATE_RUN_ID="$GATE_RUN_ID" GATE_RUN_URL="$GATE_RUN_URL" node <<'NODE'
+          const fs=require('fs');
+          const p='livepack/build-info.json';
+          const x=JSON.parse(fs.readFileSync(p,'utf8'));
+          x.sourceRepository='mobinabinshun-beep/mobinabinshun-beep';
+          x.sourceCommit=process.env.SOURCE_SHA;
+          x.status='TEST CANDIDATE — NOT HUMAN-APPROVED';
+          x.machineQaStatus='SOURCE-GATES-PASS';
+          x.machineQaRunIds=[
+            process.env.GATE_RUN_ID,
+            process.env.STUDIO_MATRIX_RUN_ID,
+            process.env.STUDIO_EXPORT_RUN_ID,
+            process.env.GATEWAY_RUN_ID,
+            process.env.GRAPHICS_PREVIEW_RUN_ID,
+            process.env.ARCANE_SHIELD_RUN_ID
+          ].map(Number);
+          x.humanQa='PENDING';
+          x.ownerProductApproval='PENDING';
+          x.deploymentStatus='DEPLOYMENT-VERIFICATION-REQUIRED';
+          x.promotion={
+            sourceCommit:process.env.SOURCE_SHA,
+            preTransferGateRunId:Number(process.env.GATE_RUN_ID),
+            preTransferGateRunUrl:process.env.GATE_RUN_URL,
+            sourceGateRunIds:x.machineQaRunIds,
+            destinationMachineTestRunId:Number(process.env.GITHUB_RUN_ID),
+            previousLivePackCommit:process.env.LIVE_PACK_PRE_SHA,
+            destinationRepository:'mobinabinshun-beep/Live-Pack',
+            destinationBranch:'main',
+            deploymentTarget:'https://mobinabinshun-beep.github.io/mobinabinshun-beep/',
+            humanQa:'PENDING',
+            ownerProductApproval:'PENDING'
+          };
+          fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
+          NODE
+          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
+          git -C livepack config user.name "N.U Promotion Automation"
+          git -C livepack config user.email "actions@users.noreply.github.com"
+          git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
+          NEW_SHA="$(git -C livepack rev-parse HEAD)"
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          git -C livepack remote set-url origin "https://x-access-token:${LIVE_PACK_WRITE_TOKEN}@github.com/mobinabinshun-beep/Live-Pack.git"
+          git -C livepack push origin HEAD:main
+          git -C livepack fetch origin main
+          test "$(git -C livepack rev-parse origin/main)" = "$NEW_SHA"
+          echo "live_pack_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Create and verify the post-write Live-Pack archive
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: postarchive
+        env:
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          git -C livepack checkout --detach "$LIVE_PACK_SHA"
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+          SHORT="${LIVE_PACK_SHA:0:12}"
+          ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
+          REL="$ROOT/POST-WRITE/live-pack-${SHORT}.tar.gz"
+          mkdir -p "archive_repo/$ROOT/POST-WRITE"
+          tar -czf /tmp/live-pack-postwrite.tar.gz -C livepack --exclude=.git .
+          POST_SHA256="$(sha256sum /tmp/live-pack-postwrite.tar.gz | awk '{print $1}')"
+          cp /tmp/live-pack-postwrite.tar.gz "archive_repo/$REL"
+          cat > "archive_repo/$ROOT/POST-WRITE/MANIFEST.md" <<EOF
+          # Live-Pack post-write archive
+          - Product source SHA: $SOURCE_SHA
+          - Promoted Live-Pack SHA: $LIVE_PACK_SHA
+          - Previous Live-Pack SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          - Pre-write archive: ${{ steps.prearchive.outputs.archive_path }}
+          - Pre-write SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
+          - Post-write archive: $REL
+          - Post-write SHA-256: $POST_SHA256
+          - Human QA: PENDING (not an approval)
+          EOF
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: capture Live-Pack after promotion $SHORT"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$REL" > /tmp/live-pack-postwrite-readback.tar.gz
+          echo "$POST_SHA256  /tmp/live-pack-postwrite-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/live-pack-postwrite-restore
+          tar -xzf /tmp/live-pack-postwrite-readback.tar.gz -C /tmp/live-pack-postwrite-restore
+          diff -qr --exclude=.git livepack /tmp/live-pack-postwrite-restore
+          echo "post_archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "post_archive_sha256=$POST_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Run destination-content Studio and full regression gates
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_SHA"
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
+            cp "livepack/$file" "./$file"
+          done
+          # Re-check Fill-owned fragments against the exact destination commit.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          def js_block(text, token):
+              start=text.find(token)
+              if start<0:return None
+              opening=text.find("{",start)
+              if opening<0:return None
+              depth=0;quote=None;escaped=False;line_comment=False;block_comment=False;i=opening
+              while i<len(text):
+                  ch=text[i];nxt=text[i+1] if i+1<len(text) else ""
+                  if line_comment:
+                      if ch=="\n":line_comment=False
+                      i+=1;continue
+                  if block_comment:
+                      if ch=="*" and nxt=="/":block_comment=False;i+=2;continue
+                      i+=1;continue
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch=="/" and nxt=="/":line_comment=True;i+=2;continue
+                  if ch=="/" and nxt=="*":block_comment=True;i+=2;continue
+                  if ch in ("'", '"', chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed Fill block")
+          def fp(root):
+              core=(root/"nu-pixel-art-studio.js").read_text()
+              tools=(root/"nu-studio-pro-tools.js").read_text()
+              html=(root/"pixel-art-studio.html").read_text()
+              result={
+                "flood":js_block(core,"flood=function(x,y,next)"),
+                "fill_branch":re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
+                "fill_picker":re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
+                "panel":re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
+                "tab":re.findall(r"""<button\b[^>]*id=["']tab-fill["'][^>]*>[\s\S]*?</button>""",core,re.I),
+                "bindings":re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
+                "bucket_helper":js_block(tools,"function bucketFill(")
+              }
+              if not all(result[k] for k in ("flood","fill_branch","fill_picker","panel","tab","bindings")):
+                  raise SystemExit("Missing destination Fill fingerprint")
+              return result
+          if fp(Path("."))!=fp(Path("livepack")):
+              raise SystemExit("Fill lock fingerprint mismatch on destination SHA")
+          print("PASS: exact destination Fill fingerprint preserved.")
+          PY
+
+          # Confirm the destination layout module differs only by authorized pure Stage 5 helpers.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              start=text.find("function "+name+"(")
+              if start<0:return None
+              opening=text.find("{",start);depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout function")
+          def norm(root):
+              s=(root/"nu-studio-layout.js").read_text()
+              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",s))
+              if not {"fit","pixelAt"}.issubset(names) or names-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout API")
+              exp=re.search(r"return\\s*\\{([^}]*)\\};",s)
+              if not exp:raise SystemExit("Destination layout exports missing")
+              keys={x.strip() for x in exp.group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout exports")
+              for name in allowed_new:
+                  b=block(s,name)
+                  if b:s=s.replace(b,"")
+              s=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",s)
+              return re.sub(r"(?m)^[\t]*\n","",s)
+          for name in ("fit","pixelAt"):
+              if block(Path(".").joinpath("nu-studio-layout.js").read_text(),name)!=block(Path("livepack").joinpath("nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Destination changed existing layout function: "+name)
+          if norm(Path("."))!=norm(Path("livepack")):
+              raise SystemExit("Destination layout contains unauthorized changes")
+          print("PASS: exact destination layout fingerprint preserved.")
+          PY
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find livepack -maxdepth 1 -type f -name '*.js' -print0)
+          node --test tests/*.test.js
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/nu-promoted-candidate.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/pixel-art-studio.html >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/nu-studio-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium --require-mix
+          python tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
+
+      - name: Wait for Live-Pack exact-commit validation
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 30); do
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/Live-Pack/actions/runs?branch=main&event=push&per_page=20" --jq ".workflow_runs[] | select(.head_sha==\"$LIVE_PACK_SHA\") | .id" | head -n 1 || true)"
+            if [[ -n "$RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          test -n "$RUN_ID"
+          for attempt in $(seq 1 30); do
+            STATE="$(gh api "repos/mobinabinshun-beep/Live-Pack/actions/runs/$RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Live-Pack validation passed: run $RUN_ID"
+              echo "LIVE_PACK_VALIDATION_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Live-Pack validation failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for exact Live-Pack commit validation" >&2
+          exit 1
+
+      - name: Dispatch canonical Product Pages deployment pinned to both SHAs
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
+          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg live "$LIVE_PACK_SHA" --arg source "$SOURCE_SHA" '{ref:$ref,inputs:{expected_live_pack_sha:$live,expected_source_sha:$source}}')"
+          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" --input -
+
+      - name: Wait for canonical Pages deployment and served build identity
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          DEPLOY_RUN_ID=""
+          for attempt in $(seq 1 30); do
+            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq '.workflow_runs | map(select((.created_at | fromdateiso8601) >= '"$DEPLOY_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            if [[ -n "$DEPLOY_RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          test -n "$DEPLOY_RUN_ID"
+          echo "Canonical Pages deployment run: $DEPLOY_RUN_ID"
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Canonical Pages deployment and served build identity verified."
+              echo "DEPLOY_RUN_ID=$DEPLOY_RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Canonical Pages deployment failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for canonical Pages deployment" >&2
+          exit 1
+
+      - name: Record exact demo QA handoff in Repository Issue 76
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          BACKUP_REF: ${{ steps.backup.outputs.backup_ref }}
+          PRE_ARCHIVE: ${{ steps.prearchive.outputs.archive_path }}
+          POST_ARCHIVE: ${{ steps.postarchive.outputs.post_archive_path }}
+        run: |
+          set -euo pipefail
+          BODY="$(cat <<EOF
+          ## Automated promotion and demo QA handoff
+
+          - Product source SHA: $SOURCE_SHA
+          - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Served-runtime baseline capture: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$BASELINE_RUN_ID
+          - Studio 3×3 matrix: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_MATRIX_RUN_ID
+          - Studio Export regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_EXPORT_RUN_ID
+          - Gateway regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GATEWAY_RUN_ID
+          - Graphics Preview: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GRAPHICS_PREVIEW_RUN_ID
+          - Arcane Shield/Mana: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$ARCANE_SHIELD_RUN_ID
+          - Destination-content Studio/full regression and Chromium smoke: PASS in promotion run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GITHUB_RUN_ID
+          - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
+          - New Live-Pack SHA: $LIVE_PACK_SHA
+          - Product candidate recovery ref: ${{ steps.product-backup.outputs.product_backup_ref }}
+          - Live-Pack recovery ref: $BACKUP_REF
+          - Live-Pack validation: https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/$LIVE_PACK_VALIDATION_RUN_ID
+          - Canonical Pages deployment: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
+          - Pre-write archive: $PRE_ARCHIVE
+          - Pre-write archive SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
+          - Post-write archive: $POST_ARCHIVE
+          - Post-write archive SHA-256: ${{ steps.postarchive.outputs.post_archive_sha256 }}
+          - Live-Pack exact-commit validation: PASS.
+          - Canonical Product Pages deployment and served build identity: PASS.
+          - Human QA: HUMAN-QA-PENDING.
+          - Owner product approval: PENDING.
+
+          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
+          EOF
+          )"
+          gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
+" "$BASELINE"
+          grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md
+          grep -Fq 'SHA256SUMS' "$BASELINE"
+          grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
+          grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
+          grep -Fq 'Clone the private N.U Archive after public capture artifact' "$BASELINE"
+          grep -Fq 'N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
+          grep -Fq 'urllib.parse import quote' "$BASELINE"
+          grep -Fq 'curl --globoff --fail' "$BASELINE"
+          grep -Fq 'html_without_scripts=re.sub' "$BASELINE"
+          grep -Fq 'css_url.findall(html_without_scripts)' "$BASELINE"
+          ! grep -Fq 'css_url.findall(html)' "$BASELINE"
+          grep -Fq 'sha256sum -c' "$BASELINE"
+          grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
+          grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
+          grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
+          grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
+          grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
+          grep -Fq 'nu-studio-layout.js' "$FILE"
+          grep -Fq 'anchorScrollDelta' "$FILE"
+          grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
+          grep -Fq 'backup/pre-promotion-' "$FILE"
+          grep -Fq 'expected_live_pack_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'expected_source_sha' .github/workflows/deploy-live-pack-pages.yml
+          grep -A3 -F 'expected_live_pack_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
+          grep -A3 -F 'expected_source_sha:' .github/workflows/deploy-live-pack-pages.yml | grep -Fq 'required: true'
+          grep -Fq "machineQaStatus!=='SOURCE-GATES-PASS'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "TEST CANDIDATE — NOT HUMAN-APPROVED" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "sourceGateRunIds.length!==6" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'HUMAN-QA-PENDING' "$FILE"
+          python - <<'PY'
+          from pathlib import Path
+          promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
+          baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
+          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
+          print("PASS: no-op and public capture precede private Archive token gates.")
+          PY
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source=Path(".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+          assert "export_matches=list(re.finditer" in source
+          assert "export_matches[-1]" in source
+          assert "export_spans[-1]" in source
+          assert "text[:final_export.start()]" in source
+          function_pattern=r"function\s+([A-Za-z_$][\w$]*)\s*\("
+          assert re.findall(function_pattern,"function fit(){return 1;}")==["fit"]
+          sample="function fit(){return {scale:0,width:1};}\nreturn {fit,pixelAt};"
+          spans=list(re.finditer(r"return\s*\{([^}]*)\};",sample))
+          assert len(spans)==2 and spans[-1].group(1)=="fit,pixelAt"
+          final=list(re.finditer(r"return\s*\{[^}]*\};",sample))[-1]
+          normalized=sample[:final.start()]+"return {fit,pixelAt};"+sample[final.end():]
+          assert "return {scale:0,width:1};" in normalized
+          assert normalized.endswith("return {fit,pixelAt};")
+          print("PASS: layout fingerprint selects and normalizes only the final module export.")
+          PY
+          echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
+
+  preflight:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.guard.outputs.ready }}
+    steps:
+      - name: Validate exact source gate identity
+        id: guard
+        env:
+          GATE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          GATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          GATE_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+        run: |
+          set -euo pipefail
+          block() {
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "BLOCKED: $1" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          if [[ "$GATE_CONCLUSION" != "success" ]]; then block "pre-transfer machine gate did not conclude success"; exit 1; fi
+          if [[ "$GATE_BRANCH" != "$DEFAULT_BRANCH" ]]; then block "source run is not from the product default branch"; exit 1; fi
+          if [[ ! "$GATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then block "source SHA is missing or malformed"; exit 1; fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "PASS: source gate, default branch and exact source SHA are valid; runtime diff and write credentials are checked later." | tee -a "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    needs: preflight
+    if: github.event_name == 'workflow_run' && needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      GATE_RUN_ID: ${{ github.event.workflow_run.id }}
+      GATE_RUN_URL: ${{ github.event.workflow_run.html_url }}
+      LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+      NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+      PRODUCT_DEFAULT_BRANCH: "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+    steps:
+      - name: Check out the exact machine-tested Product source SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Clone the public canonical Live-Pack main read-only
+        run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
+
+
+      - name: Verify exact source run, current destination and protected Fill behavior
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          test "$(git -C livepack branch --show-current)" = "main"
+          grep -Fq 'Live-Pack push validation' livepack/.github/workflows/continuous-pages-deploy.yml
+          ! grep -Eq 'actions/(configure-pages|upload-pages-artifact|deploy-pages)@' livepack/.github/workflows/continuous-pages-deploy.yml
+          LIVE_PACK_PRE_SHA="$(git -C livepack rev-parse HEAD)"
+          echo "live_pack_pre_sha=$LIVE_PACK_PRE_SHA" >> "$GITHUB_OUTPUT"
+          test -s build-info.json
+          node -e "const x=require('./build-info.json');if(x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING')process.exit(1)"
+          # Compare only Fill-owned code/UI fragments. Other Studio code in these files may evolve independently.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          def js_block(text, token):
+              start=text.find(token)
+              if start < 0: return None
+              opening=text.find("{",start)
+              if opening < 0: return None
+              depth=0; quote=None; escaped=False; line_comment=False; block_comment=False
+              i=opening
+              while i < len(text):
+                  ch=text[i]; nxt=text[i+1] if i+1<len(text) else ""
+                  if line_comment:
+                      if ch=="\n": line_comment=False
+                      i+=1; continue
+                  if block_comment:
+                      if ch=="*" and nxt=="/": block_comment=False; i+=2; continue
+                      i+=1; continue
+                  if quote:
+                      if escaped: escaped=False
+                      elif ch=="\\": escaped=True
+                      elif ch==quote: quote=None
+                      i+=1; continue
+                  if ch=="/" and nxt=="/": line_comment=True; i+=2; continue
+                  if ch=="/" and nxt=="*": block_comment=True; i+=2; continue
+                  if ch in ("'", '"', chr(96)): quote=ch; i+=1; continue
+                  if ch=="{": depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0: return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed Fill-owned JS block: "+token)
+
+          def fingerprint(root):
+              core=(root/"nu-pixel-art-studio.js").read_text(encoding="utf-8")
+              tools=(root/"nu-studio-pro-tools.js").read_text(encoding="utf-8")
+              html=(root/"pixel-art-studio.html").read_text(encoding="utf-8")
+              fragments={
+                  "fill_handler": js_block(core,"flood=function(x,y,next)"),
+                  "fill_tool_branch": re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
+                  "fill_picker_lifecycle": re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
+                  "fill_panel": re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
+                  "fill_tab": re.findall(r"""<button\b[^>]*id=["']tab-fill["'][^>]*>[\s\S]*?</button>""",core,re.I),
+                  "fill_settings_binding": re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
+                  "bucket_fill_helper": js_block(tools,"function bucketFill(")
+              }
+              required=("fill_handler","fill_tool_branch","fill_picker_lifecycle","fill_panel","fill_tab","fill_settings_binding")
+              for key in required:
+                  if not fragments[key]:
+                      raise SystemExit("Missing Fill fingerprint fragment: "+key)
+              return fragments
+          product=fingerprint(Path("."))
+          live=fingerprint(Path("livepack"))
+          for key in product:
+              if product[key] != live[key]:
+                  raise SystemExit("Fill lock fingerprint mismatch: "+key)
+          print("PASS: Fill implementation, controls and helper fingerprints are unchanged.")
+          PY
+
+          # Stage 5 permits only three pure viewport helpers in nu-studio-layout.js.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              token="function "+name+"("
+              start=text.find(token)
+              if start<0:return None
+              opening=text.find("{",start)
+              depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout helper: "+name)
+
+          def normalized(root):
+              text=(root/"nu-studio-layout.js").read_text(encoding="utf-8")
+              names=set(re.findall(r"function\s+([A-Za-z_$][\w$]*)\s*\(",text))
+              if not {"fit","pixelAt"}.issubset(names):raise SystemExit("Existing layout API missing")
+              if names-({"fit","pixelAt"}|allowed_new):raise SystemExit("Unauthorized layout function added")
+              export_matches=list(re.finditer(r"return\s*\{([^}]*)\};",text))
+              if not export_matches:raise SystemExit("Layout module export object missing")
+              # The final return object is the module export; earlier matches belong to helpers.
+              keys={x.strip() for x in export_matches[-1].group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unauthorized layout export change")
+              for name in allowed_new:
+                  b=block(text,name)
+                  if b:text=text.replace(b,"")
+              export_spans=list(re.finditer(r"return\s*\{[^}]*\};",text))
+              if not export_spans:raise SystemExit("Layout module export span missing after helper removal")
+              final_export=export_spans[-1]
+              text=text[:final_export.start()]+"return {fit,pixelAt};"+text[final_export.end():]
+              return re.sub(r"(?m)^[\t]*\n","",text)
+
+          product=Path(".")
+          live=Path("livepack")
+          for name in ("fit","pixelAt"):
+              if block((product/"nu-studio-layout.js").read_text(),name)!=block((live/"nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Existing layout function changed: "+name)
+          if normalized(product)!=normalized(live):
+              raise SystemExit("Layout module changed beyond the three authorized pure Stage 5 helpers")
+          print("PASS: Stage 5 layout helpers are additive; fit/pixelAt and wrapper are unchanged.")
+          PY
+          echo "SOURCE_SHA=$SOURCE_SHA"
+          echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
+
+      - name: Enforce the exact nine-file Studio/runtime promotion allow-list
+        id: allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+          allowed={
+            "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
+            "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
+            "nu-studio-layout.js","build-info.json"
+          }
+          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md"}
+          def tree(repo):
+              raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
+              result={}
+              for entry in raw.split(b"\0"):
+                  if not entry: continue
+                  meta,path=entry.split(b"\t",1)
+                  mode,kind,sha=meta.decode().split()
+                  name=path.decode()
+                  if kind=="blob": result[name]=sha
+              return result
+          source=tree(".")
+          live=tree("livepack")
+          for path in live:
+              if path.startswith(".github/") or path in excluded: continue
+              if path not in source:
+                  raise SystemExit("Live-Pack file absent from Product source; refusing destructive sync: "+path)
+          unexpected=[]
+          changed=[]
+          for path,sha in live.items():
+              if path.startswith(".github/") or path in excluded or path not in source: continue
+              if source[path]!=sha:
+                  changed.append(path)
+                  if path not in allowed: unexpected.append(path)
+          if unexpected:
+              raise SystemExit("Out-of-allow-list runtime differences: "+", ".join(sorted(unexpected)))
+          missing=sorted(path for path in allowed if path not in source or path not in live)
+          if missing:
+              raise SystemExit("Allow-list path missing from one side: "+", ".join(missing))
+          print("Allowed differing files:",", ".join(sorted(changed)))
+          print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
+          import os
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
+              out.write("has_changes="+("true" if changed else "false")+"\n")
+          if not changed:
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as summary:
+                  summary.write("NO-OP: no allowed runtime blob differs from Live-Pack; promotion and deployment skipped.\n")
+          PY
+
+      - name: Check write credentials only when a real runtime promotion is required
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          missing=()
+          if [[ -z "$LIVE_PACK_WRITE_TOKEN" ]]; then missing+=("LIVE_PACK_WRITE_TOKEN: Live-Pack Contents read/write + Actions read"); fi
+          if [[ -z "$NUGS_ARCHIVE_TOKEN" ]]; then missing+=("NUGS_ARCHIVE_TOKEN: Archive Contents read/write + Repository Issues write"); fi
+          if (( ${#missing[@]} )); then
+            printf -v missing_text '%s; ' "${missing[@]}"
+            echo "BLOCKED: Required Product Actions secrets missing: ${missing_text%; }" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "PASS: both write credentials are present for this runtime diff."
+
+      - name: Clone the private N.U Archive after runtime diff and credential check
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$NUGS_ARCHIVE_TOKEN"
+          git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
+
+      - name: Wait for the exact-source public runtime baseline archive
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 60); do
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/capture-live-runtime-baseline.yml/runs?per_page=50" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'" and .head_branch=="'"$PRODUCT_DEFAULT_BRANCH"'" and (.event=="push" or .event=="workflow_dispatch"))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            if [[ -n "$RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          if [[ -z "$RUN_ID" ]]; then
+            echo "No served-runtime baseline capture run exists for exact source SHA $SOURCE_SHA" >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Served-runtime baseline archive verified by run $RUN_ID."
+              echo "BASELINE_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Served-runtime baseline capture failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "Timed out waiting for exact-source served-runtime baseline capture" >&2
+          exit 1
+
+      - name: Refresh Archive checkout after the public baseline snapshot
+        if: steps.allowlist.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+
+      - name: Run all required Studio and cross-project gates on the exact source SHA
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHECK_DISPATCH_EPOCH="$(date -u +%s)"
+          for workflow in pixel-art-studio-machine.yml studio-export-regression.yml gateway-main-game.yml; do
+            gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/dispatches" -f "ref=$PRODUCT_DEFAULT_BRANCH"
+          done
+
+          wait_run() {
+            local workflow="$1"
+            local event="$2"
+            local require_new="$3"
+            local run_id=""
+            for attempt in $(seq 1 60); do
+              if [[ "$require_new" == "true" ]]; then
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'" and (.created_at | fromdateiso8601) >= '"$CHECK_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+              else
+                run_id="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/$workflow/runs?event=$event&per_page=30" --jq '.workflow_runs | map(select(.head_sha=="'"$SOURCE_SHA"'")) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+              fi
+              if [[ -n "$run_id" ]]; then break; fi
+              sleep 10
+            done
+            if [[ -z "$run_id" ]]; then
+              echo "No exact-SHA run found: $workflow ($event)" >&2
+              return 1
+            fi
+            for attempt in $(seq 1 60); do
+              local state
+              state="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id" --jq '.status + ":" + (.conclusion // "")')"
+              if [[ "$state" == "completed:success" ]]; then
+                echo "PASS $workflow run=$run_id sha=$SOURCE_SHA"
+                echo "$workflow=$run_id" >> "$GITHUB_STEP_SUMMARY"
+                case "$workflow" in
+                  pixel-art-studio-machine.yml) echo "STUDIO_MATRIX_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  studio-export-regression.yml) echo "STUDIO_EXPORT_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  gateway-main-game.yml) echo "GATEWAY_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  graphics-preview-check.yml) echo "GRAPHICS_PREVIEW_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                  arcane-shield-regression.yml) echo "ARCANE_SHIELD_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+                esac
+                return 0
+              fi
+              if [[ "$state" == completed:* ]]; then
+                echo "FAIL $workflow run=$run_id state=$state" >&2
+                return 1
+              fi
+              sleep 15
+            done
+            echo "Timed out: $workflow run=$run_id" >&2
+            return 1
+          }
+
+          wait_run pixel-art-studio-machine.yml workflow_dispatch true
+          wait_run studio-export-regression.yml workflow_dispatch true
+          wait_run gateway-main-game.yml workflow_dispatch true
+          wait_run graphics-preview-check.yml push false
+          wait_run arcane-shield-regression.yml push false
+          echo "PASS: all required exact-SHA Studio/cross-project gates completed." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Create and verify the independent pre-write Live-Pack archive
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: prearchive
+        shell: bash
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          git -C archive_repo remote set-url origin "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git"
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+          SHORT="${LIVE_PACK_PRE_SHA:0:12}"
+          ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
+          REL="$ROOT/PRE-WRITE/live-pack-${SHORT}.tar.gz"
+          PRODUCT_REL="$ROOT/PRE-WRITE/product-candidate-$SOURCE_SHA.tar.gz"
+          mkdir -p "archive_repo/$ROOT/PRE-WRITE"
+          tar -czf "/tmp/live-pack-prewrite.tar.gz" -C livepack --exclude=.git .
+          PRE_SHA256="$(sha256sum /tmp/live-pack-prewrite.tar.gz | awk '{print $1}')"
+          tar -czf "/tmp/product-candidate-prewrite.tar.gz" index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
+          PRODUCT_SHA256="$(sha256sum /tmp/product-candidate-prewrite.tar.gz | awk '{print $1}')"
+          cp /tmp/live-pack-prewrite.tar.gz "archive_repo/$REL"
+          cp /tmp/product-candidate-prewrite.tar.gz "archive_repo/$PRODUCT_REL"
+          cat > "archive_repo/$ROOT/PRE-WRITE/MANIFEST.md" <<EOF
+          # Live-Pack pre-write archive
+          - Product source SHA: $SOURCE_SHA
+          - Pre-write Live-Pack SHA: $LIVE_PACK_PRE_SHA
+          - Pre-transfer gate run: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Live-Pack archive: $REL
+          - Live-Pack SHA-256: $PRE_SHA256
+          - Product candidate runtime archive: $PRODUCT_REL
+          - Product candidate SHA-256: $PRODUCT_SHA256
+          - Product source files: index.html, launcher.html, nu-launcher.css, nu-launcher.js, pixel-art-studio.html, nu-pixel-art-studio.js, nu-studio-pro-tools.js, nu-studio-layout.js, build-info.json
+          - Both snapshots captured before any Product backup ref or Live-Pack runtime write.
+          - This archive does not include GitHub secrets or user data.
+          EOF
+          git -C archive_repo config user.name "N.U Promotion Automation"
+          git -C archive_repo config user.email "actions@users.noreply.github.com"
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: capture Live-Pack before promotion $SHORT"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$REL" > /tmp/live-pack-prewrite-readback.tar.gz
+          echo "$PRE_SHA256  /tmp/live-pack-prewrite-readback.tar.gz" | sha256sum -c -
+          git -C archive_repo show "origin/main:$PRODUCT_REL" > /tmp/product-candidate-prewrite-readback.tar.gz
+          echo "$PRODUCT_SHA256  /tmp/product-candidate-prewrite-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/live-pack-prewrite-restore /tmp/product-candidate-prewrite-restore
+          tar -xzf /tmp/live-pack-prewrite-readback.tar.gz -C /tmp/live-pack-prewrite-restore
+          diff -qr --exclude=.git livepack /tmp/live-pack-prewrite-restore
+          tar -xzf /tmp/product-candidate-prewrite-readback.tar.gz -C /tmp/product-candidate-prewrite-restore
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
+            cmp "$file" "/tmp/product-candidate-prewrite-restore/$file"
+          done
+          echo "archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "archive_sha256=$PRE_SHA256" >> "$GITHUB_OUTPUT"
+          echo "product_archive_path=$PRODUCT_REL" >> "$GITHUB_OUTPUT"
+          echo "product_archive_sha256=$PRODUCT_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Create and read back the exact Product candidate recovery ref
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: product-backup
+        run: |
+          set -euo pipefail
+          SHORT="${SOURCE_SHA:0:12}"
+          BACKUP_REF="backup/pre-livepack-promotion-$SHORT-$GATE_RUN_ID"
+          git push origin "$SOURCE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$SOURCE_SHA"
+          echo "product_backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Create and read back the exact pre-promotion recovery ref
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: backup
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          SHORT="${LIVE_PACK_PRE_SHA:0:12}"
+          BACKUP_REF="backup/pre-promotion-$SHORT-$GITHUB_RUN_ID"
+          git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"
+          READBACK="$(git -C livepack ls-remote origin "refs/heads/$BACKUP_REF" | awk '{print $1}')"
+          test "$READBACK" = "$LIVE_PACK_PRE_SHA"
+          echo "backup_ref=$BACKUP_REF" >> "$GITHUB_OUTPUT"
+          echo "backup_sha=$READBACK" >> "$GITHUB_OUTPUT"
+
+      - name: Copy only approved runtime files and stamp exact source provenance
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: write
+        env:
+          LIVE_PACK_PRE_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          git -C livepack fetch origin main
+          test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
+          test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js; do
+            cp "$file" "livepack/$file"
+          done
+          cp build-info.json livepack/build-info.json
+          SOURCE_SHA="$SOURCE_SHA" LIVE_PACK_PRE_SHA="$LIVE_PACK_PRE_SHA" GATE_RUN_ID="$GATE_RUN_ID" GATE_RUN_URL="$GATE_RUN_URL" node <<'NODE'
+          const fs=require('fs');
+          const p='livepack/build-info.json';
+          const x=JSON.parse(fs.readFileSync(p,'utf8'));
+          x.sourceRepository='mobinabinshun-beep/mobinabinshun-beep';
+          x.sourceCommit=process.env.SOURCE_SHA;
+          x.status='TEST CANDIDATE — NOT HUMAN-APPROVED';
+          x.machineQaStatus='SOURCE-GATES-PASS';
+          x.machineQaRunIds=[
+            process.env.GATE_RUN_ID,
+            process.env.STUDIO_MATRIX_RUN_ID,
+            process.env.STUDIO_EXPORT_RUN_ID,
+            process.env.GATEWAY_RUN_ID,
+            process.env.GRAPHICS_PREVIEW_RUN_ID,
+            process.env.ARCANE_SHIELD_RUN_ID
+          ].map(Number);
+          x.humanQa='PENDING';
+          x.ownerProductApproval='PENDING';
+          x.deploymentStatus='DEPLOYMENT-VERIFICATION-REQUIRED';
+          x.promotion={
+            sourceCommit:process.env.SOURCE_SHA,
+            preTransferGateRunId:Number(process.env.GATE_RUN_ID),
+            preTransferGateRunUrl:process.env.GATE_RUN_URL,
+            sourceGateRunIds:x.machineQaRunIds,
+            destinationMachineTestRunId:Number(process.env.GITHUB_RUN_ID),
+            previousLivePackCommit:process.env.LIVE_PACK_PRE_SHA,
+            destinationRepository:'mobinabinshun-beep/Live-Pack',
+            destinationBranch:'main',
+            deploymentTarget:'https://mobinabinshun-beep.github.io/mobinabinshun-beep/',
+            humanQa:'PENDING',
+            ownerProductApproval:'PENDING'
+          };
+          fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
+          NODE
+          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
+          git -C livepack config user.name "N.U Promotion Automation"
+          git -C livepack config user.email "actions@users.noreply.github.com"
+          git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
+          NEW_SHA="$(git -C livepack rev-parse HEAD)"
+          git fetch origin "$PRODUCT_DEFAULT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          git -C livepack remote set-url origin "https://x-access-token:${LIVE_PACK_WRITE_TOKEN}@github.com/mobinabinshun-beep/Live-Pack.git"
+          git -C livepack push origin HEAD:main
+          git -C livepack fetch origin main
+          test "$(git -C livepack rev-parse origin/main)" = "$NEW_SHA"
+          echo "live_pack_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Create and verify the post-write Live-Pack archive
+        if: steps.allowlist.outputs.has_changes == 'true'
+        id: postarchive
+        env:
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          git -C livepack checkout --detach "$LIVE_PACK_SHA"
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+          SHORT="${LIVE_PACK_SHA:0:12}"
+          ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PROMOTION-AUTOMATION-${GITHUB_RUN_ID}"
+          REL="$ROOT/POST-WRITE/live-pack-${SHORT}.tar.gz"
+          mkdir -p "archive_repo/$ROOT/POST-WRITE"
+          tar -czf /tmp/live-pack-postwrite.tar.gz -C livepack --exclude=.git .
+          POST_SHA256="$(sha256sum /tmp/live-pack-postwrite.tar.gz | awk '{print $1}')"
+          cp /tmp/live-pack-postwrite.tar.gz "archive_repo/$REL"
+          cat > "archive_repo/$ROOT/POST-WRITE/MANIFEST.md" <<EOF
+          # Live-Pack post-write archive
+          - Product source SHA: $SOURCE_SHA
+          - Promoted Live-Pack SHA: $LIVE_PACK_SHA
+          - Previous Live-Pack SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          - Pre-write archive: ${{ steps.prearchive.outputs.archive_path }}
+          - Pre-write SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
+          - Post-write archive: $REL
+          - Post-write SHA-256: $POST_SHA256
+          - Human QA: PENDING (not an approval)
+          EOF
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: capture Live-Pack after promotion $SHORT"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$REL" > /tmp/live-pack-postwrite-readback.tar.gz
+          echo "$POST_SHA256  /tmp/live-pack-postwrite-readback.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/live-pack-postwrite-restore
+          tar -xzf /tmp/live-pack-postwrite-readback.tar.gz -C /tmp/live-pack-postwrite-restore
+          diff -qr --exclude=.git livepack /tmp/live-pack-postwrite-restore
+          echo "post_archive_path=$REL" >> "$GITHUB_OUTPUT"
+          echo "post_archive_sha256=$POST_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Run destination-content Studio and full regression gates
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_SHA"
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json; do
+            cp "livepack/$file" "./$file"
+          done
+          # Re-check Fill-owned fragments against the exact destination commit.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          def js_block(text, token):
+              start=text.find(token)
+              if start<0:return None
+              opening=text.find("{",start)
+              if opening<0:return None
+              depth=0;quote=None;escaped=False;line_comment=False;block_comment=False;i=opening
+              while i<len(text):
+                  ch=text[i];nxt=text[i+1] if i+1<len(text) else ""
+                  if line_comment:
+                      if ch=="\n":line_comment=False
+                      i+=1;continue
+                  if block_comment:
+                      if ch=="*" and nxt=="/":block_comment=False;i+=2;continue
+                      i+=1;continue
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch=="/" and nxt=="/":line_comment=True;i+=2;continue
+                  if ch=="/" and nxt=="*":block_comment=True;i+=2;continue
+                  if ch in ("'", '"', chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed Fill block")
+          def fp(root):
+              core=(root/"nu-pixel-art-studio.js").read_text()
+              tools=(root/"nu-studio-pro-tools.js").read_text()
+              html=(root/"pixel-art-studio.html").read_text()
+              result={
+                "flood":js_block(core,"flood=function(x,y,next)"),
+                "fill_branch":re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
+                "fill_picker":re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
+                "panel":re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
+                "tab":re.findall(r"""<button\b[^>]*id=["']tab-fill["'][^>]*>[\s\S]*?</button>""",core,re.I),
+                "bindings":re.findall(r"""\$\("adv-bucket"\)\.onchange=e=>adv\.bucket=e\.target\.value;\$\("adv-tol"\)\.oninput=e=>adv\.tol=\+e\.target\.value;""",core),
+                "bucket_helper":js_block(tools,"function bucketFill(")
+              }
+              if not all(result[k] for k in ("flood","fill_branch","fill_picker","panel","tab","bindings")):
+                  raise SystemExit("Missing destination Fill fingerprint")
+              return result
+          if fp(Path("."))!=fp(Path("livepack")):
+              raise SystemExit("Fill lock fingerprint mismatch on destination SHA")
+          print("PASS: exact destination Fill fingerprint preserved.")
+          PY
+
+          # Confirm the destination layout module differs only by authorized pure Stage 5 helpers.
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          allowed_new={"anchorScrollDelta","pixelAnchorScrollDelta","pixelAnchorCorrection"}
+          def block(text,name):
+              start=text.find("function "+name+"(")
+              if start<0:return None
+              opening=text.find("{",start);depth=0;quote=None;escaped=False;i=opening
+              while i<len(text):
+                  ch=text[i]
+                  if quote:
+                      if escaped:escaped=False
+                      elif ch=="\\":escaped=True
+                      elif ch==quote:quote=None
+                      i+=1;continue
+                  if ch in ("'",'"',chr(96)):quote=ch;i+=1;continue
+                  if ch=="{":depth+=1
+                  elif ch=="}":
+                      depth-=1
+                      if depth==0:return text[start:i+1]
+                  i+=1
+              raise SystemExit("Unclosed layout function")
+          def norm(root):
+              s=(root/"nu-studio-layout.js").read_text()
+              names=set(re.findall(r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",s))
+              if not {"fit","pixelAt"}.issubset(names) or names-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout API")
+              exp=re.search(r"return\\s*\\{([^}]*)\\};",s)
+              if not exp:raise SystemExit("Destination layout exports missing")
+              keys={x.strip() for x in exp.group(1).split(",") if x.strip()}
+              if not {"fit","pixelAt"}.issubset(keys) or keys-({"fit","pixelAt"}|allowed_new):
+                  raise SystemExit("Unexpected destination layout exports")
+              for name in allowed_new:
+                  b=block(s,name)
+                  if b:s=s.replace(b,"")
+              s=re.sub(r"return\\s*\\{[^}]*\\};","return {fit,pixelAt};",s)
+              return re.sub(r"(?m)^[\t]*\n","",s)
+          for name in ("fit","pixelAt"):
+              if block(Path(".").joinpath("nu-studio-layout.js").read_text(),name)!=block(Path("livepack").joinpath("nu-studio-layout.js").read_text(),name):
+                  raise SystemExit("Destination changed existing layout function: "+name)
+          if norm(Path("."))!=norm(Path("livepack")):
+              raise SystemExit("Destination layout contains unauthorized changes")
+          print("PASS: exact destination layout fingerprint preserved.")
+          PY
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find livepack -maxdepth 1 -type f -name '*.js' -print0)
+          node --test tests/*.test.js
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/nu-promoted-candidate.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/pixel-art-studio.html >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/nu-studio-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium --require-mix
+          python tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
+
+      - name: Wait for Live-Pack exact-commit validation
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 30); do
+            RUN_ID="$(gh api "repos/mobinabinshun-beep/Live-Pack/actions/runs?branch=main&event=push&per_page=20" --jq ".workflow_runs[] | select(.head_sha==\"$LIVE_PACK_SHA\") | .id" | head -n 1 || true)"
+            if [[ -n "$RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          test -n "$RUN_ID"
+          for attempt in $(seq 1 30); do
+            STATE="$(gh api "repos/mobinabinshun-beep/Live-Pack/actions/runs/$RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Live-Pack validation passed: run $RUN_ID"
+              echo "LIVE_PACK_VALIDATION_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Live-Pack validation failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for exact Live-Pack commit validation" >&2
+          exit 1
+
+      - name: Dispatch canonical Product Pages deployment pinned to both SHAs
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
+          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg live "$LIVE_PACK_SHA" --arg source "$SOURCE_SHA" '{ref:$ref,inputs:{expected_live_pack_sha:$live,expected_source_sha:$source}}')"
+          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" --input -
+
+      - name: Wait for canonical Pages deployment and served build identity
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+        run: |
+          set -euo pipefail
+          DEPLOY_RUN_ID=""
+          for attempt in $(seq 1 30); do
+            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq '.workflow_runs | map(select((.created_at | fromdateiso8601) >= '"$DEPLOY_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            if [[ -n "$DEPLOY_RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          test -n "$DEPLOY_RUN_ID"
+          echo "Canonical Pages deployment run: $DEPLOY_RUN_ID"
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID" --jq '.status + ":" + (.conclusion // "")')"
+            if [[ "$STATE" == "completed:success" ]]; then
+              echo "Canonical Pages deployment and served build identity verified."
+              echo "DEPLOY_RUN_ID=$DEPLOY_RUN_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [[ "$STATE" == completed:* ]]; then
+              echo "Canonical Pages deployment failed: $STATE" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for canonical Pages deployment" >&2
+          exit 1
+
+      - name: Record exact demo QA handoff in Repository Issue 76
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          BACKUP_REF: ${{ steps.backup.outputs.backup_ref }}
+          PRE_ARCHIVE: ${{ steps.prearchive.outputs.archive_path }}
+          POST_ARCHIVE: ${{ steps.postarchive.outputs.post_archive_path }}
+        run: |
+          set -euo pipefail
+          BODY="$(cat <<EOF
+          ## Automated promotion and demo QA handoff
+
+          - Product source SHA: $SOURCE_SHA
+          - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
+          - Served-runtime baseline capture: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$BASELINE_RUN_ID
+          - Studio 3×3 matrix: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_MATRIX_RUN_ID
+          - Studio Export regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_EXPORT_RUN_ID
+          - Gateway regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GATEWAY_RUN_ID
+          - Graphics Preview: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GRAPHICS_PREVIEW_RUN_ID
+          - Arcane Shield/Mana: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$ARCANE_SHIELD_RUN_ID
+          - Destination-content Studio/full regression and Chromium smoke: PASS in promotion run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GITHUB_RUN_ID
+          - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
+          - New Live-Pack SHA: $LIVE_PACK_SHA
+          - Product candidate recovery ref: ${{ steps.product-backup.outputs.product_backup_ref }}
+          - Live-Pack recovery ref: $BACKUP_REF
+          - Live-Pack validation: https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/$LIVE_PACK_VALIDATION_RUN_ID
+          - Canonical Pages deployment: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
+          - Pre-write archive: $PRE_ARCHIVE
+          - Pre-write archive SHA-256: ${{ steps.prearchive.outputs.archive_sha256 }}
+          - Post-write archive: $POST_ARCHIVE
+          - Post-write archive SHA-256: ${{ steps.postarchive.outputs.post_archive_sha256 }}
+          - Live-Pack exact-commit validation: PASS.
+          - Canonical Product Pages deployment and served build identity: PASS.
+          - Human QA: HUMAN-QA-PENDING.
+          - Owner product approval: PENDING.
+
+          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
+          EOF
+          )"
+          gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
+" "$BASELINE"
+          grep -Fq "--exclude='N.U-G.S-NAMING.md'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq "--exclude='PRODUCT-NAMING-AUTHORITY.md'" .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
