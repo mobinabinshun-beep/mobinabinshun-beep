@@ -48,7 +48,7 @@ jobs:
       - name: Check promotion safety contract
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true) }; puts "YAML parse PASS"' \
             .github/workflows/promote-live-pack-candidate.yml \
             .github/workflows/capture-live-runtime-baseline.yml \
