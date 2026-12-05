@@ -60,6 +60,8 @@ jobs:
           grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md$'" "$BASELINE"
           grep -Fq 'excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$BASELINE"
+          grep -Fq 'Record verified baseline and readiness in Product automation log Issue 285' "$BASELINE"
+          ! grep -Fq 'Issue 76' "$BASELINE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
           grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
