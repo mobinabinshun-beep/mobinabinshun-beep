@@ -26,8 +26,26 @@ jobs:
   workflow-contract:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the pinned NUGS Publication Guard for contract validation
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/N.U_G_S_Tools
+          ref: 12940becb25eef16218c226ad033bb205f1357a9
+          path: .nugs-tools
+      - name: Validate guard against the current canonical Live-Pack without publishing
+        run: |
+          set -euo pipefail
+          git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
+          python .nugs-tools/tools/publication-guard/publication_guard.py \
+            --source livepack-contract \
+            --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
+            --allowlist .nugs-tools/tools/publication-guard/runtime-allowlist.txt \
+            --report "$RUNNER_TEMP/nugs-publication-guard-contract-report.json"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
       - name: Check promotion safety contract
         shell: bash
         run: |
