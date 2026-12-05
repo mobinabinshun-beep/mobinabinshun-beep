@@ -122,19 +122,7 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Configure authenticated Live-Pack remote for this run
-        if: steps.allowlist.outputs.has_changes == 'true'
-        env:
-          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
-        run: |
-          set -euo pipefail
-          test -n "$LIVE_PACK_WRITE_TOKEN"
-          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$LIVE_PACK_WRITE_TOKEN" | base64 -w0)"
-          git -C livepack config http.https://github.com/.extraheader "$AUTH_HEADER"
-          unset AUTH_HEADER
-          echo "PASS: the existing Live-Pack writer credential is configured only in the temporary clone's local Git config."
-
-      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Configure authenticated Live-Pack remote for this run") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
@@ -415,6 +403,18 @@ jobs:
             exit 1
           fi
           echo "PASS: both write credentials are present for this runtime diff."
+
+      - name: Configure authenticated Live-Pack remote for this run
+        if: steps.allowlist.outputs.has_changes == 'true'
+        env:
+          LIVE_PACK_WRITE_TOKEN: ${{ secrets.LIVE_PACK_WRITE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$LIVE_PACK_WRITE_TOKEN"
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$LIVE_PACK_WRITE_TOKEN" | base64 -w0)"
+          git -C livepack config http.https://github.com/.extraheader "$AUTH_HEADER"
+          unset AUTH_HEADER
+          echo "PASS: the existing Live-Pack writer credential is configured only in the temporary clone's local Git config."
 
       - name: Clone the private N.U Archive after runtime diff and credential check
         if: steps.allowlist.outputs.has_changes == 'true'
