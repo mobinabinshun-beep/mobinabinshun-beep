@@ -14,7 +14,11 @@ test("workspace mode layer loads after the existing editor and before shared nav
 
 test("beginner, visual creator and professional modes are exposed; beginner is the default", () => {
   assert.match(mode, /data-workspace-mode="beginner" aria-pressed="true"/);
-  assert.match(mode, /data-workspace-mode="creator" aria-pressed="false"/);\n  assert.match(mode, /data-workspace-mode="professional" aria-pressed="false"/);\n  assert.match(mode, /data-creator-detail/);\n  assert.match(mode, /min="1" max="5" step="1"/);\n  assert.match(mode, /applyCreatorDetail/);
+  assert.match(mode, /data-workspace-mode="creator" aria-pressed="false"/);
+  assert.match(mode, /data-workspace-mode="professional" aria-pressed="false"/);
+  assert.match(mode, /data-creator-detail/);
+  assert.match(mode, /min="1" max="5" step="1"/);
+  assert.match(mode, /applyCreatorDetail/);
   assert.match(mode, /setMode\("beginner"\)/);
   assert.match(mode, /body\[data-nu-studio-mode=beginner\]/);
 });
