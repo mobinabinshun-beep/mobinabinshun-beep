@@ -139,6 +139,7 @@ jobs:
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert promotion.index("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
+          assert promotion.index("Configure authenticated Live-Pack remote for this run") < promotion.index("Clone the private N.U Archive after runtime diff and credential check")
           assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
           print("PASS: publication guard precedes Live-Pack writes and Pages artifact upload.")
           PY
@@ -159,8 +160,7 @@ jobs:
           normalized=sample[:final.start()]+"return {fit,pixelAt};"+sample[final.end():]
           assert "return {scale:0,width:1};" in normalized
           assert normalized.endswith("return {fit,pixelAt};")
-          assert promotion.index("Configure authenticated Live-Pack remote for this run") < promotion.index("Clone the private N.U Archive after runtime diff and credential check")
-                    print("PASS: layout fingerprint selects and normalizes only the final module export.")
+          print("PASS: layout fingerprint selects and normalizes only the final module export.")
           PY
           echo "PASS: promotion is exact-SHA, archive-first, single-pack and downstream of machine QA."
 
