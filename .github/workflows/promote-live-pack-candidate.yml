@@ -26,8 +26,24 @@ jobs:
   workflow-contract:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Validate vendored guard against the canonical Live-Pack without publishing
+        run: |
+          set -euo pipefail
+          git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
+          grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'publication_guard_blob=01947b9dea5f9d6d7a7031ce87561b117ff58b4b' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'runtime_allowlist_blob=414ba604a197c544a5ba2765f05aca2e1318b5e3' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          python .github/security/publication-guard/publication_guard.py \
+            --source livepack-contract \
+            --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+            --report "$RUNNER_TEMP/nugs-publication-guard-contract-report.json"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
       - name: Check promotion safety contract
         shell: bash
         run: |
@@ -45,8 +61,9 @@ jobs:
           grep -Fq 'excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$BASELINE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
-          grep -Fq -- "--exclude='N.U-G.S-NAMING.md'" .github/workflows/deploy-live-pack-pages.yml
-          grep -Fq -- "--exclude='PRODUCT-NAMING-AUTHORITY.md'" .github/workflows/deploy-live-pack-pages.yml
+          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
+          grep -Fq 'runtime-allowlist.txt' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
           grep -Fq 'SHA256SUMS' "$BASELINE"
           grep -Fq 'browser/pixel-art-studio.png' "$BASELINE"
@@ -64,6 +81,9 @@ jobs:
           grep -Fq 'Check write credentials only when a real runtime promotion is required' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
+          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fq '.github/security/publication-guard/publication_guard.py' "$FILE"
+          grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
           grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
@@ -82,7 +102,11 @@ jobs:
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           assert promotion.index("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.index("      - name: Check write credentials only when a real runtime promotion is required") < promotion.index("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
-          print("PASS: no-op and public capture precede private Archive token gates.")
+          deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
+          assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
+          assert promotion.index("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
+          assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
+          print("PASS: publication guard precedes Live-Pack writes and Pages artifact upload.")
           PY
           python - <<'PY'
           import re
@@ -602,6 +626,12 @@ jobs:
           };
           fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
           NODE
+          python .github/security/publication-guard/publication_guard.py \
+            --source livepack \
+            --destination "$RUNNER_TEMP/nugs-public-runtime" \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+            --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "63"
           git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
           git -C livepack config user.name "N.U Promotion Automation"
           git -C livepack config user.email "actions@users.noreply.github.com"
