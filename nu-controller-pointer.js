@@ -97,11 +97,11 @@
   }
   function gamepadDirection(pad){
    const b=pad.buttons||[],axes=pad.axes||[],threshold=.55;
-   const up=!!(b[12]&&buttons[12].pressed)||Number(axes[1])< -threshold;
-   const down=!!(b[13]&&buttons[13].pressed)||Number(axes[1])>threshold;
-   const left=!!(b[14]&&buttons[14].pressed)||Number(axes[0])< -threshold;
-   const right=!!(b[15]&&buttons[15].pressed)||Number(axes[0])>threshold;
-   return {dx:(right?1:0)-(left?1:0),dy:(down?1:0)-(up?1:0),confirm:!!(b[0]&&buttons[0].pressed),cancel:!!(b[1]&&buttons[1].pressed)};
+   const up=!!(b[12]&&b[12].pressed)||Number(axes[1])< -threshold;
+   const down=!!(b[13]&&b[13].pressed)||Number(axes[1])>threshold;
+   const left=!!(b[14]&&b[14].pressed)||Number(axes[0])< -threshold;
+   const right=!!(b[15]&&b[15].pressed)||Number(axes[0])>threshold;
+   return {dx:(right?1:0)-(left?1:0),dy:(down?1:0)-(up?1:0),confirm:!!(b[0]&&b[0].pressed),cancel:!!(b[1]&&b[1].pressed)};
   }
   function pollGatewayGamepad(time){
    frame=0;

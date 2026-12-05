@@ -64,8 +64,10 @@ test("Gameplay gamepad input uses the shared simulated pointer, not target auto-
 test("Mouse, touch and simulated click all reach the existing gameplay interaction handler",()=>{
  assert.match(games,/window\.addEventListener\("pointerdown",e=>\{[^}]*interact\(e\)/);
  assert.match(games,/window\.addEventListener\("pointerup",e=>\{[\s\S]*?interact\(e\)/);
- assert.match(games,/nu:controller-direction/);
- assert.match(games,/nu:controller-confirm/);
+ // Gameplay now routes controller input through the shared pointer adapter;
+ // the adapter emits real pointerdown/pointerup/click events at the hit-tested target.
+ assert.ok(games.includes('window.NUControllerPointer.move(dx,dy,"gamepad")'));
+ assert.ok(games.includes('window.NUControllerPointer.click("gamepad")'));
  assert.match(games,/nu:simulated-pointer-move/);
  assert.match(games,/target\.closest\("#game-canvas"\)/);
 });

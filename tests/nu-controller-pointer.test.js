@@ -28,7 +28,7 @@ test("Directional click-controller input moves the virtual pointer without auto-
 });
 
 test("Gamepad D-pad and stick are translated into Gateway up/down navigation",()=>{
- for(const index of [12,13,14,15])assert.match(pointer,new RegExp("b\\\\["+index+"\\\\]"));
+ for(const index of [12,13,14,15])assert.ok(pointer.includes("b["+index+"]"),"Gamepad button index "+index+" must be read from the local button array");
  assert.match(pointer,/emit\("nu:gateway-direction",\{dx:input\.dx,dy:input\.dy,source:"gamepad"\}\)/);
  assert.match(pointer,/if\(input\.confirm&&!confirmDown\)emit\("nu:gateway-confirm"/);
  assert.match(pointer,/if\(input\.cancel&&!cancelDown\)emit\("nu:gateway-cancel"/);
