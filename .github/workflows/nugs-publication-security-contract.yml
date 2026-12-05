@@ -86,8 +86,11 @@ jobs:
               assert item not in promotion_comment, "Private Archive metadata leaked into promotion comment"
           layout_step = promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
           import re
-          for pattern in (r"function\s+([A-Za-z_$][\w$]*)\s*\(", r"return\s*\{([^}]*)\};", r"return\s*\{[^}]*\};"):
+          for pattern in (r"function\\s+([A-Za-z_$][\\w$]*)\\s*\\(", r"(?m)^  return\\s*\\{([^}]*)\\};", r"(?m)^  return\\s*\\{[^}]*\\};"):
               assert pattern in layout_step, "Destination layout validation regex missing or malformed"
               re.compile(pattern)
+          sample = "function fit(){ return {scale:1}; }\\n  return {fit,pixelAt};"
+          export_match = re.search(r"(?m)^  return\\s*\\{([^}]*)\\};", sample)
+          assert export_match and export_match.group(1) == "fit,pixelAt"
           print("PASS: strict allowlist, guarded writes, guarded Pages package, privacy-safe comments and valid destination regexes.")
           PY
