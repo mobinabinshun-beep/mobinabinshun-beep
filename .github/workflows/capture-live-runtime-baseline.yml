@@ -267,4 +267,4 @@ jobs:
           - This is a baseline snapshot only; no runtime transfer/deployment or Human QA status changed.
           EOF
           )"
-          gh api --method POST "repos/mobinabinshun-beep/Repository/issues/76/comments" --raw-field body="$BODY"
+          gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments" --raw-field body="$BODY"
