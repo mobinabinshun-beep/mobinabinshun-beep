@@ -52,6 +52,7 @@ const keys={};const player={x:120,y:390,vx:0,vy:0,w:34,h:58,ground:true,face:1,a
 let objects=[];
 function seed(){objects=[{type:"house",x:650,y:380},{type:"tree",x:400,y:380},{type:"rock",x:820,y:405},{type:"coin",x:300,y:340},{type:"coin",x:520,y:320},{type:"npc",x:730,y:390},{type:"dummy",x:900,y:390}];}
 seed();
+try{const saved=localStorage.getItem("nu-worldcraft-save");if(saved){const d=JSON.parse(saved);if(Array.isArray(d.objects)){objects=d.objects.filter(o=>["tree","rock","coin","house","npc","dummy"].includes(o.type));player.x=Number(d.player&&d.player.x)||120;coins=Number(d.coins)||0;}}}catch(e){}
 function say(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1700)}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function groundY(){return 438}
