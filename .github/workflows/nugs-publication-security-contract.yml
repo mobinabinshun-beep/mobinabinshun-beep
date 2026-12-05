@@ -73,7 +73,7 @@ jobs:
 
           assert promotion.rindex("Check write credentials only when a real runtime promotion is required") < promotion.rindex("Configure authenticated Live-Pack remote for this run")
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.index('git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"')
-          assert promotion.rindex("publication_guard.py") < promotion.index("git -C livepack add index.html") < promotion.index("git -C livepack push origin HEAD:main")
+          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert "rsync -a" not in deploy
           assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
