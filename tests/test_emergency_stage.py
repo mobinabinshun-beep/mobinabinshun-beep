@@ -98,7 +98,14 @@ class EmergencyStageTests(unittest.TestCase):
             self.stage()
 
     def test_unhealthy_probe_is_rejected(self):
-        (self.source / "health.txt").write_text("status=failed\\n", encoding="utf-8")
+        health = b"status=failed\\n"
+        (self.source / "health.txt").write_bytes(health)
+        entry = next(item for item in self.manifest["files"] if item["path"] == "health.txt")
+        entry["bytes"] = len(health)
+        entry["gitBlobSha"] = MODULE.git_blob_sha(health)
+        (self.source / "emergency-pack-manifest.json").write_text(
+            json.dumps(self.manifest), encoding="utf-8"
+        )
         with self.assertRaisesRegex(ValueError, "health probe is missing or not healthy"):
             self.stage()
 
