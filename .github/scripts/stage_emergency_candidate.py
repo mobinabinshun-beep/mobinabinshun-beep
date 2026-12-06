@@ -133,7 +133,7 @@ def stage_candidate(source: Path, destination: Path, expected_commit: str,
         "destination": "/emergency/",
     }
     (destination / "stage-record.json").write_text(
-        json.dumps(record, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(record, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8"
     )
     return record
 
