@@ -13,6 +13,8 @@ on:
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
+      - ".github/scripts/promotion_diff.py"
+      - "tests/test_promotion_diff.py"
 
 permissions:
   actions: write
@@ -45,6 +47,8 @@ jobs:
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-contract-report.json"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
+      - name: Test build-info and runtime diff classification
+        run: python tests/test_promotion_diff.py
       - name: Check promotion safety contract
         shell: bash
         run: |
