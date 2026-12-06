@@ -1,0 +1,99 @@
+name: Machine merge gate
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
+  check_suite:
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: machine-merge-${{ github.event.pull_request.number || github.event.check_suite.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate-and-merge:
+    name: evaluate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Evaluate policy and merge eligible PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHECK_SUITE_PRS: ${{ toJson(github.event.check_suite.pull_requests) }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "pull_request_target" ]]; then
+            numbers="$PR_NUMBER"
+          else
+            numbers="$(jq -r '.[].number // empty' <<< "${CHECK_SUITE_PRS:-[]}")"
+          fi
+
+          if [[ -z "$numbers" ]]; then
+            echo "No associated pull request; nothing to merge."
+            exit 0
+          fi
+
+          default_branch="$(gh api "repos/$REPOSITORY" --jq .default_branch)"
+
+          while IFS= read -r number; do
+            [[ -n "$number" ]] || continue
+            pr="$(gh api "repos/$REPOSITORY/pulls/$number")"
+            head_sha="$(jq -r .head.sha <<< "$pr")"
+            head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr")"
+            author_login="$(jq -r .user.login <<< "$pr")"
+            base_ref="$(jq -r .base.ref <<< "$pr")"
+            draft="$(jq -r .draft <<< "$pr")"
+            state="$(jq -r .state <<< "$pr")"
+            labels="$(jq -r '[.labels[].name] | join(",")' <<< "$pr")"
+
+            if [[ "$state" != "open" || "$draft" == "true" || "$base_ref" != "$default_branch" || "$head_repo" != "$REPOSITORY" ]]; then
+              echo "PR #$number is not an eligible same-repository, non-draft PR against the default branch."
+              continue
+            fi
+            if ! grep -Eq '(^|,)machine-merge-approved(,|$)' <<< "$labels"; then
+              echo "PR #$number lacks the explicit machine-merge-approved label."
+              continue
+            fi
+
+            reviews="$(gh api --paginate "repos/$REPOSITORY/pulls/$number/reviews" | jq -s 'add')"
+            latest_reviews="$(jq '[.[]] | group_by(.user.login) | map(max_by(.submitted_at // ""))' <<< "$reviews")"
+            approved="$(jq --arg author "$author_login" --arg head "$head_sha" '[.[] | select(.user.login != $author)] | (any(.state == "APPROVED" and .commit_id == $head) and all(.state != "CHANGES_REQUESTED"))' <<< "$latest_reviews")"
+            if [[ "$approved" != "true" ]]; then
+              echo "PR #$number lacks a current-head approval, or has an unresolved change request."
+              continue
+            fi
+
+            checks="$(gh api --paginate --slurp "repos/$REPOSITORY/commits/$head_sha/check-runs" | jq '[.[] | .check_runs[]]')"
+            external_count="$(jq '[.[] | select((.name | startswith("Machine merge gate")) | not)] | length' <<< "$checks")"
+            bad_count="$(jq '[.[] | select((.name | startswith("Machine merge gate")) | not) | select(.status != "completed" or .conclusion != "success")] | length' <<< "$checks")"
+            if (( external_count < 5 )); then
+              echo "PR #$number has only $external_count external check runs; at least 5 are required."
+              continue
+            fi
+            if (( bad_count != 0 )); then
+              echo "PR #$number has $bad_count incomplete or failed external check runs."
+              continue
+            fi
+
+            # Re-read the PR immediately before merge to prevent merging a moved head.
+            current_sha="$(gh api "repos/$REPOSITORY/pulls/$number" --jq .head.sha)"
+            if [[ "$current_sha" != "$head_sha" ]]; then
+              echo "PR #$number head moved during evaluation; refusing merge."
+              continue
+            fi
+
+            gh api --method PUT "repos/$REPOSITORY/pulls/$number/merge" \
+              -f merge_method=squash \
+              -f sha="$head_sha"
+            echo "PR #$number merged by the machine gate at head $head_sha."
+          done <<< "$numbers"
