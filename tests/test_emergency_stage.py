@@ -64,8 +64,8 @@ class EmergencyStageTests(unittest.TestCase):
     def stage(self, **overrides):
         args = {
             "expected_commit": self.commit,
-            "expected_manifest_blob": self.manifest_sha,
-            "expected_wrapper_blob": self.wrapper_sha,
+            "expected_manifest_blob": MODULE.git_blob_sha((self.source / "emergency-pack-manifest.json").read_bytes()),
+            "expected_wrapper_blob": MODULE.git_blob_sha((self.source / "emergency-demo.html").read_bytes()),
         }
         args.update(overrides)
         return MODULE.stage_candidate(self.source, self.destination, **args)
