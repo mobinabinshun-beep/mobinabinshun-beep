@@ -5,7 +5,9 @@ on:
     paths:
       - ".github/security/publication-guard/**"
       - ".github/scripts/promotion_diff.py"
+      - ".github/scripts/public_pr_review_gate.py"
       - "tests/test_promotion_diff.py"
+      - "tests/test_public_pr_review_gate.py"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
@@ -15,6 +17,8 @@ on:
       - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
     paths:
       - ".github/security/publication-guard/**"
+      - ".github/scripts/public_pr_review_gate.py"
+      - "tests/test_public_pr_review_gate.py"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
@@ -46,6 +50,30 @@ jobs:
 
       - name: Test promotion diff classification
         run: python tests/test_promotion_diff.py
+
+      - name: Test public PR review gate
+        run: python -m unittest tests/test_public_pr_review_gate.py
+
+      - name: Fetch exact pull request head
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git fetch --no-tags origin "$HEAD_SHA"
+
+      - name: Run redacted public PR review gate on this change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.txt"
+          python .github/scripts/public_pr_review_gate.py \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --repo . \
+            --pr-body-file "$RUNNER_TEMP/pr-body.txt" \
+            --report "$RUNNER_TEMP/public-pr-review-report.json"
 
       - name: Verify exact tool source and manifest provenance
         run: |
