@@ -92,6 +92,8 @@ jobs:
           assert "UNAUTHORIZED-DEPLOYMENT-INCIDENT-OPEN" not in emergency_stage
           assert "Git blob SHA mismatch" in emergency_stage
           assert "Unsafe manifest path" in emergency_stage
+          assert "def verify_published(" in emergency_stage
+          assert deploy.index("Deploy to the existing GitHub Pages project URL") < deploy.index("Verify public Emergency wrapper, manifest and every runtime file")
           assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
 
           baseline_comment = baseline[baseline.rindex("      - name: Record verified baseline and readiness in Product automation log Issue 285"):]
