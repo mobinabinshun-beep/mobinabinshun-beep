@@ -28,7 +28,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: git fetch --no-tags origin "$HEAD_SHA"
 
-      - name: Run redacted public-change gate
+      - name: Test review gate policy\n        run: python -m unittest tests/test_public_pr_review_gate.py\n\n      - name: Run redacted public-change gate
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
