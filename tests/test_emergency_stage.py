@@ -97,6 +97,11 @@ class EmergencyStageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsafe manifest path"):
             self.stage()
 
+    def test_unhealthy_probe_is_rejected(self):
+        (self.source / "health.txt").write_text("status=failed\\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "health probe is missing or not healthy"):
+            self.stage()
+
     def test_changed_runtime_file_is_rejected(self):
         (self.source / "index.html").write_text("tampered", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Byte-size mismatch|Git blob SHA mismatch"):
