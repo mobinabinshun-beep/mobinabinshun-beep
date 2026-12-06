@@ -97,6 +97,41 @@ class EmergencyStageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsafe manifest path"):
             self.stage()
 
+    def test_public_readback_verifies_wrapper_manifest_and_every_runtime_file(self):
+        record = self.stage()
+        base = "https://mobinabinshun-beep.github.io/mobinabinshun-beep/emergency/"
+        def fetcher(url):
+            relative = url.removeprefix(base)
+            return (self.destination / relative).read_bytes()
+        result = MODULE.verify_published(
+            base, self.commit,
+            MODULE.git_blob_sha((self.source / "emergency-pack-manifest.json").read_bytes()),
+            self.wrapper_sha, fetcher=fetcher
+        )
+        self.assertEqual(result["status"], "PUBLIC-READBACK-PASS")
+        self.assertEqual(result["verifiedRuntimeFiles"], 2)
+
+    def test_public_readback_rejects_wrong_host(self):
+        with self.assertRaisesRegex(ValueError, "canonical same-origin"):
+            MODULE.verify_published(
+                "https://Emergency-Live-Pack.github.io/emergency/",
+                self.commit, self.manifest_sha, self.wrapper_sha,
+                fetcher=lambda _url: b""
+            )
+
+    def test_public_readback_rejects_tampered_runtime_file(self):
+        self.stage()
+        (self.destination / "runtime" / "index.html").write_text("tampered", encoding="utf-8")
+        base = "https://mobinabinshun-beep.github.io/mobinabinshun-beep/emergency/"
+        def fetcher(url):
+            return (self.destination / url.removeprefix(base)).read_bytes()
+        with self.assertRaisesRegex(ValueError, "failed integrity read-back"):
+            MODULE.verify_published(
+                base, self.commit,
+                MODULE.git_blob_sha((self.source / "emergency-pack-manifest.json").read_bytes()),
+                self.wrapper_sha, fetcher=fetcher
+            )
+
     def test_unhealthy_probe_is_rejected(self):
         health = b"status=failed\\n"
         (self.source / "health.txt").write_bytes(health)
