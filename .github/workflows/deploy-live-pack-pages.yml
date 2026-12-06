@@ -154,3 +154,18 @@ jobs:
           esac
           node -e "const x=require('/tmp/live-pack-build-info.json');if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1);if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA)process.exit(1)"
           echo "DEPLOYMENT-VERIFIED: $PAGE_URL sourceCommit=$(node -p "require('/tmp/live-pack-build-info.json').sourceCommit")"
+      - name: Verify public Emergency wrapper, manifest and every runtime file (optional)
+        if: ${{ inputs.expected_emergency_pack_sha != '' }}
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_EMERGENCY_PACK_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA: ${{ inputs.expected_emergency_manifest_blob_sha }}
+          EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA: ${{ inputs.expected_emergency_wrapper_blob_sha }}
+        run: |
+          set -euo pipefail
+          python .github/scripts/stage_emergency_candidate.py \
+            --expected-commit "$EXPECTED_EMERGENCY_PACK_SHA" \
+            --expected-manifest-blob "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" \
+            --expected-wrapper-blob "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA" \
+            --verify-published-url "${PAGE_URL%/}/emergency/"
+
