@@ -8,6 +8,8 @@ on:
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
       - ".github/workflows/nugs-publication-security-contract.yml"
+      - ".github/scripts/stage_emergency_candidate.py"
+      - "tests/test_emergency_stage.py"
   push:
     branches:
       - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
@@ -17,6 +19,8 @@ on:
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
       - ".github/workflows/nugs-publication-security-contract.yml"
+      - ".github/scripts/stage_emergency_candidate.py"
+      - "tests/test_emergency_stage.py"
 
 permissions:
   contents: read
@@ -32,6 +36,9 @@ jobs:
     steps:
       - name: Check out Product source
         uses: actions/checkout@v4
+
+      - name: Test fail-closed Emergency staging and exact SHA checks
+        run: python tests/test_emergency_stage.py
 
       - name: Validate workflow YAML syntax
         run: |
@@ -77,6 +84,14 @@ jobs:
           assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert "rsync -a" not in deploy
+          emergency_stage = Path(".github/scripts/stage_emergency_candidate.py").read_text()
+          assert "expected_emergency_pack_sha" in deploy
+          assert "if: ${{ inputs.expected_emergency_pack_sha != '' }}" in deploy
+          assert deploy.index("publication_guard.py") < deploy.index("Stage exact Emergency specimen") < deploy.index("Upload only the canonical Live-Pack runtime")
+          assert "CANONICAL-SAME-ORIGIN-ONLY" in emergency_stage
+          assert "UNAUTHORIZED-DEPLOYMENT-INCIDENT-OPEN" not in emergency_stage
+          assert "Git blob SHA mismatch" in emergency_stage
+          assert "Unsafe manifest path" in emergency_stage
           assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
 
           baseline_comment = baseline[baseline.rindex("      - name: Record verified baseline and readiness in Product automation log Issue 285"):]
