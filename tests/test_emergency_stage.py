@@ -73,8 +73,8 @@ class EmergencyStageTests(unittest.TestCase):
     def test_exact_pinned_candidate_stages(self):
         record = self.stage()
         self.assertEqual(record["verifiedRuntimeFiles"], 2)
+        self.assertTrue((self.destination / "runtime" / "index.html").is_file())
         self.assertTrue((self.destination / "index.html").is_file())
-        self.assertTrue((self.destination / "emergency-demo.html").is_file())
         self.assertTrue((self.destination / "stage-record.json").is_file())
 
     def test_unresolved_pages_incident_fails_closed(self):
