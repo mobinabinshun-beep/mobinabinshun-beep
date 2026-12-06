@@ -117,11 +117,11 @@ jobs:
           [[ "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA" =~ ^[0-9a-f]{40}$ ]]
           git clone --no-checkout https://github.com/mobinabinshun-beep/Emergency-Live-Pack.git emergency-source
           git -C emergency-source checkout --detach "$EXPECTED_EMERGENCY_PACK_SHA"
-          python .github/scripts/stage_emergency_candidate.py \\
-            --source emergency-source \\
-            --destination publish/emergency \\
-            --expected-commit "$EXPECTED_EMERGENCY_PACK_SHA" \\
-            --expected-manifest-blob "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" \\
+          python .github/scripts/stage_emergency_candidate.py \
+            --source emergency-source \
+            --destination publish/emergency \
+            --expected-commit "$EXPECTED_EMERGENCY_PACK_SHA" \
+            --expected-manifest-blob "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" \
             --expected-wrapper-blob "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA"
 
       - name: Configure Pages
