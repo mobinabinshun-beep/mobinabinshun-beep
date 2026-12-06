@@ -126,18 +126,7 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.rindex("      - name: Classify exact Product-to-Live-Pack differences
-        id: allowlist
-        shell: bash
-        run: |
-          set -euo pipefail
-          python .github/scripts/promotion_diff.py \
-            --source . \
-            --live livepack \
-            --github-output "$GITHUB_OUTPUT" \
-            --summary "$GITHUB_STEP_SUMMARY"
-
-      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.rindex("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
@@ -355,57 +344,16 @@ jobs:
           echo "SOURCE_SHA=$SOURCE_SHA"
           echo "LIVE_PACK_PRE_SHA=$LIVE_PACK_PRE_SHA"
 
-      - name: Enforce the exact nine-file Studio/runtime promotion allow-list
+      - name: Classify exact Product-to-Live-Pack differences
         id: allowlist
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import subprocess
-          from pathlib import PurePosixPath
-          allowed={
-            "index.html","launcher.html","nu-launcher.css","nu-launcher.js",
-            "pixel-art-studio.html","nu-pixel-art-studio.js","nu-studio-pro-tools.js",
-            "nu-studio-layout.js","build-info.json"
-          }
-          excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}
-          def tree(repo):
-              raw=subprocess.check_output(["git","-C",repo,"ls-tree","-r","-z","HEAD"])
-              result={}
-              for entry in raw.split(b"\0"):
-                  if not entry: continue
-                  meta,path=entry.split(b"\t",1)
-                  mode,kind,sha=meta.decode().split()
-                  name=path.decode()
-                  if kind=="blob": result[name]=sha
-              return result
-          source=tree(".")
-          live=tree("livepack")
-          for path in live:
-              if path.startswith(".github/") or path in excluded: continue
-              if path not in source:
-                  raise SystemExit("Live-Pack file absent from Product source; refusing destructive sync: "+path)
-          unexpected=[]
-          changed=[]
-          for path,sha in live.items():
-              if path.startswith(".github/") or path in excluded or path not in source: continue
-              if source[path]!=sha:
-                  changed.append(path)
-                  if path not in allowed: unexpected.append(path)
-          if unexpected:
-              raise SystemExit("Out-of-allow-list runtime differences: "+", ".join(sorted(unexpected)))
-          missing=sorted(path for path in allowed if path not in source or path not in live)
-          if missing:
-              raise SystemExit("Allow-list path missing from one side: "+", ".join(missing))
-          print("Allowed differing files:",", ".join(sorted(changed)))
-          print("All other shared runtime blobs match; no deletion or extra runtime path is permitted.")
-          import os
-          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
-              out.write("has_changes="+("true" if changed else "false")+"\n")
-          if not changed:
-              with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as summary:
-                  summary.write("NO-OP: no allowed runtime blob differs from Live-Pack; promotion and deployment skipped.\n")
-          PY
+          python .github/scripts/promotion_diff.py \
+            --source . \
+            --live livepack \
+            --github-output "$GITHUB_OUTPUT" \
+            --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Check write credentials only when a real runtime promotion is required
         if: steps.allowlist.outputs.has_changes == 'true'
