@@ -100,6 +100,10 @@ def stage_candidate(source: Path, destination: Path, expected_commit: str,
         if candidate.exists():
             raise ValueError(f"Manifest says optional asset is missing but it exists: {relative}")
 
+    health_entry = next((data for relative, data in payloads if str(relative) == "health.txt"), None)
+    if health_entry is None or b"status=ok" not in health_entry:
+        raise ValueError("Emergency health probe is missing or not healthy.")
+
     if destination.name != "emergency" or destination.parent.name != "publish" or destination.is_symlink():
         raise ValueError("Destination must be exactly publish/emergency.")
     if destination.exists():
