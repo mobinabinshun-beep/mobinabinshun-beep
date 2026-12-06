@@ -109,12 +109,14 @@ def stage_candidate(source: Path, destination: Path, expected_commit: str,
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True, exist_ok=True)
+    runtime_dir = destination / "runtime"
+    runtime_dir.mkdir(parents=True, exist_ok=True)
     for relative, data in payloads:
-        target = destination.joinpath(*relative.parts)
+        target = runtime_dir.joinpath(*relative.parts)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    (destination / "emergency-pack-manifest.json").write_bytes(manifest_bytes)
-    (destination / "emergency-demo.html").write_bytes(wrapper_bytes)
+    (runtime_dir / "emergency-pack-manifest.json").write_bytes(manifest_bytes)
+    (destination / "index.html").write_bytes(wrapper_bytes)
 
     record = {
         "schema": "NUGS-CANONICAL-EMERGENCY-STAGE/1",
