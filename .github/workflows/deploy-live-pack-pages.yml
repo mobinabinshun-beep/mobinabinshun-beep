@@ -11,6 +11,21 @@ on:
         description: "Exact Product source commit recorded in build-info.json"
         required: true
         type: string
+      expected_emergency_pack_sha:
+        description: "Optional exact Emergency repository commit; staging is rejected until its deployment incident is cleared"
+        required: false
+        default: ""
+        type: string
+      expected_emergency_manifest_blob_sha:
+        description: "Exact Git blob SHA for emergency-pack-manifest.json at the pinned Emergency commit"
+        required: false
+        default: ""
+        type: string
+      expected_emergency_wrapper_blob_sha:
+        description: "Exact Git blob SHA for emergency-demo.html at the pinned Emergency commit"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -89,6 +104,26 @@ jobs:
           if missing: raise SystemExit("Missing runtime files: "+", ".join(missing))
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
+      - name: Stage exact Emergency specimen under canonical /emergency/ (optional, fail-closed)
+        if: ${{ inputs.expected_emergency_pack_sha != '' }}
+        env:
+          EXPECTED_EMERGENCY_PACK_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA: ${{ inputs.expected_emergency_manifest_blob_sha }}
+          EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA: ${{ inputs.expected_emergency_wrapper_blob_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_EMERGENCY_PACK_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git clone --no-checkout https://github.com/mobinabinshun-beep/Emergency-Live-Pack.git emergency-source
+          git -C emergency-source checkout --detach "$EXPECTED_EMERGENCY_PACK_SHA"
+          python .github/scripts/stage_emergency_candidate.py \\
+            --source emergency-source \\
+            --destination publish/emergency \\
+            --expected-commit "$EXPECTED_EMERGENCY_PACK_SHA" \\
+            --expected-manifest-blob "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" \\
+            --expected-wrapper-blob "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload only the canonical Live-Pack runtime
