@@ -132,6 +132,15 @@ class EmergencyStageTests(unittest.TestCase):
                 self.wrapper_sha, fetcher=fetcher
             )
 
+    def test_unverified_entry_is_restricted_to_empty_nojekyll_blob(self):
+        entry = next(item for item in self.manifest["files"] if item["path"] == ".nojekyll")
+        entry["gitBlobSha"] = "0" * 40
+        (self.source / "emergency-pack-manifest.json").write_text(
+            json.dumps(self.manifest), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(ValueError, "Unsupported unverified manifest entry"):
+            self.stage()
+
     def test_unhealthy_probe_is_rejected(self):
         health = b"status=failed\\n"
         (self.source / "health.txt").write_bytes(health)
