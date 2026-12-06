@@ -13,8 +13,8 @@ class PublicReviewGateTests(unittest.TestCase):
             self.assertTrue(bool(parts & gate.DENIED_PARTS) or Path(path).suffix.lower() in gate.DENIED_SUFFIXES)
 
     def test_secret_patterns_detect_known_token_shapes(self):
-        self.assertTrue(any(rx.search(b"ghp_abcdefghijklmnopqrstuvwxyz123456") for rx in gate.SECRET_PATTERNS))
-        self.assertTrue(any(rx.search(b"-----BEGIN PRIVATE KEY-----") for rx in gate.SECRET_PATTERNS))
+        self.assertTrue(any(rx.search(b"ghp_" + b"abcdefghijklmnopqrstuvwxyz123456") for rx in gate.SECRET_PATTERNS))
+        self.assertTrue(any(rx.search(b"-----BEGIN " + b"PRIVATE KEY-----") for rx in gate.SECRET_PATTERNS))
 
     def test_unknown_types_fail_closed(self):
         self.assertNotIn(".bin", gate.ALLOWED_SUFFIXES)
