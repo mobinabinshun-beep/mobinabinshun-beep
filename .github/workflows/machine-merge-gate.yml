@@ -50,6 +50,7 @@ jobs:
             pr="$(gh api "repos/$REPOSITORY/pulls/$number")"
             head_sha="$(jq -r .head.sha <<< "$pr")"
             head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr")"
+            author_login="$(jq -r .user.login <<< "$pr")"
             base_ref="$(jq -r .base.ref <<< "$pr")"
             draft="$(jq -r .draft <<< "$pr")"
             state="$(jq -r .state <<< "$pr")"
@@ -65,9 +66,10 @@ jobs:
             fi
 
             reviews="$(gh api --paginate "repos/$REPOSITORY/pulls/$number/reviews" | jq -s 'add')"
-            approved="$(jq '[.[]] | group_by(.user.login) | map(max_by(.submitted_at // "")) | any(.state == "APPROVED")' <<< "$reviews")"
+            latest_reviews="$(jq '[.[]] | group_by(.user.login) | map(max_by(.submitted_at // ""))' <<< "$reviews")"
+            approved="$(jq --arg author "$author_login" --arg head "$head_sha" '[.[] | select(.user.login != $author)] | (any(.state == "APPROVED" and .commit_id == $head) and all(.state != "CHANGES_REQUESTED"))' <<< "$latest_reviews")"
             if [[ "$approved" != "true" ]]; then
-              echo "PR #$number has no latest approving review."
+              echo "PR #$number lacks a current-head approval, or has an unresolved change request."
               continue
             fi
 
