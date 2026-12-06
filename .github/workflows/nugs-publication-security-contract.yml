@@ -86,7 +86,7 @@ jobs:
           assert "rsync -a" not in deploy
           emergency_stage = Path(".github/scripts/stage_emergency_candidate.py").read_text()
           assert "expected_emergency_pack_sha" in deploy
-          assert "if: ${{ inputs.expected_emergency_pack_sha != '' }}" in deploy
+          assert ("if: " + "$" + "{{ inputs.expected_emergency_pack_sha != '' }}") in deploy
           assert deploy.index("publication_guard.py") < deploy.index("Stage exact Emergency specimen") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert "CANONICAL-SAME-ORIGIN-ONLY" in emergency_stage
           assert "UNAUTHORIZED-DEPLOYMENT-INCIDENT-OPEN" not in emergency_stage
