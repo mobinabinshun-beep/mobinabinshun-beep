@@ -7,6 +7,8 @@ import hashlib
 import json
 import shutil
 import subprocess
+import urllib.parse
+import urllib.request
 from pathlib import Path, PurePosixPath
 
 
@@ -136,16 +138,81 @@ def stage_candidate(source: Path, destination: Path, expected_commit: str,
     return record
 
 
+def fetch_url_bytes(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
+
+
+def verify_published(base_url: str, expected_commit: str, expected_manifest_blob: str,
+                     expected_wrapper_blob: str, fetcher=fetch_url_bytes) -> dict:
+    parsed = urllib.parse.urlsplit(base_url)
+    if (parsed.scheme, parsed.netloc, parsed.path) != (
+        "https", "mobinabinshun-beep.github.io", "/mobinabinshun-beep/emergency/"
+    ):
+        raise ValueError("Public Emergency read-back must use the canonical same-origin /emergency/ URL.")
+
+    def get(relative: str) -> bytes:
+        return fetcher(urllib.parse.urljoin(base_url, relative))
+
+    wrapper = get("index.html")
+    if git_blob_sha(wrapper) != expected_wrapper_blob:
+        raise ValueError("Published Emergency wrapper Git blob SHA mismatch.")
+    record = json.loads(get("stage-record.json"))
+    if record.get("sourceCommit") != expected_commit:
+        raise ValueError("Published Emergency stage record source commit mismatch.")
+    if record.get("manifestGitBlobSha") != expected_manifest_blob:
+        raise ValueError("Published Emergency stage record manifest pin mismatch.")
+    if record.get("wrapperGitBlobSha") != expected_wrapper_blob:
+        raise ValueError("Published Emergency stage record wrapper pin mismatch.")
+
+    manifest_bytes = get("runtime/emergency-pack-manifest.json")
+    if git_blob_sha(manifest_bytes) != expected_manifest_blob:
+        raise ValueError("Published Emergency manifest Git blob SHA mismatch.")
+    manifest = json.loads(manifest_bytes)
+    if manifest.get("schema") != "NUGS-EMERGENCY-PACK/1" or manifest.get("packId") != "NUGS-EMERGENCY-LIVE-PACK":
+        raise ValueError("Published Emergency manifest identity mismatch.")
+    if manifest.get("deployment", {}).get("pages") != "CANONICAL-SAME-ORIGIN-ONLY":
+        raise ValueError("Published Emergency manifest does not authorize canonical same-origin staging.")
+    verified = 0
+    for item in manifest.get("files", []):
+        if item.get("verify") is False:
+            continue
+        relative = safe_path(item.get("path", ""))
+        data = get("runtime/" + urllib.parse.quote(str(relative), safe="/"))
+        if len(data) != item.get("bytes") or git_blob_sha(data) != item.get("gitBlobSha"):
+            raise ValueError(f"Published Emergency runtime file failed integrity read-back: {relative}")
+        verified += 1
+    health = get("runtime/health.txt")
+    if b"status=ok" not in health:
+        raise ValueError("Published Emergency health probe is not healthy.")
+    return {
+        "status": "PUBLIC-READBACK-PASS",
+        "sourceCommit": expected_commit,
+        "manifestGitBlobSha": expected_manifest_blob,
+        "wrapperGitBlobSha": expected_wrapper_blob,
+        "verifiedRuntimeFiles": verified,
+        "url": base_url,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, required=True)
-    parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--source", type=Path)
+    parser.add_argument("--destination", type=Path)
     parser.add_argument("--expected-commit", required=True)
     parser.add_argument("--expected-manifest-blob", required=True)
     parser.add_argument("--expected-wrapper-blob", required=True)
+    parser.add_argument("--verify-published-url")
     args = parser.parse_args()
-    record = stage_candidate(args.source, args.destination, args.expected_commit,
-                             args.expected_manifest_blob, args.expected_wrapper_blob)
+    if args.verify_published_url:
+        record = verify_published(args.verify_published_url, args.expected_commit,
+                                  args.expected_manifest_blob, args.expected_wrapper_blob)
+    else:
+        if not args.source or not args.destination:
+            parser.error("--source and --destination are required for staging.")
+        record = stage_candidate(args.source, args.destination, args.expected_commit,
+                                 args.expected_manifest_blob, args.expected_wrapper_blob)
     print(json.dumps(record, ensure_ascii=False, sort_keys=True))
 
 
