@@ -11,14 +11,14 @@ from pathlib import Path, PurePosixPath
 
 
 def git_blob_sha(data: bytes) -> str:
-    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\\0" + data).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + bytes([0]) + data).hexdigest()
 
 
 def safe_path(raw: str) -> PurePosixPath:
     path = PurePosixPath(raw)
     if not raw or path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
         raise ValueError(f"Unsafe manifest path: {raw!r}")
-    if "\\\\" in raw or "\\0" in raw:
+    if chr(92) in raw or chr(0) in raw:
         raise ValueError(f"Unsafe manifest path: {raw!r}")
     return path
 
