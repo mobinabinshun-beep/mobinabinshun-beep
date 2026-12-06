@@ -16,7 +16,7 @@ def git_blob_sha(data: bytes) -> str:
 
 def safe_path(raw: str) -> PurePosixPath:
     path = PurePosixPath(raw)
-    if not raw or path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
+    if not raw or path.is_absolute() or any(part in ("", ".", "..") for part in raw.split("/")):
         raise ValueError(f"Unsafe manifest path: {raw!r}")
     if chr(92) in raw or chr(0) in raw:
         raise ValueError(f"Unsafe manifest path: {raw!r}")
@@ -100,7 +100,7 @@ def stage_candidate(source: Path, destination: Path, expected_commit: str,
         if candidate.exists():
             raise ValueError(f"Manifest says optional asset is missing but it exists: {relative}")
 
-    if destination.name != "emergency" or destination.parent.name != "publish":
+    if destination.name != "emergency" or destination.parent.name != "publish" or destination.is_symlink():
         raise ValueError("Destination must be exactly publish/emergency.")
     if destination.exists():
         shutil.rmtree(destination)
