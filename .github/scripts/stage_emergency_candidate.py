@@ -85,7 +85,7 @@ def stage_candidate(source: Path, destination: Path, expected_commit: str,
         if candidate.is_symlink() or not candidate.resolve().is_relative_to(source):
             raise ValueError(f"Manifest path escapes source tree: {relative}")
         if item.get("verify") is False:
-            if str(relative) != ".nojekyll" or item.get("bytes") != 0:
+            if str(relative) != ".nojekyll" or item.get("bytes") != 0 or item.get("gitBlobSha") != git_blob_sha(b""):
                 raise ValueError(f"Unsupported unverified manifest entry: {relative}")
             data = b""
         else:
@@ -176,9 +176,11 @@ def verify_published(base_url: str, expected_commit: str, expected_manifest_blob
         raise ValueError("Published Emergency manifest does not authorize canonical same-origin staging.")
     verified = 0
     for item in manifest.get("files", []):
-        if item.get("verify") is False:
-            continue
         relative = safe_path(item.get("path", ""))
+        if item.get("verify") is False:
+            if str(relative) != ".nojekyll" or item.get("bytes") != 0 or item.get("gitBlobSha") != git_blob_sha(b""):
+                raise ValueError(f"Unsupported unverified manifest entry: {relative}")
+            continue
         data = get("runtime/" + urllib.parse.quote(str(relative), safe="/"))
         if len(data) != item.get("bytes") or git_blob_sha(data) != item.get("gitBlobSha"):
             raise ValueError(f"Published Emergency runtime file failed integrity read-back: {relative}")
