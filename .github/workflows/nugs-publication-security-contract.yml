@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - ".github/security/publication-guard/**"
+      - ".github/scripts/promotion_diff.py"
+      - "tests/test_promotion_diff.py"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
@@ -41,6 +43,9 @@ jobs:
             .github/workflows/capture-live-runtime-baseline.yml \
             .github/workflows/deploy-live-pack-pages.yml \
             .github/workflows/nugs-publication-security-contract.yml
+
+      - name: Test promotion diff classification
+        run: python tests/test_promotion_diff.py
 
       - name: Verify exact tool source and manifest provenance
         run: |
