@@ -4,6 +4,19 @@
 
 The root GitHub Pages site contains an experimental browser-first game hub.
 
+
+
+> **Current repository role — public delivery host, not canonical runtime storage**
+>
+> - The public demo address is `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`.
+> - This repository owns the public Pages destination and the gated promotion/deployment automation. It is not the authoritative live runtime pack.
+> - `mobinabinshun-beep/Live-Pack` on `main` is the single canonical live runtime source. Its push workflow validates only; it does not create a competing Pages deployment.
+> - `.github/workflows/deploy-live-pack-pages.yml` publishes only the exact, SHA-pinned and publication-guard-validated runtime fetched from `Live-Pack`. The public URL is therefore a delivery surface for Live-Pack content, not content maintained independently in this repository.
+> - `Emergency-Live-Pack` is a temporary Line-2 candidate workspace. It is not selectable from the public demo, is not a public runtime source, and must never be deployed directly. Its no-deploy guard remains enabled.
+> - An Emergency candidate may be considered for the single Live-Pack slot only after candidate audit, explicit approval, Line-3 automation, destination regression checks and rollback readiness. Machine QA alone is not promotion approval.
+>
+> The following Generation 1 implementation notes are retained as historical Product-candidate/source records. They do not override the canonical runtime currently held in `Live-Pack` or the public deployment workflow above.
+
 ## Generation 1 prototype files
 - `index.html` — game hub, library, publications and browser interface
 - `nu-world.css` — independently editable visual layer
