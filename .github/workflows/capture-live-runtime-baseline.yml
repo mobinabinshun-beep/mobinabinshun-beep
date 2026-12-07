@@ -11,6 +11,7 @@ on:
       - "*.json"
       - "*.xml"
       - "*.txt"
+      - "README.md"
       - "*.svg"
       - "*.ico"
       - "build-info.json"
