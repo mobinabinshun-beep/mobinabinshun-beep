@@ -12,7 +12,7 @@ The root GitHub Pages site contains an experimental browser-first game hub.
 > - This repository owns the public Pages destination and the gated promotion/deployment automation. It is not the authoritative live runtime pack.
 > - `mobinabinshun-beep/Live-Pack` on `main` is the single canonical live runtime source. Its push workflow validates only; it does not create a competing Pages deployment.
 > - `.github/workflows/deploy-live-pack-pages.yml` publishes only the exact, SHA-pinned and publication-guard-validated runtime fetched from `Live-Pack`. The public URL is therefore a delivery surface for Live-Pack content, not content maintained independently in this repository.
-> - `Emergency-Live-Pack` is a temporary Line-2 candidate workspace. It is not selectable from the public demo, is not a public runtime source, and must never be deployed directly. Its no-deploy guard remains enabled.
+> - `Emergency-Live-Pack` is the independent product output of NUGS Line 2, not a tool or temporary candidate folder. It has its own product identity and must never write directly to Main `Live-Pack`. The public Hub is required to expose two separately labeled paths on this same site: Main `Live-Pack` and `Emergency-Live-Pack`. Emergency is not deployed independently; it is served through this Hub after its own exact-SHA, provenance, safety and QA gates. Its repository-level Pages workflow remains a no-op guard; a second Pages deployment is prohibited. See [the dual-product path contract](./docs/operations/NUGS-DEMO-HUB-DUAL-PRODUCT-PATH-CONTRACT-001-fa.md); the route implementation remains pending.
 > - An Emergency candidate may be considered for the single Live-Pack slot only after candidate audit, explicit approval, Line-3 automation, destination regression checks and rollback readiness. Machine QA alone is not promotion approval.
 >
 > The following Generation 1 implementation notes are retained as historical Product-candidate/source records. They do not override the canonical runtime currently held in `Live-Pack` or the public deployment workflow above.
@@ -607,3 +607,7 @@ The public Generation 1 demo is the mandatory shared surface for real human test
 ## Canonical product identity
 
 The official native product name is **N.U-G.S (Andreas)**. This repository follows the binding [Product Naming Authority](./PRODUCT-NAMING-AUTHORITY.md).
+
+
+## NUGS member handoff
+For the cross-repository continuation plan, dependencies, stage gates, tests, and owner-only blockers, follow [NUGS-MEMBER-HANDOFF-IMPLEMENTATION-CHECKLIST-001](https://github.com/mobinabinshun-beep/Repository/blob/codex/nugs-command-center-blueprint-20261208/Operations/2026-12-08/NUGS-MEMBER-HANDOFF-IMPLEMENTATION-CHECKLIST-001-fa.md). This repository's work must remain within that checklist and the canonical three-line semantics correction.
