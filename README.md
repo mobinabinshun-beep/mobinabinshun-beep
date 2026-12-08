@@ -607,3 +607,7 @@ The public Generation 1 demo is the mandatory shared surface for real human test
 ## Canonical product identity
 
 The official native product name is **N.U-G.S (Andreas)**. This repository follows the binding [Product Naming Authority](./PRODUCT-NAMING-AUTHORITY.md).
+
+
+## NUGS member handoff
+For the cross-repository continuation plan, dependencies, stage gates, tests, and owner-only blockers, follow [NUGS-MEMBER-HANDOFF-IMPLEMENTATION-CHECKLIST-001](https://github.com/mobinabinshun-beep/Repository/blob/codex/nugs-command-center-blueprint-20261208/Operations/2026-12-08/NUGS-MEMBER-HANDOFF-IMPLEMENTATION-CHECKLIST-001-fa.md). This repository's work must remain within that checklist and the canonical three-line semantics correction.
