@@ -11,6 +11,21 @@ on:
         description: "Exact Product source commit recorded in build-info.json"
         required: true
         type: string
+      expected_emergency_pack_sha:
+        description: "Optional exact Emergency repository commit; staging is rejected until its deployment incident is cleared"
+        required: false
+        default: ""
+        type: string
+      expected_emergency_manifest_blob_sha:
+        description: "Exact Git blob SHA for emergency-pack-manifest.json at the pinned Emergency commit"
+        required: false
+        default: ""
+        type: string
+      expected_emergency_wrapper_blob_sha:
+        description: "Exact Git blob SHA for emergency-demo.html at the pinned Emergency commit"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -89,6 +104,26 @@ jobs:
           if missing: raise SystemExit("Missing runtime files: "+", ".join(missing))
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
+      - name: Stage exact Emergency specimen under canonical /emergency/ (optional, fail-closed)
+        if: ${{ inputs.expected_emergency_pack_sha != '' }}
+        env:
+          EXPECTED_EMERGENCY_PACK_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA: ${{ inputs.expected_emergency_manifest_blob_sha }}
+          EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA: ${{ inputs.expected_emergency_wrapper_blob_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_EMERGENCY_PACK_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git clone --no-checkout https://github.com/mobinabinshun-beep/Emergency-Live-Pack.git emergency-source
+          git -C emergency-source checkout --detach "$EXPECTED_EMERGENCY_PACK_SHA"
+          python .github/scripts/stage_emergency_candidate.py \
+            --source emergency-source \
+            --destination publish/emergency \
+            --expected-commit "$EXPECTED_EMERGENCY_PACK_SHA" \
+            --expected-manifest-blob "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" \
+            --expected-wrapper-blob "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload only the canonical Live-Pack runtime
@@ -119,3 +154,18 @@ jobs:
           esac
           node -e "const x=require('/tmp/live-pack-build-info.json');if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1);if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA)process.exit(1)"
           echo "DEPLOYMENT-VERIFIED: $PAGE_URL sourceCommit=$(node -p "require('/tmp/live-pack-build-info.json').sourceCommit")"
+      - name: Verify public Emergency wrapper, manifest and every runtime file (optional)
+        if: ${{ inputs.expected_emergency_pack_sha != '' }}
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_EMERGENCY_PACK_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA: ${{ inputs.expected_emergency_manifest_blob_sha }}
+          EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA: ${{ inputs.expected_emergency_wrapper_blob_sha }}
+        run: |
+          set -euo pipefail
+          python .github/scripts/stage_emergency_candidate.py \
+            --expected-commit "$EXPECTED_EMERGENCY_PACK_SHA" \
+            --expected-manifest-blob "$EXPECTED_EMERGENCY_MANIFEST_BLOB_SHA" \
+            --expected-wrapper-blob "$EXPECTED_EMERGENCY_WRAPPER_BLOB_SHA" \
+            --verify-published-url "${PAGE_URL%/}/emergency/"
+
