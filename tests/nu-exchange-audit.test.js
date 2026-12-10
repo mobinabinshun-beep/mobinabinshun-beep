@@ -23,7 +23,7 @@ test("audit animation observes canonical player, asset and transaction changes",
  assert.doesNotMatch(js,/lastLedgerSignature/);
 });
 
-test("wallet bridge reads the same canonical local save and does not construct a second balance",()=>{
+test("wallet bridge reads canonical save and normalizes legacy XP progress",()=>{
  const oldStorage=global.localStorage,oldNU=global.NU,oldWallet=global.NUWallet;
  const fixture={playerId:"PLAYER-7",displayName:"Test Explorer",level:4,xp:120,mana:3,hp:8,hpPills:1,manaCapsules:1,casinoCredits:40,xCredits:5,nCredits:2,transactions:[{id:"tx-a",at:"2026-11-15T08:00:00.000Z",kind:"reward",title:"Quest reward",deltas:{xp:20}}]};
  global.localStorage={getItem(){return null;},setItem(){}};
@@ -36,7 +36,8 @@ test("wallet bridge reads the same canonical local save and does not construct a
   assert.equal(view.source,"nu-world-save-v1");
   assert.equal(view.player.id,"PLAYER-7");
   assert.equal(view.player.displayName,"Test Explorer");
-  assert.equal(view.assets.find(a=>a.key==="xp").value,120);
+  assert.equal(view.assets.find(a=>a.key==="xp").value,20);
+  assert.equal(view.player.level,4);
   assert.deepEqual(view.transactions,fixture.transactions.slice(-10).reverse());
   assert.equal(view.mode,"LOCAL_READ_ONLY");
  }finally{

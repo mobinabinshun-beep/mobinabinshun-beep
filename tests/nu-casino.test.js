@@ -8,3 +8,8 @@ test("casino rejects invalid zero wagers",()=>{const r=wallet.settleCasinoRound(
 test("casino module contains all three playable games and virtual-only guardrails",()=>{const fs=require("node:fs"),html=fs.readFileSync(require.resolve("../casino.html"),"utf8"),js=fs.readFileSync(require.resolve("../nu-casino.js"),"utf8");for(const id of ["coin-play","dice-play","slot-play"])assert.ok(html.includes(id));assert.match(js,/Math\.random\(\)/);assert.match(html,/No deposits, payments, cash prizes or cash-out/);});
 
 test("casino rejects fractional wagers instead of rounding them up",()=>{const r=wallet.settleCasinoRound({casinoCredits:100},1.5,10);assert.equal(r.ok,false);assert.equal(r.reason,"INVALID_WAGER");assert.equal(r.state.casinoCredits,100);});
+
+test("casino reports XP level conversion separately from the wager result",()=>{
+ const fs=require("node:fs"),js=fs.readFileSync(require.resolve("../nu-casino.js"),"utf8");
+ assert.match(js,/if\(result\.convertedXP>0\)message\+=.*Level up!/);
+});

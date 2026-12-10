@@ -82,12 +82,72 @@ test("new transaction writes also keep the stored ledger capped at 24",()=>{
   assert.equal(save.transactions.length,24);
   assert.equal(save.transactions[0].id,"cap-11");
 });
-test("studio XP reward increments shared XP and level with an auditable transaction",()=>{
+test("studio XP reward consumes each 100 XP threshold and records the conversion",()=>{
   const result=wallet.grantXP({xp:98,level:1},5,{id:"studio-art-1",title:"Studio export"});
   assert.equal(result.ok,true);
-  assert.equal(result.state.xp,103);
+  assert.equal(result.state.xp,3);
   assert.equal(result.state.level,2);
-  assert.deepEqual(result.transaction.deltas,{xp:5});
+  assert.equal(result.levelUps,1);
+  assert.equal(result.convertedXP,100);
+  assert.equal(result.transaction.earnedXP,5);
+  assert.equal(result.transaction.convertedXP,100);
+  assert.deepEqual(result.transaction.deltas,{xp:-95,level:1});
+});
+test("exactly 100 XP advances one level and resets XP to zero",()=>{
+  const result=wallet.grantXP({xp:0,level:1},100,{id:"xp-exact-100"});
+  assert.equal(result.state.level,2);
+  assert.equal(result.state.xp,0);
+  assert.equal(result.levelUps,1);
+});
+test("99 plus 2 XP preserves only the one-point overflow",()=>{
+  const result=wallet.grantXP({xp:99,level:1},2,{id:"xp-overflow-1"});
+  assert.equal(result.state.level,2);
+  assert.equal(result.state.xp,1);
+});
+test("large XP rewards process every crossed level threshold",()=>{
+  const result=wallet.grantXP({xp:99,level:1},201,{id:"xp-multi-level"});
+  assert.equal(result.state.level,4);
+  assert.equal(result.state.xp,0);
+  assert.equal(result.levelUps,3);
+  assert.equal(result.convertedXP,300);
+});
+test("legacy cumulative XP is normalized to progress without lowering level",()=>{
+  const migrated=wallet.normalizeSave({xp:203,level:3});
+  assert.equal(migrated.xp,3);
+  assert.equal(migrated.level,3);
+  const persisted=wallet.normalizeSave(migrated);
+  assert.equal(persisted.xp,3);
+  assert.equal(persisted.level,3);
+});
+test("gameplay XP rewards consume thresholds and write an auditable conversion",()=>{
+  const started=wallet.beginWave({xp:98,level:1},"bubble");
+  const reward=wallet.recordWaveDelta(started.state,"xp",5,"GAME_REWARD",{successfulInteraction:true});
+  assert.equal(reward.state.xp,3);
+  assert.equal(reward.state.level,2);
+  assert.equal(reward.levelUps,1);
+  const settled=wallet.settleWave(reward.state,"completed");
+  assert.equal(settled.ok,true);
+  const xpEntries=settled.transactions.filter(entry=>entry.asset==="xp");
+  assert.ok(xpEntries.some(entry=>entry.direction==="INCOMING"&&entry.signedAmount===5));
+  assert.ok(xpEntries.some(entry=>entry.direction==="OUTGOING"&&entry.signedAmount===-100&&entry.category==="LEVEL_UP_CONVERSION"));
+});
+test("negative XP adjustments never produce a negative balance or lower level",()=>{
+  const started=wallet.beginWave({xp:3,level:2},"bubble");
+  const result=wallet.recordWaveDelta(started.state,"xp",-10,"XP_PENALTY");
+  assert.equal(result.state.xp,0);
+  assert.equal(result.state.level,2);
+});
+test("casino XP payout applies level conversion and records all three ledger legs",()=>{
+  const result=wallet.settleWalletBet({xp:95,level:1},"xp",10,25,{roundId:"xp-casino-level-up"});
+  assert.equal(result.ok,true);
+  assert.equal(result.state.xp,10);
+  assert.equal(result.state.level,2);
+  assert.equal(result.levelUps,1);
+  assert.equal(result.convertedXP,100);
+  assert.equal(result.net,15);
+  assert.equal(result.walletDelta,-85);
+  assert.equal(result.transactions.length,3);
+  assert.deepEqual(result.transactions.map(entry=>entry.deltas),[{xp:-10},{xp:25},{xp:-100,level:1}]);
 });
 test("the same studio export reward cannot be claimed twice",()=>{
   const first=wallet.grantXP({xp:10},7,{id:"studio-fingerprint"});

@@ -111,6 +111,10 @@ jobs:
           grep -Fq '.github/security/publication-guard/publication_guard.py' "$FILE"
           grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
+          grep -Fq 'nu-wallet.js' .github/scripts/promotion_diff.py
+          grep -Fq 'nu-games.js' .github/scripts/promotion_diff.py
+          grep -Fq 'nu-casino.js' .github/scripts/promotion_diff.py
+          grep -Fq 'nu-games.js nu-wallet.js nu-casino.js' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
           grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
@@ -126,7 +130,7 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.rindex("      - name: Enforce the exact nine-file Studio/runtime promotion allow-list") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.rindex("      - name: Enforce the exact twelve-file Gen1/Studio runtime promotion allow-list") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
@@ -591,7 +595,7 @@ jobs:
           git -C livepack fetch origin main
           test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js; do
+          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js; do
             cp "$file" "livepack/$file"
           done
           cp build-info.json livepack/build-info.json
@@ -635,7 +639,7 @@ jobs:
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "63"
-          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js build-info.json
+          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js build-info.json
           git -C livepack config user.name "N.U Promotion Automation"
           git -C livepack config user.email "actions@users.noreply.github.com"
           git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
