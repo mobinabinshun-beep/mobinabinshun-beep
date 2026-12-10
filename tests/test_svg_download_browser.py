@@ -15,6 +15,8 @@ async def main():
         await page.goto("http://127.0.0.1:8765/pixel-art-studio.html", wait_until="networkidle")
         canvas = page.locator("#pixel-canvas")
         await canvas.wait_for()
+        await page.locator("#desktop-tools-toggle").click()
+        await page.locator('[data-tool="pencil"]').wait_for(state="visible")
         await page.locator('[data-tool="pencil"]').click()
         await page.locator("#custom-color").evaluate("""el => {
             el.value = "#ff0000";
