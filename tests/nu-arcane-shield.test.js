@@ -98,10 +98,11 @@ test("unshielded Chaos hits reduce HP by one each and persist a Wave damage aggr
   assert.equal(result.state.activeWave.resolvedChaosTargetIds.length,5);
 });
 
-test("game UI keeps shield controls separate from the locked classic resource HUD",()=>{
+test("game UI nests the charged Shield meter in the HP frame and keeps Level-2 charge by Mana",()=>{
   const html=fs.readFileSync("index.html","utf8");
   const games=fs.readFileSync("nu-games.js","utf8");
   const css=fs.readFileSync("nu-arcane-shield.css","utf8");
+  const worldCss=fs.readFileSync("nu-world.css","utf8");
   const shieldIcon=fs.readFileSync("assets/material/nu-arcane-shield.svg","utf8");
   assert.match(html,/<div id="arcane-shield-panel" class="nu-arcane-shield"/);
   assert.match(html,/<div class="bars"><span class="hud-chip" id="level-chip">LV 1<\/span>/);
@@ -110,6 +111,20 @@ test("game UI keeps shield controls separate from the locked classic resource HU
   assert.match(css,/nu-arcane-shield-title img/);
   assert.match(shieldIcon,/<svg[^>]+viewBox="0 0 32 32"/);
   assert.match(games,/function renderArcaneShield\(/);
+  const hpStart=html.indexOf('<div class="hp-bar" id="hp-bar">');
+  const slot=html.indexOf('<div id="hp-shield-slot"');
+  const panelIndex=html.indexOf('<div id="arcane-shield-panel" class="nu-arcane-shield"');
+  const bars=html.indexOf('<div class="bars">');
+  const mana=html.indexOf('<div class="bar-wrap" id="mana-bar">');
+  const chargeButton=html.indexOf('<button id="arcane-shield-charge"');
+  assert.ok(hpStart>=0&&hpStart<slot&&slot<panelIndex);
+  assert.ok(bars>panelIndex&&bars<mana&&mana<chargeButton);
+  assert.match(games,/const visible=active&&charge>0/);
+  assert.match(games,/const available=active&&charge===0&&!used&&state\.save\.arcaneShieldLevel>=2/);
+  assert.match(games,/bars\.classList\.toggle\("has-shield-charge",available\)/);
+  assert.match(worldCss,/\.hp-bar\.has-arcane-shield/);
+  assert.match(css,/\.nu-arcane-shield-charge-control/);
+
   assert.match(games,/function resolveRemainingChaosMasses\(/);
   assert.match(games,/resolveRemainingChaosMasses\("CHAOS_PLAYER_EXIT"\)/);
   assert.match(css,/prefers-reduced-motion:reduce/);
