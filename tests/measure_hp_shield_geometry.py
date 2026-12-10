@@ -44,10 +44,9 @@ async def main():
                 };
                 const hp=rect("hp-bar"), shield=rect("arcane-shield-panel"),
                       charge=rect("arcane-shield-charge"), pill=rect("hp-pill-use");
-                const mana=document.querySelectorAll("#game-view .bars .bar-wrap")[1] || null;
-                const mr=mana?.getBoundingClientRect();
+                const manaCapsules=rect("mana-capsules");
                 const br=document.querySelector("#game-view .bars")?.getBoundingClientRect();
-                const manaRect=mr?{x:mr.x,y:mr.y,width:mr.width,height:mr.height,right:mr.right,bottom:mr.bottom}:null;
+                const barsRect=br?{x:br.x,y:br.y,width:br.width,height:br.height,right:br.right,bottom:br.bottom}:null;
                 const overlap=(a,b)=>{
                     if(!a||!b)return 0;
                     const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x));
@@ -55,11 +54,12 @@ async def main():
                     return w*h;
                 };
                 const center=r=>r?{x:(r.x+r.right)/2,y:(r.y+r.bottom)/2}:null;
-                const cc=center(charge),mc=center(manaRect);
-                const chargeManaDistance=cc&&mc?Math.hypot(cc.x-mc.x,cc.y-mc.y):null;
-                return {viewport:{width:innerWidth,height:innerHeight},bars:br?{x:br.x,y:br.y,width:br.width,height:br.height}:null,
-                        hpBar:hp,shieldPanel:shield,chargeButton:charge,hpPill:pill,manaBar:manaRect,
-                        chargeManaDistance,hpShieldOverlapArea:overlap(hp,shield)};
+                const cc=center(charge),bc=center(barsRect),mc=center(manaCapsules);
+                const chargeBarsDistance=cc&&bc?Math.hypot(cc.x-bc.x,cc.y-bc.y):null;
+                const chargeManaCapsulesDistance=cc&&mc?Math.hypot(cc.x-mc.x,cc.y-mc.y):null;
+                return {viewport:{width:innerWidth,height:innerHeight},bars:barsRect,
+                        hpBar:hp,shieldPanel:shield,chargeButton:charge,hpPill:pill,manaCapsules,
+                        chargeBarsDistance,chargeManaCapsulesDistance,hpShieldOverlapArea:overlap(hp,shield)};
             }""")
             results[name] = measured
             await page.screenshot(path=str(output / f"{name}.png"), full_page=True)
