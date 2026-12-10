@@ -36,8 +36,9 @@ async def main():
                 };
                 const hp=rect("hp-bar"), shield=rect("arcane-shield-panel"),
                       charge=rect("arcane-shield-charge"), pill=rect("hp-pill-use");
-                const mana=document.querySelector("#game-view .bars .bar-wrap:nth-of-type(2)");
+                const mana=document.getElementById("mana-bar");
                 const mr=mana?.getBoundingClientRect();
+                const br=document.querySelector("#game-view .bars")?.getBoundingClientRect();
                 const manaRect=mr?{x:mr.x,y:mr.y,width:mr.width,height:mr.height,right:mr.right,bottom:mr.bottom}:null;
                 const overlap=(a,b)=>{
                     if(!a||!b)return 0;
@@ -45,9 +46,12 @@ async def main():
                     const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
                     return w*h;
                 };
-                return {viewport:{width:innerWidth,height:innerHeight},hpBar:hp,shieldPanel:shield,
-                        chargeButton:charge,hpPill:pill,manaBar:manaRect,
-                        hpShieldOverlapArea:overlap(hp,shield)};
+                const center=r=>r?{x:(r.x+r.right)/2,y:(r.y+r.bottom)/2}:null;
+                const cc=center(charge),mc=center(manaRect);
+                const chargeManaDistance=cc&&mc?Math.hypot(cc.x-mc.x,cc.y-mc.y):null;
+                return {viewport:{width:innerWidth,height:innerHeight},bars:br?{x:br.x,y:br.y,width:br.width,height:br.height}:null,
+                        hpBar:hp,shieldPanel:shield,chargeButton:charge,hpPill:pill,manaBar:manaRect,
+                        chargeManaDistance,hpShieldOverlapArea:overlap(hp,shield)};
             }""")
             results[name] = measured
             await page.screenshot(path=str(output / f"{name}.png"), full_page=True)
