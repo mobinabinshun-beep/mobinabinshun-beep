@@ -42,13 +42,10 @@ jobs:
           set -euo pipefail
           python .github/security/publication-guard/publication_guard.py --source livepack --destination "$RUNNER_TEMP/nugs-public-runtime" --allowlist .github/security/publication-guard/runtime-allowlist.txt --report "$RUNNER_TEMP/guard-report.json"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "65"
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          report=json.loads(Path("'"$RUNNER_TEMP"'/guard-report.json").read_text())
-          assert report["status"]=="PASS" and report["runtime_file_count"]==65
-          print("PASS: exact 65-file runtime package.")
-          PY
+          grep -Fq '"status": "PASS"' "$RUNNER_TEMP/guard-report.json"
+          grep -Fq '"runtime_file_count": 65' "$RUNNER_TEMP/guard-report.json"
+          grep -Fq 'issue-mentor-demo.html' .github/security/publication-guard/runtime-allowlist.txt
+          grep -Fq 'demos/issue-mentor/issue-mentor-demo.js' .github/security/publication-guard/runtime-allowlist.txt
       - name: Verify Product and Live-Pack demo assets are byte-identical
         run: |
           set -euo pipefail
@@ -63,4 +60,4 @@ jobs:
         run: |
           set -euo pipefail
           python .github/scripts/promotion_diff.py --source . --live livepack --github-output "$RUNNER_TEMP/promotion-output.txt" --summary "$GITHUB_STEP_SUMMARY"
-          grep -Fq 'issue-mentor-demo.html' "$GITHUB_STEP_SUMMARY"
+          grep -Fq 'has_changes=true' "$RUNNER_TEMP/promotion-output.txt"
