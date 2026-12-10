@@ -5,7 +5,8 @@ on:
     paths:
       - "issue-mentor-demo.js"
       - "issue-mentor-demo.html"
-      - "tests/issue-mentor-demo.test.js"
+      - "demos/**"
+      - ".github/tests/issue-mentor-demo.test.js"
       - ".github/workflows/issue-mentor-demo-tests.yml"
   push:
     branches: [feat/issue-mentor-demo-001]
