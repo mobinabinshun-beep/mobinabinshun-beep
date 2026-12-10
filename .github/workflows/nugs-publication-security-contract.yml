@@ -51,10 +51,10 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "01947b9dea5f9d6d7a7031ce87561b117ff58b4b"
-          test "$(git hash-object .github/security/publication-guard/runtime-allowlist.txt)" = "414ba604a197c544a5ba2765f05aca2e1318b5e3"
-          test "$(grep -cv '^\s*#\|^\s*$' .github/security/publication-guard/runtime-allowlist.txt)" = "63"
+          test "$(git hash-object .github/security/publication-guard/runtime-allowlist.txt)" = "bb82bdf1f5ce208881883989f79090749e4ef354"
+          test "$(grep -cv '^\s*#\|^\s*$' .github/security/publication-guard/runtime-allowlist.txt)" = "65"
 
       - name: Run guard against canonical Live-Pack source without publishing
         run: |
@@ -65,7 +65,7 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "65"
 
       - name: Verify fail-closed ordering and public-safe audit comments
         run: |
