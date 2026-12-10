@@ -117,7 +117,7 @@ jobs:
           echo "served_source_commit=$(node -p "require('./snapshot/site/build-info.json').sourceCommit")" >> "$GITHUB_OUTPUT"
           echo "Captured $COUNT/65 runtime files from $PUBLIC_URL"
 
-      - name: Capture real browser views of the served homepage and Studio
+      - name: Capture real browser views of homepage, Studio and Issue Mentor demo
         run: |
           set -euo pipefail
           python -m pip install playwright
@@ -152,6 +152,8 @@ jobs:
                       raise RuntimeError("Served Studio page has no canvas element")
                   await page.screenshot(path="snapshot/browser/pixel-art-studio.png",full_page=True)
                   # Real browser check of the public, offline Issue Mentor demo
+                  requests.clear()
+                  errors.clear()
                   response=await page.goto(base+"/issue-mentor-demo.html",wait_until="domcontentloaded",timeout=60000)
                   if not response or response.status != 200:
                       raise RuntimeError("Issue Mentor demo did not return HTTP 200")
