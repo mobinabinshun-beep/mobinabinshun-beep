@@ -1,0 +1,37 @@
+name: Issue Mentor Public Page Smoke Test
+on:
+  pull_request:
+    branches:
+      - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+    paths:
+      - ".github/workflows/issue-mentor-public-smoke.yml"
+  push:
+    branches: [feat/issue-mentor-site-smoke-001]
+permissions:
+  contents: read
+jobs:
+  public-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the deployed public demo
+        env:
+          PUBLIC_URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep
+        run: |
+          set -euo pipefail
+          curl --globoff --fail --location --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "$PUBLIC_URL/issue-mentor-demo.html" -o /tmp/issue-mentor-demo.html
+          curl --globoff --fail --location --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "$PUBLIC_URL/issue-mentor-demo.js" -o /tmp/issue-mentor-demo.js
+          grep -Fq "NUGS Issue Mentor" /tmp/issue-mentor-demo.html
+          grep -Fq "connect-src 'none'" /tmp/issue-mentor-demo.html
+          grep -Fq "NUGSIssueMentorDemo" /tmp/issue-mentor-demo.js
+          node --check /tmp/issue-mentor-demo.js
+          if grep -Eiq 'fetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage' /tmp/issue-mentor-demo.js; then
+            echo "Unexpected network or persistence API in demo script" >&2
+            exit 1
+          fi
+          echo "Public demo HTML and JS are served; CSP, syntax and no-network checks passed."
