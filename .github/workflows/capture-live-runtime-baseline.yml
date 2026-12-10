@@ -1,4 +1,4 @@
-name: Capture and archive the currently served N.U public runtime baseline
+name: Capture or bootstrap the N.U public runtime baseline
 
 on:
   push:
@@ -16,6 +16,8 @@ on:
       - "*.ico"
       - "build-info.json"
       - "assets/**"
+      - "demos/**"
+      - ".github/security/publication-guard/**"
       - "tests/**"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
@@ -25,6 +27,8 @@ on:
 permissions:
   contents: read
   issues: write
+  pages: read
+  deployments: read
 
 concurrency:
   group: nu-public-runtime-baseline-${{ github.sha }}
@@ -48,9 +52,11 @@ jobs:
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
 
-      - name: Capture every runtime file and its HTTP response headers
+      - name: Capture or bootstrap the exact 65-file runtime baseline
         id: capture
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ROOT="snapshot"
@@ -91,6 +97,7 @@ jobs:
             printf '%s\n' "HTTP 404: no prior public deployment. Snapshot below is the exact canonical Live-Pack source, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
             BASELINE_KIND="BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT"
             SERVED_SOURCE_COMMIT="$(node -p "require('./livepack/build-info.json').sourceCommit")"
+            node -e "const x=require('./livepack/build-info.json');if(!x.sourceCommit)process.exit(1);console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
             BROWSER_EVIDENCE="NOT_RUN_NO_EXISTING_PUBLIC_DEPLOYMENT"
             echo "BOOTSTRAP: no public deployment exists; exact 65-file Live-Pack source archived as the pre-publication baseline."
           elif [[ "$HTTP_STATUS" == "200" ]]; then
@@ -154,6 +161,7 @@ jobs:
           echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Captured exact $COUNT-file canonical runtime package." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real browser views of homepage, Studio and Issue Mentor demo
+        if: steps.capture.outputs.baseline_kind == 'SERVED_PUBLIC_RUNTIME'
         run: |
           set -euo pipefail
           python -m pip install playwright
@@ -223,7 +231,14 @@ jobs:
           asyncio.run(main())
           PY
 
-      - name: Hash and package the decomposed served-runtime snapshot
+      - name: Record first-publication bootstrap metadata
+        if: steps.capture.outputs.baseline_kind == 'BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT'
+        run: |
+          cat > snapshot/browser/browser-capture.json <<EOF
+          {"browser":"NOT_RUN","baselineKind":"BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT","reason":"No existing GitHub Pages deployment; exact Live-Pack source captured before first publication."}
+          EOF
+
+      - name: Hash and package the exact runtime baseline snapshot
         id: package
         run: |
           set -euo pipefail
@@ -268,9 +283,12 @@ jobs:
         env:
           ARCHIVE_SHA256: ${{ steps.package.outputs.archive_sha256 }}
           SOURCE_COMMIT: ${{ steps.capture.outputs.served_source_commit }}
+          BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
+          BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
         run: |
           set -euo pipefail
-          RUN_ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-2026-11-30/RUN-$GITHUB_RUN_ID"
+          DATE_UTC="$(date -u +%Y-%m-%d)"
+          RUN_ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-$DATE_UTC/RUN-$GITHUB_RUN_ID"
           REL="$RUN_ROOT/served-runtime-baseline.tar.gz"
           mkdir -p "archive_repo/$RUN_ROOT"
           cp /tmp/served-runtime-baseline.tar.gz "archive_repo/$REL"
@@ -279,8 +297,9 @@ jobs:
           - Product capture commit: $GITHUB_SHA
           - Public URL: $PUBLIC_URL
           - Served build sourceCommit: $SOURCE_COMMIT
-          - Runtime files captured: ${{ steps.package.outputs.file_count }}/63
-          - Browser capture: Chromium homepage + Pixel Art Studio screenshots; Studio canvas presence verified.
+          - Baseline kind: $BASELINE_KIND
+          - Runtime files captured: ${{ steps.package.outputs.file_count }}/65
+          - Browser evidence: $BROWSER_EVIDENCE
           - Archive path: $REL
           - Archive SHA-256: $ARCHIVE_SHA256
           - HTTP response headers for every runtime path are included.
@@ -309,17 +328,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SERVED_SOURCE_SHA: ${{ steps.capture.outputs.served_source_commit }}
+          BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
+          BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
           FILE_COUNT: ${{ steps.capture.outputs.runtime_file_count }}
         run: |
           set -euo pipefail
           BODY="$(cat <<EOF
-          ## Served public runtime baseline captured and verified
+          ## Public runtime baseline captured and verified
 
           - Product capture commit: $GITHUB_SHA
           - Canonical URL: $PUBLIC_URL
-          - Served build sourceCommit: $SERVED_SOURCE_SHA
-          - Runtime files fetched: $FILE_COUNT/63
-          - Browser evidence: Chromium homepage + Pixel Art Studio screenshots; Studio canvas present.
+          - Baseline kind: $BASELINE_KIND
+          - Baseline sourceCommit: $SERVED_SOURCE_SHA
+          - Runtime files captured: $FILE_COUNT/65
+          - Browser evidence: $BROWSER_EVIDENCE
           - Private Archive snapshot: written, fetched back, SHA-256 and extraction/diff restore verification passed. Exact path and hash remain in the access-controlled Archive.
           - Capture method: GitHub-hosted runner HTTP read-back; no user HAR required.
           - This is a baseline snapshot only; no runtime transfer/deployment or Human QA status changed.
