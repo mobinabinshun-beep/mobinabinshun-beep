@@ -41,6 +41,8 @@ async def main():
             })""")
             await page.screenshot(path="svg-download-failure.png", full_page=True)
             raise AssertionError("pixel drawing did not update counter: " + repr(diagnostics))
+        await page.locator("#tab-export").click()
+        await page.locator("#vector-mode").wait_for(state="visible")
         results = []
         with tempfile.TemporaryDirectory(prefix="nugs-svg-") as folder:
             for mode in ("contours", "runs"):
