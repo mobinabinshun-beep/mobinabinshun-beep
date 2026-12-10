@@ -161,12 +161,13 @@
       return {ok:true,state:next,levelUps,convertedXP};
     }
     const direction=qty>0?"INCOMING":"OUTGOING";
-    const aggregate=addAggregate(qty,direction,String(category||"GAME_REWARD"),details.rate);
+    const appliedDelta=asset==="xp"&&qty<0?-Math.min(next.xp,Math.abs(qty)):qty;
+    const aggregate=addAggregate(appliedDelta,direction,String(category||"GAME_REWARD"),details.rate);
     if(details.successfulInteraction){aggregate.interactionCount+=1;wave.successfulInteractions+=1;}
-    next[asset]=number(Number(next[asset]||0)+qty,0,0,Number.MAX_SAFE_INTEGER);
+    next[asset]=number(Number(next[asset]||0)+appliedDelta,0,0,Number.MAX_SAFE_INTEGER);
     if(asset==="mana")next.mana=Math.min(next.mana,next.manaCapsules*10);
     if(asset==="hp")next.hp=Math.min(next.hp,MAX_HP);
-    return {ok:true,state:next};
+    return {ok:true,state:next,appliedDelta};
   }
   function settleWave(raw,reason){
     const next=normalizeSave(raw),wave=next.activeWave;
