@@ -46,7 +46,7 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-contract-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "65"
       - name: Test build-info and runtime diff classification
         run: python tests/test_promotion_diff.py
       - name: Check promotion safety contract
