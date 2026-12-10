@@ -87,7 +87,6 @@ async def main():
             results[name]={}
             for state in ("meter","charge"):
                 await set_state(page,state)
-                await page.wait_for_timeout(100)
                 data=await measure(page)
                 results[name][state]=data
                 await page.screenshot(path=str(output/f"{name}-{state}.png"),full_page=True)
