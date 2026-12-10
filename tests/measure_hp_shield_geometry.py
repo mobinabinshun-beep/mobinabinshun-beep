@@ -19,7 +19,15 @@ async def main():
             page = await browser.new_page(viewport=viewport)
             await page.goto("http://127.0.0.1:8766/index.html", wait_until="networkidle")
             await page.evaluate("""() => {
-                document.getElementById("game-view")?.classList.add("active");
+                const game = document.getElementById("game-view");
+                game?.classList.add("active");
+                const bars = game?.querySelector(".bars");
+                const mana = bars?.querySelectorAll(".bar-wrap")[1];
+                if (mana) {
+                    mana.style.display = "block";
+                    mana.style.width = "min(34vw, 260px)";
+                    mana.style.height = "13px";
+                }
                 for (const id of ["arcane-shield-panel", "arcane-shield-charge", "hp-pill-use"]) {
                     const element = document.getElementById(id);
                     if (element) element.hidden = false;
