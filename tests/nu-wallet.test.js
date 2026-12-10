@@ -144,7 +144,8 @@ test("casino XP payout applies level conversion and records all three ledger leg
   assert.equal(result.state.level,2);
   assert.equal(result.levelUps,1);
   assert.equal(result.convertedXP,100);
-  assert.equal(result.net,-85);
+  assert.equal(result.net,15);
+  assert.equal(result.walletDelta,-85);
   assert.equal(result.transactions.length,3);
   assert.deepEqual(result.transactions.map(entry=>entry.deltas),[{xp:-10},{xp:25},{xp:-100,level:1}]);
 });
