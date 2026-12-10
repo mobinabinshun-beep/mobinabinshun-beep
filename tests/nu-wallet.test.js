@@ -137,6 +137,17 @@ test("negative XP adjustments never produce a negative balance or lower level",(
   assert.equal(result.state.xp,0);
   assert.equal(result.state.level,2);
 });
+test("casino XP payout applies level conversion and records all three ledger legs",()=>{
+  const result=wallet.settleWalletBet({xp:95,level:1},"xp",10,25,{roundId:"xp-casino-level-up"});
+  assert.equal(result.ok,true);
+  assert.equal(result.state.xp,10);
+  assert.equal(result.state.level,2);
+  assert.equal(result.levelUps,1);
+  assert.equal(result.convertedXP,100);
+  assert.equal(result.net,-85);
+  assert.equal(result.transactions.length,3);
+  assert.deepEqual(result.transactions.map(entry=>entry.deltas),[{xp:-10},{xp:25},{xp:-100,level:1}]);
+});
 test("the same studio export reward cannot be claimed twice",()=>{
   const first=wallet.grantXP({xp:10},7,{id:"studio-fingerprint"});
   const second=wallet.grantXP(first.state,7,{id:"studio-fingerprint"});
