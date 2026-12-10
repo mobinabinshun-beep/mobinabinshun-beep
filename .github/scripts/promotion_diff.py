@@ -21,6 +21,9 @@ RUNTIME_ALLOWLIST = {
     "nu-pixel-art-studio.js",
     "nu-studio-pro-tools.js",
     "nu-studio-layout.js",
+    "nu-games.js",
+    "nu-wallet.js",
+    "nu-casino.js",
 }
 METADATA_ALLOWLIST = {"build-info.json"}
 EXCLUDED = {
