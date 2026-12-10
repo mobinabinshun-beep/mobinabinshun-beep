@@ -38,9 +38,9 @@ jobs:
           set -euo pipefail
           git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'publication_guard_blob=01947b9dea5f9d6d7a7031ce87561b117ff58b4b' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'runtime_allowlist_blob=414ba604a197c544a5ba2765f05aca2e1318b5e3' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'runtime_allowlist_blob=bb82bdf1f5ce208881883989f79090749e4ef354' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           python .github/security/publication-guard/publication_guard.py \
             --source livepack-contract \
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
@@ -84,7 +84,7 @@ jobs:
           print("PASS: public automation comments contain no private Archive paths or hashes.")
           PY
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'runtime-allowlist.txt' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
@@ -107,7 +107,7 @@ jobs:
           grep -Fq 'base64 -w0' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' "$FILE"
           grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
@@ -130,7 +130,7 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.rindex("      - name: Enforce the exact twelve-file Gen1/Studio runtime promotion allow-list") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.rindex("      - name: Classify exact Product-to-Live-Pack differences") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
