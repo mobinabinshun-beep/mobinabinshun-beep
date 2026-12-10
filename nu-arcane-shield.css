@@ -1,11 +1,11 @@
-/* Arcane Shield is an independent Chaos Attack surface; classic LV/XP/Mana HUD stays untouched. */
+/* The charged Shield meter lives inside the HP frame; the Level-2 charge control stays by Mana. */
 .nu-arcane-shield{display:grid;gap:6px;width:100%;min-width:0;margin:0;padding:8px 0 0;border:0;border-top:1px solid rgba(190,135,255,.35);border-radius:0;background:transparent;box-shadow:none;color:#eadcff}
 .nu-arcane-shield-charge-control{flex:0 0 42px;width:42px;min-width:42px;height:28px;min-height:28px;padding:4px 5px;border:1px solid rgba(207,164,255,.62);border-radius:8px;background:linear-gradient(135deg,rgba(67,38,104,.96),rgba(20,39,65,.96));box-shadow:0 0 10px rgba(160,90,255,.18);color:#f1e4ff;font-size:8px;font-weight:900;letter-spacing:.02em;line-height:1;cursor:pointer;pointer-events:auto;z-index:8}
 .nu-arcane-shield-charge-control[hidden]{display:none}
 .nu-arcane-shield-charge-control:disabled{opacity:.45;cursor:not-allowed}
 
 .nu-arcane-shield[hidden]{display:none}
-.nu-arcane-shield-heading,.nu-arcane-shield-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nu-arcane-shield-heading,.nu-arcane-shield-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.nu-arcane-shield-footer{justify-content:flex-end}
 .nu-arcane-shield-title{display:inline-flex;align-items:center;gap:8px;min-width:0}.nu-arcane-shield-title img{display:block;width:24px;height:24px;flex:0 0 24px;filter:drop-shadow(0 0 7px rgba(193,137,255,.65))}.nu-arcane-shield-heading strong{font-size:10px;letter-spacing:.14em;color:#e5c9ff}
 .nu-arcane-shield-heading span,.nu-arcane-shield-footer span{font-size:10px;color:#cbb0f3}
 .nu-arcane-shield-track{height:9px;overflow:hidden;border:1px solid rgba(203,160,255,.42);border-radius:99px;background:#100d20}
