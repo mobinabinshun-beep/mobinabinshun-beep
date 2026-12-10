@@ -157,7 +157,7 @@ jobs:
           echo "baseline_kind=$BASELINE_KIND" >> "$GITHUB_OUTPUT"
           echo "browser_evidence=$BROWSER_EVIDENCE" >> "$GITHUB_OUTPUT"
           echo "runtime_file_count=$COUNT" >> "$GITHUB_OUTPUT"
-          echo "served_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "baseline_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Captured exact $COUNT-file canonical runtime package." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real browser views of homepage, Studio and Issue Mentor demo
@@ -282,7 +282,7 @@ jobs:
         id: archive
         env:
           ARCHIVE_SHA256: ${{ steps.package.outputs.archive_sha256 }}
-          SOURCE_COMMIT: ${{ steps.capture.outputs.served_source_commit }}
+          BASELINE_SOURCE_COMMIT: ${{ steps.capture.outputs.baseline_source_commit }}
           BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
           BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
         run: |
@@ -296,13 +296,13 @@ jobs:
           # Served public runtime baseline
           - Product capture commit: $GITHUB_SHA
           - Public URL: $PUBLIC_URL
-          - Served build sourceCommit: $SOURCE_COMMIT
+          - Baseline sourceCommit: $BASELINE_SOURCE_COMMIT
           - Baseline kind: $BASELINE_KIND
           - Runtime files captured: ${{ steps.package.outputs.file_count }}/65
           - Browser evidence: $BROWSER_EVIDENCE
           - Archive path: $REL
           - Archive SHA-256: $ARCHIVE_SHA256
-          - HTTP response headers for every runtime path are included.
+          - HTTP response headers are included for served captures; bootstrap records explicitly state that no prior public deployment existed.
           - This is a read-only capture; no public runtime was modified.
           EOF
           git -C archive_repo config user.name "N.U Runtime Baseline Automation"
@@ -327,7 +327,7 @@ jobs:
       - name: Record verified baseline and readiness in Product automation log Issue 285
         env:
           GH_TOKEN: ${{ github.token }}
-          SERVED_SOURCE_SHA: ${{ steps.capture.outputs.served_source_commit }}
+          BASELINE_SOURCE_SHA: ${{ steps.capture.outputs.baseline_source_commit }}
           BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
           BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
           FILE_COUNT: ${{ steps.capture.outputs.runtime_file_count }}
@@ -339,11 +339,11 @@ jobs:
           - Product capture commit: $GITHUB_SHA
           - Canonical URL: $PUBLIC_URL
           - Baseline kind: $BASELINE_KIND
-          - Baseline sourceCommit: $SERVED_SOURCE_SHA
+          - Baseline sourceCommit: $BASELINE_SOURCE_SHA
           - Runtime files captured: $FILE_COUNT/65
           - Browser evidence: $BROWSER_EVIDENCE
           - Private Archive snapshot: written, fetched back, SHA-256 and extraction/diff restore verification passed. Exact path and hash remain in the access-controlled Archive.
-          - Capture method: GitHub-hosted runner HTTP read-back; no user HAR required.
+          - Capture method: HTTP read-back when a public site exists; otherwise an exact-source bootstrap snapshot from canonical Live-Pack.
           - This is a baseline snapshot only; no runtime transfer/deployment or Human QA status changed.
           EOF
           )"
