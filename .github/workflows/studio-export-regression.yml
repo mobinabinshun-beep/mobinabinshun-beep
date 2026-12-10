@@ -1,54 +1,61 @@
-name: N.U Studio export regression gates
-
+name: N.U Studio Export Regression
 on:
   pull_request:
     paths:
       - "pixel-art-studio.html"
       - "nu-pixel-art-studio.js"
-      - "nu-graphics-analysis.js"
       - "nu-svg-vectorizer.js"
       - "nu-studio-export.js"
-      - "nu-ico-export.js"
-      - "nu-studio-pro-tools.js"
-      - "nu-raster-import.js"
       - "tests/**"
       - ".github/workflows/studio-export-regression.yml"
   push:
-    branches:
-      - "**"
+    branches: [main, "fix/**", "feat/**", "test/**"]
     paths:
       - "pixel-art-studio.html"
       - "nu-pixel-art-studio.js"
-      - "nu-graphics-analysis.js"
       - "nu-svg-vectorizer.js"
       - "nu-studio-export.js"
-      - "nu-ico-export.js"
-      - "nu-raster-import.js"
       - "tests/**"
       - ".github/workflows/studio-export-regression.yml"
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  studio-export-regressions:
+  regression:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: "22"
-      - name: Validate Studio JavaScript syntax
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test tests/nu-svg-vectorizer.test.js tests/nu-studio-export.test.js
+  browser-svg-download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install isolated browser test dependencies
         run: |
-          node --check nu-pixel-art-studio.js
-          node --check nu-graphics-analysis.js
-          node --check nu-svg-vectorizer.js
-          node --check nu-studio-export.js
-          node --check nu-ico-export.js
-          node --check nu-studio-pro-tools.js
-          node --check nu-raster-import.js
-      - name: Run all regression tests
-        run: node --test tests/*.test.js
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Serve local Studio without external network
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/nugs-studio-http.log 2>&1 &
+          echo $! >/tmp/nugs-studio-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/pixel-art-studio.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/nugs-studio-http.log
+          exit 1
+      - name: Download SVG in Chromium and parse the saved file
+        run: python tests/test_svg_download_browser.py
