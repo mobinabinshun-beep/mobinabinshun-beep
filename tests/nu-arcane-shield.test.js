@@ -102,6 +102,7 @@ test("game UI nests the charged Shield meter in the HP frame and keeps Level-2 c
   const html=fs.readFileSync("index.html","utf8");
   const games=fs.readFileSync("nu-games.js","utf8");
   const css=fs.readFileSync("nu-arcane-shield.css","utf8");
+  const worldCss=fs.readFileSync("nu-world.css","utf8");
   const shieldIcon=fs.readFileSync("assets/material/nu-arcane-shield.svg","utf8");
   assert.match(html,/<div id="arcane-shield-panel" class="nu-arcane-shield"/);
   assert.match(html,/<div class="bars"><span class="hud-chip" id="level-chip">LV 1<\/span>/);
@@ -121,7 +122,7 @@ test("game UI nests the charged Shield meter in the HP frame and keeps Level-2 c
   assert.match(games,/const visible=active&&charge>0/);
   assert.match(games,/const available=active&&charge===0&&!used&&state\.save\.arcaneShieldLevel>=2/);
   assert.match(games,/bars\.classList\.toggle\("has-shield-charge",available\)/);
-  assert.match(css,/\.hp-bar\.has-arcane-shield/);
+  assert.match(worldCss,/\.hp-bar\.has-arcane-shield/);
   assert.match(css,/\.nu-arcane-shield-charge-control/);
 
   assert.match(games,/function resolveRemainingChaosMasses\(/);
