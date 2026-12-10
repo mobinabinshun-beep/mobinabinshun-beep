@@ -25,11 +25,22 @@ async def main():
         bounds = await canvas.bounding_box()
         if not bounds or bounds["width"] <= 0 or bounds["height"] <= 0:
             raise AssertionError("pixel canvas has no visible browser bounds")
-        await page.mouse.click(bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2)
-        await page.wait_for_function("""() => {
-            const value = document.getElementById("pixel-count")?.textContent || "";
-            return value && !value.startsWith("0");
-        }""")
+        await canvas.click(position={"x": bounds["width"] / 2, "y": bounds["height"] / 2}, timeout=10000)
+        try:
+            await page.wait_for_function("""() => {
+                const value = document.getElementById("pixel-count")?.textContent || "";
+                return value && !value.startsWith("0");
+            }""", timeout=5000)
+        except Exception:
+            diagnostics = await page.evaluate("""() => ({
+                pixelCount: document.getElementById("pixel-count")?.textContent,
+                pencilPressed: document.querySelector('[data-tool="pencil"]')?.getAttribute("aria-pressed"),
+                canvasBounds: (() => { const r=document.getElementById("pixel-canvas").getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })(),
+                canvasPointerEvents: getComputedStyle(document.getElementById("pixel-canvas")).pointerEvents,
+                centerElement: document.elementFromPoint(innerWidth/2, innerHeight/2)?.id || document.elementFromPoint(innerWidth/2, innerHeight/2)?.tagName
+            })""")
+            await page.screenshot(path="svg-download-failure.png", full_page=True)
+            raise AssertionError("pixel drawing did not update counter: " + repr(diagnostics))
         results = []
         with tempfile.TemporaryDirectory(prefix="nugs-svg-") as folder:
             for mode in ("contours", "runs"):
