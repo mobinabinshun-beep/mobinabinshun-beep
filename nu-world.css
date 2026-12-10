@@ -884,3 +884,30 @@ body.nu-gateway-utility-active #menu-profile{display:none!important}
    HUD remains non-interactive; only the game surface accepts direct mouse/touch input. */
 #game-view.active .game-stage{pointer-events:auto}
 #game-view.active .game-stage canvas{pointer-events:auto;touch-action:none}
+
+
+/* Gen1 Shield HUD measured layout: preserve the HP anchor and expand only downward. */
+.hp-bar.has-arcane-shield{
+ box-sizing:border-box;
+ width:min(340px,calc(100vw - 24px));
+ max-width:calc(100vw - 24px);
+ min-width:0;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ padding-bottom:9px;
+ border-radius:16px;
+}
+#hp-shield-slot{flex:0 0 100%;width:100%;min-width:0;max-width:100%}
+#hp-shield-slot[hidden]{display:none}
+#game-view.active .bars.has-shield-charge{
+ flex-wrap:wrap;
+ row-gap:8px;
+ align-content:flex-end;
+}
+#game-view.active .bars.has-shield-charge .bar-wrap{width:min(31vw,260px)}
+@media(max-width:520px){
+ .hp-bar.has-arcane-shield{width:min(340px,calc(100vw - 24px));padding:6px 10px 8px;gap:6px}
+ #game-view.active .bars.has-shield-charge{gap:6px;row-gap:7px}
+ #game-view.active .bars.has-shield-charge .bar-wrap{width:min(31vw,120px)}
+}
