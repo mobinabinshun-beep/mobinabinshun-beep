@@ -63,60 +63,96 @@ jobs:
             | sort > /tmp/runtime-paths.txt
           COUNT="$(wc -l < /tmp/runtime-paths.txt | tr -d ' ')"
           test "$COUNT" = "65"
-          while IFS= read -r file; do
-            mkdir -p "$ROOT/site/$(dirname "$file")"
-            header_name="$(printf '%s' "$file" | tr '/' '_')"
-            encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
-            echo "Capturing $file"
-            curl --globoff --fail --location --silent --show-error \
-              --dump-header "$ROOT/headers/$header_name.headers" \
-              "$PUBLIC_URL/$encoded_file" \
-              --output "$ROOT/site/$file"
-            test -f "$ROOT/site/$file"
-          done < /tmp/runtime-paths.txt
-          curl --fail --location --silent --show-error \
-            --dump-header "$ROOT/headers/root.headers" \
-            "$PUBLIC_URL/" --output "$ROOT/served-root.html"
-          cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
-          node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
-          node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
-          python - <<'PY'
-          from pathlib import Path
-          from urllib.parse import unquote
-          import re
-          root=Path("snapshot/site")
-          missing=set()
-          refs=0
-          pages=sorted(root.glob("*.html"))
-          def check(raw,origin):
-              global refs
-              raw=raw.strip().strip('"').strip("'")
-              if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
-                  return
-              raw=unquote(raw.split("#",1)[0].split("?",1)[0])
-              if raw.startswith("./"): raw=raw[2:]
-              if raw.startswith("/"): raw=raw[1:]
-              if not raw: return
-              refs+=1
-              if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
-          attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
-          css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
-          for page in pages:
-              html=page.read_text(encoding="utf-8")
-              # Keep HTML attributes (including external script src) but exclude inline JS
-              # before applying the CSS url(...) matcher to avoid URL.createObjectURL(blob).
-              html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
-              for value in attr.findall(html): check(value,page.name)
-              for value in css_url.findall(html_without_scripts): check(value,page.name)
-          for css in root.rglob("*.css"):
-              for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
-          if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
-          print(f"Verified {refs} local references resolve inside the 65-file served snapshot.")
-          PY
+          HTTP_STATUS="$(curl --silent --show-error --location --output /tmp/public-root.html --write-out '%{http_code}' --max-time 20 "$PUBLIC_URL/" || true)"
+          if [[ "$HTTP_STATUS" == "404" ]]; then
+            DEPLOYMENT_COUNT="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/deployments?environment=github-pages&per_page=1" --jq 'length')"
+            if [[ "$DEPLOYMENT_COUNT" != "0" ]]; then
+              echo "BLOCKED: public URL is 404 but a prior GitHub Pages deployment exists; refusing bootstrap." >&2
+              exit 1
+            fi
+            PAGES_JSON="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/pages" 2>/dev/null || true)"
+            if [[ -n "$PAGES_JSON" ]]; then
+              PAGES_URL="$(printf '%s' "$PAGES_JSON" | jq -r '.html_url // empty')"
+              if [[ -n "$PAGES_URL" ]]; then
+                PAGES_URL="$(printf '%s' "$PAGES_URL" | sed 's:/*$::')"
+                EXPECTED_URL="$(printf '%s' "$PUBLIC_URL" | sed 's:/*$::')"
+                if [[ "$PAGES_URL" != "$EXPECTED_URL" ]]; then
+                  echo "BLOCKED: GitHub Pages URL does not match the canonical configured URL." >&2
+                  exit 1
+                fi
+              fi
+            fi
+            python .github/security/publication-guard/publication_guard.py \
+              --source livepack \
+              --destination "$ROOT/site" \
+              --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+              --report "$ROOT/publication-guard-bootstrap-report.json"
+            cp "$ROOT/site/index.html" "$ROOT/served-root.html"
+            printf '%s\n' "HTTP 404: no prior public deployment. Snapshot below is the exact canonical Live-Pack source, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
+            BASELINE_KIND="BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT"
+            SERVED_SOURCE_COMMIT="$(node -p "require('./livepack/build-info.json').sourceCommit")"
+            BROWSER_EVIDENCE="NOT_RUN_NO_EXISTING_PUBLIC_DEPLOYMENT"
+            echo "BOOTSTRAP: no public deployment exists; exact 65-file Live-Pack source archived as the pre-publication baseline."
+          elif [[ "$HTTP_STATUS" == "200" ]]; then
+            while IFS= read -r file; do
+              mkdir -p "$ROOT/site/$(dirname "$file")"
+              header_name="$(printf '%s' "$file" | tr '/' '_')"
+              encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
+              echo "Capturing $file"
+              curl --globoff --fail --location --silent --show-error \
+                --dump-header "$ROOT/headers/$header_name.headers" \
+                "$PUBLIC_URL/$encoded_file" \
+                --output "$ROOT/site/$file"
+              test -f "$ROOT/site/$file"
+            done < /tmp/runtime-paths.txt
+            cp /tmp/public-root.html "$ROOT/served-root.html"
+            cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
+            node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
+            node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
+            python - <<'PY'
+            from pathlib import Path
+            from urllib.parse import unquote
+            import re
+            root=Path("snapshot/site")
+            missing=set()
+            refs=0
+            pages=sorted(root.glob("*.html"))
+            def check(raw,origin):
+                global refs
+                raw=raw.strip().strip('"').strip("'")
+                if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
+                    return
+                raw=unquote(raw.split("#",1)[0].split("?",1)[0])
+                if raw.startswith("./"): raw=raw[2:]
+                if raw.startswith("/"): raw=raw[1:]
+                if not raw: return
+                refs+=1
+                if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
+            attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
+            css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
+            for page in pages:
+                html=page.read_text(encoding="utf-8")
+                html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
+                for value in attr.findall(html): check(value,page.name)
+                for value in css_url.findall(html_without_scripts): check(value,page.name)
+            for css in root.rglob("*.css"):
+                for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
+            if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
+            print(f"Verified {refs} local references resolve inside the 65-file served snapshot.")
+            PY
+            BASELINE_KIND="SERVED_PUBLIC_RUNTIME"
+            SERVED_SOURCE_COMMIT="$(node -p "require('./snapshot/site/build-info.json').sourceCommit")"
+            BROWSER_EVIDENCE="CHROMIUM_HOME_STUDIO_AND_ISSUE_MENTOR_DEMO"
+          else
+            echo "BLOCKED: public URL returned HTTP $HTTP_STATUS; only a verified 404 with no prior deployment can use bootstrap." >&2
+            exit 1
+          fi
+          echo "baseline_kind=$BASELINE_KIND" >> "$GITHUB_OUTPUT"
+          echo "browser_evidence=$BROWSER_EVIDENCE" >> "$GITHUB_OUTPUT"
           echo "runtime_file_count=$COUNT" >> "$GITHUB_OUTPUT"
-          echo "served_source_commit=$(node -p "require('./snapshot/site/build-info.json').sourceCommit")" >> "$GITHUB_OUTPUT"
-          echo "Captured $COUNT/65 runtime files from $PUBLIC_URL"
-
+          echo "served_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Captured exact $COUNT-file canonical runtime package." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real browser views of homepage, Studio and Issue Mentor demo
         run: |
           set -euo pipefail
