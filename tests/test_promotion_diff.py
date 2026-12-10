@@ -45,6 +45,10 @@ class StableBuildInfoTests(unittest.TestCase):
             MODULE.stable_projection(product), MODULE.stable_projection(live)
         )
 
+
+    def test_gen1_xp_runtime_modules_are_explicitly_promotable(self):
+        self.assertTrue({"nu-wallet.js", "nu-games.js", "nu-casino.js"}.issubset(MODULE.RUNTIME_ALLOWLIST))
+
     def test_candidate_scope_change_is_stable_and_requires_promotion(self):
         product = {"identities": {"candidates": [{"id": "c1", "scope": "new scope"}]}}
         live = {"identities": {"candidates": [{"id": "c1", "scope": "old scope"}]}}
