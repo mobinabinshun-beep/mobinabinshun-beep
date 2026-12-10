@@ -250,15 +250,27 @@ function animateManaContainerDrain(){
  setTimeout(()=>ghost.remove(),420);
 }
 function renderArcaneShield(){
- const panel=$("arcane-shield-panel");if(!panel)return;
+ const panel=$("arcane-shield-panel"),slot=$("hp-shield-slot"),hpBar=$("hp-bar"),button=$("arcane-shield-charge"),bars=$("game-view")&&$("game-view").querySelector(".bars");
+ if(!panel||!slot||!hpBar)return;
  const active=state.game==="chaos"&&$("game-view").classList.contains("active");
- panel.hidden=!active;if(!active)return;
- const charge=Math.max(0,Math.min(10,Number(state.save.arcaneShieldCharge)||0)),fill=$("arcane-shield-fill"),value=$("arcane-shield-value"),status=$("arcane-shield-status"),button=$("arcane-shield-charge");
- if(fill)fill.style.width=(charge*10)+"%";const track=panel.querySelector('[role="progressbar"]');if(track)track.setAttribute("aria-valuenow",String(charge));
- if(value)value.textContent=charge+"/10";
+ const charge=Math.max(0,Math.min(10,Number(state.save.arcaneShieldCharge)||0));
  const waveId=state.save.activeWave&&state.save.activeWave.id,used=!!(waveId&&state.save.arcaneShieldUsedWaveIds.includes(waveId));
- if(status)status.textContent=charge>0?"ACTIVE · "+charge+" DEFENSE":used?"CHARGE USED THIS WAVE":state.save.arcaneShieldLevel>=2?"READY · MANUAL CHARGE":"CHARGE AT STORE";
- if(button){const available=charge===0&&!used&&state.save.arcaneShieldLevel>=2;button.hidden=!available;button.disabled=!available||state.save.mana<10;button.textContent=state.save.mana>=10?"CHARGE SHIELD · 10 MANA":"NEED 10 MANA";}
+ const visible=active&&charge>0;
+ panel.hidden=!visible;slot.hidden=!visible;hpBar.classList.toggle("has-arcane-shield",visible);
+ const available=active&&charge===0&&!used&&state.save.arcaneShieldLevel>=2;
+ if(button){
+  button.hidden=!available;button.disabled=!available||state.save.mana<10;
+  button.textContent="✦ 10M";
+  button.title=state.save.mana>=10?"Charge Arcane Shield · 10 Mana":"Need 10 Mana to charge Arcane Shield";
+  button.setAttribute("aria-label",button.title);
+ }
+ if(bars)bars.classList.toggle("has-shield-charge",available);
+ if(!visible)return;
+ const fill=$("arcane-shield-fill"),value=$("arcane-shield-value"),status=$("arcane-shield-status");
+ if(fill)fill.style.width=(charge*10)+"%";
+ const track=panel.querySelector('[role="progressbar"]');if(track)track.setAttribute("aria-valuenow",String(charge));
+ if(value)value.textContent=charge+"/10";
+ if(status)status.textContent="ACTIVE · "+charge+" DEFENSE";
 }
 function chargeArcaneShieldInGame(){
  const result=NUWallet.chargeArcaneShield(state.save,"in_game");
