@@ -119,10 +119,10 @@ test("game UI nests the charged Shield meter in the HP frame and keeps Level-2 c
   assert.ok(hpStart>=0&&hpStart<slot&&slot<panelIndex);
   assert.ok(bars>panelIndex&&bars<mana&&mana<chargeButton);
   assert.match(games,/const visible=active&&charge>0/);
-  assert.match(games,/const available=active&&charge===0&&!used&&state\\.save\\.arcaneShieldLevel>=2/);
-  assert.match(games,/bars\\.classList\\.toggle\\("has-shield-charge",available\\)/);
-  assert.match(css,/\\.hp-bar\\.has-arcane-shield/);
-  assert.match(css,/\\.nu-arcane-shield-charge-control/);
+  assert.match(games,/const available=active&&charge===0&&!used&&state\.save\.arcaneShieldLevel>=2/);
+  assert.match(games,/bars\.classList\.toggle\("has-shield-charge",available\)/);
+  assert.match(css,/\.hp-bar\.has-arcane-shield/);
+  assert.match(css,/\.nu-arcane-shield-charge-control/);
 
   assert.match(games,/function resolveRemainingChaosMasses\(/);
   assert.match(games,/resolveRemainingChaosMasses\("CHAOS_PLAYER_EXIT"\)/);
