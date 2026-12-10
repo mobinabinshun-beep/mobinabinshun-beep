@@ -1,15 +1,16 @@
 name: Issue Mentor Demo Tests
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
     paths:
-      - "issue-mentor-demo.js"
       - "issue-mentor-demo.html"
       - "demos/**"
       - ".github/tests/issue-mentor-demo.test.js"
       - ".github/workflows/issue-mentor-demo-tests.yml"
   push:
-    branches: [feat/issue-mentor-demo-001]
+    branches:
+      - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
 permissions:
   contents: read
 jobs:
@@ -25,4 +26,4 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - run: node --test tests/issue-mentor-demo.test.js
+      - run: node --test .github/tests/issue-mentor-demo.test.js
