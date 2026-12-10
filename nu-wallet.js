@@ -288,7 +288,7 @@
     if(convertedXP>0)entries.push({...base,id:roundId+"|level-up-conversion",kind:"level-up",title:"N.U Casino · XP converted into level",asset:"xp",direction:"OUTGOING",signedAmount:-convertedXP,category:"LEVEL_UP_CONVERSION",resultingBalance:next.xp,idempotencyKey:roundId+"|level-up-conversion",levelUps,deltas:{xp:-convertedXP,level:levelUps}});
     next.transactions=next.transactions.concat(entries).slice(-MAX_TRANSACTIONS);
     next.casinoRoundIds=next.casinoRoundIds.concat(roundId).slice(-500);
-    return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,levelUps,convertedXP,net:credited-bet-convertedXP,roundId,transactions:entries};
+    return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,levelUps,convertedXP,net:credited-bet,walletDelta:credited-bet-convertedXP,roundId,transactions:entries};
   }
   function gameAssetRows(raw,gameId){
     const id=String(gameId||"").toLowerCase(),rows=assetRows(raw);
