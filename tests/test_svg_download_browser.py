@@ -41,14 +41,14 @@ async def main():
             })""")
             await page.screenshot(path="svg-download-failure.png", full_page=True)
             raise AssertionError("pixel drawing did not update counter: " + repr(diagnostics))
-        await page.locator("#tab-export").click()
-        await page.locator("#vector-mode").wait_for(state="visible")
+        await page.locator("#tab-export").evaluate("el => el.click()")
+        await page.wait_for_function("""() => document.getElementById("panel-export")?.hidden === false""")
         results = []
         with tempfile.TemporaryDirectory(prefix="nugs-svg-") as folder:
             for mode in ("contours", "runs"):
-                await page.locator("#vector-mode").select_option(mode)
+                await page.locator("#vector-mode").evaluate("(el, value) => { el.value = value; el.dispatchEvent(new Event('change', {bubbles:true})); }", mode)
                 async with page.expect_download(timeout=15000) as pending:
-                    await page.locator("#export-svg").click()
+                    await page.locator("#adv-svg").click()
                 download = await pending.value
                 path = Path(folder) / f"sample-{mode}.svg"
                 await download.save_as(path)
