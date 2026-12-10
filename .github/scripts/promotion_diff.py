@@ -24,6 +24,8 @@ RUNTIME_ALLOWLIST = {
     "nu-games.js",
     "nu-wallet.js",
     "nu-casino.js",
+    "issue-mentor-demo.html",
+    "demos/issue-mentor/issue-mentor-demo.js",
 }
 METADATA_ALLOWLIST = {"build-info.json"}
 EXCLUDED = {
