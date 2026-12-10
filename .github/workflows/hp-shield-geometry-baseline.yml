@@ -1,0 +1,54 @@
+name: Gen1 HP Shield Geometry Baseline
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "nu-world.css"
+      - "nu-arcane-shield.css"
+      - "nu-games.js"
+      - "tests/measure_hp_shield_geometry.py"
+      - ".github/workflows/hp-shield-geometry-baseline.yml"
+  push:
+    branches: [main, "fix/**", "feat/**", "test/**"]
+    paths:
+      - "index.html"
+      - "nu-world.css"
+      - "nu-arcane-shield.css"
+      - "nu-games.js"
+      - "tests/measure_hp_shield_geometry.py"
+      - ".github/workflows/hp-shield-geometry-baseline.yml"
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Chromium measurement runtime
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Serve local Gen1 runtime
+        run: |
+          python -m http.server 8766 --bind 127.0.0.1 >/tmp/nugs-hud-http.log 2>&1 &
+          echo $! >/tmp/nugs-hud-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8766/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/nugs-hud-http.log
+          exit 1
+      - name: Measure desktop, portrait and landscape geometry
+        run: python tests/measure_hp_shield_geometry.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gen1-hp-shield-geometry-baseline
+          path: artifacts/hp-shield-geometry/
+          if-no-files-found: error
+          retention-days: 14
