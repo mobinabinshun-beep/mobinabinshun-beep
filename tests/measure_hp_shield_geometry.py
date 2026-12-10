@@ -36,7 +36,7 @@ async def main():
                 };
                 const hp=rect("hp-bar"), shield=rect("arcane-shield-panel"),
                       charge=rect("arcane-shield-charge"), pill=rect("hp-pill-use");
-                const mana=document.getElementById("mana-bar");
+                const mana=document.querySelectorAll("#game-view .bars .bar-wrap")[1] || null;
                 const mr=mana?.getBoundingClientRect();
                 const br=document.querySelector("#game-view .bars")?.getBoundingClientRect();
                 const manaRect=mr?{x:mr.x,y:mr.y,width:mr.width,height:mr.height,right:mr.right,bottom:mr.bottom}:null;
