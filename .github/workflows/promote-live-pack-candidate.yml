@@ -638,7 +638,7 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "63"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "65"
           git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js build-info.json
           git -C livepack config user.name "N.U Promotion Automation"
           git -C livepack config user.email "actions@users.noreply.github.com"
