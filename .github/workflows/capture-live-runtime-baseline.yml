@@ -288,8 +288,8 @@ jobs:
           tar -czf /tmp/served-runtime-baseline.tar.gz -C snapshot .
           SHA256="$(sha256sum /tmp/served-runtime-baseline.tar.gz | awk '{print $1}')"
           FILES="$(find snapshot/site -type f | wc -l | tr -d ' ')"
-           MISSING="$(wc -l < snapshot/missing-legacy-files.txt | tr -d ' ')"
-           test "$((FILES + MISSING))" = "65"
+          MISSING="$(wc -l < snapshot/missing-legacy-files.txt | tr -d ' ')"
+          test "$((FILES + MISSING))" = "65"
           mkdir -p /tmp/served-runtime-restore
           tar -xzf /tmp/served-runtime-baseline.tar.gz -C /tmp/served-runtime-restore
           diff -qr snapshot /tmp/served-runtime-restore
@@ -297,7 +297,7 @@ jobs:
           printf '%s  %s\n' "$SHA256" "served-runtime-baseline.tar.gz" > snapshot/served-runtime-baseline.tar.gz.sha256
           echo "archive_sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "file_count=$FILES" >> "$GITHUB_OUTPUT"
-           echo "missing_file_count=$MISSING" >> "$GITHUB_OUTPUT"
+          echo "missing_file_count=$MISSING" >> "$GITHUB_OUTPUT"
 
       - name: Preserve captured public baseline as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -340,12 +340,12 @@ jobs:
           - Baseline sourceCommit: $BASELINE_SOURCE_COMMIT
           - Baseline kind: $BASELINE_KIND
           - Runtime files captured: ${{ steps.package.outputs.file_count }}/65
-           - Missing legacy paths: ${{ steps.package.outputs.missing_file_count }}
+          - Missing legacy paths: ${{ steps.package.outputs.missing_file_count }}
           - Browser evidence: $BROWSER_EVIDENCE
           - Archive path: $REL
           - Archive SHA-256: $ARCHIVE_SHA256
-           - HTTP response headers are included for served captures; missing legacy paths and unresolved local references are recorded separately.
-           - Partial legacy captures are not filled from current source and do not claim a complete served runtime.
+          - HTTP response headers are included for served captures; missing legacy paths and unresolved local references are recorded separately.
+          - Partial legacy captures are not filled from current source and do not claim a complete served runtime.
           - This is a read-only capture; no public runtime was modified.
           EOF
           git -C archive_repo config user.name "N.U Runtime Baseline Automation"
