@@ -359,6 +359,21 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --summary "$GITHUB_STEP_SUMMARY"
 
+      - name: Detect whether the dual-pack tester hub must be redeployed
+        id: dual
+        env:
+          MAIN_RUNTIME_CHANGED: ${{ steps.allowlist.outputs.has_changes }}
+        run: |
+          set -euo pipefail
+          git diff --name-only "$SOURCE_SHA^1" "$SOURCE_SHA" > /tmp/product-changed-paths.txt
+          if [[ "$MAIN_RUNTIME_CHANGED" == "true" ]] || grep -Eq '^(pack-hub/|dual-pack-manifest.json|scripts/build_dual_pack_site.py|tests/test_build_dual_pack_site.py|tests/dual_pack_hub_browser_smoke.py|.github/workflows/deploy-dual-live-pack-pages.yml|.github/workflows/promote-live-pack-candidate.yml)' /tmp/product-changed-paths.txt; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "PASS: Main runtime or dual-pack hub/manifest changed; dispatching the shared QA hub."
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "NO-OP: neither Main runtime nor dual-pack hub/manifest changed."
+          fi
+
       - name: Check write credentials only when a real runtime promotion is required
         if: steps.allowlist.outputs.has_changes == 'true'
         env:
@@ -853,22 +868,25 @@ jobs:
           echo "Timed out waiting for exact Live-Pack commit validation" >&2
           exit 1
 
-      - name: Dispatch canonical Product Pages deployment pinned to both SHAs
-        if: steps.allowlist.outputs.has_changes == 'true'
+      - name: Dispatch dual-pack Product Pages deployment pinned to both pack SHAs
+        if: steps.dual.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
+          EMERGENCY_PACK_SHA: ${{ fromJSON('{"sha":"' + '0' + '"}').sha }}
         run: |
           set -euo pipefail
+          EMERGENCY_PACK_SHA="$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
           echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
-          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg live "$LIVE_PACK_SHA" --arg source "$SOURCE_SHA" '{ref:$ref,inputs:{expected_live_pack_sha:$live,expected_source_sha:$source}}')"
-          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" --input -
+          echo "EMERGENCY_PACK_SHA=$EMERGENCY_PACK_SHA" >> "$GITHUB_ENV"
+          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg main "$LIVE_PACK_SHA" --arg emergency "$EMERGENCY_PACK_SHA" --arg source "$SOURCE_SHA" --arg gate "$GATE_RUN_ID" '{ref:$ref,inputs:{expected_main_pack_sha:$main,expected_emergency_pack_sha:$emergency,expected_product_source_sha:$source,main_machine_run_id:$gate}}')"
+          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-dual-live-pack-pages.yml/dispatches" --input -
 
-      - name: Wait for canonical Pages deployment and served build identity
-        if: steps.allowlist.outputs.has_changes == 'true'
+      - name: Wait for dual-pack Pages deployment and served pack identities
+        if: steps.dual.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
           DEPLOY_RUN_ID=""
