@@ -40,7 +40,8 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Main pack did not render a document title")
         main_url = page.url
 
-        await page.goto(base_url.rstrip("/") + "/main/launcher.html", wait_until="domcontentloaded")
+        await page.goto(base_url.rstrip("/") + "/launcher.html", wait_until="domcontentloaded")
+        await page.wait_for_url("**/main/launcher.html")
         await page.locator("#tab-identities").click()
         await page.locator("#active-runtime-identity .identity-card").wait_for()
         main_identity = await page.locator("#active-runtime-identity").inner_text()
@@ -72,8 +73,9 @@ async def run(base_url: str, output: Path) -> None:
         if not shield_layout["nested"] or shield_layout["display"] != "grid" or not shield_layout["belowHp"]:
             raise RuntimeError("Arcane Shield meter is not nested below the HP rail inside the HP frame")
 
-        pixel_studio_url = base_url.rstrip("/") + "/main/pixel-art-studio.html"
+        pixel_studio_url = base_url.rstrip("/") + "/pixel-art-studio.html"
         studio_response = await page.goto(pixel_studio_url, wait_until="domcontentloaded")
+        await page.wait_for_url("**/main/pixel-art-studio.html")
         if not studio_response or studio_response.status != 200:
             raise RuntimeError("Pixel Art Studio did not return HTTP 200")
         await page.locator("#pixel-canvas").wait_for()
