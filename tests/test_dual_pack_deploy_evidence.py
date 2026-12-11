@@ -19,6 +19,16 @@ class DualPackDeployEvidenceTests(unittest.TestCase):
         self.assertIn('test "$actual_conclusion" = "success"', function)
         self.assertIn('test "$actual_name" = "$expected_name"', function)
 
+    def test_promotion_redeploys_when_public_hub_or_registry_is_missing_or_stale(self):
+        promotion = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+        step = promotion.split("Detect whether the dual-pack tester hub must be redeployed", 1)[1].split("Check write credentials only when a real runtime promotion is required", 1)[0]
+        self.assertIn("pack-registry.json", step)
+        self.assertIn(".packs.main.packCommit", step)
+        self.assertIn(".packs.emergency.packCommit", step)
+        self.assertIn("N.U Studio — Dual Live-Pack Test Hub", step)
+        self.assertIn("tests/test_dual_pack_deploy_evidence.py", step)
+        self.assertIn("HUB_IDENTITY_MATCH", step)
+        self.assertIn('echo "deploy=true"', step)
 
 if __name__ == "__main__":
     unittest.main()
