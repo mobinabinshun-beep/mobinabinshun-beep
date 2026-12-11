@@ -233,11 +233,18 @@ def generate(args: argparse.Namespace) -> int:
 def validate_patch_paths(patch: str, allowlist: set[str]) -> list[str]:
     paths: list[str] = []
     for line in patch.splitlines():
+        if line.startswith(("GIT binary patch", "Binary files ")):
+            raise ValueError("Binary changes are not allowed in a report-agent patch.")
+        if line.startswith(("deleted file mode ", "new file mode 120000", "old mode ", "new mode ")):
+            raise ValueError("File deletion, symlink creation, and file-mode changes are not allowed.")
         if line.startswith("diff --git "):
             match = re.match(r"diff --git a/(.+) b/(.+)$", line)
             if not match or match.group(1) != match.group(2):
                 raise ValueError(f"Malformed or rename diff is not allowed: {line}")
             path = match.group(1)
+            parts = Path(path).parts
+            if Path(path).is_absolute() or ".." in parts or path.startswith(("/", "~")):
+                raise ValueError(f"Unsafe patch path: {path}")
             if path not in allowlist and not path.startswith("tests/"):
                 raise ValueError(f"Patch path is outside the runtime allowlist/tests/: {path}")
             if path.startswith(".github/") or path in {"dual-pack-manifest.json", "pack-hub/index.html"}:
@@ -259,6 +266,11 @@ def apply(args: argparse.Namespace) -> int:
     if plan.get("decision") != "patch" or not patch.strip():
         print("NO_PATCH")
         return 0
+    if plan.get("risk") == "high" or plan.get("needs_owner") is True:
+        print("PATCH_REQUIRES_OWNER")
+        return 0
+    if plan.get("risk") not in {"low", "medium"}:
+        raise SystemExit("Model returned an unsupported risk classification.")
     allowlist = {x.strip() for x in (ROOT / ".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines() if x.strip() and not x.strip().startswith("#")}
     paths = validate_patch_paths(patch, allowlist)
     patch_file = Path(args.patch).resolve()
@@ -271,7 +283,9 @@ def apply(args: argparse.Namespace) -> int:
         if path.endswith(".js"):
             run(["node", "--check", path])
     run(["git", "diff", "--check"])
-    run(["node", "--test", "tests/*.test.js"])
+    js_tests = sorted(str(path.relative_to(ROOT)) for path in (ROOT / "tests").glob("*.test.js"))
+    if js_tests:
+        run(["node", "--test", *js_tests])
     run(["node", "--test", ".github/tests/issue-mentor-demo.test.js"])
     run(["python", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"])
     print("PATCH_APPLIED_AND_LOCAL_TESTS_PASS")
