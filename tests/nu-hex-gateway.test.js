@@ -164,7 +164,8 @@ test("Gateway removes redundant utility-page menu and back controls while Profil
 test("Gateway returns from nested Main and Emergency pages to the single tester hub",()=>{
  assert.match(js,/function testerHubUrl\(\)/);
  assert.match(js,/window\.location\.pathname\.split\("\/"\)\.some\(segment=>segment==="main"\|\|segment==="emergency"\)/);
- assert.match(js,/new URL\(nestedPack\?"\.\.\/index\.html#library-section":"\.\/index\.html#library-section",window\.location\.href\)/);
+ assert.match(js,/new URL\(nestedPack\?"\.\.\/index\.html":"\.\/index\.html",window\.location\.href\)/);
+ assert.match(js,/menu:.*else window\.location\.href=testerHubUrl\(\)/);
  assert.match(js,/library:\(\)=>window\.location\.href=testerHubUrl\(\)/);
  assert.match(js,/else window\.location\.href=testerHubUrl\(\)/);
 });
