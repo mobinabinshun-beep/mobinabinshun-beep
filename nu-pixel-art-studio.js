@@ -245,15 +245,15 @@ function svgSource(){
 }
 function filename(ext){let n=$("export-name").value.trim().replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"").slice(0,48)||"nu-pixel-art";return n+"."+ext;}
 let pendingDownloadUrl=null;
-function download(blob,name){
+function download(blob,name,fallbackId){
  if(!(blob instanceof Blob)||!blob.size)throw new Error("The export produced an empty file.");
  if(typeof URL.createObjectURL!=="function")throw new Error("This browser cannot create a downloadable file link.");
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- const fallback=$("adv-export-downloads")||$("export-download-fallback");
+ const fallback=$(fallbackId||"export-download-fallback");
  a.href=url;a.download=name;a.textContent="⬇ Download "+name;a.setAttribute("aria-label","Download "+name);
  a.className="download-fallback-link";a.style.display="block";a.style.width="fit-content";a.style.maxWidth="100%";a.style.overflowWrap="anywhere";a.style.margin="8px 0";a.style.padding="12px 14px";
  a.style.border="2px solid #65dcff";a.style.borderRadius="8px";a.style.background="#102a3b";a.style.color="#ffffff";a.style.fontWeight="700";
- if(fallback){fallback.replaceChildren(a);fallback.hidden=false;}
+ if(fallback){const details=fallback.closest("details");if(details)details.open=true;fallback.replaceChildren(a);fallback.hidden=false;}
  else{a.style.position="fixed";a.style.left="12px";a.style.bottom="12px";a.style.zIndex="9999";document.body.appendChild(a);}
  if(pendingDownloadUrl)URL.revokeObjectURL(pendingDownloadUrl);
  pendingDownloadUrl=url;
