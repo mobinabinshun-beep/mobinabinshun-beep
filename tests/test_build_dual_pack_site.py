@@ -50,7 +50,7 @@ class DualPackBuildTests(unittest.TestCase):
         hub.mkdir()
         (hub / "index.html").write_text(
             '<!doctype html><script src="./pack-hub.js"></script><link href="./pack-hub.css">'
-            '<main id="pack-list"></main>', encoding="utf-8"
+            '<meta name="registry" content="pack-registry.json"><main id="pack-list"></main>', encoding="utf-8"
         )
         (hub / "pack-hub.js").write_text("fetch('./pack-registry.json');", encoding="utf-8")
         (hub / "pack-hub.css").write_text("body{margin:0}", encoding="utf-8")
@@ -159,7 +159,7 @@ class DualPackBuildTests(unittest.TestCase):
     def test_fails_closed_when_emergency_manifest_blob_is_tampered(self):
         with tempfile.TemporaryDirectory() as temp:
             product, main, emergency, product_sha, main_sha, emergency_sha = self.fixture(Path(temp))
-            (emergency / "index.html").write_text("<title>tampered</title>")
+            (emergency / "index.html").write_text("<title>Emergencx fixture</title>")
             subprocess.run(["git", "-C", str(emergency), "add", "index.html"], check=True)
             subprocess.run(["git", "-C", str(emergency), "commit", "-qm", "tamper"], check=True)
             emergency_sha = subprocess.check_output(["git", "-C", str(emergency), "rev-parse", "HEAD"], text=True).strip()
