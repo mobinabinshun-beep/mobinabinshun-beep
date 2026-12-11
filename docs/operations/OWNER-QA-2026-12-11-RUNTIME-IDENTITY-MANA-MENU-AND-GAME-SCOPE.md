@@ -265,3 +265,23 @@ The two dual-pack deployment runs above are machine/browser verified and publicl
 ### 11. Owner acceptance remains outstanding
 
 The exact dual-pack candidate at Product SHA `6888306469c7edd27881134eb2c445d4cf897d0d` is machine/browser tested and deployed. The direct owner report that triggered this work remains historical evidence of failure on the earlier served build. Request a new human retest against the displayed Main/Emergency identities; do not overwrite the old failure or infer acceptance.
+
+
+### 12. Final identity-label deployment and asynchronous test correction
+
+- Final Product source: `5ff1f7d4440e79d98420c812deaddc29ca903028`.
+- Final dual-pack Pages deployment: [run 48778859465](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48778859465) — SUCCESS.
+- Main SHA: `566ff20d252c89ab1df18478996e181cd674f369`.
+- Emergency SHA: `22289050ff6c1dffd42846738fb2d9c6ad8891fd`.
+- The immediately preceding attempt `48778427906` failed at the browser smoke's immediate `count()` assertion before the asynchronous registry/passport hydration had appended Gate Pack. The test did not wait for the identity or portal. No runtime defect was established by that failure.
+- Corrected the test to wait for the visible identity and attached portal before asserting count. The new exact-build browser smoke passed.
+- The final browser test explicitly checks Main and Emergency labels, SHA text, `role=status`, `aria-live=polite`, hold-to-open dialog and both pack transitions.
+- The final CSS makes the identity readable beside the text-free portal; the portal stays at the right side of Home. The portal itself remains free of visible words.
+- This is the current deployed candidate. Owner Human QA remains PENDING until the owner retests this exact build.
+
+### 13. Candidate game discovery status
+
+- Emergency's `random-games.html` is included in `emergency-pack-manifest.json` and linked from the Emergency Generation 1 Library's Random Game card. It contains the four G1 candidate mini-games: Pixel F1, Pixel Tank, Pixel Blocks and Pixel Pong.
+- Testers reach them through the same QA link: switch to Emergency with Gate Pack, open Game Library, choose Random Game. This is separate from Casino.
+- These games remain L2 candidate / manual QA pending. The current deployment does not promote them to Main.
+- The reclassification and inventory are recorded in [NUGS-G1-CASINO-AND-RANDOM-MINIGAMES-RECOVERY-fa.md](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-11/NUGS-G1-CASINO-AND-RANDOM-MINIGAMES-RECOVERY-fa.md).
