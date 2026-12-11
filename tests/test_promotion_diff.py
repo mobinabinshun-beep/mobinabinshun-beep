@@ -60,8 +60,8 @@ class StableBuildInfoTests(unittest.TestCase):
             allowlist = root / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
             allowlist.parent.mkdir(parents=True)
             allowlist.write_text(
-                "index.html\\nbuild-info.json\\nassets/new-sprite.svg\\n"
-                "demos/issue-mentor/issue-mentor-demo.js\\n",
+                "index.html\nbuild-info.json\nassets/new-sprite.svg\n"
+                "demos/issue-mentor/issue-mentor-demo.js\n",
                 encoding="utf-8",
             )
             self.assertEqual(
@@ -78,7 +78,7 @@ class StableBuildInfoTests(unittest.TestCase):
             root = Path(temp)
             allowlist = root / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
             allowlist.parent.mkdir(parents=True)
-            allowlist.write_text("index.html\\nbuild-info.json\\nindex.html\\n", encoding="utf-8")
+            allowlist.write_text("index.html\nbuild-info.json\nindex.html\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 MODULE.runtime_allowlist(root)
 
@@ -93,7 +93,7 @@ class StableBuildInfoTests(unittest.TestCase):
             allowlist = product / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
             allowlist.parent.mkdir(parents=True)
             allowlist.write_text(
-                "index.html\\nbuild-info.json\\nassets/new-sprite.svg\\n",
+                "index.html\nbuild-info.json\nassets/new-sprite.svg\n",
                 encoding="utf-8",
             )
             (product / "index.html").write_text("<main>same</main>", encoding="utf-8")
@@ -135,7 +135,7 @@ class StableBuildInfoTests(unittest.TestCase):
             live.mkdir()
             allowlist = product / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
             allowlist.parent.mkdir(parents=True)
-            allowlist.write_text("index.html\\nbuild-info.json\\n", encoding="utf-8")
+            allowlist.write_text("index.html\nbuild-info.json\n", encoding="utf-8")
             (product / "index.html").write_text("<main>new</main>", encoding="utf-8")
             (product / "build-info.json").write_text('{"packageVersion":"1"}', encoding="utf-8")
             (live / "index.html").write_text("<main>old</main>", encoding="utf-8")
