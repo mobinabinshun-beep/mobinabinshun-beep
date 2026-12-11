@@ -80,7 +80,7 @@ test("Gateway never owns or controls the gameplay virtual-pointer adapter",()=>{
 });
 
 test("Gateway Exit from utility views resolves to the main page, not nested history",()=>{
- assert.match(gateway,/else window\.location\.href="\.\/index\.html"/);
+ assert.match(gateway,/function testerHubUrl\(\)/);assert.match(gateway,/else window\.location\.href=testerHubUrl\(\)/);
  assert.doesNotMatch(gateway,/activeUtility\.id==="inventory-view"\?"inventory-back"/);
 });
 
