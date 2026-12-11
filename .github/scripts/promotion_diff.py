@@ -147,9 +147,17 @@ def classify(source_root: Path, live_root: Path):
             "Out-of-allow-list runtime differences: " + ", ".join(sorted(unexpected))
         )
 
-    missing = sorted(path for path in allowed if path not in source or path not in live)
-    if missing:
-        raise SystemExit("Allow-list path missing from one side: " + ", ".join(missing))
+    missing_source = sorted(path for path in allowed if path not in source)
+    missing_live_metadata = sorted(path for path in METADATA_ALLOWLIST if path not in live)
+    if missing_source or missing_live_metadata:
+        missing = sorted(set(missing_source + missing_live_metadata))
+        raise SystemExit("Allow-list path missing from required source/live metadata: " + ", ".join(missing))
+
+    # New files are promotable only when the owner has explicitly added them
+    # to the Product runtime allowlist. Existing Live-Pack files are never
+    # silently deleted by this path.
+    runtime_additions = sorted(path for path in runtime_paths if path not in live)
+    runtime_changes.extend(runtime_additions)
 
     has_changes = bool(runtime_changes or stable_metadata_change)
     return {
