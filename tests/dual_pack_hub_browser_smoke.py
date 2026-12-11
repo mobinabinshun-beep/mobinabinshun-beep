@@ -25,6 +25,8 @@ async def run(base_url: str, output: Path) -> None:
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
             raise RuntimeError("Gateway must not render on the Home page")
         gate=page.locator("#nu-pack-gate")
+        await page.locator("#nu-pack-identity").wait_for(state="visible")
+        if "MAIN LIVE-PACK" not in await page.locator("#nu-pack-identity").inner_text(): raise RuntimeError("Main runtime identity is not visible beside Gate Pack")
         if (await gate.inner_text()).strip():
             raise RuntimeError("Gate Pack portal must not display visible words or options")
         if not (await gate.get_attribute("aria-label")):
@@ -41,6 +43,8 @@ async def run(base_url: str, output: Path) -> None:
         await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
         frame=page.frame_locator("#game")
         await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
+        await frame.locator("#nu-pack-identity").wait_for(state="visible")
+        if "EMERGENCY TEST" not in await frame.locator("#nu-pack-identity").inner_text(): raise RuntimeError("Emergency runtime identity is not visible beside Gate Pack")
         await page.screenshot(path=str(output/"gate-pack-emergency-desktop.png"),full_page=True)
 
         # Emergency memory survives refresh, then is cleared only on confirmed Gate Pack exit.
@@ -106,7 +110,16 @@ async def run(base_url: str, output: Path) -> None:
         await page.locator("#pixel-canvas").wait_for(state="visible")
         await page.screenshot(path=str(output/"studio-gateway-desktop.png"),full_page=True)
         await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
-        if await page.locator("#nu-hex-gateway").count(): raise RuntimeError("Launcher must not mount Gateway")
+        gateway=page.locator("#nu-hex-gateway")
+        await gateway.wait_for(state="attached")
+        if await gateway.locator(".nu-gateway-item").count()!=3: raise RuntimeError("Launcher Gateway must expose exactly three destinations")
+        launcher_actions=await gateway.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
+        if launcher_actions!=["profile","menu","back"]: raise RuntimeError("Launcher Gateway order is incorrect: "+str(launcher_actions))
+        if await gateway.evaluate("(e)=>getComputedStyle(e).display")=="none": raise RuntimeError("Launcher Gateway is hidden")
+        await page.locator('[data-launcher-tab="identities"]').click()
+        await page.locator("#runtime-identity-list .identity-card").wait_for(timeout=15000)
+        runtime_text=await page.locator("#runtime-identity-list").inner_text()
+        if "Main Live-Pack" not in runtime_text or "Pack SHA" not in runtime_text: raise RuntimeError("Launcher passport does not identify the active Main pack")
         if errors: raise RuntimeError("Browser page errors: "+" | ".join(errors[:5]))
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
