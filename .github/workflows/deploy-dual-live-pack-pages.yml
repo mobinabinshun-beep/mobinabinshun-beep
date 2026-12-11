@@ -91,16 +91,24 @@ jobs:
           test "$(git -C main-source rev-parse HEAD)" = "$MAIN_SHA"
           test "$(git -C emergency-source rev-parse HEAD)" = "$EMERGENCY_SHA"
 
-          check_run() {
+          check_product_run() {
+            local run_id="$1" expected_sha="$2" expected_name="$3"
+            local data
+            data="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id")"
+            test "$(jq -r '.head_sha' <<<"$data")" = "$expected_sha"
+            test "$(jq -r '.conclusion' <<<"$data")" = "success"
+            test "$(jq -r '.name' <<<"$data")" = "$expected_name"
+          }
+          check_public_run() {
             local repository="$1" run_id="$2" expected_sha="$3" expected_name="$4"
             local data
-            data="$(gh api "repos/$repository/actions/runs/$run_id")"
+            data="$(curl --fail --silent --show-error "https://api.github.com/repos/$repository/actions/runs/$run_id")"
             test "$(jq -r '.head_sha' <<<"$data")" = "$expected_sha"
             test "$(jq -r '.conclusion' <<<"$data")" = "success"
             test "$(jq -r '.name' <<<"$data")" = "$expected_name"
           }
 
-          check_run "mobinabinshun-beep/mobinabinshun-beep" "$MAIN_GATE_RUN_ID" "$PRODUCT_SHA" "N.U Live-Pack pre-transfer machine gate"
+          check_product_run "$MAIN_GATE_RUN_ID" "$PRODUCT_SHA" "N.U Live-Pack pre-transfer machine gate"
 
           MANIFEST="dual-pack-manifest.json"
           test "$(jq -r '.schemaVersion' "$MANIFEST")" = "NUGS-DUAL-PACK/1.0"
@@ -110,8 +118,8 @@ jobs:
 
           EMERGENCY_QA="$(jq -r '.emergency.machineQaRunId' "$MANIFEST")"
           EMERGENCY_INTEGRITY="$(jq -r '.emergency.integrityRunId' "$MANIFEST")"
-          check_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_QA" "$EMERGENCY_SHA" "Emergency Candidate — Machine QA (Non-Publishing)"
-          check_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_INTEGRITY" "$EMERGENCY_SHA" "Emergency Candidate Integrity (No Deployment)"
+          check_public_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_QA" "$EMERGENCY_SHA" "Emergency Candidate — Machine QA (Non-Publishing)"
+          check_public_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_INTEGRITY" "$EMERGENCY_SHA" "Emergency Candidate Integrity (No Deployment)"
 
           MAIN_VALIDATION_RUN_ID=""
           for attempt in $(seq 1 30); do
