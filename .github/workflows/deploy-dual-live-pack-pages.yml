@@ -146,9 +146,11 @@ jobs:
           test "$(find "$RUNNER_TEMP/main-guard" -type f | wc -l | tr -d ' ')" = "$MAIN_FILE_COUNT"
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find main-source -maxdepth 1 -type f -name '*.js' -print0)
           node --test main-source/tests/*.test.js
+          node --test tests/*.test.js
+          node --test .github/tests/issue-mentor-demo.test.js
 
       - name: Test dual-pack staging contract
-        run: python -m unittest tests.test_build_dual_pack_site
+        run: python -m unittest discover -s tests -p 'test_*.py'
 
       - name: Build two pinned packs under one navigation-only hub
         id: build
