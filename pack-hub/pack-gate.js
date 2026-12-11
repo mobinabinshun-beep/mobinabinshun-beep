@@ -74,7 +74,7 @@
 
   Promise.all([
     fetch("../pack-registry.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("registry unavailable"); return r.json(); }),
-    fetch("./pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("passport unavailable"); return r.json(); })
+    fetch(emergencyPath ? "./pack-passport.json" : "../emergency/pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("candidate passport unavailable"); return r.json(); })
   ]).then(([registry, passport]) => {
     const candidate = registry?.packs?.emergency;
     const active = !!candidate && candidate.availabilityStatus === "ACTIVE_TEST_CANDIDATE" &&
