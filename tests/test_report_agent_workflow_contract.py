@@ -40,7 +40,7 @@ class ReportAgentWorkflowContractTests(unittest.TestCase):
         self.assertIn("List/Menu", agent)
         self.assertIn("Gate Pack", agent)
         self.assertIn("Gateway is never displayed on Home", agent)
-        self.assertIn("no branches", agent.lower())
+        self.assertIn("never creates branches", agent.lower())
 
     def test_model_patch_guard_excludes_workflow_and_release_controls(self):
         agent = (ROOT / "scripts/report_agent.py").read_text(encoding="utf-8")
