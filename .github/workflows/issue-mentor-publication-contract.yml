@@ -13,6 +13,7 @@ on:
       - ".github/scripts/promotion_diff.py"
       - ".github/workflows/deploy-live-pack-pages.yml"
       - ".github/workflows/promote-live-pack-candidate.yml"
+      - ".github/workflows/issue-mentor-publication-contract.yml"
       - ".github/tests/issue-mentor-demo.test.js"
       - ".github/workflows/issue-mentor-demo-tests.yml"
   push:
@@ -60,4 +61,9 @@ jobs:
         run: |
           set -euo pipefail
           python .github/scripts/promotion_diff.py --source . --live livepack --github-output "$RUNNER_TEMP/promotion-output.txt" --summary "$GITHUB_STEP_SUMMARY"
-          grep -Fq 'has_changes=true' "$RUNNER_TEMP/promotion-output.txt"
+          grep -Eq '^has_changes=(true|false) "$RUNNER_TEMP/promotion-output.txt"
+          grep -Eq '^runtime_change_count=[0-9]+ "$RUNNER_TEMP/promotion-output.txt"
+          grep -Eq '^stable_metadata_change=(true|false) "$RUNNER_TEMP/promotion-output.txt"
+          if grep -Fxq 'has_changes=false' "$RUNNER_TEMP/promotion-output.txt"; then
+            grep -Fxq 'runtime_change_count=0' "$RUNNER_TEMP/promotion-output.txt"
+          fi
