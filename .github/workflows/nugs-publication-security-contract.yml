@@ -20,6 +20,11 @@ on:
       - "tests/nu-wallet-xp-level.test.js"
       - "tests/dual_pack_hub_browser_smoke.py"
       - ".github/workflows/nugs-publication-security-contract.yml"
+      - ".github/workflows/nugs-human-report-agent.yml"
+      - "scripts/report_agent.py"
+      - "tests/test_report_agent.py"
+      - "tests/test_report_agent_workflow_contract.py"
+      - "docs/operations/NUGS-HUMAN-REPORT-AGENT.md"
   push:
     branches:
       - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
@@ -38,6 +43,11 @@ on:
       - ".github/workflows/deploy-live-pack-pages.yml"
       - ".github/workflows/deploy-dual-live-pack-pages.yml"
       - ".github/workflows/nugs-publication-security-contract.yml"
+      - ".github/workflows/nugs-human-report-agent.yml"
+      - "scripts/report_agent.py"
+      - "tests/test_report_agent.py"
+      - "tests/test_report_agent_workflow_contract.py"
+      - "docs/operations/NUGS-HUMAN-REPORT-AGENT.md"
 
 permissions:
   contents: read
@@ -62,7 +72,8 @@ jobs:
             .github/workflows/capture-live-runtime-baseline.yml \
             .github/workflows/deploy-live-pack-pages.yml \
             .github/workflows/deploy-dual-live-pack-pages.yml \
-            .github/workflows/nugs-publication-security-contract.yml
+            .github/workflows/nugs-publication-security-contract.yml \
+            .github/workflows/nugs-human-report-agent.yml
 
       - name: Test promotion diff classification
         run: python -m unittest discover -s tests -p 'test_*.py'

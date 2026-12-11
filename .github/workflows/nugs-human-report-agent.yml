@@ -1,0 +1,354 @@
+name: NUGS Human Report to QA Patch Agent
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      report_path:
+        description: "Optional report path relative to reports/human/product/"
+        required: false
+        type: string
+      force:
+        description: "Reprocess a report even if a triage record already exists"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Generate and validate a patch artifact without opening a PR"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nugs-human-report-agent
+  cancel-in-progress: false
+
+jobs:
+  ensure-default-branch-pretransfer:
+    if: github.event_name == 'workflow_dispatch' || vars.NUGS_REPORT_AGENT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Ensure the current Product default-branch SHA has a pre-transfer gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          CURRENT_SHA="$(gh api "repos/$REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha)"
+          RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$DEFAULT_BRANCH" --commit "$CURRENT_SHA" --limit 10 --json status,conclusion)"
+          if [ "$(printf '%s' "$RUNS" | jq 'length')" -gt 0 ]; then
+            echo "An exact-SHA pre-transfer run already exists; promotion will follow its successful completion."
+          else
+            echo "No exact-SHA pre-transfer run exists; dispatching the protected gate."
+            gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"
+          fi
+
+  report-agent:
+    if: github.event_name == 'workflow_dispatch' || vars.NUGS_REPORT_AGENT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+      checks: read
+    steps:
+      - name: Checkout Product source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          path: product
+          persist-credentials: false
+
+      - name: Require private reports read token
+        env:
+          REPORTS_READ_TOKEN: ${{ secrets.NUGS_REPORTS_READ_TOKEN }}
+        run: |
+          if [ -z "$REPORTS_READ_TOKEN" ]; then
+            echo "::error::Add the NUGS_REPORTS_READ_TOKEN repository secret with read-only access to Manual-Testing-and-Reporting-Log."
+            exit 1
+          fi
+
+      - name: Checkout private human reports
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/Manual-Testing-and-Reporting-Log
+          ref: main
+          token: ${{ secrets.NUGS_REPORTS_READ_TOKEN }}
+          path: reports-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare one untriaged human report
+        id: prepare
+        working-directory: product
+        env:
+          REPORT_PATH: ${{ inputs.report_path }}
+          FORCE_REPORT: ${{ inputs.force }}
+          REPORTS_ROOT: ${{ github.workspace }}/reports-source
+          OUTPUT_FILE: ${{ runner.temp }}/nugs-report-input.json
+        run: |
+          ARGS=(prepare --reports-dir "$REPORTS_ROOT/reports/human/product" --triage-dir "$REPORTS_ROOT/triage" --output "$OUTPUT_FILE")
+          if [ -n "$REPORT_PATH" ]; then ARGS+=(--report-path "$REPORT_PATH"); fi
+          if [ "$FORCE_REPORT" = "true" ]; then ARGS+=(--force); fi
+          python scripts/report_agent.py "${ARGS[@]}"
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          data=json.load(open(os.environ["OUTPUT_FILE"], encoding="utf-8"))
+          print("status="+data.get("status","UNKNOWN"))
+          print("report_id="+data.get("report_id",""))
+          print("report_path="+data.get("report_path",""))
+          PY
+
+      - name: Skip if no new report
+        if: steps.prepare.outputs.status != 'READY'
+        run: echo "No untriaged human report was found. No model call or repository write was made."
+
+      - name: Skip duplicate report already tracked by an issue or PR
+        id: duplicate
+        if: steps.prepare.outputs.status == 'READY'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_ID: ${{ steps.prepare.outputs.report_id }}
+        run: |
+          ISSUES="$(gh issue list --state all --search "NUGS_REPORT_ID:$REPORT_ID" --json number)"
+          PRS="$(gh pr list --state all --search "NUGS_REPORT_ID:$REPORT_ID" --json number)"
+          if [ "$(printf '%s' "$ISSUES" | jq 'length')" -gt 0 ] || [ "$(printf '%s' "$PRS" | jq 'length')" -gt 0 ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require model API key
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Add the OPENAI_API_KEY repository secret to enable the report-to-patch model."
+            exit 1
+          fi
+
+      - name: Ask the coding model for a structured patch plan
+        id: generate
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false'
+        working-directory: product
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          NUGS_CODE_MODEL: ${{ vars.NUGS_CODE_MODEL || 'gpt-6.2-astra' }}
+          INPUT_FILE: ${{ runner.temp }}/nugs-report-input.json
+          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
+          PATCH_FILE: ${{ runner.temp }}/nugs-report-candidate.patch
+        run: |
+          python scripts/report_agent.py generate --input "$INPUT_FILE" --plan "$PLAN_FILE" --patch "$PATCH_FILE"
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          plan=json.load(open(os.environ["PLAN_FILE"], encoding="utf-8"))
+          print("decision="+plan["decision"])
+          print("risk="+plan["risk"])
+          print("needs_owner="+str(plan["needs_owner"]).lower())
+          PY
+
+      - name: Set execution mode
+        id: mode
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate patch without writing
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.mode.outputs.dry_run == 'true'
+        working-directory: product
+        env:
+          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
+          PATCH_FILE: ${{ runner.temp }}/nugs-report-candidate.patch
+        run: python scripts/report_agent.py apply --check-only --plan "$PLAN_FILE" --patch "$PATCH_FILE"
+
+      - name: Create issue when clarification or owner decision is required
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && (steps.generate.outputs.decision != 'patch' || steps.generate.outputs.risk == 'high' || steps.generate.outputs.needs_owner == 'true') && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
+          INPUT_FILE: ${{ runner.temp }}/nugs-report-input.json
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          plan=json.load(open(os.environ["PLAN_FILE"], encoding="utf-8"))
+          source=json.load(open(os.environ["INPUT_FILE"], encoding="utf-8"))
+          rid=source["report_id"]
+          title="[Human QA] "+source["report_path"].split("/")[-1]+" — "+plan["decision"]
+          gaps="\n".join("- "+x for x in plan["evidence_gaps"])
+          body=("<!-- NUGS_REPORT_ID:"+rid+" -->\n"
+                "## Automated report triage\n\n"
+                "**Decision:** "+plan["decision"]+"\n"
+                "**Risk:** "+plan["risk"]+"\n"
+                "**Owner decision required:** "+str(plan["needs_owner"])+"\n\n"
+                +plan["summary"]+"\n\n### Evidence gaps\n"+gaps
+                +"\n\n### Agent notes\n"+plan["notes"]
+                +"\n\nSource report: "+source["report_path"]
+                +"\n\nNo code was merged or deployed by this run. Production Owner Acceptance remains pending.")
+          subprocess.run(["gh","issue","create","--title",title,"--body",body],check=True)
+          PY
+
+      - name: Remove raw private report checkout before running model-generated code
+        if: steps.prepare.outputs.status == 'READY'
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/reports-source"
+          rm -f "$RUNNER_TEMP/nugs-report-input.json"
+
+      - name: Create candidate branch
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          REPORT_ID: ${{ steps.prepare.outputs.report_id }}
+        run: |
+          SHORT="${REPORT_ID:0:12}"
+          echo "BRANCH_NAME=ai/human-report-$SHORT" >> "$GITHUB_ENV"
+          git switch -c "ai/human-report-$SHORT"
+
+      - name: Apply patch and run local regression suite
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
+          PATCH_FILE: ${{ runner.temp }}/nugs-report-candidate.patch
+        run: python scripts/report_agent.py apply --plan "$PLAN_FILE" --patch "$PATCH_FILE"
+
+      - name: Commit and push candidate branch
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_PATH: ${{ steps.prepare.outputs.report_path }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --name-only -z | xargs -0 git add --
+          git commit -m "fix(qa): address human report $REPORT_PATH"
+          gh auth setup-git
+          git push --set-upstream origin "$BRANCH_NAME"
+
+      - name: Open QA candidate PR
+        id: create_pr
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_ID: ${{ steps.prepare.outputs.report_id }}
+          REPORT_PATH: ${{ steps.prepare.outputs.report_path }}
+          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
+          PRODUCT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RISK: ${{ steps.generate.outputs.risk }}
+        run: |
+          python - <<'PY'
+          import json, os
+          plan=json.load(open(os.environ["PLAN_FILE"], encoding="utf-8"))
+          files="\n".join("- "+x for x in plan["files_touched"])
+          tests="\n".join("- "+x for x in plan["tests"])
+          gaps="\n".join("- "+x for x in plan["evidence_gaps"])
+          body=("<!-- NUGS_REPORT_ID:"+os.environ["REPORT_ID"]+" -->\n"
+                "## Human report candidate\n\n"
+                "Source report: "+os.environ["REPORT_PATH"]+"\n"
+                "Risk: "+plan["risk"]+"\n"
+                "Owner decision required: "+str(plan["needs_owner"])+"\n\n"
+                +plan["summary"]+"\n\n### Files\n"+files
+                +"\n\n### Regression tests requested by the model\n"+tests
+                +"\n\n### Evidence gaps\n"+gaps
+                +"\n\nThe patch is restricted to the Product runtime allowlist and tests. Exact-head machine gates must pass before merge. The existing promotion pipeline will publish this to the two-pack QA hub after merge. Human QA remains pending; this is not production Owner Acceptance.")
+          open(os.environ["RUNNER_TEMP"]+"/nugs-report-pr-body.md","w",encoding="utf-8").write(body)
+          PY
+          TITLE="AI QA candidate: $(basename "$REPORT_PATH")"
+          if [ "$RISK" = "medium" ]; then
+            gh pr create --draft --base "$PRODUCT_DEFAULT_BRANCH" --head "$BRANCH_NAME" --title "$TITLE" --body-file "$RUNNER_TEMP/nugs-report-pr-body.md"
+          else
+            gh pr create --base "$PRODUCT_DEFAULT_BRANCH" --head "$BRANCH_NAME" --title "$TITLE" --body-file "$RUNNER_TEMP/nugs-report-pr-body.md"
+          fi
+          PR_NUMBER="$(gh pr view "$BRANCH_NAME" --json number --jq .number)"
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch and verify exact candidate-head pre-transfer gate
+        id: candidate_gate
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ env.BRANCH_NAME }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          CANDIDATE_SHA="$(git rev-parse HEAD)"
+          gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$BRANCH_NAME"
+          RUN_ID=""
+          for attempt in $(seq 1 30); do
+            RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$BRANCH_NAME" --limit 20 --json databaseId,headSha)"
+            RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$CANDIDATE_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
+            if [ -n "$RUN_ID" ]; then break; fi
+            sleep 5
+          done
+          if [ -z "$RUN_ID" ]; then echo "::error::Exact candidate-head pre-transfer run was not created."; exit 1; fi
+          RUN_SHA="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)"
+          if [ "$RUN_SHA" != "$CANDIDATE_SHA" ]; then echo "::error::Candidate gate SHA mismatch: $RUN_SHA != $CANDIDATE_SHA"; exit 1; fi
+          gh run watch "$RUN_ID" --exit-status
+          echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+      - name: Wait for exact-head checks and request protected auto-merge
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create_pr.outputs.pr_number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY: ${{ github.repository }}
+          CANDIDATE_SHA: ${{ steps.candidate_gate.outputs.candidate_sha }}
+          GATE_RUN_ID: ${{ steps.candidate_gate.outputs.run_id }}
+        run: |
+          RUN_SHA="$(gh api "repos/$REPOSITORY/actions/runs/$GATE_RUN_ID" --jq .head_sha)"
+          RUN_CONCLUSION="$(gh api "repos/$REPOSITORY/actions/runs/$GATE_RUN_ID" --jq .conclusion)"
+          if [ "$RUN_SHA" != "$CANDIDATE_SHA" ] || [ "$RUN_CONCLUSION" != "success" ]; then
+            echo "::error::Exact candidate-head pre-transfer gate did not succeed."
+            exit 1
+          fi
+          # --auto never bypasses branch protection or required reviews.
+          gh pr merge "$PR_NUMBER" --auto --squash || echo "::warning::Auto-merge is unavailable or requires an owner review; the PR remains open."
+          STATE="$(gh pr view "$PR_NUMBER" --json state --jq .state)"
+          if [ "$STATE" = "MERGED" ]; then
+            CURRENT_SHA="$(gh api "repos/$REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha)"
+            RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$DEFAULT_BRANCH" --commit "$CURRENT_SHA" --limit 10 --json status,conclusion)"
+            if [ "$(printf '%s' "$RUNS" | jq 'length')" -eq 0 ]; then
+              gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"
+            fi
+          fi
+
+      - name: Upload report analysis and candidate patch
+        if: always() && steps.prepare.outputs.status == 'READY'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nugs-human-report-agent-${{ steps.prepare.outputs.report_id }}
+          path: |
+            ${{ runner.temp }}/nugs-report-plan.json
+            ${{ runner.temp }}/nugs-report-candidate.patch
+          if-no-files-found: ignore
+          retention-days: 14
