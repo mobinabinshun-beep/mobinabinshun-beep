@@ -607,3 +607,7 @@ The public Generation 1 demo is the mandatory shared surface for real human test
 ## Canonical product identity
 
 The official native product name is **N.U-G.S (Andreas)**. This repository follows the binding [Product Naming Authority](./PRODUCT-NAMING-AUTHORITY.md).
+
+## Current owner-directed product contracts
+
+- [Gateway, Gate Pack, dual production lines and NUGS creation loop](./docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md) — owner clarification dated 2026-12-11.
