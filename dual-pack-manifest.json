@@ -22,14 +22,21 @@
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
     "ref": "main",
-    "packCommit": "8f39d07ce4a73d9054c36eb8847d95dfa1010fb2",
+    "packCommit": "25ad8b228f03cbd15f240366f7105e0bf1abcb98",
     "packVersion": "EMERGENCY-L2-CANDIDATE-2026-12-07.5",
     "entry": "./emergency/emergency-demo.html",
-    "machineQaRunId": 48159857930,
-    "integrityRunId": 48159857959,
+    "machineQaRunId": 48719280089,
+    "integrityRunId": 48719280109,
     "expectedFileCount": 63,
     "humanQaStatus": "PENDING",
-    "releaseStatus": "QA_ONLY_NOT_PRODUCTION"
+    "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
+    "candidateStatus": "ACTIVE_TEST_CANDIDATE",
+    "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+    "ownerScopeAmendment": [
+      "Repository#99 (internal owner record)",
+      "Emergency-Live-Pack#2"
+    ],
+    "sessionIdleTtlHours": 24
   },
   "classicDemo": {
     "status": "NOT_IN_TESTER_NAVIGATION",

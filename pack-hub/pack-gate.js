@@ -1,0 +1,100 @@
+(() => {
+  "use strict";
+  const mount = document.getElementById("nu-pack-gate-mount");
+  if (!mount) return;
+  const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;
+  const SESSION_KEY = "nu.emergency.session.v1";
+  let ttlMs = 24 * 60 * 60 * 1000, lastWrite = 0, holdTimer = 0, dialog = null;
+
+  function clearEmergencyMemory() {
+    for (const storage of [localStorage, sessionStorage]) {
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const key = storage.key(i);
+        if (key && (key.startsWith("nu-emergency-") || key.startsWith("nu.emergency."))) storage.removeItem(key);
+      }
+    }
+  }
+  function readSession() {
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (_) {}
+    const now = Date.now();
+    if (!session || !Number.isFinite(session.lastActivity) || now - session.lastActivity > ttlMs) {
+      clearEmergencyMemory();
+      session = { startedAt: now, lastActivity: now };
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return session;
+  }
+  function touchSession() {
+    if (!emergencyPath || Date.now() - lastWrite < 30000) return;
+    const session = readSession();
+    session.lastActivity = Date.now();
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    lastWrite = Date.now();
+  }
+  function closeDialog() {
+    if (!dialog) return;
+    dialog.remove(); dialog = null;
+    document.body.classList.remove("nu-pack-gate-open");
+    window.dispatchEvent(new Event("nu:gateway-close"));
+    document.getElementById("nu-pack-gate")?.focus();
+  }
+  function openDialog() {
+    if (dialog) return;
+    window.dispatchEvent(new Event("nu:gateway-open"));
+    document.body.classList.add("nu-pack-gate-open");
+    dialog = document.createElement("div");
+    dialog.className = "nu-pack-gate-backdrop";
+    dialog.innerHTML = '<section class="nu-pack-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="nu-pack-gate-question"><p class="nu-pack-gate-eyebrow">N.U · PACK TRANSITION</p><h2 id="nu-pack-gate-question"></h2><p class="nu-pack-gate-detail">Your current pack stays active unless you confirm this change.</p><div class="nu-pack-gate-actions"><button type="button" class="nu-pack-gate-confirm"></button><button type="button" class="nu-pack-gate-stay">Stay here</button></div></section>';
+    dialog.querySelector("#nu-pack-gate-question").textContent = emergencyPath ? "Do you want to return to the Live Pack?" : "Do you want to test the Emergency Pack?";
+    const confirm = dialog.querySelector(".nu-pack-gate-confirm");
+    confirm.textContent = emergencyPath ? "Return to Live Pack" : "Test Emergency Pack";
+    dialog.querySelector(".nu-pack-gate-stay").addEventListener("click", closeDialog);
+    confirm.addEventListener("click", () => {
+      if (emergencyPath) {
+        clearEmergencyMemory();
+        window.top.location.replace("../main/index.html");
+      } else {
+        const now = Date.now();
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ startedAt: now, lastActivity: now }));
+        window.top.location.replace("../emergency/emergency-demo.html");
+      }
+    });
+    dialog.addEventListener("keydown", event => { if (event.key === "Escape") { event.preventDefault(); closeDialog(); } });
+    document.body.appendChild(dialog);
+    dialog.querySelector(".nu-pack-gate-stay").focus();
+  }
+  function startHold(event) {
+    if (event && event.button !== undefined && event.button !== 0) return;
+    if (event) event.preventDefault();
+    clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(openDialog, 500);
+  }
+  function endHold() { clearTimeout(holdTimer); holdTimer = 0; }
+
+  Promise.all([
+    fetch("../pack-registry.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("registry unavailable"); return r.json(); }),
+    fetch("./pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("passport unavailable"); return r.json(); })
+  ]).then(([registry, passport]) => {
+    const candidate = registry?.packs?.emergency;
+    const active = !!candidate && candidate.availabilityStatus === "ACTIVE_TEST_CANDIDATE" &&
+      candidate.packCommit === passport.packCommit && candidate.machineQaStatus === "PASS" && candidate.integrityStatus === "PASS";
+    if (!active) { if (emergencyPath) window.top.location.replace("../main/index.html"); return; }
+    ttlMs = Math.max(1, Number(candidate.sessionIdleTtlHours) || 24) * 3600000;
+    if (emergencyPath) {
+      readSession();
+      ["pointerdown","keydown","input","change","scroll"].forEach(name => window.addEventListener(name, touchSession, { passive: true }));
+    }
+    const button = document.createElement("button");
+    button.type = "button"; button.id = "nu-pack-gate"; button.className = "nu-pack-gate";
+    button.setAttribute("aria-haspopup","dialog");
+    button.setAttribute("aria-label", emergencyPath ? "Hold to return to the Live Pack" : "Hold to test the Emergency Pack");
+    button.innerHTML = '<span class="nu-pack-gate-mark" aria-hidden="true">⇄</span><span class="nu-pack-gate-copy"><strong>PACK</strong><small>HOLD TO SWITCH</small></span>';
+    mount.appendChild(button);
+    button.addEventListener("pointerdown", startHold);
+    ["pointerup","pointercancel","pointerleave"].forEach(name => button.addEventListener(name, endHold));
+    button.addEventListener("keydown", event => { if (event.code === "Space" && !event.repeat) startHold(event); });
+    button.addEventListener("keyup", event => { if (event.code === "Space") endHold(); });
+    window.addEventListener("blur", endHold);
+  }).catch(() => { if (emergencyPath) window.top.location.replace("../main/index.html"); });
+})();

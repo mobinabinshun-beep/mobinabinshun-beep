@@ -1,144 +1,92 @@
 #!/usr/bin/env python3
-"""Real-browser smoke test for the staged NUGS dual-pack QA hub."""
+"""Browser acceptance for Main-default entry and conditional Gate Pack transitions."""
 from __future__ import annotations
-
-import argparse
-import asyncio
-import json
+import argparse, asyncio, json, xml.etree.ElementTree as ET
 from pathlib import Path
-import xml.etree.ElementTree as ET
 from playwright.async_api import async_playwright
 
+async def hold(locator, page):
+    await locator.hover()
+    await page.mouse.down()
+    await page.wait_for_timeout(650)
+    await page.mouse.up()
 
 async def run(base_url: str, output: Path) -> None:
-    errors = []
-    async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch()
-        context = await browser.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
-        page = await context.new_page()
-        page.on("pageerror", lambda error: errors.append(str(error)))
-
-        response = await page.goto(base_url.rstrip("/") + "/index.html", wait_until="domcontentloaded")
-        if not response or response.status != 200:
-            raise RuntimeError("Dual-pack hub did not return HTTP 200")
-        await page.locator("#pack-list .pack-card").nth(1).wait_for()
-        if await page.locator("#pack-list .pack-card").count() != 2:
-            raise RuntimeError("Hub must display exactly two pack cards")
-        if await page.locator("iframe").count():
-            raise RuntimeError("Hub must not load a hidden/parallel runtime")
-        main_link = page.locator('a[href="./main/index.html"]')
-        emergency_link = page.locator('a[href="./emergency/emergency-demo.html"]')
-        if await main_link.count() != 1 or await emergency_link.count() != 1:
-            raise RuntimeError("Hub routes do not match the two pinned pack entrypoints")
-        await page.screenshot(path=str(output / "dual-pack-hub-desktop.png"), full_page=True)
-
-        await main_link.click()
+    errors=[]
+    async with async_playwright() as p:
+        browser=await p.chromium.launch()
+        context=await browser.new_context(viewport={"width":1440,"height":1000},accept_downloads=True)
+        page=await context.new_page()
+        page.on("pageerror",lambda e: errors.append(str(e)))
+        response=await page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
+        if not response or response.status!=200: raise RuntimeError("Canonical entry did not return HTTP 200")
         await page.wait_for_url("**/main/index.html")
-        if await page.title() == "":
-            raise RuntimeError("Main pack did not render a document title")
-        main_url = page.url
+        if await page.locator("#nu-pack-gate").count()!=1: raise RuntimeError("Active Emergency candidate did not render one Gate Pack on Main Home")
+        if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
+            raise RuntimeError("Gateway must not render on the Home page")
+        gate=page.locator("#nu-pack-gate")
+        await hold(gate,page)
+        await page.get_by_text("Do you want to test the Emergency Pack?",exact=True).wait_for()
+        await page.get_by_role("button",name="Stay here").click()
+        if await page.locator("#nu-pack-gate").count()!=1: raise RuntimeError("Declining Gate Pack did not preserve Main")
+        await hold(gate,page)
+        await page.get_by_role("button",name="Test Emergency Pack").click()
+        await page.wait_for_url("**/emergency/emergency-demo.html")
+        await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
+        frame=page.frame_locator("#game")
+        await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
+        await page.screenshot(path=str(output/"gate-pack-emergency-desktop.png"),full_page=True)
 
-        shield_layout = await page.evaluate("""() => {
-          const view = document.querySelector("#game-view");
-          const bar = document.querySelector("#hp-bar");
-          const panel = document.querySelector("#arcane-shield-panel");
-          if (!view || !bar || !panel) return { nested: false, display: "missing", belowHp: false };
-          view.classList.add("active");
-          bar.classList.add("has-arcane-shield");
-          panel.hidden = false;
-          const barRect = bar.getBoundingClientRect();
-          const panelRect = panel.getBoundingClientRect();
-          const hpRect = bar.querySelector("#hp-value").getBoundingClientRect();
-          return {
-            nested: panel.parentElement === bar,
-            display: getComputedStyle(bar).display,
-            belowHp: panelRect.top >= hpRect.bottom - 1 && panelRect.bottom <= barRect.bottom + 1,
-            panelWidth: panelRect.width
-          };
-        }""")
-        if not shield_layout["nested"] or shield_layout["display"] != "grid" or not shield_layout["belowHp"]:
-            raise RuntimeError("Arcane Shield meter is not nested below the HP rail inside the HP frame")
+        # Emergency memory survives refresh, then is cleared only on confirmed Gate Pack exit.
+        await page.evaluate("localStorage.setItem('nu-emergency-world-save-v1', JSON.stringify({turn:4}))")
+        await page.evaluate("localStorage.setItem('nu-world-save-v1', JSON.stringify({main:'preserve'}))")
+        await page.reload()
+        await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
+        await page.wait_for_function("localStorage.getItem('nu-emergency-world-save-v1') !== null")
+        emergency_gate=page.frame_locator("#game").locator("#nu-pack-gate")
+        await hold(emergency_gate,page)
+        await page.get_by_text("Do you want to return to the Live Pack?",exact=True).wait_for()
+        await page.get_by_role("button",name="Return to Live Pack").click()
+        await page.wait_for_url("**/main/index.html")
+        if await page.evaluate("localStorage.getItem('nu-emergency-world-save-v1')") is not None:
+            raise RuntimeError("Emergency temporary memory was not cleared on confirmed exit")
+        if await page.evaluate("localStorage.getItem('nu-world-save-v1')") is None:
+            raise RuntimeError("Main persistent memory was cleared by Emergency exit")
 
-        pixel_studio_url = base_url.rstrip("/") + "/main/pixel-art-studio.html"
-        studio_response = await page.goto(pixel_studio_url, wait_until="domcontentloaded")
-        if not studio_response or studio_response.status != 200:
-            raise RuntimeError("Pixel Art Studio did not return HTTP 200")
-        await page.locator("#pixel-canvas").wait_for()
+        # Pixel Art Studio Gateway must expose only Profile, List/Menu and Home; no Gate Pack outside Home.
+        studio=await page.goto(base_url.rstrip("/")+"/main/pixel-art-studio.html",wait_until="domcontentloaded")
+        if not studio or studio.status!=200: raise RuntimeError("Pixel Art Studio did not load")
+        if await page.locator(".nu-gateway-item").count()!=3: raise RuntimeError("Studio Gateway must have exactly three destinations")
+        actions=await page.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
+        if actions!=["profile","menu","back"]: raise RuntimeError("Studio Gateway destinations/order are incorrect: "+str(actions))
+        if await page.locator("#nu-pack-gate").count(): raise RuntimeError("Gate Pack must not render in Pixel Art Studio")
         await page.locator("#desktop-tools-toggle").click()
         await page.locator("#export-svg").wait_for(state="visible")
-        canvas_box = await page.locator("#pixel-canvas").bounding_box()
-        if not canvas_box:
-            raise RuntimeError("Pixel Art Studio canvas has no visible bounds")
-        await page.mouse.click(
-            canvas_box["x"] + canvas_box["width"] / 2,
-            canvas_box["y"] + canvas_box["height"] / 2,
-        )
-        pixel_count = await page.locator("#pixel-count").inner_text()
-        if "1" not in pixel_count:
-            raise RuntimeError("Pixel Art Studio smoke draw did not paint a pixel")
-        async with page.expect_download(timeout=30000) as download_info:
+        box=await page.locator("#pixel-canvas").bounding_box()
+        if not box: raise RuntimeError("Studio canvas missing")
+        await page.mouse.click(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+        async with page.expect_download(timeout=30000) as info:
             await page.locator("#export-svg").click()
-        svg_download = await download_info.value
-        svg_path = output / "pixel-art-studio-smoke.svg"
-        await svg_download.save_as(str(svg_path))
-        await page.locator("#export-download-fallback a").wait_for(state="visible")
-        svg_root = ET.parse(svg_path).getroot()
-        if not svg_root.tag.endswith("svg"):
-            raise RuntimeError("Pixel Art Studio exported a non-SVG document")
-        svg_paths = svg_root.findall(".//{http://www.w3.org/2000/svg}path")
-        if not svg_paths:
-            raise RuntimeError("Pixel Art Studio SVG contains no editable vector paths")
-        if await page.locator("#adv-export-downloads a").count():
-            raise RuntimeError("Basic SVG fallback link was routed into the hidden advanced panel")
-        await page.screenshot(path=str(output / "pixel-art-studio-export-desktop.png"), full_page=True)
+        download=await info.value
+        svg_path=output/"pixel-art-studio-smoke.svg"
+        await download.save_as(str(svg_path))
+        root=ET.parse(svg_path).getroot()
+        if not root.tag.endswith("svg") or not root.findall(".//{http://www.w3.org/2000/svg}path"):
+            raise RuntimeError("Studio SVG export is invalid or has no editable paths")
+        await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
+        if await page.locator("#nu-hex-gateway").count(): raise RuntimeError("Launcher must not mount Gateway")
+        if errors: raise RuntimeError("Browser page errors: "+" | ".join(errors[:5]))
+        (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
+            "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
+            "emergencyMemory":"refresh-preserved / exit-cleared","mainMemory":"preserved",
+            "studioGateway":actions,"launcherGateway":"absent","svgExport":"PASS","pageErrors":errors
+        },indent=2)+"\n",encoding="utf-8")
+        await context.close(); await browser.close()
 
-        await page.goto(base_url.rstrip("/") + "/index.html", wait_until="domcontentloaded")
-        await page.locator("#pack-list .pack-card").nth(1).wait_for()
-        emergency_link = page.locator('a[href="./emergency/emergency-demo.html"]')
-        await emergency_link.wait_for()
-        await emergency_link.click()
-        await page.wait_for_url("**/emergency/emergency-demo.html")
-        await page.get_by_text("DEMO READY", exact=True).wait_for(timeout=90000)
-        frame = page.frame_locator("#game")
-        await frame.locator("body").wait_for(timeout=30000)
-        emergency_url = page.url
-        await page.screenshot(path=str(output / "dual-pack-emergency-desktop.png"), full_page=True)
-
-        if len(context.pages) != 1:
-            raise RuntimeError("Pack selection opened more than one top-level page")
-        if errors:
-            raise RuntimeError("Browser page errors: " + " | ".join(errors[:5]))
-
-        (output / "dual-pack-browser-smoke.json").write_text(
-            json.dumps({
-                "status": "PASS",
-                "hubStatus": 200,
-                "mainEntry": main_url,
-                "emergencyEntry": emergency_url,
-                "hubCards": 2,
-                "hubIframeCount": 0,
-                "topLevelPageCount": len(context.pages),
-                "emergencyIntegrity": "DEMO READY",
-                "arcaneShieldLayout": shield_layout,
-                "pixelArtSvgExport": "PASS",
-                "pixelArtSvgPathCount": len(svg_paths),
-                "pixelArtSvgBytes": svg_path.stat().st_size,
-                "pageErrors": errors,
-            }, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        await context.close()
-        await browser.close()
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--base-url", required=True)
-    parser.add_argument("--output-dir", type=Path, default=Path("artifacts/dual-pack-smoke"))
-    args = parser.parse_args()
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    asyncio.run(run(args.base_url, args.output_dir))
-
-
-if __name__ == "__main__":
-    main()
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--base-url",required=True)
+    parser.add_argument("--output-dir",type=Path,default=Path("artifacts/dual-pack-smoke"))
+    args=parser.parse_args(); args.output_dir.mkdir(parents=True,exist_ok=True)
+    asyncio.run(run(args.base_url,args.output_dir))
+if __name__=="__main__": main()

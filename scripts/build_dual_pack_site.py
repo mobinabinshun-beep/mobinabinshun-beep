@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -58,6 +59,50 @@ def read_json(path: Path) -> dict:
         raise ValueError(f"expected JSON object: {path}")
     return value
 
+
+
+def normalize_gateway_navigation(path: Path) -> None:
+    html = path.read_text(encoding="utf-8")
+    match = re.search(r'<nav id="nu-hex-gateway"[^>]*>[\\s\\S]*?</nav>', html)
+    if not match:
+        raise SystemExit(f"Gateway mount missing from {path.name}")
+    block = match.group(0)
+    trigger = re.search(r'<button class="nu-gateway-trigger"[^>]*>[\\s\\S]*?</button>', block)
+    hint = re.search(r'<span class="nu-gateway-hint"[^>]*>[\\s\\S]*?</span>', block)
+    if not trigger or not hint:
+        raise SystemExit(f"Gateway trigger/hint missing from {path.name}")
+    nav = ('<nav id="nu-hex-gateway" aria-label="N.U in-pack navigation gateway">\\n'
+        + trigger.group(0) + '\\n' + hint.group(0) + '\\n'
+        + '<div class="nu-gateway-items">\\n'
+        + '<button class="nu-gateway-item" type="button" data-action="profile"><span>PROFILE</span></button>\\n'
+        + '<button class="nu-gateway-item" type="button" data-action="menu"><span>LIST / MENU</span></button>\\n'
+        + '<button class="nu-gateway-item" type="button" data-action="back"><span>HOME</span></button>\\n'
+        + '</div>\\n</nav>')
+    path.write_text(html[:match.start()] + nav + html[match.end():], encoding="utf-8")
+
+
+def remove_gateway_from_launcher(path: Path) -> None:
+    html = path.read_text(encoding="utf-8")
+    html = re.sub(r'<div class="nu-gateway-scrim"[^>]*></div>', '', html)
+    html = re.sub(r'<nav id="nu-hex-gateway"[^>]*>[\\s\\S]*?</nav>', '', html)
+    html = re.sub(r'<script src="./nu-hex-gateway\\.js[^"]*"></script>', '', html)
+    path.write_text(html, encoding="utf-8")
+
+
+def inject_pack_gate(path: Path) -> None:
+    html = path.read_text(encoding="utf-8")
+    marker = re.search(r'<main id="home-view"[^>]*>', html)
+    if not marker:
+        raise SystemExit(f"Pack Home mount missing from {path}")
+    if 'id="nu-pack-gate-mount"' not in html:
+        html = html[:marker.end()] + '\\n<div id="nu-pack-gate-mount"></div>' + html[marker.end():]
+    if "../pack-gate.css" not in html:
+        html = html.replace("</head>", '<link rel="stylesheet" href="../pack-gate.css">\\n</head>', 1)
+    if "../pack-gate.js" not in html:
+        if "</body>" not in html:
+            raise SystemExit(f"Pack Gate script insertion point missing from {path}")
+        html = html.replace("</body>", '<script src="../pack-gate.js" defer></script>\\n</body>', 1)
+    path.write_text(html, encoding="utf-8")
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -140,6 +185,22 @@ def main() -> None:
         copy_exact(source_file, target)
         main_hashes[relative] = hashlib.sha256(source_bytes).hexdigest()
 
+    normalize_gateway_navigation(main_output / "index.html")
+    normalize_gateway_navigation(main_output / "pixel-art-studio.html")
+    remove_gateway_from_launcher(main_output / "launcher.html")
+    main_hashes["index.html"] = sha256_file(main_output / "index.html")
+    main_hashes["pixel-art-studio.html"] = sha256_file(main_output / "pixel-art-studio.html")
+    main_hashes["launcher.html"] = sha256_file(main_output / "launcher.html")
+
+    emergency_active = emergency_config.get("candidateStatus") == "ACTIVE_TEST_CANDIDATE"
+    if emergency_active:
+        if emergency_config.get("deploymentMode") != "PUBLIC_QA_PREVIEW_ONLY" or not emergency_config.get("ownerScopeAmendment"):
+            raise SystemExit("Active Emergency candidate lacks QA-only deployment mode or owner scope evidence")
+        gate_source = product / "pack-hub"
+        copy_exact(safe_source_file(gate_source, "pack-gate.js"), output / "pack-gate.js")
+        copy_exact(safe_source_file(gate_source, "pack-gate.css"), output / "pack-gate.css")
+        inject_pack_gate(main_output / "index.html")
+
     main_build = read_json(main_output / "build-info.json")
     main_version = (
         main_build.get("packageVersion")
@@ -182,26 +243,30 @@ def main() -> None:
         copy_exact(source_file, target)
         emergency_hashes[relative] = hashlib.sha256(data).hexdigest()
 
-    # The visible verifier is an explicit entrypoint outside the pack's
-    # self-referential file list. Its dependencies remain relative to /emergency/.
-    for relative in ("emergency-demo.html", "emergency-pack-manifest.json"):
-        source_file = safe_source_file(emergency_source, relative)
-        copy_exact(source_file, emergency_output / relative)
-        emergency_hashes[relative] = hashlib.sha256(source_file.read_bytes()).hexdigest()
+    if emergency_active:
+        inject_pack_gate(emergency_output / "index.html")
+        generated_index = (emergency_output / "index.html").read_bytes()
+        index_entry = next((item for item in emergency_files if item.get("path") == "index.html"), None)
+        if index_entry is None:
+            raise SystemExit("Emergency manifest does not declare index.html")
+        index_entry["bytes"] = len(generated_index)
+        index_entry["gitBlobSha"] = git_blob_sha(generated_index)
+        emergency_hashes["index.html"] = hashlib.sha256(generated_index).hexdigest()
+
+    generated_manifest = emergency_output / "emergency-pack-manifest.json"
+    generated_manifest.write_text(json.dumps(emergency_manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    emergency_hashes["emergency-pack-manifest.json"] = sha256_file(generated_manifest)
+    verifier_source = safe_source_file(emergency_source, "emergency-demo.html")
+    copy_exact(verifier_source, emergency_output / "emergency-demo.html")
+    emergency_hashes["emergency-demo.html"] = sha256_file(emergency_output / "emergency-demo.html")
     emergency_build = read_json(emergency_output / "build-info.json")
     emergency_version = emergency_manifest.get("packVersion", "UNSPECIFIED")
 
     hub_source = product / "pack-hub"
-    for relative in ("index.html", "pack-hub.js", "pack-hub.css"):
-        copy_exact(
-            safe_source_file(hub_source, relative),
-            output / ("index.html" if relative == "index.html" else relative),
-        )
+    copy_exact(safe_source_file(hub_source, "index.html"), output / "index.html")
     hub_html = (output / "index.html").read_text(encoding="utf-8")
-    if "pack-registry.json" not in hub_html or "pack-hub.js" not in hub_html:
-        raise SystemExit("Hub entrypoint is missing its registry or script reference")
-    if "<iframe" in hub_html.lower():
-        raise SystemExit("Hub must use full-page navigation, not a hidden pack iframe")
+    if "./main/index.html" not in hub_html:
+        raise SystemExit("Canonical tester entry must open Main by default")
 
     registry = {
         "schemaVersion": "NUGS-DUAL-PACK/1.0",
@@ -239,6 +304,9 @@ def main() -> None:
                 "sourceRuntimeCommit": emergency_manifest.get("sourceRuntimeCommit"),
                 "version": emergency_version,
                 "machineQaStatus": "PASS",
+                "integrityStatus": "PASS",
+                "availabilityStatus": emergency_config.get("candidateStatus", "INACTIVE"),
+                "sessionIdleTtlHours": emergency_config.get("sessionIdleTtlHours", 24),
                 "machineQaRunId": emergency_config["machineQaRunId"],
                 "integrityRunId": emergency_config["integrityRunId"],
                 "humanQaStatus": "PENDING",
@@ -331,7 +399,8 @@ def main() -> None:
             "output": str(output),
             "mainFileCount": len(main_hashes),
             "emergencyFileCount": len(emergency_hashes),
-            "hubEntry": "index.html",
+            "hubEntry": "index.html -> main/index.html",
+            "gatePack": emergency_active,
             "runtimePolicy": registry["runtimePolicy"],
             "productSourceSha": args.product_source_sha,
             "mainPackSha": args.main_pack_sha,
