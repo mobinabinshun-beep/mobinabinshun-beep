@@ -65,7 +65,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           path: product
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Checkout private human reports
         uses: actions/checkout@v4
@@ -75,6 +75,7 @@ jobs:
           token: ${{ secrets.NUGS_REPORTS_READ_TOKEN || secrets.NUGS_ARCHIVE_TOKEN || github.token }}
           path: reports-source
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -202,6 +203,12 @@ jobs:
           subprocess.run(["gh","issue","create","--title",title,"--body",body],check=True)
           PY
 
+      - name: Remove raw private report checkout before running model-generated code
+        if: steps.prepare.outputs.status == 'READY'
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/reports-source"
+          rm -f "$RUNNER_TEMP/nugs-report-input.json"
+
       - name: Create candidate branch
         if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
@@ -224,12 +231,14 @@ jobs:
         if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
+          GH_TOKEN: ${{ github.token }}
           REPORT_PATH: ${{ steps.prepare.outputs.report_path }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git diff --name-only -z | xargs -0 git add --
           git commit -m "fix(qa): address human report $REPORT_PATH"
+          gh auth setup-git
           git push --set-upstream origin "$BRANCH_NAME"
 
       - name: Open QA candidate PR
@@ -270,6 +279,30 @@ jobs:
           PR_NUMBER="$(gh pr view "$BRANCH_NAME" --json number --jq .number)"
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
+      - name: Dispatch and verify exact candidate-head pre-transfer gate
+        id: candidate_gate
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ env.BRANCH_NAME }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          CANDIDATE_SHA="$(git rev-parse HEAD)"
+          gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$BRANCH_NAME"
+          RUN_ID=""
+          for attempt in $(seq 1 30); do
+            RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$BRANCH_NAME" --limit 20 --json databaseId,headSha)"
+            RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$CANDIDATE_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
+            if [ -n "$RUN_ID" ]; then break; fi
+            sleep 5
+          done
+          if [ -z "$RUN_ID" ]; then echo "::error::Exact candidate-head pre-transfer run was not created."; exit 1; fi
+          RUN_SHA="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)"
+          if [ "$RUN_SHA" != "$CANDIDATE_SHA" ]; then echo "::error::Candidate gate SHA mismatch: $RUN_SHA != $CANDIDATE_SHA"; exit 1; fi
+          gh run watch "$RUN_ID" --exit-status
+          echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
       - name: Wait for exact-head checks and request protected auto-merge
         if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
@@ -278,8 +311,15 @@ jobs:
           PR_NUMBER: ${{ steps.create_pr.outputs.pr_number }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REPOSITORY: ${{ github.repository }}
+          CANDIDATE_SHA: ${{ steps.candidate_gate.outputs.candidate_sha }}
+          GATE_RUN_ID: ${{ steps.candidate_gate.outputs.run_id }}
         run: |
-          gh pr checks "$PR_NUMBER" --watch --fail-fast
+          RUN_SHA="$(gh api "repos/$REPOSITORY/actions/runs/$GATE_RUN_ID" --jq .head_sha)"
+          RUN_CONCLUSION="$(gh api "repos/$REPOSITORY/actions/runs/$GATE_RUN_ID" --jq .conclusion)"
+          if [ "$RUN_SHA" != "$CANDIDATE_SHA" ] || [ "$RUN_CONCLUSION" != "success" ]; then
+            echo "::error::Exact candidate-head pre-transfer gate did not succeed."
+            exit 1
+          fi
           # --auto never bypasses branch protection or required reviews.
           gh pr merge "$PR_NUMBER" --auto --squash || echo "::warning::Auto-merge is unavailable or requires an owner review; the PR remains open."
           STATE="$(gh pr view "$PR_NUMBER" --json state --jq .state)"
@@ -297,7 +337,6 @@ jobs:
         with:
           name: nugs-human-report-agent-${{ steps.prepare.outputs.report_id }}
           path: |
-            ${{ runner.temp }}/nugs-report-input.json
             ${{ runner.temp }}/nugs-report-plan.json
             ${{ runner.temp }}/nugs-report-candidate.patch
           if-no-files-found: ignore
