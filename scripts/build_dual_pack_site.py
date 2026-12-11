@@ -90,27 +90,27 @@ def inject_standalone_gateway(path: Path) -> None:
     if 'id="nu-hex-gateway"' in html:
         return
     if "nu-hex-gateway.css" not in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="./nu-hex-gateway.css">\\n</head>', 1)
+        html = html.replace("</head>", '<link rel="stylesheet" href="./nu-hex-gateway.css">\n</head>', 1)
     if 'class="nu-gateway-scrim"' not in html:
-        html = html.replace("</body>", '<div class="nu-gateway-scrim" aria-hidden="true"></div>\\n</body>', 1)
+        html = html.replace("</body>", '<div class="nu-gateway-scrim" aria-hidden="true"></div>\n</body>', 1)
     nav = (
-        '<nav id="nu-hex-gateway" aria-label="N.U in-page navigation gateway">\\n'
+        '<nav id="nu-hex-gateway" aria-label="N.U in-page navigation gateway">\n'
         '<button class="nu-gateway-trigger" type="button" aria-expanded="false" aria-label="Open N.U navigation gateway">'
         '<svg viewBox="0 0 58 58" role="img" aria-hidden="true"><polygon class="hex-core" points="16,3 42,3 55,29 42,55 16,55 3,29"/>'
-        '<polygon class="hex-inner" points="18,9 40,9 49,29 40,49 18,49 9,29"/><text class="hex-mark" x="29" y="32" text-anchor="middle">N.U</text></svg></button>\\n'
-        '<span class="nu-gateway-hint">PROFILE · MENU · HOME</span>\\n'
-        '<div class="nu-gateway-items">\\n'
-        '<button class="nu-gateway-item" type="button" data-action="profile"><span>👤 PROFILE</span></button>\\n'
-        '<button class="nu-gateway-item" type="button" data-action="menu"><span>📋 MENU</span></button>\\n'
-        '<button class="nu-gateway-item" type="button" data-action="back"><span>🏠 HOME</span></button>\\n'
-        '</div>\\n</nav>'
+        '<polygon class="hex-inner" points="18,9 40,9 49,29 40,49 18,49 9,29"/><text class="hex-mark" x="29" y="32" text-anchor="middle">N.U</text></svg></button>\n'
+        '<span class="nu-gateway-hint">PROFILE · MENU · HOME</span>\n'
+        '<div class="nu-gateway-items">\n'
+        '<button class="nu-gateway-item" type="button" data-action="profile"><span>👤 PROFILE</span></button>\n'
+        '<button class="nu-gateway-item" type="button" data-action="menu"><span>📋 MENU</span></button>\n'
+        '<button class="nu-gateway-item" type="button" data-action="back"><span>🏠 HOME</span></button>\n'
+        '</div>\n</nav>'
     )
     scripts = (
-        '<script src="./nu-interaction-core.js"></script>\\n'
-        '<script src="./nu-controller-pointer.js"></script>\\n'
-        '<script src="./nu-hex-gateway.js"></script>\\n'
+        '<script src="./nu-interaction-core.js"></script>\n'
+        '<script src="./nu-controller-pointer.js"></script>\n'
+        '<script src="./nu-hex-gateway.js"></script>\n'
     )
-    html = html.replace("</body>", nav + "\\n" + scripts + "</body>", 1)
+    html = html.replace("</body>", nav + "\n" + scripts + "</body>", 1)
     path.write_text(html, encoding="utf-8")
 
 
