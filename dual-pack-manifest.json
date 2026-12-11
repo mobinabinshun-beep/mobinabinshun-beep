@@ -22,11 +22,11 @@
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
     "ref": "main",
-    "packCommit": "25ad8b228f03cbd15f240366f7105e0bf1abcb98",
+    "packCommit": "b3fff4152d7de3f07c97060b7697ed41de35be82",
     "packVersion": "EMERGENCY-L2-CANDIDATE-2026-12-07.5",
     "entry": "./emergency/emergency-demo.html",
-    "machineQaRunId": 48719280089,
-    "integrityRunId": 48719280109,
+    "machineQaRunId": 48741332713,
+    "integrityRunId": 48741332745,
     "expectedFileCount": 63,
     "humanQaStatus": "PENDING",
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
@@ -36,7 +36,8 @@
       "Repository#99 (internal owner record)",
       "Emergency-Live-Pack#2"
     ],
-    "sessionIdleTtlHours": 24
+    "sessionIdleTtlHours": 24,
+    "candidateSummary": "Emergency Generation 1 Random Game chooser (Pixel F1 Overtake, Pixel Tank Battle, Pixel Blocks and Pixel Pong); Emergency-namespaced local save, Wallet and cache; Launcher Identities candidate card; Pixel Art Studio candidate banner. 14 manifest-tracked runtime paths differ intentionally from Main; 47 tracked paths match. Gate Pack is a Product-hosted tester control, not a gameplay change."
   },
   "classicDemo": {
     "status": "NOT_IN_TESTER_NAVIGATION",

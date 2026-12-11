@@ -251,16 +251,22 @@ def main() -> None:
         copy_exact(source_file, target)
         emergency_hashes[relative] = hashlib.sha256(data).hexdigest()
 
+    normalize_gateway_navigation(emergency_output / "index.html")
+    normalize_gateway_navigation(emergency_output / "pixel-art-studio.html")
+    remove_gateway_from_launcher(emergency_output / "launcher.html")
     if emergency_active:
-        normalize_gateway_navigation(emergency_output / "index.html")
         inject_pack_gate(emergency_output / "index.html")
-        generated_index = (emergency_output / "index.html").read_bytes()
-        index_entry = next((item for item in emergency_files if item.get("path") == "index.html"), None)
-        if index_entry is None:
-            raise SystemExit("Emergency manifest does not declare index.html")
-        index_entry["bytes"] = len(generated_index)
-        index_entry["gitBlobSha"] = git_blob_sha(generated_index)
-        emergency_hashes["index.html"] = hashlib.sha256(generated_index).hexdigest()
+    for relative in ("index.html", "pixel-art-studio.html", "launcher.html"):
+        generated_path = emergency_output / relative
+        if not generated_path.is_file():
+            continue
+        generated_bytes = generated_path.read_bytes()
+        entry = next((item for item in emergency_files if item.get("path") == relative), None)
+        if entry is None:
+            raise SystemExit(f"Emergency manifest does not declare {relative}")
+        entry["bytes"] = len(generated_bytes)
+        entry["gitBlobSha"] = git_blob_sha(generated_bytes)
+        emergency_hashes[relative] = hashlib.sha256(generated_bytes).hexdigest()
 
     generated_manifest = emergency_output / "emergency-pack-manifest.json"
     generated_manifest.write_text(json.dumps(emergency_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -315,6 +321,7 @@ def main() -> None:
                 "machineQaStatus": "PASS",
                 "integrityStatus": "PASS",
                 "availabilityStatus": emergency_config.get("candidateStatus", "INACTIVE"),
+                "candidateSummary": emergency_config.get("candidateSummary", ""),
                 "sessionIdleTtlHours": emergency_config.get("sessionIdleTtlHours", 24),
                 "machineQaRunId": emergency_config["machineQaRunId"],
                 "integrityRunId": emergency_config["integrityRunId"],
