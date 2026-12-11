@@ -28,6 +28,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ensure-default-branch-pretransfer:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Ensure the current Product default-branch SHA has a pre-transfer gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          CURRENT_SHA="$(gh api "repos/$REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha)"
+          RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$DEFAULT_BRANCH" --commit "$CURRENT_SHA" --limit 10 --json status,conclusion)"
+          if [ "$(printf '%s' "$RUNS" | jq 'length')" -gt 0 ]; then
+            echo "An exact-SHA pre-transfer run already exists; promotion will follow its successful completion."
+          else
+            echo "No exact-SHA pre-transfer run exists; dispatching the protected gate."
+            gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"
+          fi
+
   report-agent:
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -35,7 +56,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-      actions: read
+      actions: write
       checks: read
     steps:
       - name: Checkout Product source
@@ -259,6 +280,10 @@ jobs:
           gh pr checks "$PR_NUMBER" --watch --fail-fast
           # --auto never bypasses branch protection or required reviews.
           gh pr merge "$PR_NUMBER" --auto --squash || echo "::warning::Auto-merge is unavailable or requires an owner review; the PR remains open."
+          STATE="$(gh pr view "$PR_NUMBER" --json state --jq .state)"
+          if [ "$STATE" = "MERGED" ]; then
+            gh workflow run live-pack-pretransfer-machine-gate.yml --ref "${{ github.event.repository.default_branch }}"
+          fi
 
       - name: Upload report analysis and candidate patch
         if: always() && steps.prepare.outputs.status == 'READY'
