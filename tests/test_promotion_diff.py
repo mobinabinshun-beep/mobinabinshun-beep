@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import importlib.util
+import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,6 +81,74 @@ class StableBuildInfoTests(unittest.TestCase):
             allowlist.write_text("index.html\\nbuild-info.json\\nindex.html\\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 MODULE.runtime_allowlist(root)
+
+    def test_new_runtime_asset_is_promotable_only_after_allowlist_addition(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            product = root / "product"
+            live = root / "live"
+            product.mkdir()
+            live.mkdir()
+
+            allowlist = product / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
+            allowlist.parent.mkdir(parents=True)
+            allowlist.write_text(
+                "index.html\\nbuild-info.json\\nassets/new-sprite.svg\\n",
+                encoding="utf-8",
+            )
+            (product / "index.html").write_text("<main>same</main>", encoding="utf-8")
+            (live / "index.html").write_text("<main>same</main>", encoding="utf-8")
+            (product / "assets").mkdir()
+            (product / "assets" / "new-sprite.svg").write_text("<svg/>", encoding="utf-8")
+
+            product_build = {
+                "product": "N.U Interactive World",
+                "packageVersion": "0.5.6",
+                "sourceCommit": "a" * 40,
+                "machineQaStatus": "ALL-SUCCESS",
+            }
+            live_build = {
+                **product_build,
+                "sourceCommit": "b" * 40,
+                "machineQaStatus": "SOURCE-GATES-PASS",
+            }
+            (product / "build-info.json").write_text(json.dumps(product_build), encoding="utf-8")
+            (live / "build-info.json").write_text(json.dumps(live_build), encoding="utf-8")
+
+            for repo in (product, live):
+                subprocess.run(["git", "init", "-q", str(repo)], check=True)
+                subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "user.name", "NUGS QA"], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "user.email", "qa@nugs.invalid"], check=True)
+                subprocess.run(["git", "-C", str(repo), "commit", "-qm", "fixture"], check=True)
+
+            result = MODULE.classify(product, live)
+            self.assertTrue(result["has_changes"])
+            self.assertEqual(result["runtime_changes"], ["assets/new-sprite.svg"])
+
+    def test_removing_a_live_runtime_asset_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            product = root / "product"
+            live = root / "live"
+            product.mkdir()
+            live.mkdir()
+            allowlist = product / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
+            allowlist.parent.mkdir(parents=True)
+            allowlist.write_text("index.html\\nbuild-info.json\\n", encoding="utf-8")
+            (product / "index.html").write_text("<main>new</main>", encoding="utf-8")
+            (product / "build-info.json").write_text('{"packageVersion":"1"}', encoding="utf-8")
+            (live / "index.html").write_text("<main>old</main>", encoding="utf-8")
+            (live / "build-info.json").write_text('{"packageVersion":"1"}', encoding="utf-8")
+            (live / "legacy-live-file.js").write_text("legacy", encoding="utf-8")
+            for repo in (product, live):
+                subprocess.run(["git", "init", "-q", str(repo)], check=True)
+                subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "user.name", "NUGS QA"], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "user.email", "qa@nugs.invalid"], check=True)
+                subprocess.run(["git", "-C", str(repo), "commit", "-qm", "fixture"], check=True)
+            with self.assertRaises(SystemExit):
+                MODULE.classify(product, live)
 
     def test_candidate_scope_change_is_stable_and_requires_promotion(self):
         product = {"identities": {"candidates": [{"id": "c1", "scope": "new scope"}]}}
