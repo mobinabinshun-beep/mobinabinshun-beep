@@ -107,74 +107,16 @@ jobs:
             UNRESOLVED_COUNT=0
             echo "BOOTSTRAP: no public deployment exists; exact 65-file Live-Pack source archived as the pre-publication baseline."
           elif [[ "$HTTP_STATUS" == "200" ]]; then
-            while IFS= read -r file; do
-              mkdir -p "$ROOT/site/$(dirname "$file")"
-              header_name="$(printf '%s' "$file" | tr '/' '_')"
-              encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
-              echo "Capturing $file"
-              HTTP_FILE_STATUS="$(curl --globoff --silent --show-error --location \
-                --dump-header "$ROOT/headers/$header_name.headers" \
-                --output "$ROOT/site/$file.response" \
-                --write-out '%{http_code}' \
-                "$PUBLIC_URL/$encoded_file")"
-              if [[ "$HTTP_FILE_STATUS" == "200" ]]; then
-                mv "$ROOT/site/$file.response" "$ROOT/site/$file"
-              elif [[ "$HTTP_FILE_STATUS" == "404" ]]; then
-                mkdir -p "$ROOT/404-responses/$(dirname "$file")"
-                mv "$ROOT/site/$file.response" "$ROOT/404-responses/$file"
-                printf '%s\n' "$file" >> "$ROOT/missing-public-paths.txt"
-              else
-                echo "BLOCKED: $file returned HTTP $HTTP_FILE_STATUS" >&2
-                exit 1
-              fi
-            done < /tmp/runtime-paths.txt
-            SERVED_COUNT="$(find "$ROOT/site" -type f | wc -l | tr -d ' ')"
-            MISSING_COUNT="$(wc -l < "$ROOT/missing-public-paths.txt" | tr -d ' ')"
-            test "$SERVED_COUNT" -gt 0
-            test "$((SERVED_COUNT + MISSING_COUNT))" = "$COUNT"
-            cp /tmp/public-root.html "$ROOT/served-root.html"
-            cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
-            node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
-            node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
-            python - <<'PY'
-          from pathlib import Path
-          from urllib.parse import unquote
-          import re
-          root=Path("snapshot/site")
-          missing=set()
-          refs=0
-          pages=sorted(root.glob("*.html"))
-          def check(raw,origin):
-              global refs
-              raw=raw.strip().strip('"').strip("'")
-              if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
-                  return
-              raw=unquote(raw.split("#",1)[0].split("?",1)[0])
-              if raw.startswith("./"): raw=raw[2:]
-              if raw.startswith("/"): raw=raw[1:]
-              if not raw: return
-              refs+=1
-              if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
-          attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
-          css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
-          for page in pages:
-              html=page.read_text(encoding="utf-8")
-              html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
-              for value in attr.findall(html): check(value,page.name)
-              for value in css_url.findall(html_without_scripts): check(value,page.name)
-          for css in root.rglob("*.css"):
-              for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
-          Path("snapshot/missing-local-references.txt").write_text("\n".join(sorted(missing)) + ("\n" if missing else ""), encoding="utf-8")
-          print(f"Checked {refs} local references; unresolved={len(missing)} (recorded in snapshot/missing-local-references.txt).")
-          PY
-            UNRESOLVED_COUNT="$(wc -l < "$ROOT/missing-local-references.txt" | tr -d ' ')"
-            if [[ "$MISSING_COUNT" -gt 0 || "$UNRESOLVED_COUNT" -gt 0 ]]; then
-              BASELINE_KIND="SERVED_PUBLIC_RUNTIME_WITH_GAPS"
-            else
-              BASELINE_KIND="SERVED_PUBLIC_RUNTIME"
-            fi
-            SERVED_SOURCE_COMMIT="$(node -p "require('./snapshot/site/build-info.json').sourceCommit")"
-            BROWSER_EVIDENCE="CHROMIUM_HOME_STUDIO_OPTIONAL_ISSUE_MENTOR_DEMO"
+            SUMMARY="$(python scripts/capture_dual_pack_baseline.py --base-url "$PUBLIC_URL" --output "$ROOT")"
+            BASELINE_KIND="$(jq -r '.baseline_kind' <<<"$SUMMARY")"
+            BROWSER_EVIDENCE="$(jq -r '.browser_evidence' <<<"$SUMMARY")"
+            SERVED_COUNT="$(jq -r '.runtime_file_count' <<<"$SUMMARY")"
+            COUNT="$(jq -r '.source_file_count' <<<"$SUMMARY")"
+            MISSING_COUNT="$(jq -r '.missing_file_count' <<<"$SUMMARY")"
+            HASH_MISMATCH_COUNT="$(jq -r '.hash_mismatch_count' <<<"$SUMMARY")"
+            UNRESOLVED_COUNT="$(jq -r '.unresolved_reference_count' <<<"$SUMMARY")"
+            SERVED_SOURCE_COMMIT="$(jq -r '.baseline_source_commit' <<<"$SUMMARY")"
+            echo "$SUMMARY" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "BLOCKED: public URL returned HTTP $HTTP_STATUS; only a verified 404 with no prior deployment can use bootstrap." >&2
             exit 1
@@ -184,12 +126,13 @@ jobs:
           echo "runtime_file_count=$SERVED_COUNT" >> "$GITHUB_OUTPUT"
           echo "source_file_count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "missing_file_count=$MISSING_COUNT" >> "$GITHUB_OUTPUT"
+          echo "hash_mismatch_count=${HASH_MISMATCH_COUNT:-0}" >> "$GITHUB_OUTPUT"
           echo "unresolved_reference_count=$UNRESOLVED_COUNT" >> "$GITHUB_OUTPUT"
           echo "baseline_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Captured $SERVED_COUNT served files; $MISSING_COUNT of $COUNT source paths returned HTTP 404; unresolved local references: $UNRESOLVED_COUNT." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real browser views of homepage, Studio and Issue Mentor demo
-        if: startsWith(steps.capture.outputs.baseline_kind, 'SERVED_PUBLIC_RUNTIME')
+        if: startsWith(steps.capture.outputs.baseline_kind, 'SERVED_')
         run: |
           set -euo pipefail
           python -m pip install playwright
@@ -215,7 +158,7 @@ jobs:
                   await page.wait_for_timeout(1500)
                   await page.screenshot(path="snapshot/browser/homepage.png",full_page=True)
                   home_title=await page.title()
-                  response=await page.goto(base+"/pixel-art-studio.html",wait_until="domcontentloaded",timeout=60000)
+                  response=await page.goto(base+"/main/pixel-art-studio.html",wait_until="domcontentloaded",timeout=60000)
                   if not response or response.status != 200:
                       raise RuntimeError("Pixel Art Studio did not return HTTP 200")
                   await page.wait_for_timeout(2000)
@@ -227,13 +170,13 @@ jobs:
                   requests.clear()
                   errors.clear()
                   missing_paths=set(Path("snapshot/missing-public-paths.txt").read_text(encoding="utf-8").splitlines())
-                  response=await page.goto(base+"/issue-mentor-demo.html",wait_until="domcontentloaded",timeout=60000)
+                  response=await page.goto(base+"/main/issue-mentor-demo.html",wait_until="domcontentloaded",timeout=60000)
                   issue_mentor_status=response.status if response else 0
                   category=None
                   priority=None
                   external=[]
                   issue_mentor_test="SKIPPED_404_OR_MISSING_ASSET"
-                  issue_mentor_assets_missing=any(path in missing_paths for path in ("issue-mentor-demo.html","demos/issue-mentor/issue-mentor-demo.js"))
+                  issue_mentor_assets_missing=any(path in missing_paths for path in ("main/issue-mentor-demo.html","main/demos/issue-mentor/issue-mentor-demo.js"))
                   if issue_mentor_status == 200 and not issue_mentor_assets_missing:
                       await page.fill("#title","گزارش آزمون مرورگر")
                       await page.fill("#body","دکمه کار نمی‌کند")
@@ -343,6 +286,7 @@ jobs:
           - Baseline kind: $BASELINE_KIND
           - Runtime files captured: ${{ steps.package.outputs.file_count }}/${{ steps.package.outputs.source_file_count }} source paths
           - Public paths returning HTTP 404: ${{ steps.package.outputs.missing_file_count }} (see snapshot/missing-public-paths.txt)
+          - Public file hash mismatches: $HASH_MISMATCH_COUNT (see snapshot/hash-mismatches.txt)
           - Unresolved local references recorded: ${{ steps.capture.outputs.unresolved_reference_count }} (see snapshot/missing-local-references.txt)
           - Browser evidence: $BROWSER_EVIDENCE
           - Archive path: $REL
@@ -378,6 +322,7 @@ jobs:
           FILE_COUNT: ${{ steps.package.outputs.file_count }}
           SOURCE_COUNT: ${{ steps.package.outputs.source_file_count }}
           MISSING_COUNT: ${{ steps.package.outputs.missing_file_count }}
+          HASH_MISMATCH_COUNT: ${{ steps.capture.outputs.hash_mismatch_count }}
           UNRESOLVED_COUNT: ${{ steps.capture.outputs.unresolved_reference_count }}
         run: |
           set -euo pipefail

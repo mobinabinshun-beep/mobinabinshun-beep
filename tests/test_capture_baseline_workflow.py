@@ -17,18 +17,27 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
         self.assertGreater(len(lines[start]) - len(lines[start].lstrip()), block_indent)
         self.assertTrue(lines[start + 1].startswith(" " * block_indent))
 
-
-    def test_public_404s_and_unresolved_references_are_preserved_as_gaps(self):
+    def test_served_baseline_uses_dual_pack_site_manifest_and_exact_pack_passports(self):
         workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
+        script = (ROOT / "scripts/capture_dual_pack_baseline.py").read_text(encoding="utf-8")
+        self.assertIn("scripts/capture_dual_pack_baseline.py", workflow)
+        self.assertIn("startsWith(steps.capture.outputs.baseline_kind, 'SERVED_')", workflow)
+        self.assertIn("main/pixel-art-studio.html", workflow)
+        self.assertIn("dual-pack-site-manifest.json", script)
+        self.assertIn("main/pack-passport.json", script)
+        self.assertIn("emergency/pack-passport.json", script)
+        self.assertIn("packCommit", script)
+        self.assertNotIn("snapshot/site/build-info.json", workflow)
+
+    def test_public_404s_and_hash_mismatches_are_preserved_as_gaps(self):
+        workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
+        script = (ROOT / "scripts/capture_dual_pack_baseline.py").read_text(encoding="utf-8")
         self.assertIn("run: |2", workflow)
-        self.assertIn("missing-public-paths.txt", workflow)
-        self.assertIn("404-responses", workflow)
-        self.assertIn('mv "$ROOT/site/$file.response" "$ROOT/404-responses/$file"', workflow)
-        self.assertIn("missing-local-references.txt", workflow)
-        self.assertIn('elif [[ "$HTTP_FILE_STATUS" == "404" ]]', workflow)
-        self.assertIn("SERVED_PUBLIC_RUNTIME_WITH_GAPS", workflow)
-        self.assertIn("startsWith(steps.capture.outputs.baseline_kind, 'SERVED_PUBLIC_RUNTIME')", workflow)
-        self.assertIn('test "$((FILES + MISSING_COUNT))" = "$SOURCE_COUNT"', workflow)
+        self.assertIn("missing-public-paths.txt", script)
+        self.assertIn("404-responses", script)
+        self.assertIn("hash-mismatches.txt", script)
+        self.assertIn("missing-local-references.txt", script)
+        self.assertIn("SERVED_DUAL_PACK_RUNTIME_WITH_GAPS", script)
         self.assertIn("issueMentorDemoTest", workflow)
         self.assertIn("SKIPPED_404_OR_MISSING_ASSET", workflow)
 
