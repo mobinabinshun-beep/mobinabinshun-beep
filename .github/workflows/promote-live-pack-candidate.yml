@@ -595,9 +595,11 @@ jobs:
           git -C livepack fetch origin main
           test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js; do
+          while IFS= read -r file; do
+            [[ -z "$file" || "$file" == \\#* || "$file" == "build-info.json" ]] && continue
+            mkdir -p "livepack/$(dirname "$file")"
             cp "$file" "livepack/$file"
-          done
+          done < .github/security/publication-guard/runtime-allowlist.txt
           cp build-info.json livepack/build-info.json
           SOURCE_SHA="$SOURCE_SHA" LIVE_PACK_PRE_SHA="$LIVE_PACK_PRE_SHA" GATE_RUN_ID="$GATE_RUN_ID" GATE_RUN_URL="$GATE_RUN_URL" node <<'NODE'
           const fs=require('fs');
@@ -639,7 +641,16 @@ jobs:
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "65"
-          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js build-info.json
+          python - <<'PY'
+          from pathlib import Path
+          paths = [
+              line.strip()
+              for line in Path(".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.lstrip().startswith("#")
+          ]
+          Path("/tmp/live-pack-pathspecs.nul").write_bytes(b"\\0".join(p.encode() for p in paths) + b"\\0")
+          PY
+          git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul
           git -C livepack config user.name "N.U Promotion Automation"
           git -C livepack config user.email "actions@users.noreply.github.com"
           git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
