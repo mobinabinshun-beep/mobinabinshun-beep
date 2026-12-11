@@ -39,6 +39,7 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
         self.assertIn("hash-mismatches.txt", script)
         self.assertIn("missing-local-references.txt", script)
         self.assertIn("SERVED_DUAL_PACK_RUNTIME_WITH_GAPS", script)
+        self.assertIn("HASH_MISMATCH_COUNT: ${{ steps.capture.outputs.hash_mismatch_count }}", workflow)
         self.assertIn("issueMentorDemoTest", workflow)
         self.assertIn("SKIPPED_404_OR_MISSING_ASSET", workflow)
 

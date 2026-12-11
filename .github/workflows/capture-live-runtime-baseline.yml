@@ -271,6 +271,7 @@ jobs:
           BASELINE_SOURCE_COMMIT: ${{ steps.capture.outputs.baseline_source_commit }}
           BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
           BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
+          HASH_MISMATCH_COUNT: ${{ steps.capture.outputs.hash_mismatch_count }}
         run: |
           set -euo pipefail
           DATE_UTC="$(date -u +%Y-%m-%d)"
