@@ -58,3 +58,17 @@ Restore the two scoped source files from Product commit `77d62f004ef248b48b4dfa7
 - Exact-head push workflows: baseline capture run `48758807426`, pre-transfer machine gate `48758807494`, Arcane Shield/Mana `48758807354`, graphics `48758807393`, Studio export `48758807483`, publication security `48758807401`, Issue Mentor tests `48758807330`.
 - Initial completed checks: Arcane Shield/Mana PASS; graphics PASS; Studio export PASS; publication security PASS; Issue Mentor tests PASS. Baseline capture and pre-transfer gate were still running at the time of this update.
 - The manual dual-pack Pages deployment workflow is not dispatched by the available GitHub connection. Do not claim that the modified portal is live until a successful exact-SHA dual-pack deployment and served-browser verification are recorded.
+
+
+## QA deployment and served verification
+
+- Product Source: `8b06fd39d289e84950b29b8ff47caf0f4749135f`
+- Main Live-Pack: `2a2ba0a907485fb79f473cf86a62edd47a9e664b`
+- Emergency Live-Pack: `b3fff4152d7de3f07c97060b7697ed41de35be82`
+- [Dual-pack deployment run 48759226254](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48759226254): SUCCESS.
+- The exact-SHA build and dual-pack staging checks passed.
+- Real-browser Chromium smoke passed for text-free Main and Emergency portal controls, accessible names, both transition directions, Emergency refresh persistence, 24-hour inactivity expiry, Emergency cleanup on confirmed exit, Main-memory preservation, three Gateway destinations in order, same-pack Studio Gateway, and absence of Gate Pack outside Home.
+- Pre-deployment archives and post-deployment archive/read-back passed.
+- Public served hub, Main and Emergency routes and pack identities were verified against the exact SHAs above.
+- QA URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Human QA remains PENDING; owner product approval remains PENDING. This deployment is a QA tester candidate, not production release.
