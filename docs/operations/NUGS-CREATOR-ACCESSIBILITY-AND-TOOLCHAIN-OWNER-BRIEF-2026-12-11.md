@@ -91,15 +91,30 @@ The following is a cautious reading of repository contents, not a declaration of
 
 | Area | Observed state | What must not be claimed yet |
 |---|---|---|
-| NU-Brain-Repository-NUGS | Architecture and integration documentation; the repository describes a design-stage/L3 boundary. | A fully operating autonomous planner, durable learning memory, retrieval service or trained model. |
-| NU-Core-Reservoir-NUGS | Policy/contract and fail-closed candidate material. | A complete runtime policy engine or production authorization service. |
-| NU-Motor-Reservoir-NUGS | Repository/readme and design documentation. | A fully implemented, safe execution engine for arbitrary creative tools. |
-| N.U_G_S_Tools | A growing set of repository and QA utilities; current tool manifest marks important write/merge/deploy capabilities as disabled or read-only. | That every proposed tool is installed, that tools may write to Product/Live/Emergency, or that automatic merge/deploy is enabled by this tool manifest. |
-| Danesh-NU-Library-Repository-NUGS | Domain notes and source/catalog metadata. | A complete, quality-reviewed, license-cleared and automatically retrievable knowledge library. |
+| NU-Brain-Repository-NUGS | L3-only architecture plus newly added HumanIntent record and read-only source registry foundation. | An active LLM, autonomous planner, durable learning service, full ingestion or trained model. |
+| NU-Core-Reservoir-NUGS | Fail-closed action policy plus tool-manifest validator and dispatch decision code; no tool invocation. | Authentication of approvals, actual tool execution or production authorization service. |
+| NU-Motor-Reservoir-NUGS | Python runtime foundation: lifecycle, fixed-step clock, seeded RNG, AABB collision, accessibility profile and provenance-aware asset records. | Canvas/Pygame/browser/Java renderer, input/audio adapters, full game engine or media-generation pipeline. |
+| N.U_G_S_Tools | Active read-only and plan-only utilities; candidate tools remain inactive; manifest denies Product/Live/Emergency writes and auto-merge/deploy. | That proposed tools are installed or that the tool manifest grants Product/Live/Emergency write access. |
+| Danesh-NU-Library-Repository-NUGS | Domain notes and source catalog; the owner creative/accessibility brief is registered as APPROVED-FOR-REFERENCE. | Automatic ingestion, complete retrieval, model training or a fully reviewed general knowledge library. |
 
 For every item, use explicit statuses such as ACTIVE_VERIFIED, READ_ONLY, PLAN_ONLY, CANDIDATE, DRAFT, UNVERIFIED, BLOCKED or NOT_IMPLEMENTED. Do not turn a roadmap entry or repository name into a capability claim.
 
-## 8. Prioritization
+
+## 8. Existing production-line map and current scope
+
+Current NUGS project documents define:
+
+- **L1:** engineering, control and management.
+- **L2:** manual production and Emergency candidate.
+- **L3:** canonical Main Live-Pack and controlled production/promotion.
+
+The current two-pack tester hub pairs **L2 Emergency + L3 Main**. The Brain repository remains L3-only under its current contract. Do not silently relabel this as L1+L2 or expand Brain scope; an owner-ratified protocol amendment is required if the intended line map has changed. This records the current repository map, not a denial of a later owner amendment.
+
+### Verification status of the newly added foundations
+
+The Product Source pre-transfer regression suite did execute successfully for the report-agent/context changes. In Brain, Core, Motor, Tools and Danesh, the newly triggered GitHub Actions jobs ended before runner allocation (runner_id=0, zero executed steps). Their tests/validators are authored but **not yet verified as passing**. Do not describe those repositories' new tests as passed until a runner executes them or an equivalent reproducible local run is recorded.
+
+## 9. Prioritization
 
 1. Make the human-report-to-Main QA loop reliable, traceable, branch-policy-compliant and low-friction.
 2. Complete the first real Emergency tester experience and keep its candidate lifecycle separate from Main.
@@ -112,7 +127,7 @@ For every item, use explicit statuses such as ACTIVE_VERIFIED, READ_ONLY, PLAN_O
 
 Each stage must reuse and enrich the existing Brain, Core, Motor, Tools and Danesh repositories rather than create a disconnected parallel ecosystem.
 
-## 9. Non-negotiable implementation discipline
+## 10. Non-negotiable implementation discipline
 
 - Prefer native, open and locally operable capabilities where practical; document every external dependency and license.
 - Do not remove working functionality to make a smaller demo.
