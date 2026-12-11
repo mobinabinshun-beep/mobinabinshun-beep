@@ -136,10 +136,17 @@ async def run(base_url: str, output: Path) -> None:
         await hold(gateway.locator(".nu-gateway-trigger"),page)
         await gateway.locator('[data-action="menu"]').click()
         await page.locator("#menu.open").wait_for(timeout=15000)
-        await page.locator("#menu-close").click()
+        # Menu is a Home surface. Use its Launcher entry to return to the Launcher;
+        # do not expect the in-pack Gateway to remain visible on Home.
+        await page.locator('#menu a[href="./launcher.html"]').click()
+        await page.wait_for_url("**/main/launcher.html")
+        gateway=page.locator("#nu-hex-gateway")
+        await gateway.locator(".nu-gateway-trigger").wait_for(state="visible",timeout=15000)
         await hold(gateway.locator(".nu-gateway-trigger"),page)
         await gateway.locator('[data-action="back"]').click()
         await page.wait_for_url("**/main/index.html")
+        if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
+            raise RuntimeError("Gateway must remain hidden on Home by the owner navigation contract")
         if errors: raise RuntimeError("Browser page errors: "+" | ".join(errors[:5]))
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
