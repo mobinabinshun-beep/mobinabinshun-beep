@@ -365,6 +365,9 @@ jobs:
           MAIN_RUNTIME_CHANGED: ${{ steps.allowlist.outputs.has_changes }}
         run: |
           set -euo pipefail
+          EMERGENCY_PACK_SHA="$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
+          [[ "$EMERGENCY_PACK_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "emergency_pack_sha=$EMERGENCY_PACK_SHA" >> "$GITHUB_OUTPUT"
           git diff --name-only "$SOURCE_SHA^1" "$SOURCE_SHA" > /tmp/product-changed-paths.txt
           if [[ "$MAIN_RUNTIME_CHANGED" == "true" ]] || grep -Eq '^(pack-hub/|dual-pack-manifest.json|scripts/build_dual_pack_site.py|tests/test_build_dual_pack_site.py|tests/dual_pack_hub_browser_smoke.py|.github/workflows/deploy-dual-live-pack-pages.yml|.github/workflows/promote-live-pack-candidate.yml)' /tmp/product-changed-paths.txt; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
@@ -873,9 +876,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
+          EMERGENCY_PACK_SHA: ${{ steps.dual.outputs.emergency_pack_sha }}
         run: |
           set -euo pipefail
-          EMERGENCY_PACK_SHA="$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
           echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
           echo "EMERGENCY_PACK_SHA=$EMERGENCY_PACK_SHA" >> "$GITHUB_ENV"
           PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg main "$LIVE_PACK_SHA" --arg emergency "$EMERGENCY_PACK_SHA" --arg source "$SOURCE_SHA" --arg gate "$GATE_RUN_ID" '{ref:$ref,inputs:{expected_main_pack_sha:$main,expected_emergency_pack_sha:$emergency,expected_product_source_sha:$source,main_machine_run_id:$gate}}')"
