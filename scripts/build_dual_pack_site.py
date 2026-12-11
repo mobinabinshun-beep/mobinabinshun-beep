@@ -70,8 +70,8 @@ def main() -> None:
     parser.add_argument("--emergency-pack-sha", required=True)
     parser.add_argument("--main-machine-run-id", type=int, required=True)
     parser.add_argument("--main-validation-run-id", type=int, required=True)
-    parser.add_argument("--expected-main-file-count", type=int, default=65)
-    parser.add_argument("--expected-emergency-file-count", type=int, default=63)
+    parser.add_argument("--expected-main-file-count", type=int)
+    parser.add_argument("--expected-emergency-file-count", type=int)
     args = parser.parse_args()
 
     product = args.product_source.resolve()
@@ -117,10 +117,11 @@ def main() -> None:
         for line in allowlist_path.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-    if len(allowlist) != args.expected_main_file_count or len(set(allowlist)) != len(allowlist):
+    expected_main_count = args.expected_main_file_count or int(main_config.get("expectedRuntimeFileCount", 0))
+    if expected_main_count <= 0 or len(allowlist) != expected_main_count or len(set(allowlist)) != len(allowlist):
         raise SystemExit(
             f"Main allowlist count/uniqueness mismatch: {len(allowlist)} "
-            f"(expected {args.expected_main_file_count})"
+            f"(expected {expected_main_count})"
         )
 
     main_output = output / "main"
@@ -156,7 +157,8 @@ def main() -> None:
     emergency_files = emergency_manifest.get("files")
     if not isinstance(emergency_files, list):
         raise SystemExit("Emergency manifest has no file list")
-    if len(emergency_files) != args.expected_emergency_file_count:
+    expected_emergency_count = args.expected_emergency_file_count or int(emergency_config.get("expectedFileCount", 0))
+    if expected_emergency_count <= 0 or len(emergency_files) != expected_emergency_count:
         raise SystemExit("Emergency manifest file count mismatch")
     if emergency_manifest.get("sourceFileCount") != len(emergency_files):
         raise SystemExit("Emergency manifest sourceFileCount mismatch")
