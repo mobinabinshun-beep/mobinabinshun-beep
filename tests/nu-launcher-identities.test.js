@@ -44,3 +44,16 @@ test("Identity data remains machine-readable and explicitly unverified",()=>{
  assert.equal(c.humanQaStatus,"HUMAN-QA-PENDING");
  assert.equal(c.deploymentStatus,"UNVERIFIED — NOT CONFIRMED ON LIVE DEMO");
 });
+
+
+test("Active runtime identity comes from the current pack passport, not the candidate registry",()=>{
+ assert.match(launcher,/id="active-runtime-identity"/);
+ assert.match(script,/fetch\("\.\/pack-passport\.json\?passport=/);
+ assert.match(script,/passport\?\.packCommit/);
+ assert.match(script,/NUGS-MAIN-LIVE-PACK/);
+ assert.match(script,/NUGS-EMERGENCY-LIVE-PACK/);
+ assert.match(script,/PACK CONTEXT NOT DETECTED/);
+ assert.match(script,/const items=candidates/);
+ assert.doesNotMatch(script,/const items=\[\.\.\.\(appIdentity/);
+ assert.match(launcher,/NOT ACTIVE IN THIS TAB/);
+});
