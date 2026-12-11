@@ -194,7 +194,7 @@ def main() -> None:
 
     normalize_gateway_navigation(main_output / "index.html")
     normalize_gateway_navigation(main_output / "pixel-art-studio.html")
-    remove_gateway_from_launcher(main_output / "launcher.html")
+    normalize_gateway_navigation(main_output / "launcher.html")
     for relative in ("index.html", "pixel-art-studio.html", "launcher.html"):
         if (main_output / relative).is_file():
             main_hashes[relative] = sha256_file(main_output / relative)
