@@ -9,6 +9,13 @@ on:
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
+      - ".github/workflows/deploy-dual-live-pack-pages.yml"
+      - ".github/workflows/live-pack-pretransfer-machine-gate.yml"
+      - "pack-hub/**"
+      - "dual-pack-manifest.json"
+      - "scripts/build_dual_pack_site.py"
+      - "tests/test_build_dual_pack_site.py"
+      - "tests/dual_pack_hub_browser_smoke.py"
       - ".github/workflows/nugs-publication-security-contract.yml"
   push:
     branches:
@@ -18,6 +25,7 @@ on:
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
+      - ".github/workflows/deploy-dual-live-pack-pages.yml"
       - ".github/workflows/nugs-publication-security-contract.yml"
 
 permissions:
