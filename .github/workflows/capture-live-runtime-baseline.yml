@@ -57,7 +57,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
+        run: |2
           set -euo pipefail
           ROOT="snapshot"
           mkdir -p "$ROOT/site" "$ROOT/headers" "$ROOT/browser"
@@ -116,7 +116,7 @@ jobs:
             cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
             node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
             node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
-            python - <<'PY'
+          python - <<'PY'
           from pathlib import Path
           from urllib.parse import unquote
           import re
