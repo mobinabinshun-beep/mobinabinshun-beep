@@ -19,10 +19,11 @@ class ReportAgentWorkflowContractTests(unittest.TestCase):
         self.assertIn("contents: write", workflow)
         self.assertIn("pull-requests: write", workflow)
         self.assertIn("issues: write", workflow)
-        self.assertIn("actions: read", workflow)
+        self.assertIn("actions: write", workflow)
         self.assertIn("gh pr checks", workflow)
         self.assertIn("gh pr merge", workflow)
         self.assertIn("--auto --squash", workflow)
+        self.assertIn("gh workflow run live-pack-pretransfer-machine-gate.yml", workflow)
         self.assertNotIn("git push origin HEAD:Official", workflow)
 
     def test_model_patch_guard_excludes_workflow_and_release_controls(self):
