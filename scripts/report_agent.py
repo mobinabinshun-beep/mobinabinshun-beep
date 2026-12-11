@@ -27,6 +27,8 @@ MAX_FILE_CHARS = 55_000
 MAX_CONTEXT_CHARS = 220_000
 MAX_CHANGED_FILES = 12
 MAX_DIFF_LINES = 2_000
+OWNER_REQUIRED_PATHS = {"nu-wallet.js", "nu-exchange-core.js", "nu-exchange.js", "nu-exchange-guard.js"}
+STATEFUL_DRAFT_PATHS = {"nu-games.js", "nu-player-ui.js", "nu-market-sim.js"}
 
 SCHEMA = {
     "type": "object",
@@ -64,7 +66,7 @@ Project rules:
 - Do not invent the tested commit, tester, device, browser, screenshot, or reproduction steps. Explicitly list missing evidence.
 - Return a standard unified git diff with diff --git headers. The patch must apply to the supplied Product source tree.
 - Prefer adding a focused regression test with every behavior fix.
-- Risk is low only for isolated UI, rendering, or deterministic logic changes with a direct regression test. Mark stateful, financial, security, protocol, or cross-game behavior medium/high and set needs_owner=true.
+- Risk is low only for isolated UI, rendering, or deterministic logic changes with a direct regression test. Stateful gameplay changes are at least medium and remain draft for human review. Wallet/settlement paths are high and require owner review.
 - Output only the JSON object matching the required schema.
 """
 
@@ -72,11 +74,23 @@ def run(args: list[str], cwd: Path = ROOT, check: bool = True) -> subprocess.Com
     return subprocess.run(args, cwd=cwd, text=True, capture_output=True, check=check)
 
 def redact(text: str) -> str:
-    text = re.sub(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", "[REDACTED_EMAIL]", text, flags=re.I)
-    text = re.sub(r"\\b(?:\\+?\\d[\\d .()/-]{7,}\\d)\\b", "[REDACTED_PHONE]", text)
-    text = re.sub(r"\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b", "[REDACTED_IP]", text)
-    text = re.sub(r"(?im)^(tester(?:\\s+name)?|reporter|reported\\s+by|submitter|username|name|contact|device\\s+serial)\\s*[:=].*$", r"\\1: [REDACTED]", text)
+    text = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[REDACTED_EMAIL]", text, flags=re.I)
+    text = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "[REDACTED_IP]", text)
+    text = re.sub(r"(?<!\w)(?!\d{4}-\d{2}-\d{2}(?!\w))\+?\d(?:[\d .()/-]*\d){7,}(?!\w)", "[REDACTED_PHONE]", text)
+    text = re.sub(r"(?im)^(tester(?:\s+name)?|reporter|reported\s+by|submitter|username|name|contact|device\s+serial)\s*[:=].*$", r"\1: [REDACTED]", text)
     return text
+
+def enforce_risk_floor(plan: dict[str, Any], paths: list[str]) -> dict[str, Any]:
+    touched = set(paths)
+    if touched & OWNER_REQUIRED_PATHS:
+        plan["risk"] = "high"
+        plan["needs_owner"] = True
+        plan["notes"] = (plan.get("notes", "").strip() + "\nDeterministic guard: wallet/settlement paths require owner review.").strip()
+    elif touched & STATEFUL_DRAFT_PATHS and plan.get("risk") == "low":
+        plan["risk"] = "medium"
+        plan["needs_owner"] = False
+        plan["notes"] = (plan.get("notes", "").strip() + "\nDeterministic guard: stateful gameplay changes remain draft for human review.").strip()
+    return plan
 
 def report_triage_path(report: Path, triage_dir: Path) -> Path | None:
     date_match = re.search(r"(20\d{2}-\d{2}-\d{2})", report.stem)
@@ -146,13 +160,13 @@ def prepare(args: argparse.Namespace) -> int:
         content = content[:MAX_FILE_CHARS]
         if total + len(content) > MAX_CONTEXT_CHARS:
             break
-        context_files[rel] = content
+        context_files[rel] = redact(content)
         total += len(content)
     agents = ROOT / "AGENTS.md"
     if agents.is_file():
-        context_files["AGENTS.md"] = agents.read_text(encoding="utf-8", errors="replace")[:25_000]
+        context_files["AGENTS.md"] = redact(agents.read_text(encoding="utf-8", errors="replace")[:25_000])
     for test in sorted((ROOT / "tests").glob("*.test.js"))[:8]:
-        context_files[test.relative_to(ROOT).as_posix()] = test.read_text(encoding="utf-8", errors="replace")[:15_000]
+        context_files[test.relative_to(ROOT).as_posix()] = redact(test.read_text(encoding="utf-8", errors="replace")[:15_000])
     triage_text = selected_triage.read_text(encoding="utf-8", errors="replace") if selected_triage else ""
     source_sha = run(["git", "rev-parse", "HEAD"]).stdout.strip()
     payload = {
@@ -225,6 +239,14 @@ def generate(args: argparse.Namespace) -> int:
         raise SystemExit(f"Model plan schema mismatch: expected {sorted(required)}, received {sorted(plan)}")
     if plan["decision"] == "patch" and not plan["patch"].strip():
         raise SystemExit("Model selected patch but returned an empty diff.")
+    if plan["decision"] == "patch":
+        actual_paths = validate_patch_paths(plan["patch"], set(source.get("runtime_allowlist", [])))
+        declared_paths = plan["files_touched"]
+        if len(declared_paths) != len(set(declared_paths)) or set(declared_paths) != set(actual_paths):
+            raise SystemExit(f"Model-declared files_touched does not match patch headers: {declared_paths} vs {actual_paths}")
+        enforce_risk_floor(plan, actual_paths)
+    elif plan["patch"].strip() or plan["files_touched"]:
+        raise SystemExit("Non-patch decision must not include a patch or touched files.")
     Path(args.plan).write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     Path(args.patch).write_text(plan["patch"], encoding="utf-8")
     print(f"MODEL_DECISION={plan['decision']} RISK={plan['risk']} NEEDS_OWNER={plan['needs_owner']}")
