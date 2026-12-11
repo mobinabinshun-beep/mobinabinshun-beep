@@ -19,6 +19,13 @@ class DualPackDeployEvidenceTests(unittest.TestCase):
         self.assertIn('test "$actual_conclusion" = "success"', function)
         self.assertIn('test "$actual_name" = "$expected_name"', function)
 
+
+    def test_exact_run_evidence_reads_use_authenticated_github_api(self):
+        workflow = (ROOT / ".github/workflows/deploy-dual-live-pack-pages.yml").read_text(encoding="utf-8")
+        step = workflow.split("Validate exact source identities and successful QA evidence", 1)[1].split("Validate Main publication allowlist", 1)[0]
+        self.assertGreaterEqual(step.count('Authorization: Bearer $GH_TOKEN'), 3)
+        self.assertIn('GH_TOKEN: ${{ github.token }}', workflow)
+
     def test_promotion_redeploys_when_public_hub_or_registry_is_missing_or_stale(self):
         promotion = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
         step = promotion.split("Detect whether the dual-pack tester hub must be redeployed", 1)[1].split("Check write credentials only when a real runtime promotion is required", 1)[0]
