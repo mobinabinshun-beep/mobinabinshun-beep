@@ -34,6 +34,7 @@ class DualPackBuildTests(unittest.TestCase):
 
         main_files = {
             "index.html": b"<title>Main fixture</title>",
+            "launcher.html": b'<nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script>',
             "build-info.json": json.dumps({"packageVersion": "1.0.0", "sourceCommit": "base-source"}).encode(),
         }
         for path, data in main_files.items():
@@ -118,7 +119,7 @@ class DualPackBuildTests(unittest.TestCase):
                 "--emergency-pack-sha", emergency_sha,
                 "--main-machine-run-id", "201",
                 "--main-validation-run-id", "202",
-                "--expected-main-file-count", "2",
+                "--expected-main-file-count", "3",
                 "--expected-emergency-file-count", "3",
             ],
             text=True, capture_output=True,
@@ -145,6 +146,12 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertFalse("<iframe" in root_html)
             self.assertIn("./main/index.html", root_html)
             self.assertFalse((output / "pack-gate.js").exists(), "Gate Pack must be absent when no Emergency candidate is active")
+            launcher = (output / "main/launcher.html").read_text(encoding="utf-8")
+            self.assertIn('id="nu-hex-gateway"', launcher)
+            self.assertIn('src="./nu-hex-gateway.js"', launcher)
+            self.assertEqual(launcher.count('class="nu-gateway-item"'), 3)
+            self.assertLess(launcher.index('data-action="profile"'), launcher.index('data-action="menu"'))
+            self.assertLess(launcher.index('data-action="menu"'), launcher.index('data-action="back"'))
             self.assertTrue((output / "main/pack-passport.json").is_file())
             self.assertTrue((output / "emergency/pack-passport.json").is_file())
             self.assertTrue((output / "dual-pack-site-manifest.json").is_file())
