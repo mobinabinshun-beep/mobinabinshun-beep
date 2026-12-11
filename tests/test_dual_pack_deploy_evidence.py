@@ -36,6 +36,14 @@ class DualPackDeployEvidenceTests(unittest.TestCase):
         self.assertIn("grep -Eq '^runtime_change_count=[0-9]+$'", step)
         self.assertIn("grep -Eq '^stable_metadata_change=(true|false)$'", step)
         self.assertNotIn("grep -Fq 'has_changes=true'", step)
+    def test_deploy_evidence_logs_public_api_status_and_exact_main_match(self):
+        workflow = (ROOT / ".github/workflows/deploy-dual-live-pack-pages.yml").read_text(encoding="utf-8")
+        self.assertIn("User-Agent: NUGS-Dual-Pack-QA", workflow)
+        self.assertIn("Public run evidence:", workflow)
+        self.assertIn("Live-Pack validation lookup:", workflow)
+        self.assertIn("exact_sha_success_matches=", workflow)
+        self.assertIn("No successful Live-Pack push validation run matches exact Main SHA", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
