@@ -22,6 +22,8 @@ async def run(base_url: str, output: Path) -> None:
         if not response or response.status != 200:
             raise RuntimeError("Dual-pack hub did not return HTTP 200")
         await page.locator("#pack-list .pack-card").nth(1).wait_for()
+        registry = await page.evaluate("""async () => await (await fetch("./pack-registry.json", {cache:"no-store"})).json()""")
+        registry_main_commit = registry["packs"]["main"]["packCommit"]
         if await page.locator("#pack-list .pack-card").count() != 2:
             raise RuntimeError("Hub must display exactly two pack cards")
         if await page.locator("iframe").count():
@@ -38,6 +40,17 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Main pack did not render a document title")
         main_url = page.url
 
+        await page.goto(base_url.rstrip("/") + "/main/launcher.html", wait_until="domcontentloaded")
+        await page.locator("#tab-identities").click()
+        await page.locator("#active-runtime-identity .identity-card").wait_for()
+        main_identity = await page.locator("#active-runtime-identity").inner_text()
+        main_passport = await page.evaluate("""async () => await (await fetch("./pack-passport.json", {cache:"no-store"})).json()""")
+        if "NUGS-MAIN-LIVE-PACK" not in main_identity or main_passport.get("packId") != "NUGS-MAIN-LIVE-PACK":
+            raise RuntimeError("Launcher did not identify the exact Main runtime open in this tab")
+        if main_passport.get("packCommit") != registry_main_commit:
+            raise RuntimeError("Main runtime passport does not match the hub's pinned pack commit")
+
+        await page.goto(base_url.rstrip("/") + "/main/index.html", wait_until="domcontentloaded")
         shield_layout = await page.evaluate("""() => {
           const view = document.querySelector("#game-view");
           const bar = document.querySelector("#hp-bar");
@@ -104,6 +117,16 @@ async def run(base_url: str, output: Path) -> None:
         emergency_url = page.url
         await page.screenshot(path=str(output / "dual-pack-emergency-desktop.png"), full_page=True)
 
+        await page.goto(base_url.rstrip("/") + "/emergency/launcher.html", wait_until="domcontentloaded")
+        await page.locator("#tab-identities").click()
+        await page.locator("#active-runtime-identity .identity-card").wait_for()
+        emergency_identity = await page.locator("#active-runtime-identity").inner_text()
+        emergency_passport = await page.evaluate("""async () => await (await fetch("./pack-passport.json", {cache:"no-store"})).json()""")
+        if "NUGS-EMERGENCY-LIVE-PACK" not in emergency_identity or emergency_passport.get("packId") != "NUGS-EMERGENCY-LIVE-PACK":
+            raise RuntimeError("Launcher did not identify the exact Emergency runtime open in this tab")
+        if emergency_passport.get("packCommit") != registry["packs"]["emergency"]["packCommit"]:
+            raise RuntimeError("Emergency runtime passport does not match the hub's pinned pack commit")
+
         if len(context.pages) != 1:
             raise RuntimeError("Pack selection opened more than one top-level page")
         if errors:
@@ -119,6 +142,8 @@ async def run(base_url: str, output: Path) -> None:
                 "hubIframeCount": 0,
                 "topLevelPageCount": len(context.pages),
                 "emergencyIntegrity": "DEMO READY",
+                "mainRuntimeIdentity": main_passport.get("packCommit"),
+                "emergencyRuntimeIdentity": emergency_passport.get("packCommit"),
                 "arcaneShieldLayout": shield_layout,
                 "pixelArtSvgExport": "PASS",
                 "pixelArtSvgPathCount": len(svg_paths),
