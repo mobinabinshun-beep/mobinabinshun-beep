@@ -243,7 +243,7 @@ def validate_patch_paths(patch: str, allowlist: set[str]) -> list[str]:
                 raise ValueError(f"Malformed or rename diff is not allowed: {line}")
             path = match.group(1)
             parts = Path(path).parts
-            if Path(path).is_absolute() or ".." in parts or path.startswith(("/", "~")):
+            if "\\" in path or Path(path).is_absolute() or ".." in parts or path.startswith(("/", "~")):
                 raise ValueError(f"Unsafe patch path: {path}")
             if path not in allowlist and not path.startswith("tests/"):
                 raise ValueError(f"Patch path is outside the runtime allowlist/tests/: {path}")
@@ -275,6 +275,9 @@ def apply(args: argparse.Namespace) -> int:
     paths = validate_patch_paths(patch, allowlist)
     patch_file = Path(args.patch).resolve()
     run(["git", "apply", "--check", str(patch_file)])
+    if args.check_only:
+        print("PATCH_VALIDATED_NO_WRITE")
+        return 0
     run(["git", "apply", str(patch_file)])
     changed = run(["git", "diff", "--name-only"]).stdout.splitlines()
     if sorted(changed) != sorted(paths):
@@ -309,6 +312,7 @@ def main() -> int:
     a = sub.add_parser("apply")
     a.add_argument("--plan", required=True)
     a.add_argument("--patch", required=True)
+    a.add_argument("--check-only", action="store_true")
     a.set_defaults(func=apply)
     args = parser.parse_args()
     return args.func(args)
