@@ -95,11 +95,14 @@ def remove_gateway_from_launcher(path: Path) -> None:
 
 def inject_pack_gate(path: Path) -> None:
     html = path.read_text(encoding="utf-8")
-    marker = re.search(r'<main id="home-view"[^>]*>', html)
-    if not marker:
+    if not re.search(r'<main id="home-view"[^>]*>', html):
         raise SystemExit(f"Pack Home mount missing from {path}")
     if 'id="nu-pack-gate-mount"' not in html:
-        html = html[:marker.end()] + '\n<div id="nu-pack-gate-mount"></div>' + html[marker.end():]
+        intro = re.search(r'<div class="intro" id="intro">', html)
+        if intro:
+            html = html[:intro.start()] + '<div id="nu-pack-gate-mount"></div>\n' + html[intro.start():]
+        else:
+            html = html.replace("</body>", '<div id="nu-pack-gate-mount"></div>\n</body>', 1)
     if "../pack-gate.css" not in html:
         html = html.replace("</head>", '<link rel="stylesheet" href="../pack-gate.css">\n</head>', 1)
     if "../pack-gate.js" not in html:

@@ -1,7 +1,11 @@
 (() => {
   "use strict";
   const mount = document.getElementById("nu-pack-gate-mount");
-  if (!mount) return;
+  const home = document.getElementById("home-view");
+  if (!mount || !home) return;
+  const syncHomeVisibility = () => { mount.hidden = !home.classList.contains("active"); };
+  new MutationObserver(syncHomeVisibility).observe(home, { attributes: true, attributeFilter: ["class"] });
+  syncHomeVisibility();
   const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;
   const SESSION_KEY = "nu.emergency.session.v1";
   let ttlMs = 24 * 60 * 60 * 1000, lastWrite = 0, holdTimer = 0, dialog = null;
