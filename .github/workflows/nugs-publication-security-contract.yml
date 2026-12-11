@@ -15,6 +15,8 @@ on:
       - "dual-pack-manifest.json"
       - "scripts/build_dual_pack_site.py"
       - "tests/test_build_dual_pack_site.py"
+      - "tests/test_human_qa_regressions.py"
+      - "tests/nu-wallet-xp-level.test.js"
       - "tests/dual_pack_hub_browser_smoke.py"
       - ".github/workflows/nugs-publication-security-contract.yml"
   push:
@@ -61,10 +63,13 @@ jobs:
             .github/workflows/nugs-publication-security-contract.yml
 
       - name: Test promotion diff classification
-        run: python tests/test_promotion_diff.py
+        run: python -m unittest discover -s tests -p 'test_*.py'
 
       - name: Test dual-pack site builder and fail-closed manifests
-        run: python -m unittest tests.test_build_dual_pack_site
+        run: node --test tests/*.test.js
+
+      - name: Run issue mentor demo regression tests
+        run: node --test .github/tests/issue-mentor-demo.test.js
 
       - name: Verify exact tool source and manifest provenance
         run: |
