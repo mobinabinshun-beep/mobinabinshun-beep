@@ -435,13 +435,14 @@ function advPanel(){
  $("rgb-apply").onclick=()=>mapAdv(c=>c.map((v,i)=>v+[+$("rgb-r").value,+$("rgb-g").value,+$("rgb-b").value][i]));
  $("adj-shine").onclick=()=>mapAdv(c=>c.map(v=>v+28));$("adj-fade").onclick=()=>mapAdv(c=>c.map(v=>v*.8+128*.2));$("adj-sharpen").onclick=sharpenAdv;
  $("adv-overlay").onchange=overlayAdv;$("adv-chroma").onclick=chromaAdv;$("adv-textadd").onclick=textAdv;
- $("adv-original").onclick=()=>{if(!originalImportFile)return announce("No original imported file.");download(new Blob([originalImportFile],{type:originalImportFile.type}),"original-"+originalImportFile.name);};
- $("adv-svg").onclick=()=>{try{const r=svgSource(),name=filename("edited.svg");download(new Blob([r.source],{type:"image/svg+xml;charset=utf-8"}),name);announce("SVG آماده است · "+(r.fallback?"نسخهٔ سازگار با تصویر جاسازی‌شده":"بردار قابل‌ویرایش")+" · لینک دریافت روی صفحه قرار گرفت.");}catch(e){announce("SVG export failed: "+e.message);}};
- $("adv-ico").onclick=()=>{try{if(!window.NUIcoExport)throw new Error("ICO export engine did not load.");adv.layers[adv.active].pixels=pixels.slice();const visible=composite();const bytes=window.NUIcoExport.buildIco(visible,width,height);const name=filename("ico");download(new Blob([bytes],{type:"image/x-icon"}),name);announce("Windows ICO ready · multi-size · transparency preserved.");}catch(e){announce("ICO export failed: "+e.message);}};
- $("export-ico").onclick=()=>$("adv-ico").click();
+ $("adv-original").onclick=()=>{if(!originalImportFile)return announce("No original imported file.");download(new Blob([originalImportFile],{type:originalImportFile.type}),"original-"+originalImportFile.name,"adv-export-downloads");};
+ $("adv-svg").onclick=()=>{try{const r=svgSource(),name=filename("edited.svg");download(new Blob([r.source],{type:"image/svg+xml;charset=utf-8"}),name,"adv-export-downloads");announce("SVG آماده است · "+(r.fallback?"نسخهٔ سازگار با تصویر جاسازی‌شده":"بردار قابل‌ویرایش")+" · لینک دریافت روی صفحه قرار گرفت.");}catch(e){announce("SVG export failed: "+e.message);}};
+  function exportIco(fallbackId){try{if(!window.NUIcoExport)throw new Error("ICO export engine did not load.");adv.layers[adv.active].pixels=pixels.slice();const visible=composite();const bytes=window.NUIcoExport.buildIco(visible,width,height);const name=filename("ico");download(new Blob([bytes],{type:"image/x-icon"}),name,fallbackId);announce("Windows ICO ready · multi-size · transparency preserved.");}catch(e){announce("ICO export failed: "+e.message);}}
+  $("adv-ico").onclick=()=>exportIco("adv-export-downloads");
+  $("export-ico").onclick=()=>exportIco("export-download-fallback");
  $("adv-png").onclick=()=>$("export-png").click();
  $("adv-ir").onclick=()=>$("export-ir").click();
- $("adv-svg-code").onclick=()=>{try{const r=svgSource(),name=filename("svg-source.txt");download(new Blob([r.source],{type:"text/plain;charset=utf-8"}),name);announce("کد کامل SVG آمادهٔ دریافت است.");}catch(e){announce("SVG code export failed: "+e.message);}};
+ $("adv-svg-code").onclick=()=>{try{const r=svgSource(),name=filename("svg-source.txt");download(new Blob([r.source],{type:"text/plain;charset=utf-8"}),name,"adv-export-downloads");announce("کد کامل SVG آمادهٔ دریافت است.");}catch(e){announce("SVG code export failed: "+e.message);}};
  layerUI();
 }
 function mapAdv(fn){if(adv.layers[adv.active].locked)return announce("Layer locked");const before=histAdv();pixels=pixels.map((c,i)=>c&&(!adv.selection||adv.selection[i])?hexRGB(fn(rgb(c))):c);adv.layers[adv.active].pixels=pixels.slice();commitHistory(before);render();}
