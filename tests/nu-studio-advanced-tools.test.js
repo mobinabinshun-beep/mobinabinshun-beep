@@ -80,7 +80,7 @@ test("SVG export has a raster-embedded SVG fallback for vectorizer size limits",
 test("download fallback is routed to the visible export panel and does not force a new tab",()=>{
  assert.match(js,/function download\(blob,name,fallbackId\)/);
  assert.match(js,/const fallback=\$\(fallbackId\|\|"export-download-fallback"\)/);
- assert.match(js,/download\(new Blob\(\[r\.source\],\{type:"image\\/svg\\+xml;charset=utf-8"\}\),name,"adv-export-downloads"\)/);
+ assert.match(js,/download\(new Blob\(\[r\.source\],\{type:"image\/svg\+xml;charset=utf-8"\}\),name,"adv-export-downloads"\)/);
  assert.match(js,/\$\("export-ico"\)\.onclick=\(\)=>exportIco\("export-download-fallback"\)/);
  assert.doesNotMatch(js,/a\.target="_blank"/);
 });
