@@ -59,6 +59,7 @@ class DualPackBuildTests(unittest.TestCase):
 
         emergency_files = {
             "index.html": b"<title>Emergency fixture</title>",
+            "launcher.html": b'<nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button></div></nav><script src="./nu-hex-gateway.js"></script>',
             "build-info.json": b'{"version":"E1"}',
             "health.txt": b"OK\n",
         }
@@ -120,7 +121,7 @@ class DualPackBuildTests(unittest.TestCase):
                 "--main-machine-run-id", "201",
                 "--main-validation-run-id", "202",
                 "--expected-main-file-count", "3",
-                "--expected-emergency-file-count", "3",
+                "--expected-emergency-file-count", "4",
             ],
             text=True, capture_output=True,
         )
@@ -153,6 +154,10 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertLess(launcher.index('data-action="profile"'), launcher.index('data-action="menu"'))
             self.assertLess(launcher.index('data-action="menu"'), launcher.index('data-action="back"'))
             self.assertTrue((output / "main/pack-passport.json").is_file())
+            emergency_launcher = (output / "emergency/launcher.html").read_text(encoding="utf-8")
+            self.assertEqual(emergency_launcher.count('class="nu-gateway-item"'), 3)
+            self.assertLess(emergency_launcher.index('data-action="profile"'), emergency_launcher.index('data-action="menu"'))
+            self.assertLess(emergency_launcher.index('data-action="menu"'), emergency_launcher.index('data-action="back"'))
             self.assertTrue((output / "emergency/pack-passport.json").is_file())
             self.assertTrue((output / "dual-pack-site-manifest.json").is_file())
 
