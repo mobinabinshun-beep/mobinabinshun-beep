@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 RUNTIME_ALLOWLIST = {
     "index.html",
@@ -99,6 +99,10 @@ def runtime_allowlist(source_root: Path) -> set[str]:
     ]
     if len(paths) != len(set(paths)):
         raise SystemExit("Duplicate paths in the approved runtime allowlist")
+    for item in paths:
+        path = PurePosixPath(item)
+        if path.is_absolute() or ".." in path.parts or not path.parts:
+            raise SystemExit("Unsafe path in the approved runtime allowlist: " + item)
     if "build-info.json" not in paths:
         raise SystemExit("Approved runtime allowlist must include build-info.json metadata")
     return set(paths) - METADATA_ALLOWLIST
