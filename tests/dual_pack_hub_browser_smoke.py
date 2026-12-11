@@ -124,7 +124,7 @@ async def run(base_url: str, output: Path) -> None:
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
             "emergencyMemory":"refresh-preserved / exit-cleared","mainMemory":"preserved",
-            "studioGateway":actions,"launcherGateway":"absent","svgExport":"PASS","pageErrors":errors
+            "studioGateway":actions,"launcherGateway":["profile","menu","home"],"svgExport":"PASS","pageErrors":errors
         },indent=2)+"\n",encoding="utf-8")
         await context.close(); await browser.close()
 
