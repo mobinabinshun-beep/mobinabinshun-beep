@@ -47,3 +47,16 @@
 
 ## Rollback
 Revert the scoped PR/commit or restore backup/pre-hud-capsule-layout-2026-11-14. Never force-push the default branch.
+
+
+## Owner acceptance addendum — 2026-12-11
+
+The repository owner directly confirmed that the current LV/XP placement and size are accepted and that the Mana bar's placement and visual design are accepted. Preserve these dimensions and do not reopen the layout redesign under the Mana capsule defect.
+
+The new owner-reported defect is limited to the fill/display lifecycle at capsule capacity:
+- a full 10/10 Mana capsule must remain visibly full until a valid Shield charge or N-BI shot is successfully committed;
+- the first capsule must not wrap to 0 at exactly 10 Mana;
+- after a successful spend, the same capsule remains visible as empty and can be refilled;
+- the drain animation follows successful persistence, not a failed/aborted action.
+
+This addendum does not change XP progression, level calculations, resource economics, Shield cost, N-BI cost, save schema or the accepted bar geometry. See OWNER-QA-2026-12-11-RUNTIME-IDENTITY-MANA-MENU-AND-GAME-SCOPE.md for the source diagnosis and release status.
