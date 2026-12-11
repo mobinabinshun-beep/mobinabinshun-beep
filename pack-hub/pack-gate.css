@@ -1,12 +1,18 @@
 #nu-pack-gate-mount{position:fixed;left:clamp(12px,2.4vw,28px);top:clamp(16px,2.5vh,30px);z-index:9998;pointer-events:none}
-.nu-pack-gate{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 16px;border:1px solid rgba(255,205,116,.85);border-radius:12px;background:linear-gradient(135deg,rgba(49,37,18,.96),rgba(17,25,34,.97));color:#fff2cf;box-shadow:0 0 0 1px rgba(255,205,116,.12),0 8px 30px rgba(0,0,0,.42),0 0 22px rgba(255,191,91,.18);cursor:pointer;pointer-events:auto;touch-action:none;user-select:none}
-.nu-pack-gate:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.nu-pack-gate-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffd28b;border-radius:9px;font-size:23px;font-weight:900;color:#ffd28b}
-.nu-pack-gate-copy{display:grid;text-align:left;line-height:1.15;gap:3px}.nu-pack-gate-copy strong{font-size:13px;letter-spacing:.16em}.nu-pack-gate-copy small{font-size:9px;letter-spacing:.11em;color:#e5c998}
+.nu-pack-gate{display:grid;place-items:center;width:76px;height:76px;min-height:0;padding:0;border:1px solid rgba(255,211,142,.92);border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,207,129,.2) 0 18%,rgba(24,49,65,.96) 34%,rgba(8,18,29,.98) 72%);box-shadow:0 0 0 5px rgba(255,205,116,.08),0 0 0 12px rgba(255,205,116,.035),0 8px 30px rgba(0,0,0,.42),0 0 28px rgba(255,191,91,.25);cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;transition:box-shadow .18s ease,transform .18s ease}
+.nu-pack-gate::before,.nu-pack-gate::after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(255,211,142,.52);border-radius:50%;inset:8px}
+.nu-pack-gate::after{inset:17px;border-color:rgba(142,216,210,.48);transform:rotate(45deg) scaleX(.72)}
+.nu-pack-gate:hover{transform:scale(1.035);box-shadow:0 0 0 5px rgba(255,205,116,.12),0 0 0 13px rgba(255,205,116,.05),0 8px 34px rgba(0,0,0,.48),0 0 34px rgba(255,191,91,.34)}
+.nu-pack-gate:active{transform:scale(.97)}
+.nu-pack-gate:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.nu-pack-gate-portal{position:relative;display:grid;place-items:center;width:42px;height:42px;border:2px solid #ffd28b;border-radius:50%;background:radial-gradient(circle,rgba(255,221,164,.9) 0 5%,rgba(255,194,106,.3) 18%,rgba(18,39,55,.8) 68%);box-shadow:0 0 12px rgba(255,205,116,.55),inset 0 0 12px rgba(255,205,116,.22)}
+.nu-pack-gate-portal::before,.nu-pack-gate-portal::after{content:"";position:absolute;inset:-6px;border:1px solid rgba(255,210,139,.72);border-radius:50%;transform:rotateX(58deg)}
+.nu-pack-gate-portal::after{inset:-10px;transform:rotateY(58deg)}
+.nu-pack-gate-portal-core{width:9px;height:9px;border-radius:50%;background:#fff1cf;box-shadow:0 0 9px 4px rgba(255,211,142,.8),0 0 24px 8px rgba(255,191,91,.42)}
 .nu-pack-gate-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(4,9,15,.84);backdrop-filter:grayscale(1) blur(8px);-webkit-backdrop-filter:grayscale(1) blur(8px)}
 .nu-pack-gate-dialog{width:min(520px,100%);padding:clamp(22px,4vw,34px);border:1px solid rgba(188,220,236,.4);border-radius:18px;background:rgba(13,25,36,.88);box-shadow:0 24px 80px rgba(0,0,0,.62);text-align:center;color:#eef7ff}
 .nu-pack-gate-eyebrow{font-size:10px;letter-spacing:.18em;color:#ffd28b;font-weight:900}.nu-pack-gate-dialog h2{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:16px 0}.nu-pack-gate-detail{color:#b6c8d6;font-size:13px}
 .nu-pack-gate-actions{display:grid;gap:10px;margin-top:24px}.nu-pack-gate-actions button{min-height:46px;border-radius:10px;border:1px solid #6b8394;background:#142b3c;color:#edf8ff;font-weight:800;cursor:pointer;padding:10px 16px}.nu-pack-gate-actions .nu-pack-gate-confirm{background:#e8c17d;border-color:#ffe0a6;color:#241a0d}
 body.nu-launcher-page #nu-hex-gateway,body.nu-launcher-page .nu-gateway-scrim{display:none!important}
-@media(max-width:600px){#nu-pack-gate-mount{left:10px;top:10px}.nu-pack-gate{min-height:48px;padding:7px 11px}.nu-pack-gate-mark{width:30px;height:30px}}
+@media(max-width:600px){#nu-pack-gate-mount{left:10px;top:10px}.nu-pack-gate{width:64px;height:64px}.nu-pack-gate-portal{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.nu-pack-gate,.nu-pack-gate-backdrop{transition:none!important}}
