@@ -29,6 +29,14 @@ class DualPackDeployEvidenceTests(unittest.TestCase):
         self.assertIn("tests/test_dual_pack_deploy_evidence.py", step)
         self.assertIn("HUB_IDENTITY_MATCH", step)
         self.assertIn('echo "deploy=true"', step)
+
+    def test_promotion_wait_queries_dispatch_run_with_jq_after_gh_api_fetch(self):
+        promotion = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+        step = promotion.split("Wait for dual-pack Pages deployment and served pack identities", 1)[1].split("Record exact dual-pack QA handoff", 1)[0]
+        self.assertIn('DEPLOY_RUNS_JSON="$(gh api ', step)
+        self.assertIn('printf \'%s\' "$DEPLOY_RUNS_JSON" | jq -r --arg source "$SOURCE_SHA"', step)
+        self.assertNotIn("--jq --arg source", step)
+
     def test_issue_mentor_contract_accepts_valid_no_diff_canonical_state(self):
         contract = (ROOT / ".github/workflows/issue-mentor-publication-contract.yml").read_text(encoding="utf-8")
         step = contract.split("Verify promotion diff is fail-closed and understands the new assets", 1)[1]

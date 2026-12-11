@@ -65,6 +65,8 @@ async def run(base_url: str, output: Path) -> None:
         await emergency_frame.locator(".nu-gateway-item").first.wait_for(timeout=30000)
         if await emergency_frame.locator(".nu-gateway-item").count()!=3:
             raise RuntimeError("Emergency Studio Gateway must have exactly three destinations")
+        await emergency_frame.locator(".nu-gateway-trigger").hover()
+        await page.wait_for_timeout(650)
         await emergency_frame.locator('[data-action="menu"]').click()
         await page.wait_for_function("document.querySelector('#game').contentWindow.location.pathname.endsWith('/emergency/index.html')")
         await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
@@ -85,6 +87,8 @@ async def run(base_url: str, output: Path) -> None:
         actions=await page.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
         if actions!=["profile","menu","back"]: raise RuntimeError("Studio Gateway destinations/order are incorrect: "+str(actions))
         if await page.locator("#nu-pack-gate").count(): raise RuntimeError("Gate Pack must not render in Pixel Art Studio")
+        await page.locator(".nu-gateway-trigger").hover()
+        await page.wait_for_timeout(650)
         await page.locator('[data-action="menu"]').click()
         await page.wait_for_url("**/main/index.html#library-section")
         await page.goto(base_url.rstrip("/")+"/main/pixel-art-studio.html",wait_until="domcontentloaded")
