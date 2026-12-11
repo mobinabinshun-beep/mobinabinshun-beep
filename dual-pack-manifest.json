@@ -1,13 +1,13 @@
 {
   "schemaVersion": "NUGS-DUAL-PACK/1.0",
-  "registryId": "NUGS-DUAL-PACK-QA-2026-12-11",
+  "registryId": "NUGS-DUAL-PACK-QA-2026-12-11-OWNER-CORRECTIONS",
   "runtimePolicy": "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME",
   "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
   "canonicalTesterUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "RESOLVE_AFTER_MAIN_PROMOTION",
+    "packCommit": "566ff20d252c89ab1df18478996e181cd674f369",
     "entry": "./main/index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 65,
@@ -17,16 +17,17 @@
     "ownerScopeAmendment": [
       "Repository#99 (internal owner record)",
       "Emergency-Live-Pack#2"
-    ]
+    ],
+    "machineQaRunId": 48771885047
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
     "ref": "main",
-    "packCommit": "b3fff4152d7de3f07c97060b7697ed41de35be82",
+    "packCommit": "22289050ff6c1dffd42846738fb2d9c6ad8891fd",
     "packVersion": "EMERGENCY-L2-CANDIDATE-2026-12-07.5",
     "entry": "./emergency/emergency-demo.html",
-    "machineQaRunId": 48741332713,
-    "integrityRunId": 48741332745,
+    "machineQaRunId": 48770697003,
+    "integrityRunId": 48770697166,
     "expectedFileCount": 63,
     "humanQaStatus": "PENDING",
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
@@ -37,7 +38,7 @@
       "Emergency-Live-Pack#2"
     ],
     "sessionIdleTtlHours": 24,
-    "candidateSummary": "Emergency Generation 1 Random Game chooser (Pixel F1 Overtake, Pixel Tank Battle, Pixel Blocks and Pixel Pong); Emergency-namespaced local save, Wallet and cache; Launcher Identities candidate card; Pixel Art Studio candidate banner. 14 manifest-tracked runtime paths differ intentionally from Main; 47 tracked paths match. Gate Pack is a Product-hosted tester control, not a gameplay change."
+    "candidateSummary": "Emergency Generation 1 test candidate with independent save and wallet namespaces; current Launcher passport identity, three-action Gateway, Mana capsule display correction and HP-frame Arcane Shield control. Candidate remains separate from Main; tester approval is pending."
   },
   "classicDemo": {
     "status": "NOT_IN_TESTER_NAVIGATION",
