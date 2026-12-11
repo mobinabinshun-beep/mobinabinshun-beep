@@ -43,10 +43,25 @@ async def run(base_url: str, output: Path) -> None:
         await page.reload()
         await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
         await page.wait_for_function("localStorage.getItem('nu-emergency-world-save-v1') !== null")
+        # A long idle interval expires only Emergency's temporary memory.
+        await page.evaluate("""() => {
+          const stale = Date.now() - 25*60*60*1000;
+          localStorage.setItem('nu.emergency.session.v1', JSON.stringify({startedAt:stale,lastActivity:stale}));
+        }""")
+        await page.reload()
+        await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
+        await page.wait_for_function("localStorage.getItem('nu-emergency-world-save-v1') === null")
+        await page.evaluate("localStorage.setItem('nu-emergency-world-save-v1', JSON.stringify({turn:5}))")
         emergency_gate=page.frame_locator("#game").locator("#nu-pack-gate")
         await hold(emergency_gate,page)
-        await page.get_by_text("Do you want to return to the Live Pack?",exact=True).wait_for()
-        await page.get_by_role("button",name="Return to Live Pack").click()
+        emergency_frame=page.frame_locator("#game")
+        if await emergency_frame.locator(".nu-gateway-item").count()!=3:
+            raise RuntimeError("Emergency Gateway must have exactly three destinations")
+        emergency_actions=await emergency_frame.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
+        if emergency_actions!=["profile","menu","back"]:
+            raise RuntimeError("Emergency Gateway destinations/order are incorrect: "+str(emergency_actions))
+        await emergency_frame.get_by_text("Do you want to return to the Live Pack?",exact=True).wait_for()
+        await emergency_frame.get_by_role("button",name="Return to Live Pack").click()
         await page.wait_for_url("**/main/index.html")
         if await page.evaluate("localStorage.getItem('nu-emergency-world-save-v1')") is not None:
             raise RuntimeError("Emergency temporary memory was not cleared on confirmed exit")

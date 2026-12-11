@@ -249,6 +249,7 @@ def main() -> None:
         emergency_hashes[relative] = hashlib.sha256(data).hexdigest()
 
     if emergency_active:
+        normalize_gateway_navigation(emergency_output / "index.html")
         inject_pack_gate(emergency_output / "index.html")
         generated_index = (emergency_output / "index.html").read_bytes()
         index_entry = next((item for item in emergency_files if item.get("path") == "index.html"), None)
