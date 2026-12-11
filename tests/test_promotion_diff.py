@@ -170,5 +170,22 @@ class StableBuildInfoTests(unittest.TestCase):
         )
 
 
+
+class DualPackHandoffNoOpTests(unittest.TestCase):
+    def test_optional_source_gate_ids_have_no_runtime_change_defaults(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+        handoff = workflow[workflow.index("Record exact dual-pack QA handoff in Product automation log Issue 285"):]
+        for name in (
+            "STUDIO_MATRIX_RUN_ID",
+            "STUDIO_EXPORT_RUN_ID",
+            "GATEWAY_RUN_ID",
+            "GRAPHICS_PREVIEW_RUN_ID",
+            "ARCANE_SHIELD_RUN_ID",
+        ):
+            self.assertIn(f'{name}="${{{name}:-NOT_REQUIRED_NO_RUNTIME_CHANGES}}"', handoff)
+            self.assertIn(f"run: ${name}", handoff)
+            self.assertNotIn(f"actions/runs/${name}", handoff)
+
+
 if __name__ == "__main__":
     unittest.main()
