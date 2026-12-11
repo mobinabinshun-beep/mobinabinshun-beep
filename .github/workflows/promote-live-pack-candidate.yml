@@ -114,7 +114,8 @@ jobs:
           grep -Fq 'nu-wallet.js' .github/scripts/promotion_diff.py
           grep -Fq 'nu-games.js' .github/scripts/promotion_diff.py
           grep -Fq 'nu-casino.js' .github/scripts/promotion_diff.py
-          grep -Fq 'nu-games.js nu-wallet.js nu-casino.js' "$FILE"
+          grep -Fq 'while IFS= read -r file' "$FILE"
+          grep -Fq 'git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
           grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
@@ -134,7 +135,15 @@ jobs:
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
-          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
+          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul") < promotion.rindex("git -C livepack push origin HEAD:main")
+          assert "deploy-dual-live-pack-pages.yml/dispatches" in promotion
+          assert "steps.dual.outputs.deploy == 'true'" in promotion
+          assert "expected_emergency_pack_sha" in promotion
+          dual=Path(".github/workflows/deploy-dual-live-pack-pages.yml").read_text()
+          assert "expected_main_pack_sha" in dual and "expected_emergency_pack_sha" in dual
+          assert "build_dual_pack_site.py" in dual
+          assert dual.index("Create and verify private pre-deployment archives before Pages write") < dual.index("Deploy dual-pack QA hub to the existing Pages URL")
+          assert "PUBLIC_QA_PREVIEW_ONLY" in dual
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
           assert "7450f6bb8378e1402d1169cf422b122398985cae" in deploy
           layout_step=promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
