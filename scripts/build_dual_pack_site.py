@@ -62,10 +62,12 @@ def read_json(path: Path) -> dict:
 
 
 def normalize_gateway_navigation(path: Path) -> None:
+    if not path.is_file():
+        return
     html = path.read_text(encoding="utf-8")
     match = re.search(r'<nav id="nu-hex-gateway"[^>]*>[\s\S]*?</nav>', html)
     if not match:
-        raise SystemExit(f"Gateway mount missing from {path.name}")
+        return
     block = match.group(0)
     trigger = re.search(r'<button class="nu-gateway-trigger"[^>]*>[\s\S]*?</button>', block)
     hint = re.search(r'<span class="nu-gateway-hint"[^>]*>[\s\S]*?</span>', block)
@@ -82,6 +84,8 @@ def normalize_gateway_navigation(path: Path) -> None:
 
 
 def remove_gateway_from_launcher(path: Path) -> None:
+    if not path.is_file():
+        return
     html = path.read_text(encoding="utf-8")
     html = re.sub(r'<div class="nu-gateway-scrim"[^>]*></div>', '', html)
     html = re.sub(r'<nav id="nu-hex-gateway"[^>]*>[\s\S]*?</nav>', '', html)

@@ -49,8 +49,9 @@ class DualPackBuildTests(unittest.TestCase):
         hub = product / "pack-hub"
         hub.mkdir()
         (hub / "index.html").write_text(
-            '<!doctype html><script src="./pack-hub.js"></script><link href="./pack-hub.css">'
-            '<meta name="registry" content="pack-registry.json"><main id="pack-list"></main>', encoding="utf-8"
+            '<!doctype html><meta http-equiv="refresh" content="0;url=./main/index.html">'
+            '<a href="./main/index.html">Continue to Main</a><script>location.replace("./main/index.html")</script>',
+            encoding="utf-8"
         )
         (hub / "pack-hub.js").write_text("fetch('./pack-registry.json');", encoding="utf-8")
         (hub / "pack-hub.css").write_text("body{margin:0}", encoding="utf-8")
@@ -140,7 +141,10 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertEqual(registry["packs"]["emergency"]["entry"], "./emergency/emergency-demo.html")
             self.assertEqual(registry["packs"]["main"]["humanQaStatus"], "PENDING")
             self.assertEqual(registry["packs"]["emergency"]["releaseStatus"], "QA ONLY · NOT PRODUCTION")
-            self.assertFalse("<iframe" in (output / "index.html").read_text().lower())
+            root_html = (output / "index.html").read_text().lower()
+            self.assertFalse("<iframe" in root_html)
+            self.assertIn("./main/index.html", root_html)
+            self.assertFalse((output / "pack-gate.js").exists(), "Gate Pack must be absent when no Emergency candidate is active")
             self.assertTrue((output / "main/pack-passport.json").is_file())
             self.assertTrue((output / "emergency/pack-passport.json").is_file())
             self.assertTrue((output / "dual-pack-site-manifest.json").is_file())
