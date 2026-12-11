@@ -291,6 +291,26 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    # Preserve the historical root entry URLs without publishing duplicate runtimes.
+    # Both aliases enter Main; Emergency remains selectable from the canonical hub.
+    legacy_aliases = {
+        "launcher.html": ("./main/launcher.html", "N.U Launcher — Main Live-Pack"),
+        "pixel-art-studio.html": ("./main/pixel-art-studio.html", "N.U Pixel Art Studio — Main Live-Pack"),
+    }
+    for alias, (target, title) in legacy_aliases.items():
+        if not (main_output / alias).is_file():
+            raise SystemExit(f"Main pack is missing legacy entry target: {alias}")
+        (output / alias).write_text(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0;url={target}">'
+            f'<title>{title}</title></head><body>'
+            f'<p>Opening the Main Live-Pack. <a href="{target}">Continue to {title}</a>.</p>'
+            '</body></html>\n',
+            encoding="utf-8",
+        )
+
     (output / ".nojekyll").write_text("", encoding="utf-8")
     (output / "404.html").write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./index.html"><a href="./index.html">Open N.U Studio Test Hub</a>\n',
