@@ -15,7 +15,7 @@ on:
         default: false
         type: boolean
       dry_run:
-        description: "Generate and validate a patch artifact without opening a PR"
+        description: "Generate and validate a patch artifact without committing to the default line"
         required: false
         default: true
         type: boolean
@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: write
-      pull-requests: write
+      pull-requests: read
       issues: write
       actions: write
       checks: read
@@ -117,6 +117,7 @@ jobs:
           print("status="+data.get("status","UNKNOWN"))
           print("report_id="+data.get("report_id",""))
           print("report_path="+data.get("report_path",""))
+          print("source_sha="+data.get("source_sha",""))
           PY
 
       - name: Skip if no new report
@@ -188,7 +189,7 @@ jobs:
         run: python scripts/report_agent.py apply --check-only --plan "$PLAN_FILE" --patch "$PATCH_FILE"
 
       - name: Create issue when clarification or owner decision is required
-        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && (steps.generate.outputs.decision != 'patch' || steps.generate.outputs.risk == 'high' || steps.generate.outputs.needs_owner == 'true') && steps.mode.outputs.dry_run == 'false'
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && (steps.generate.outputs.decision != 'patch' || steps.generate.outputs.risk != 'low' || steps.generate.outputs.needs_owner == 'true') && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
           GH_TOKEN: ${{ github.token }}
@@ -220,127 +221,181 @@ jobs:
           rm -rf "$GITHUB_WORKSPACE/reports-source"
           rm -f "$RUNNER_TEMP/nugs-report-input.json"
 
-      - name: Create candidate branch
-        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+      - name: Create immutable PRE-CHANGE recovery tag on the existing default line
+        id: prechange
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
+          GH_TOKEN: ${{ github.token }}
           REPORT_ID: ${{ steps.prepare.outputs.report_id }}
+          SOURCE_SHA: ${{ steps.prepare.outputs.source_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          SHORT="${REPORT_ID:0:12}"
-          echo "BRANCH_NAME=ai/human-report-$SHORT" >> "$GITHUB_ENV"
-          git switch -c "ai/human-report-$SHORT"
+          set -euo pipefail
+          gh auth setup-git
+          git fetch origin "$DEFAULT_BRANCH"
+          REMOTE_SHA="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+          if [ "$REMOTE_SHA" != "$SOURCE_SHA" ]; then
+            echo "::error::Default branch moved after report analysis; no patch was applied."
+            exit 1
+          fi
+          TAG="nugs-prechange-${REPORT_ID:0:12}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Recovery tag already exists; duplicate processing is not permitted."
+            exit 1
+          fi
+          git tag -a "$TAG" "$SOURCE_SHA" -m "NUGS pre-change recovery point for human report $REPORT_ID"
+          git push origin "refs/tags/$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Apply patch and run local regression suite
-        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+      - name: Apply low-risk patch and run local regression suite
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
           PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
           PATCH_FILE: ${{ runner.temp }}/nugs-report-candidate.patch
         run: python scripts/report_agent.py apply --plan "$PLAN_FILE" --patch "$PATCH_FILE"
 
-      - name: Commit and push candidate branch
-        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
-        working-directory: product
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPORT_PATH: ${{ steps.prepare.outputs.report_path }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --name-only -z | xargs -0 git add --
-          git commit -m "fix(qa): address human report $REPORT_PATH"
-          gh auth setup-git
-          git push --set-upstream origin "$BRANCH_NAME"
-
-      - name: Open QA candidate PR
-        id: create_pr
-        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+      - name: Commit low-risk patch to the existing Product default branch
+        id: commit
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
           GH_TOKEN: ${{ github.token }}
           REPORT_ID: ${{ steps.prepare.outputs.report_id }}
           REPORT_PATH: ${{ steps.prepare.outputs.report_path }}
-          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
-          PRODUCT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          RISK: ${{ steps.generate.outputs.risk }}
+          SOURCE_SHA: ${{ steps.prepare.outputs.source_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          python - <<'PY'
-          import json, os
-          plan=json.load(open(os.environ["PLAN_FILE"], encoding="utf-8"))
-          files="\n".join("- "+x for x in plan["files_touched"])
-          tests="\n".join("- "+x for x in plan["tests"])
-          gaps="\n".join("- "+x for x in plan["evidence_gaps"])
-          body=("<!-- NUGS_REPORT_ID:"+os.environ["REPORT_ID"]+" -->\n"
-                "## Human report candidate\n\n"
-                "Source report: "+os.environ["REPORT_PATH"]+"\n"
-                "Risk: "+plan["risk"]+"\n"
-                "Owner decision required: "+str(plan["needs_owner"])+"\n\n"
-                +plan["summary"]+"\n\n### Files\n"+files
-                +"\n\n### Regression tests requested by the model\n"+tests
-                +"\n\n### Evidence gaps\n"+gaps
-                +"\n\nThe patch is restricted to the Product runtime allowlist and tests. Exact-head machine gates must pass before merge. The existing promotion pipeline will publish this to the two-pack QA hub after merge. Human QA remains pending; this is not production Owner Acceptance.")
-          open(os.environ["RUNNER_TEMP"]+"/nugs-report-pr-body.md","w",encoding="utf-8").write(body)
-          PY
-          TITLE="AI QA candidate: $(basename "$REPORT_PATH")"
-          if [ "$RISK" = "medium" ]; then
-            gh pr create --draft --base "$PRODUCT_DEFAULT_BRANCH" --head "$BRANCH_NAME" --title "$TITLE" --body-file "$RUNNER_TEMP/nugs-report-pr-body.md"
-          else
-            gh pr create --base "$PRODUCT_DEFAULT_BRANCH" --head "$BRANCH_NAME" --title "$TITLE" --body-file "$RUNNER_TEMP/nugs-report-pr-body.md"
+          set -euo pipefail
+          gh auth setup-git
+          git fetch origin "$DEFAULT_BRANCH"
+          REMOTE_SHA="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+          if [ "$REMOTE_SHA" != "$SOURCE_SHA" ]; then
+            echo "::error::Default branch moved before commit; patch is not pushed."
+            exit 1
           fi
-          PR_NUMBER="$(gh pr view "$BRANCH_NAME" --json number --jq .number)"
-          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          mapfile -t FILES < <(git status --porcelain | sed -E 's/^...//')
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "::error::No patch files were produced."
+            exit 1
+          fi
+          while IFS= read -r file; do
+            if [[ "$file" != tests/* ]] && ! grep -Fxq "$file" .github/security/publication-guard/runtime-allowlist.txt; then
+              echo "::error::Changed path is outside the runtime allowlist/tests: $file"
+              exit 1
+            fi
+          done < <(printf '%s\n' "${FILES[@]}")
+          git add -- "${FILES[@]}"
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(qa): address human report $REPORT_PATH"
+          CANDIDATE_SHA="$(git rev-parse HEAD)"
+          REMOTE_SHA="$(git ls-remote origin "refs/heads/$DEFAULT_BRANCH" | awk 'NR==1 {print $1}')"
+          if [ "$REMOTE_SHA" != "$SOURCE_SHA" ]; then
+            echo "::error::Default branch moved before push; refusing a stale update."
+            exit 1
+          fi
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          PUSHED_SHA="$(git ls-remote origin "refs/heads/$DEFAULT_BRANCH" | awk 'NR==1 {print $1}')"
+          if [ "$PUSHED_SHA" != "$CANDIDATE_SHA" ]; then
+            echo "::error::Default branch readback SHA mismatch after push."
+            exit 1
+          fi
+          echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "prechange_tag=${{ steps.prechange.outputs.tag }}" >> "$GITHUB_OUTPUT"
 
-      - name: Dispatch and verify exact candidate-head pre-transfer gate
+      - name: Dispatch and verify exact default-branch pre-transfer gate
         id: candidate_gate
-        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk != 'high' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH_NAME: ${{ env.BRANCH_NAME }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REPOSITORY: ${{ github.repository }}
+          CANDIDATE_SHA: ${{ steps.commit.outputs.candidate_sha }}
         run: |
-          CANDIDATE_SHA="$(git rev-parse HEAD)"
-          gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$BRANCH_NAME"
-          RUN_ID=""
+          set -euo pipefail
+          RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$DEFAULT_BRANCH" --commit "$CANDIDATE_SHA" --limit 20 --json databaseId,headSha)"
+          RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$CANDIDATE_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
+          if [ -z "$RUN_ID" ]; then
+            gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"
+          fi
           for attempt in $(seq 1 30); do
-            RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$BRANCH_NAME" --limit 20 --json databaseId,headSha)"
+            RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$DEFAULT_BRANCH" --commit "$CANDIDATE_SHA" --limit 20 --json databaseId,headSha)"
             RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$CANDIDATE_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
             if [ -n "$RUN_ID" ]; then break; fi
             sleep 5
           done
-          if [ -z "$RUN_ID" ]; then echo "::error::Exact candidate-head pre-transfer run was not created."; exit 1; fi
+          if [ -z "$RUN_ID" ]; then echo "::error::Exact default-branch pre-transfer run was not created."; exit 1; fi
           RUN_SHA="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)"
           if [ "$RUN_SHA" != "$CANDIDATE_SHA" ]; then echo "::error::Candidate gate SHA mismatch: $RUN_SHA != $CANDIDATE_SHA"; exit 1; fi
           gh run watch "$RUN_ID" --exit-status
           echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
-      - name: Wait for exact-head checks and request protected auto-merge
+
+      - name: Wait for Main-to-Live promotion and dual-pack QA verification
+        id: promotion
         if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ steps.create_pr.outputs.pr_number }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REPOSITORY: ${{ github.repository }}
-          CANDIDATE_SHA: ${{ steps.candidate_gate.outputs.candidate_sha }}
-          GATE_RUN_ID: ${{ steps.candidate_gate.outputs.run_id }}
+          CANDIDATE_SHA: ${{ steps.commit.outputs.candidate_sha }}
         run: |
-          RUN_SHA="$(gh api "repos/$REPOSITORY/actions/runs/$GATE_RUN_ID" --jq .head_sha)"
-          RUN_CONCLUSION="$(gh api "repos/$REPOSITORY/actions/runs/$GATE_RUN_ID" --jq .conclusion)"
-          if [ "$RUN_SHA" != "$CANDIDATE_SHA" ] || [ "$RUN_CONCLUSION" != "success" ]; then
-            echo "::error::Exact candidate-head pre-transfer gate did not succeed."
+          set -euo pipefail
+          PROMOTION_RUN_ID=""
+          for attempt in $(seq 1 60); do
+            RUNS="$(gh run list --workflow promote-live-pack-candidate.yml --branch "$DEFAULT_BRANCH" --commit "$CANDIDATE_SHA" --limit 20 --json databaseId,headSha)"
+            PROMOTION_RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$CANDIDATE_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
+            if [ -n "$PROMOTION_RUN_ID" ]; then break; fi
+            sleep 10
+          done
+          if [ -z "$PROMOTION_RUN_ID" ]; then
+            echo "::error::The exact-head Main-to-Live promotion run was not created."
             exit 1
           fi
-          # --auto never bypasses branch protection or required reviews.
-          gh pr merge "$PR_NUMBER" --auto --squash || echo "::warning::Auto-merge is unavailable or requires an owner review; the PR remains open."
-          STATE="$(gh pr view "$PR_NUMBER" --json state --jq .state)"
-          if [ "$STATE" = "MERGED" ]; then
-            CURRENT_SHA="$(gh api "repos/$REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha)"
-            RUNS="$(gh run list --workflow live-pack-pretransfer-machine-gate.yml --branch "$DEFAULT_BRANCH" --commit "$CURRENT_SHA" --limit 10 --json status,conclusion)"
-            if [ "$(printf '%s' "$RUNS" | jq 'length')" -eq 0 ]; then
-              gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"
-            fi
+          gh run watch "$PROMOTION_RUN_ID" --exit-status
+          CONCLUSION="$(gh api "repos/$REPOSITORY/actions/runs/$PROMOTION_RUN_ID" --jq .conclusion)"
+          if [ "$CONCLUSION" != "success" ]; then
+            echo "::error::Main-to-Live promotion did not complete successfully."
+            exit 1
           fi
+          echo "run_id=$PROMOTION_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Create human QA handoff issue for the deployed candidate
+        if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false' && steps.promotion.outcome == 'success'
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_ID: ${{ steps.prepare.outputs.report_id }}
+          REPORT_PATH: ${{ steps.prepare.outputs.report_path }}
+          CANDIDATE_SHA: ${{ steps.commit.outputs.candidate_sha }}
+          PRECHANGE_TAG: ${{ steps.prechange.outputs.tag }}
+          GATE_RUN_ID: ${{ steps.candidate_gate.outputs.run_id }}
+          PROMOTION_RUN_ID: ${{ steps.promotion.outputs.run_id }}
+          PLAN_FILE: ${{ runner.temp }}/nugs-report-plan.json
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          plan=json.load(open(os.environ["PLAN_FILE"], encoding="utf-8"))
+          files="\n".join("- "+x for x in plan["files_touched"])
+          tests="\n".join("- "+x for x in plan["tests"])
+          body=("<!-- NUGS_REPORT_ID:"+os.environ["REPORT_ID"]+" -->\n"
+                "## Human QA handoff — candidate deployed to the dual-pack QA hub\n\n"
+                "Source report: "+os.environ["REPORT_PATH"]+"\n"
+                "Product commit: "+os.environ["CANDIDATE_SHA"]+"\n"
+                "PRE-CHANGE recovery tag: "+os.environ["PRECHANGE_TAG"]+"\n"
+                "Exact pre-transfer gate: https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GATE_RUN_ID"]+"\n"
+                "Main-to-Live promotion and QA hub verification: https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["PROMOTION_RUN_ID"]+"\n\n"
+                +plan["summary"]+"\n\n### Files\n"+files+"\n\n### Tests\n"+tests
+                +"\n\nTester entry: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html"
+                +"\n\n**Human QA:** PENDING. This QA deployment is not production Owner Acceptance.")
+          subprocess.run(["gh","issue","create","--title","[Human QA] "+os.environ["REPORT_PATH"],"--body",body],check=True)
+          PY
 
       - name: Upload report analysis and candidate patch
         if: always() && steps.prepare.outputs.status == 'READY'

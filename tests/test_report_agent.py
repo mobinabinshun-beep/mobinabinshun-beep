@@ -31,6 +31,17 @@ class ReportAgentGuardTests(unittest.TestCase):
         self.assertIn("nu-arcane-shield.css", selected)
         self.assertIn("nu-wallet.js", selected)
 
+    def test_owner_context_includes_current_contract_and_accessibility_brief(self):
+        self.assertIn("docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md", AGENT.OWNER_CONTEXT_PATHS)
+        self.assertIn("docs/operations/NUGS-CREATOR-ACCESSIBILITY-AND-TOOLCHAIN-OWNER-BRIEF-2026-12-11.md", AGENT.OWNER_CONTEXT_PATHS)
+
+    def test_persian_gateway_and_accessibility_reports_select_relevant_runtime(self):
+        allowlist = ["nu-hex-gateway.js", "nu-hex-gateway.css", "index.html", "pixel-art-studio.html", "nu-world.css", "nu-player-ui.js"]
+        gateway = AGENT.choose_files("مشکل گیت وی و گزینه پروفایل، فهرست و خانه", allowlist)
+        self.assertIn("nu-hex-gateway.js", gateway)
+        accessibility = AGENT.choose_files("کم بینا و کور رنگی، کنتراست و خوانایی متن", allowlist)
+        self.assertIn("nu-world.css", accessibility)
+
     def test_allows_only_runtime_allowlist_and_tests(self):
         patch = "diff --git a/nu-games.js b/nu-games.js\n--- a/nu-games.js\n+++ b/nu-games.js\n@@ -1 +1 @@\n-a\n+b\n"
         self.assertEqual(AGENT.validate_patch_paths(patch, {"nu-games.js"}), ["nu-games.js"])
@@ -62,6 +73,20 @@ class ReportAgentGuardTests(unittest.TestCase):
         self.assertEqual(wallet["risk"], "high")
         self.assertTrue(wallet["needs_owner"])
 
+    def test_medium_risk_patch_is_not_applied_to_the_default_line(self):
+        import json
+        import tempfile
+        from argparse import Namespace
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            plan = Path(temp) / "plan.json"
+            diff = Path(temp) / "patch.diff"
+            plan.write_text(json.dumps({"decision": "patch", "risk": "medium", "needs_owner": False}), encoding="utf-8")
+            diff.write_text("diff --git a/nu-games.js b/nu-games.js\\n--- a/nu-games.js\\n+++ b/nu-games.js\\n@@ -1 +1 @@\\n-a\\n+b\\n", encoding="utf-8")
+            with patch.object(AGENT, "run") as runner:
+                self.assertEqual(AGENT.apply(Namespace(plan=str(plan), patch=str(diff), check_only=False)), 0)
+                runner.assert_not_called()
+
     def test_report_agent_workflow_isolated_from_private_report_and_checkout_tokens(self):
         workflow = (ROOT / ".github/workflows/nugs-human-report-agent.yml").read_text(encoding="utf-8")
         self.assertGreaterEqual(workflow.count("persist-credentials: false"), 2)
@@ -72,8 +97,10 @@ class ReportAgentGuardTests(unittest.TestCase):
         self.assertNotIn("NUGS_ARCHIVE_TOKEN", workflow)
         self.assertIn('rm -rf "$GITHUB_WORKSPACE/reports-source"', workflow)
         self.assertIn('rm -f "$RUNNER_TEMP/nugs-report-input.json"', workflow)
-        self.assertIn('gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$BRANCH_NAME"', workflow)
+        self.assertIn('gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"', workflow)
         self.assertIn('gh run watch "$RUN_ID" --exit-status', workflow)
+        self.assertNotIn("git switch -c", workflow)
+        self.assertNotIn("gh pr create", workflow)
 
 
 if __name__ == "__main__":

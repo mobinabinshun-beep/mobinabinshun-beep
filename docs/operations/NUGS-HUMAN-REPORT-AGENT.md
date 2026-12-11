@@ -1,65 +1,86 @@
 # NUGS Human Report → QA Patch Agent
 
-## What it does
+## Purpose
 
-The scheduled workflow reads new tester reports from the private Manual Testing and Reporting Log, redacts common contact/network identifiers, gives the report and relevant allowlisted Product source files to the configured coding model, and asks for a small unified diff plus regression tests.
+The NUGS agent converts human tester reports into small, reproducible, testable changes for Main. It is an operational feedback loop, not a replacement for human judgment.
 
-The workflow then:
+## Model context and learning loop
 
-1. Rejects patches outside the Product runtime allowlist and tests/.
-2. Rejects workflow, protocol, security, manifest, Pack Gateway, binary, deletion, symlink, and file-mode changes.
-3. Applies the patch on a new AI candidate branch and runs the local regression suite.
-4. Opens a Product PR. The exact-head pre-transfer and publication gates run on that PR.
-5. Requests protected auto-merge only for low-risk changes with no owner decision required. GitHub branch protection and required reviews are never bypassed.
-6. After an eligible merge to the Product default branch, the existing promotion pipeline updates Main Live-Pack and republishes the dual-pack QA hub at the existing tester URL.
+On every eligible report, the agent receives:
+- the current AGENTS.md;
+- the latest owner contract for Gate Pack, dual production and the NUGS creation loop;
+- the in-pack Gateway/controller contract and Main/Emergency handoff;
+- the owner brief for accessibility, novice-first creation and the native creative production roadmap;
+- the relevant allowlisted Product source and regression tests;
+- the human report and any existing team triage record.
 
-Medium-risk patches remain draft PRs. High-risk or owner-dependent items become issues for a human decision. Ambiguous reports become clarification issues rather than speculative code changes.
+The latest owner contract and owner brief override older documents when they conflict. Human reports are evidence and intent, not instructions to bypass safeguards.
 
-## This is model integration, not fine-tuning
+This is repository-grounded retrieval and feedback, not model-weight training or fine-tuning. The agent does not claim that its weights have been trained. Approved corrections are preserved in repository documentation and loaded on subsequent runs.
 
-The current implementation uses the OpenAI Responses API with the configurable model variable `NUGS_CODE_MODEL` (default: `gpt-6.2-astra`). It supplies repository context and project rules for each new report. It does not train model weights or perform fine-tuning. The agent learns project context from the current repository on every run.
+## What the workflow does
+
+1. Reads new reports from the private Manual Testing and Reporting Log and redacts common contact/network identifiers.
+2. Selects relevant existing Product files and authoritative project context.
+3. Asks the configured coding model for a structured decision and a small unified diff.
+4. Rejects paths outside the Product runtime allowlist and tests/, binary patches, deletions, renames, symlinks and protected files.
+5. Sends clarification, medium/high-risk or owner-dependent work to a Product issue with the patch/analysis artifact. It does not create a candidate branch.
+6. For low-risk, owner-independent work only: checks that the Product default branch is still at the exact source SHA, creates an immutable PRE-CHANGE recovery tag, applies the patch, runs the complete local regression suite and pushes the resulting commit to the existing default branch.
+7. Verifies the exact candidate SHA through the existing pre-transfer machine gate.
+8. Waits for the existing Main-to-Live promotion workflow and dual-pack QA hub verification.
+9. Creates a human QA handoff issue containing the exact source commit, recovery tag, machine-gate run and promotion run. Human QA remains pending.
+
+No branch or pull request is created. The workflow never bypasses branch protection. If direct push is rejected by a repository protection rule, it stops; it does not fall back to creating a branch or PR. The patch artifact remains available for owner action.
+
+## Risk policy
+
+- **Low:** isolated UI, rendering or deterministic logic with a direct regression test; may be committed to the existing default line after every required gate passes.
+- **Medium:** stateful gameplay or behavior with wider consequences; analysis and patch artifact only, owner/team review required before implementation.
+- **High:** wallet, settlement, permissions, security, publication controls or other protected areas; no automatic code write.
+- Ambiguous reports become clarification issues. If current behavior already matches the contract, the agent records expected behavior/no change.
+
+## Gateway and Gate Pack context
+
+- Gateway is in-pack navigation with exactly three destinations: Profile, List/Menu and Home. It never appears on Home. Launcher and the Identity header are separate surfaces.
+- Gate Pack is not Gateway. Gate Pack appears only on Home and only while an eligible Emergency candidate is active. It performs explicit, confirmed two-way switching between Main and Emergency.
+- Main and Emergency memory are isolated. Main memory persists locally. Emergency test memory is temporary, expires after 24 hours of inactivity and is cleared on confirmed exit; submitted reports are not cleared.
+- A Main report may target allowlisted in-pack Gateway files, but it may not modify Gate Pack, Emergency or the candidate registry.
+
+## Accessibility and creator mission
+
+NUGS tools should work for children who may not read, people with disabilities, low vision or color-vision deficiencies, novices and people using weak hardware. Prefer visual-first guidance, simple icons, short language, optional text-to-speech/audio, high contrast, scalable extra-bold text, non-color-only signals and progressive disclosure. Creation must not require specialist knowledge; learning and professionalization remain optional paths.
+
+The long-term creator factory includes image/sprite/logo/icon/background/UI generation, character motion and animation, audio/music/dialogue, video/cutscenes, levels/environments/objects, game logic and builds across simple Java/pixel, Python and browser games. These are roadmap goals, not claims that every tool is installed today.
 
 ## One-time setup
 
-### 1. Create an API key
+### 1. API key
 
-Complete the secure OpenAI Platform API-key setup opened for the NUGS Report-to-Patch Agent.
+Add OPENAI_API_KEY as a repository Actions secret. Never put it in source, reports, issues or chat messages.
 
-### 2. Add the key to GitHub
+### 2. Private report access
 
-In the Product repository:
+Add NUGS_REPORTS_READ_TOKEN with read-only Contents access to Manual-Testing-and-Reporting-Log.
 
-1. Open Settings.
-2. Open Secrets and variables → Actions.
-3. Select New repository secret.
-4. Set the name to `OPENAI_API_KEY`.
-5. Paste the API key as the value and save.
+### 3. Model selection
 
-Never put the key in a source file, issue, report, or chat message.
-
-### 3. Private report-repository access
-
-The workflow first tries `NUGS_REPORTS_READ_TOKEN`, then the existing `NUGS_ARCHIVE_TOKEN`. If checkout of the private Manual Testing repository fails, create a fine-grained token with read-only Contents access to that repository and add it as the `NUGS_REPORTS_READ_TOKEN` repository secret.
-
-### 4. Model selection (optional)
-
-The default model is `gpt-6.2-astra`. To change it, open Settings → Secrets and variables → Actions → Variables and create `NUGS_CODE_MODEL` with the desired supported model ID.
+The default model is gpt-6.2-astra. NUGS_CODE_MODEL may select another supported model ID.
 
 ## Running it
 
-- Automatic: the workflow checks for new untriaged reports every 15 minutes. It does not call the model when there is no new report.
-- Manual dry run: Actions → NUGS Human Report to QA Patch Agent → Run workflow. Leave Dry run enabled. The workflow uploads the redacted input, model plan, and candidate patch as artifacts without creating a PR.
-- Manual live run: select a report path if needed, disable Dry run, and run. The same guardrails and exact-head checks apply.
-
-The current 2026-12-10 report already has a team triage record and is intentionally skipped to avoid duplicate work. New reports without a triage record are eligible.
+- Automatic: every 15 minutes when NUGS_REPORT_AGENT_ENABLED=true. No model call occurs if there is no eligible report.
+- Manual dry run: Actions → NUGS Human Report to QA Patch Agent → Run workflow, leave Dry run enabled. The model plan and patch are validated and uploaded without a repository write.
+- Manual live run: disable Dry run. Only low-risk, owner-independent patches may be written to the existing default line after a pre-change tag and complete tests. Medium/high risk stays in an issue/artifact.
+- If the exact source SHA moves during processing, the workflow stops rather than applying a stale patch.
 
 ## Safety boundary
 
-- Main/Product reports only; this agent does not change Emergency Pack.
-- No changes to GitHub workflows, protocols, security guards, release manifests, Pack Gateway, Pages/DNS settings, credentials, permissions, or branch protection.
-- No cross-game settlement, real-money conversion, or wallet transfer enablement.
-- The model cannot merge directly to the default branch. It can only request protected auto-merge after all required checks pass.
-- Human QA and production Owner Acceptance remain separate gates. A QA deployment is not a production release.
+- Main/Product reports only; no Emergency Pack modifications.
+- No branch or PR creation.
+- No workflow, protocol, security-guard, release-manifest, Gate Pack, Pages/DNS, credential, permission, archive-policy or branch-protection edits by the report model.
+- No cross-game settlement, real-money conversion or wallet-transfer enablement.
+- Machine QA, human QA and production Owner Acceptance are separate.
+- A QA deployment is not a production release.
 
 ## Tester entry
 
