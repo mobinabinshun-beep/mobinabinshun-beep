@@ -1,4 +1,5 @@
 name: Deploy NUGS Dual Live-Pack QA Hub to the existing Pages URL
+run-name: Dual QA deploy ${{ inputs.expected_product_source_sha }} / ${{ inputs.expected_main_pack_sha }} / ${{ inputs.expected_emergency_pack_sha }}
 
 on:
   workflow_dispatch:
