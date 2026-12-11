@@ -166,3 +166,29 @@ Resolve by repository evidence:
 - existing creative production capabilities and local tool/dependency inventory.
 
 Where evidence exists, cite its exact file/commit/workflow. Where it does not, mark UNKNOWN and continue independent work without fabricating a contract.
+
+
+## 11. Owner UI clarification — Gate Pack is a text-free portal (2026-12-11)
+
+The owner's later direct clarification further specifies the Gate Pack presentation:
+
+- The Gate Pack affordance on Home is a **portal-like visual control with no visible words, label, caption, or option list**. Its visual language may relate to Gateway, but it must remain unmistakably distinct from Gateway.
+- The Gate Pack is activated by the owner-defined press-and-hold interaction, using the same general hold/dwell interaction family as Gateway while remaining a separate component and state machine.
+- On successful hold, the experience behind it is neutralized and rendering is paused/stopped. A translucent floating notice/dialog appears and carries the explanatory text and question. Do not place the question or textual choices on the portal itself.
+- The notice asks in English:
+  - Main → Emergency: **“Do you want to test the Emergency Pack?”**
+  - Emergency → Main: **“Do you want to return to the Live Pack?”**
+- The notice surface provides a clear, accessible way to confirm or decline. Declining closes the notice and resumes the same pack/context. Confirming performs the explicit pack transition.
+- No text-free portal is rendered, initialized, or executable unless the authoritative registry confirms an eligible active Emergency candidate. The same candidate identity, integrity and machine-QA checks remain mandatory.
+- The visual portal is placed only on Home. Gateway remains absent from Home and retains only Profile, List/Menu and same-pack Home as its three destinations in applicable in-pack views.
+- This is a presentation clarification, not permission to change Gateway's locked pause/controller semantics, candidate lifecycle, storage isolation, 24-hour Emergency inactivity TTL, reporting retention or promotion rules.
+
+### UI acceptance checks
+- [ ] Home shows a text-free portal, not a labelled button or menu.
+- [ ] Portal is absent when no eligible Emergency candidate is active.
+- [ ] Hold gesture opens the neutralized, paused notice surface.
+- [ ] No pack choice is shown as a Gateway destination or as text printed on the portal.
+- [ ] Notice contains the correct direction-specific English question and explicit confirm/decline actions.
+- [ ] Decline restores the exact same pack and context.
+- [ ] Confirm changes pack only after the user explicitly confirms.
+- [ ] Refresh, Gateway, browser history and in-pack navigation do not switch packs.
