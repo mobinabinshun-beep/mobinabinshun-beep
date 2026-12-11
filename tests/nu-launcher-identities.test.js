@@ -44,3 +44,13 @@ test("Identity data remains machine-readable and explicitly unverified",()=>{
  assert.equal(c.humanQaStatus,"HUMAN-QA-PENDING");
  assert.equal(c.deploymentStatus,"UNVERIFIED — NOT CONFIRMED ON LIVE DEMO");
 });
+
+test("Current runtime identity is resolved from the exact active pack passport",()=>{
+ assert.match(launcher,/id="runtime-identity-list"/);
+ assert.match(launcher,/id="runtime-identity-empty"/);
+ assert.match(script,/fetch\("\.\.\/pack-registry\.json/);
+ assert.match(script,/fetch\("\.\/pack-passport\.json/);
+ assert.match(script,/pack\.packCommit!==passport\.packCommit/);
+ assert.match(script,/runtimeIdentity/);
+ assert.match(script,/packCommit:passport\.packCommit/);
+});
