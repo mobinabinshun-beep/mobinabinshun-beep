@@ -83,6 +83,37 @@ def normalize_gateway_navigation(path: Path) -> None:
     path.write_text(html[:match.start()] + nav + html[match.end():], encoding="utf-8")
 
 
+def inject_standalone_gateway(path: Path) -> None:
+    if not path.is_file():
+        return
+    html = path.read_text(encoding="utf-8")
+    if 'id="nu-hex-gateway"' in html:
+        return
+    if "nu-hex-gateway.css" not in html:
+        html = html.replace("</head>", '<link rel="stylesheet" href="./nu-hex-gateway.css">\\n</head>', 1)
+    if 'class="nu-gateway-scrim"' not in html:
+        html = html.replace("</body>", '<div class="nu-gateway-scrim" aria-hidden="true"></div>\\n</body>', 1)
+    nav = (
+        '<nav id="nu-hex-gateway" aria-label="N.U in-page navigation gateway">\\n'
+        '<button class="nu-gateway-trigger" type="button" aria-expanded="false" aria-label="Open N.U navigation gateway">'
+        '<svg viewBox="0 0 58 58" role="img" aria-hidden="true"><polygon class="hex-core" points="16,3 42,3 55,29 42,55 16,55 3,29"/>'
+        '<polygon class="hex-inner" points="18,9 40,9 49,29 40,49 18,49 9,29"/><text class="hex-mark" x="29" y="32" text-anchor="middle">N.U</text></svg></button>\\n'
+        '<span class="nu-gateway-hint">PROFILE · MENU · HOME</span>\\n'
+        '<div class="nu-gateway-items">\\n'
+        '<button class="nu-gateway-item" type="button" data-action="profile"><span>👤 PROFILE</span></button>\\n'
+        '<button class="nu-gateway-item" type="button" data-action="menu"><span>📋 MENU</span></button>\\n'
+        '<button class="nu-gateway-item" type="button" data-action="back"><span>🏠 HOME</span></button>\\n'
+        '</div>\\n</nav>'
+    )
+    scripts = (
+        '<script src="./nu-interaction-core.js"></script>\\n'
+        '<script src="./nu-controller-pointer.js"></script>\\n'
+        '<script src="./nu-hex-gateway.js"></script>\\n'
+    )
+    html = html.replace("</body>", nav + "\\n" + scripts + "</body>", 1)
+    path.write_text(html, encoding="utf-8")
+
+
 def remove_gateway_from_launcher(path: Path) -> None:
     if not path.is_file():
         return
@@ -195,7 +226,10 @@ def main() -> None:
     normalize_gateway_navigation(main_output / "index.html")
     normalize_gateway_navigation(main_output / "pixel-art-studio.html")
     normalize_gateway_navigation(main_output / "launcher.html")
-    for relative in ("index.html", "pixel-art-studio.html", "launcher.html"):
+    normalize_gateway_navigation(main_output / "casino.html")
+    inject_standalone_gateway(main_output / "sim-pixel-demo.html")
+    normalize_gateway_navigation(main_output / "sim-pixel-demo.html")
+    for relative in ("index.html", "pixel-art-studio.html", "launcher.html", "casino.html", "sim-pixel-demo.html"):
         if (main_output / relative).is_file():
             main_hashes[relative] = sha256_file(main_output / relative)
 
@@ -254,9 +288,12 @@ def main() -> None:
     normalize_gateway_navigation(emergency_output / "index.html")
     normalize_gateway_navigation(emergency_output / "pixel-art-studio.html")
     normalize_gateway_navigation(emergency_output / "launcher.html")
+    normalize_gateway_navigation(emergency_output / "casino.html")
+    inject_standalone_gateway(emergency_output / "sim-pixel-demo.html")
+    normalize_gateway_navigation(emergency_output / "sim-pixel-demo.html")
     if emergency_active:
         inject_pack_gate(emergency_output / "index.html")
-    for relative in ("index.html", "pixel-art-studio.html", "launcher.html"):
+    for relative in ("index.html", "pixel-art-studio.html", "launcher.html", "casino.html", "sim-pixel-demo.html"):
         generated_path = emergency_output / relative
         if not generated_path.is_file():
             continue
