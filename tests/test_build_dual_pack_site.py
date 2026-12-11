@@ -153,6 +153,7 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertEqual(launcher.count('class="nu-gateway-item"'), 3)
             self.assertLess(launcher.index('data-action="profile"'), launcher.index('data-action="menu"'))
             self.assertLess(launcher.index('data-action="menu"'), launcher.index('data-action="back"'))
+            self.assertTrue((output / "pack-registry.json").is_file())
             self.assertTrue((output / "main/pack-passport.json").is_file())
             emergency_launcher = (output / "emergency/launcher.html").read_text(encoding="utf-8")
             self.assertEqual(emergency_launcher.count('class="nu-gateway-item"'), 3)
