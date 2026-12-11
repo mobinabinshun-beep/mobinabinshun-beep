@@ -26,7 +26,10 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Gateway must not render on the Home page")
         gate=page.locator("#nu-pack-gate")
         await page.locator("#nu-pack-identity").wait_for(state="visible")
-        if "MAIN LIVE-PACK" not in await page.locator("#nu-pack-identity").inner_text(): raise RuntimeError("Main runtime identity is not visible beside Gate Pack")
+        main_identity=page.locator("#nu-pack-identity")
+        main_identity_text=await main_identity.inner_text()
+        if "MAIN LIVE-PACK" not in main_identity_text or "SHA" not in main_identity_text: raise RuntimeError("Main runtime identity is not clearly visible beside Gate Pack")
+        if await main_identity.get_attribute("role")!="status" or await main_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Main pack identity is not announced accessibly")
         if (await gate.inner_text()).strip():
             raise RuntimeError("Gate Pack portal must not display visible words or options")
         if not (await gate.get_attribute("aria-label")):
@@ -44,7 +47,10 @@ async def run(base_url: str, output: Path) -> None:
         frame=page.frame_locator("#game")
         await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
         await frame.locator("#nu-pack-identity").wait_for(state="visible")
-        if "EMERGENCY TEST" not in await frame.locator("#nu-pack-identity").inner_text(): raise RuntimeError("Emergency runtime identity is not visible beside Gate Pack")
+        emergency_identity=frame.locator("#nu-pack-identity")
+        emergency_identity_text=await emergency_identity.inner_text()
+        if "EMERGENCY LIVE-PACK" not in emergency_identity_text or "SHA" not in emergency_identity_text: raise RuntimeError("Emergency runtime identity is not clearly visible beside Gate Pack")
+        if await emergency_identity.get_attribute("role")!="status" or await emergency_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Emergency pack identity is not announced accessibly")
         if await frame.locator("#hp-bar #arcane-shield-panel").count()!=1: raise RuntimeError("Emergency Shield control is not docked in the HP frame")
         if await frame.locator("#hp-pill-use img[src='./assets/nu-hp-pill-golden-pixel.svg']").count()!=1: raise RuntimeError("Emergency HP capsule SVG is missing")
         if await frame.locator("#arcane-shield-panel img[src='./assets/material/nu-arcane-shield.svg']").count()!=1: raise RuntimeError("Emergency Shield SVG is missing")
