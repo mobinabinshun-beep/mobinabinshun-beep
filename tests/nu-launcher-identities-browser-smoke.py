@@ -18,18 +18,23 @@ with sync_playwright() as p:
         page.goto(base+"/launcher.html",wait_until="domcontentloaded")
         page.locator("#tab-identities").wait_for(state="visible")
         page.locator("#tab-identities").click()
+        page.locator("#active-runtime-identity .identity-card").wait_for(state="visible")
         page.locator("#candidate-identity-list .identity-card").first.wait_for(state="visible")
         assert page.locator("#public-identity-empty").is_visible()
         assert page.locator("#candidate-identity-list .identity-card").count() >= 2
-        copy=page.locator("#candidate-identity-list .identity-card button").first
+        copy=page.locator("#active-runtime-identity .identity-card button").first
         copy.click()
-        page.wait_for_function("document.querySelector('#candidate-identity-list .identity-card button').textContent === 'COPIED'")
+        page.wait_for_function("document.querySelector('#active-runtime-identity .identity-card button').textContent === 'COPIED'")
         copied=page.evaluate("navigator.clipboard.readText()")
         assert "N.U PRODUCT IDENTITY" in copied
         build_info = page.evaluate("async () => await (await fetch('/build-info.json')).json()")
         expected_build_sha = build_info.get("sourceCommit", "")
+        expected_identity_id = build_info.get("identityId", "")
         assert len(expected_build_sha) == 40 and all(c in "0123456789abcdef" for c in expected_build_sha.lower())
-        assert f"Build SHA: {expected_build_sha}" in copied
+        assert f"Build identity ID: {expected_identity_id}" in copied
+        assert f"Upstream source SHA: {expected_build_sha}" in copied
+        assert "Pack ID: NOT DETECTED" in copied
+        assert "Pack commit: NOT PROVIDED" in copied
         assert page.locator("#candidate-identity-list a").count() >= 1
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         for path,selector in [("/", "#nu-candidate-status"),("/pixel-art-studio.html","#nu-studio-test-candidate")]:
