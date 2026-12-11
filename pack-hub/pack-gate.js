@@ -99,9 +99,11 @@
     const identity = document.createElement("div");
     identity.id = "nu-pack-identity";
     identity.className = "nu-pack-identity";
+    identity.setAttribute("role", "status");
+    identity.setAttribute("aria-live", "polite");
     const identityMatches = !!currentPack && currentPack.packCommit === currentPassport.packCommit;
     identity.textContent = identityMatches
-      ? String(currentPack.name).toUpperCase() + " · " + (emergencyPath ? "EMERGENCY TEST" : "MAIN LIVE") + " · " + (currentPack.version || "VERSION UNKNOWN") + " · " + currentPassport.packCommit.slice(0, 12)
+      ? (emergencyPath ? "YOU ARE TESTING · EMERGENCY LIVE-PACK" : "YOU ARE PLAYING · MAIN LIVE-PACK") + "\\n" + (currentPack.version || "VERSION UNKNOWN") + " · SHA " + currentPassport.packCommit.slice(0, 12)
       : "PACK IDENTITY UNVERIFIED";
     identity.dataset.packId = identityMatches ? currentPack.id : "UNVERIFIED";
     identity.dataset.packCommit = identityMatches ? currentPassport.packCommit : "";
