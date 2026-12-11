@@ -161,3 +161,26 @@ GAME-01..04، HUD-01..04، BAG-03، HP dock/notifications، و تمام رفتا
 
 ### انضباط شاخه و انتشار
 در ادامهٔ این ممیزی هیچ شاخهٔ جدیدی ساخته نشد. تغییرات کد بعدی فقط پس از رعایت lockهای موجود، backup قابل‌بازیابی، تست روی SHA دقیق و gate انتشار انجام شوند؛ تا آن زمان build عمومی فعلی برای Human QA ثابت نگه داشته شود.
+
+
+## 2026-12-11 — افزودهٔ گزارش مستقیم مالک و بازیابی موارد باز
+
+گزارش مستقیم تست مالک در سند [OWNER-QA-2026-12-11-RUNTIME-IDENTITY-MANA-MENU-AND-GAME-SCOPE](OWNER-QA-2026-12-11-RUNTIME-IDENTITY-MANA-MENU-AND-GAME-SCOPE.md) ثبت شد. این افزوده، وضعیت موارد زیر را روشن می‌کند:
+
+- **GATE-IDENTITY-01 — OPEN until live retest:** Gate Pack باید هویت دقیق پک در حال اجرا را کنار پرتال نشان دهد؛ Portal بدون نوشته می‌ماند.
+- **LAUNCHER-GATEWAY-01 — SOURCE-CORRECTED / DEPLOYMENT-PENDING:** Builder نباید Gateway لانچر را حذف کند. ترتیب دقیق Profile → Menu → Home است.
+- **LAUNCHER-IDENTITY-01 — SOURCE-CORRECTED / DEPLOYMENT-PENDING:** شناسنامه باید Passport و Registry همان runtime را بخواند، نه فقط build-info یا candidate قدیمی.
+- **MANA-CAPSULE-UI-01 — SOURCE-CORRECTED / DEPLOYMENT-PENDING:** مقدار 10 نباید با modulo به صفر برگردد؛ ظرف خالی باید قابل مشاهده و شارژ مجدد باشد. منطق هزینه و Save تغییر نکرده است.
+- **EMERGENCY-SHIELD-01 — SOURCE-CORRECTED / MACHINE-QA-PENDING:** پنل سپر با SVG موجود در قاب HP قرار گرفته است.
+- **HOME-MENU-01 — SOURCE-CORRECTED / DEPLOYMENT-PENDING:** Library، Launcher و Casino از Hero به منو منتقل شده‌اند؛ گزینه‌ها cue تصویری/emoji دارند.
+- **SIM-PIXEL-01 — OPEN:** صفحهٔ عمومی فقط movement test slice است؛ اطلس، سند مادر، دفتر تصمیم‌ها و Handoff مخزن Repository مرجع‌اند.
+- **CASINO-G1-01 — OPEN:** Casino نسل 1 است. CAS-01 تا CAS-13 هنوز معیارهای بازطراحی‌اند؛ CAS-04 و CAS-13 بدون تصمیم صریح مالک حدس زده نمی‌شوند.
+- **BACKGROUND-SURGERY-01 — DEFERRED / SOURCE-RECOVERY-REQUIRED:** اعلان‌های بصری، اعداد رنگی/نئونی، دود/بخار و پس‌زمینهٔ تعاملی در برنامه باقی می‌مانند؛ artwork canonical فعلاً تغییر نمی‌کند.
+
+### محدودیت پذیرش
+
+Commit یا PASS ماشینی، مورد را در این backlog نمی‌بندد. وضعیت نهایی هر مورد پس از انتشار همان SHA، read-back نسخهٔ سرو‌شده و Human QA مستقیم مالک تعیین می‌شود. هیچ‌یک از موارد بالا صرفاً با ثبت این سند CLOSED نمی‌شود.
+
+### بازیابی گزارش‌های تاریخی
+
+Issueهای #179، #187، #204، #210 و #237 به‌عنوان مراجع ممیزی تاریخی حفظ می‌شوند. تطبیق هر Issue با گزارش canonical، commit، test evidence، build identity و پذیرش انسانی هنوز لازم است؛ وجود Issue یا PR به معنی رفع ایراد نیست.
