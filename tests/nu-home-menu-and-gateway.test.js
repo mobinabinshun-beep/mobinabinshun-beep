@@ -27,6 +27,6 @@ test("Launcher Gateway returns to the real Menu and Profile views within the sam
 test("Gate Pack identity is separate from the text-free portal and anchored right",()=>{
  assert.match(gate,/nu-pack-identity/);
  assert.match(gate,/currentPassport\.packCommit/);
- assert.match(gate,/currentPack\.packCommit\\s*===\\s*currentPassport\.packCommit/);
+ assert.ok(gate.includes("currentPack.packCommit === currentPassport.packCommit"));
  assert.match(gateCss,/#nu-pack-gate-mount\{position:fixed;right:/);
 });
