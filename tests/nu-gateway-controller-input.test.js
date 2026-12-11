@@ -125,7 +125,7 @@ test("Nested player navigation preserves Wallet → Profile → Wallet → Bag h
  assert.match(player,/viewStack\.push\(\{view:activeView,focus:document\.activeElement\}\)/);
  assert.match(player,/const previous=viewStack\.pop\(\)/);
  assert.match(player,/if\(tab==="profile"\)\{open\(profileView\);return;\}/);
- assert.match(gateway,/else window\.location\.href="\.\/index\.html"/);
+ assert.match(gateway,/function testerHubUrl\(\)/);assert.match(gateway,/else window\.location\.href=testerHubUrl\(\)/);
 });
 
 test("Hidden tabs freeze gameplay while the shared pointer adapter remains the only gamepad poller",()=>{
