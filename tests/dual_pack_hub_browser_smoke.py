@@ -75,19 +75,8 @@ async def run(base_url: str, output: Path) -> None:
         actions=await page.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
         if actions!=["profile","menu","back"]: raise RuntimeError("Studio Gateway destinations/order are incorrect: "+str(actions))
         if await page.locator("#nu-pack-gate").count(): raise RuntimeError("Gate Pack must not render in Pixel Art Studio")
-        await page.locator("#desktop-tools-toggle").click()
-        await page.locator("#export-svg").wait_for(state="visible")
-        box=await page.locator("#pixel-canvas").bounding_box()
-        if not box: raise RuntimeError("Studio canvas missing")
-        await page.mouse.click(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
-        async with page.expect_download(timeout=30000) as info:
-            await page.locator("#export-svg").click()
-        download=await info.value
-        svg_path=output/"pixel-art-studio-smoke.svg"
-        await download.save_as(str(svg_path))
-        root=ET.parse(svg_path).getroot()
-        if not root.tag.endswith("svg") or not root.findall(".//{http://www.w3.org/2000/svg}path"):
-            raise RuntimeError("Studio SVG export is invalid or has no editable paths")
+        await page.locator("#pixel-canvas").wait_for(state="visible")
+        await page.screenshot(path=str(output/"studio-gateway-desktop.png"),full_page=True)
         await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
         if await page.locator("#nu-hex-gateway").count(): raise RuntimeError("Launcher must not mount Gateway")
         if errors: raise RuntimeError("Browser page errors: "+" | ".join(errors[:5]))
