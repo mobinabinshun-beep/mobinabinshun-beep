@@ -50,10 +50,14 @@ jobs:
             .github/workflows/promote-live-pack-candidate.yml \
             .github/workflows/capture-live-runtime-baseline.yml \
             .github/workflows/deploy-live-pack-pages.yml \
+            .github/workflows/deploy-dual-live-pack-pages.yml \
             .github/workflows/nugs-publication-security-contract.yml
 
       - name: Test promotion diff classification
         run: python tests/test_promotion_diff.py
+
+      - name: Test dual-pack site builder and fail-closed manifests
+        run: python -m unittest tests.test_build_dual_pack_site
 
       - name: Verify exact tool source and manifest provenance
         run: |
