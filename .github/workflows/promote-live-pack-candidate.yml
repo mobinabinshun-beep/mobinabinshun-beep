@@ -77,7 +77,7 @@ jobs:
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline_comment=baseline[baseline.index("Record verified baseline and readiness in Product automation log Issue 285"):]
-          promotion_comment=promotion[promotion.rindex("      - name: Record exact demo QA handoff in Product automation log Issue 285"): ]
+          promotion_comment=promotion[promotion.rindex("      - name: Record exact dual-pack QA handoff in Product automation log Issue 285"): ]
           for forbidden in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
               assert forbidden not in baseline_comment, "Private archive metadata leaked into public baseline comment"
           for forbidden in ("PRE_ARCHIVE:", "POST_ARCHIVE:", "$PRE_ARCHIVE", "$POST_ARCHIVE", "BACKUP_REF:", "product_backup_ref", "Live-Pack recovery ref", "Product candidate recovery ref", "prearchive.outputs.archive_sha256", "postarchive.outputs.post_archive_sha256"):
