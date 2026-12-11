@@ -116,6 +116,8 @@ jobs:
           test "$(jq -r '.runtimePolicy' "$MANIFEST")" = "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME"
           test "$(jq -r '.deploymentMode' "$MANIFEST")" = "PUBLIC_QA_PREVIEW_ONLY"
           test "$(jq -r '.emergency.packCommit' "$MANIFEST")" = "$EMERGENCY_SHA"
+          test "$(jq -r '.emergency.deploymentMode' "$MANIFEST")" = "PUBLIC_QA_PREVIEW_ONLY"
+          test "$(jq -r '.emergency.ownerScopeAmendment | length' "$MANIFEST")" -gt 0
 
           EMERGENCY_QA="$(jq -r '.emergency.machineQaRunId' "$MANIFEST")"
           EMERGENCY_INTEGRITY="$(jq -r '.emergency.integrityRunId' "$MANIFEST")"
@@ -187,6 +189,14 @@ jobs:
           done
           python tests/dual_pack_hub_browser_smoke.py --base-url http://127.0.0.1:8765 --output-dir artifacts/dual-pack-smoke
 
+      - name: Preserve dual-pack browser smoke evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nugs-dual-pack-browser-smoke
+          path: artifacts/dual-pack-smoke
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Create and verify private pre-deployment archives before Pages write
         id: prearchive
         env:
@@ -196,8 +206,8 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$NUGS_ARCHIVE_TOKEN"
-          tar -czf /tmp/main-live-pack-predeploy.tar.gz -C main-source .
-          tar -czf /tmp/emergency-live-pack-predeploy.tar.gz -C emergency-source .
+          tar --exclude=.git -czf /tmp/main-live-pack-predeploy.tar.gz -C main-source .
+          tar --exclude=.git -czf /tmp/emergency-live-pack-predeploy.tar.gz -C emergency-source .
           tar -czf /tmp/dual-pack-site-predeploy.tar.gz -C site .
           MAIN_HASH="$(sha256sum /tmp/main-live-pack-predeploy.tar.gz | awk '{print $1}')"
           EMERGENCY_HASH="$(sha256sum /tmp/emergency-live-pack-predeploy.tar.gz | awk '{print $1}')"
