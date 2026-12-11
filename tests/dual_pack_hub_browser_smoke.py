@@ -105,6 +105,14 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Basic SVG fallback link was routed into the hidden advanced panel")
         await page.screenshot(path=str(output / "pixel-art-studio-export-desktop.png"), full_page=True)
 
+        await page.locator(".nu-gateway-trigger").hover()
+        await page.wait_for_timeout(650)
+        await page.locator('#nu-hex-gateway [data-action="back"]').hover()
+        await page.wait_for_url("**/index.html")
+        await page.locator("#pack-list .pack-card").nth(1).wait_for()
+        if "/main/" in page.url or "/emergency/" in page.url:
+            raise RuntimeError("Pixel Art Studio Gateway Back did not return to the canonical tester hub")
+
         await page.goto(base_url.rstrip("/") + "/index.html", wait_until="domcontentloaded")
         await page.locator("#pack-list .pack-card").nth(1).wait_for()
         emergency_link = page.locator('a[href="./emergency/emergency-demo.html"]')
