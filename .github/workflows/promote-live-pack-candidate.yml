@@ -476,6 +476,7 @@ jobs:
           git clone --no-tags --branch main "https://x-access-token:${NUGS_ARCHIVE_TOKEN}@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
 
       - name: Wait for the exact-source public runtime baseline archive
+        id: baseline
         if: steps.allowlist.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -497,6 +498,7 @@ jobs:
             if [[ "$STATE" == "completed:success" ]]; then
               echo "Served-runtime baseline archive verified by run $RUN_ID."
               echo "BASELINE_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+              echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             if [[ "$STATE" == completed:* ]]; then
@@ -984,6 +986,7 @@ jobs:
           LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
           EMERGENCY_PACK_SHA: ${{ steps.dual.outputs.emergency_pack_sha }}
           PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
+          BASELINE_RUN_ID: ${{ steps.baseline.outputs.run_id || 'NOT_REQUIRED_NO_RUNTIME_CHANGES' }}
         run: |
           set -euo pipefail
           BODY="$(cat <<EOF
@@ -996,7 +999,7 @@ jobs:
           - Emergency machine QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.machineQaRunId' dual-pack-manifest.json)
           - Emergency integrity QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.integrityRunId' dual-pack-manifest.json)
           - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
-          - Served-runtime baseline capture: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$BASELINE_RUN_ID
+          - Served-runtime baseline capture run: $BASELINE_RUN_ID
           - Studio 3×3 matrix: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_MATRIX_RUN_ID
           - Studio Export regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_EXPORT_RUN_ID
           - Gateway regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GATEWAY_RUN_ID

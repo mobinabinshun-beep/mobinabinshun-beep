@@ -12,6 +12,18 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
+class PromotionBaselineHandoffContractTests(unittest.TestCase):
+    def test_baseline_run_id_is_an_explicit_optional_step_output(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+        baseline = workflow[workflow.index("Wait for the exact-source public runtime baseline archive"):workflow.index("Refresh Archive checkout after the public baseline snapshot")]
+        self.assertIn("id: baseline", baseline)
+        self.assertIn('echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"', baseline)
+        handoff = workflow[workflow.index("Record exact dual-pack QA handoff in Product automation log Issue 285"):]
+        self.assertIn("steps.baseline.outputs.run_id", handoff)
+        self.assertIn("NOT_REQUIRED_NO_RUNTIME_CHANGES", handoff)
+        self.assertIn("- Served-runtime baseline capture run: $BASELINE_RUN_ID", handoff)
+
+
 class StableBuildInfoTests(unittest.TestCase):
     def test_operational_fields_do_not_trigger_promotion(self):
         product = {
