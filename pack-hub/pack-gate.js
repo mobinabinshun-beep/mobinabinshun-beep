@@ -93,7 +93,7 @@
     button.type = "button"; button.id = "nu-pack-gate"; button.className = "nu-pack-gate";
     button.setAttribute("aria-haspopup","dialog");
     button.setAttribute("aria-label", emergencyPath ? "Hold to return to the Live Pack" : "Hold to test the Emergency Pack");
-    button.innerHTML = '<span class="nu-pack-gate-mark" aria-hidden="true">⇄</span><span class="nu-pack-gate-copy"><strong>PACK</strong><small>HOLD TO SWITCH</small></span>';
+    button.innerHTML = '<span class="nu-pack-gate-portal" aria-hidden="true"><span class="nu-pack-gate-portal-core"></span></span>';
     mount.appendChild(button);
     button.addEventListener("pointerdown", startHold);
     ["pointerup","pointercancel","pointerleave"].forEach(name => button.addEventListener(name, endHold));
