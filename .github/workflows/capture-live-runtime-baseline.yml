@@ -61,6 +61,9 @@ jobs:
           set -euo pipefail
           ROOT="snapshot"
           mkdir -p "$ROOT/site" "$ROOT/headers" "$ROOT/browser"
+          : > "$ROOT/missing-legacy-files.txt"
+          CAPTURED_COUNT=0
+          MISSING_COUNT=0
           git -C livepack ls-tree -r --name-only HEAD \
             | grep -v '^\.github/' \
             | grep -v '^N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md$' \
@@ -95,23 +98,42 @@ jobs:
               --report "$ROOT/publication-guard-bootstrap-report.json"
             cp "$ROOT/site/index.html" "$ROOT/served-root.html"
             printf '%s\n' "HTTP 404: no prior public deployment. Snapshot below is the exact canonical Live-Pack source, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
+            CAPTURED_COUNT="$COUNT"
+            MISSING_COUNT=0
             BASELINE_KIND="BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT"
             SERVED_SOURCE_COMMIT="$(node -p "require('./livepack/build-info.json').sourceCommit")"
             node -e "const x=require('./livepack/build-info.json');if(!x.sourceCommit)process.exit(1);console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
             BROWSER_EVIDENCE="NOT_RUN_NO_EXISTING_PUBLIC_DEPLOYMENT"
             echo "BOOTSTRAP: no public deployment exists; exact 65-file Live-Pack source archived as the pre-publication baseline."
           elif [[ "$HTTP_STATUS" == "200" ]]; then
+            : > "$ROOT/missing-legacy-files.txt"
             while IFS= read -r file; do
               mkdir -p "$ROOT/site/$(dirname "$file")"
               header_name="$(printf '%s' "$file" | tr '/' '_')"
               encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
               echo "Capturing $file"
-              curl --globoff --fail --location --silent --show-error \
+              FILE_STATUS="$(curl --globoff --location --silent --show-error \
                 --dump-header "$ROOT/headers/$header_name.headers" \
-                "$PUBLIC_URL/$encoded_file" \
-                --output "$ROOT/site/$file"
-              test -f "$ROOT/site/$file"
+                --output "$ROOT/site/$file" \
+                --write-out '%{http_code}' \
+                "$PUBLIC_URL/$encoded_file")"
+              if [[ "$FILE_STATUS" == "200" ]]; then
+                test -f "$ROOT/site/$file"
+                CAPTURED_COUNT=$((CAPTURED_COUNT+1))
+              elif [[ "$FILE_STATUS" == "404" ]]; then
+                rm -f "$ROOT/site/$file"
+                printf '%s\n' "$file" >> "$ROOT/missing-legacy-files.txt"
+                MISSING_COUNT=$((MISSING_COUNT+1))
+                echo "Recorded missing legacy path: $file"
+              else
+                echo "BLOCKED: $file returned HTTP $FILE_STATUS" >&2
+                exit 1
+              fi
             done < /tmp/runtime-paths.txt
+            if [[ ! -s "$ROOT/site/index.html" ]]; then
+              echo "BLOCKED: the canonical public root exists but index.html could not be captured." >&2
+              exit 1
+            fi
             cp /tmp/public-root.html "$ROOT/served-root.html"
             cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
             node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
@@ -144,22 +166,32 @@ jobs:
               for value in css_url.findall(html_without_scripts): check(value,page.name)
           for css in root.rglob("*.css"):
               for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
-          if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
-          print(f"Verified {refs} local references resolve inside the 65-file served snapshot.")
+          if missing:
+              Path("snapshot/missing-local-references.txt").write_text("\\n".join(sorted(missing))+"\\n",encoding="utf-8")
+              print(f"WARNING: {refs} local references checked; {len(missing)} unresolved legacy references recorded.")
+          else:
+              print(f"PASS: {refs} local references resolve inside the captured legacy snapshot.")
           PY
-            BASELINE_KIND="SERVED_PUBLIC_RUNTIME"
+            if [[ "$MISSING_COUNT" -gt 0 ]]; then
+              BASELINE_KIND="SERVED_PUBLIC_RUNTIME_PARTIAL"
+              BROWSER_EVIDENCE="NOT_RUN_PARTIAL_LEGACY_DEPLOYMENT"
+            else
+              BASELINE_KIND="SERVED_PUBLIC_RUNTIME"
+              BROWSER_EVIDENCE="CHROMIUM_HOME_STUDIO_AND_ISSUE_MENTOR_DEMO"
+            fi
             SERVED_SOURCE_COMMIT="$(node -p "require('./snapshot/site/build-info.json').sourceCommit")"
-            BROWSER_EVIDENCE="CHROMIUM_HOME_STUDIO_AND_ISSUE_MENTOR_DEMO"
           else
             echo "BLOCKED: public URL returned HTTP $HTTP_STATUS; only a verified 404 with no prior deployment can use bootstrap." >&2
             exit 1
           fi
           echo "baseline_kind=$BASELINE_KIND" >> "$GITHUB_OUTPUT"
           echo "browser_evidence=$BROWSER_EVIDENCE" >> "$GITHUB_OUTPUT"
-          echo "runtime_file_count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "runtime_file_count=$CAPTURED_COUNT" >> "$GITHUB_OUTPUT"
+          echo "expected_runtime_file_count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "missing_file_count=$MISSING_COUNT" >> "$GITHUB_OUTPUT"
           echo "baseline_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "Captured exact $COUNT-file canonical runtime package." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Captured $CAPTURED_COUNT of $COUNT expected runtime files; missing legacy paths: $MISSING_COUNT." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real browser views of homepage, Studio and Issue Mentor demo
         if: steps.capture.outputs.baseline_kind == 'SERVED_PUBLIC_RUNTIME'
         run: |
@@ -236,6 +268,13 @@ jobs:
         run: |
           cat > snapshot/browser/browser-capture.json <<EOF
           {"browser":"NOT_RUN","baselineKind":"BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT","reason":"No existing GitHub Pages deployment; exact Live-Pack source captured before first publication."}
+          EOF
+
+      - name: Record partial legacy deployment metadata
+        if: steps.capture.outputs.baseline_kind == 'SERVED_PUBLIC_RUNTIME_PARTIAL'
+        run: |
+          cat > snapshot/browser/browser-capture.json <<EOF
+          {"browser":"NOT_RUN","baselineKind":"SERVED_PUBLIC_RUNTIME_PARTIAL","missingLegacyPathCount":${{ steps.capture.outputs.missing_file_count }},"reason":"The existing public deployment did not serve every path in the current 65-path inventory. The archive preserves only served files and records every missing path; no files are filled from source."}
           EOF
 
       - name: Hash and package the exact runtime baseline snapshot
