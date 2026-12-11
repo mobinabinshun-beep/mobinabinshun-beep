@@ -21,11 +21,13 @@ async def run(base_url: str, output: Path) -> None:
         response=await page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
         if not response or response.status!=200: raise RuntimeError("Canonical entry did not return HTTP 200")
         await page.wait_for_url("**/main/index.html")
+        # Gate Pack is appended only after registry/passport fetches complete.
+        await page.locator("#nu-pack-identity").wait_for(state="visible",timeout=15000)
+        await page.locator("#nu-pack-gate").wait_for(state="attached",timeout=15000)
         if await page.locator("#nu-pack-gate").count()!=1: raise RuntimeError("Active Emergency candidate did not render one Gate Pack on Main Home")
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
             raise RuntimeError("Gateway must not render on the Home page")
         gate=page.locator("#nu-pack-gate")
-        await page.locator("#nu-pack-identity").wait_for(state="visible")
         main_identity=page.locator("#nu-pack-identity")
         main_identity_text=await main_identity.inner_text()
         if "MAIN LIVE-PACK" not in main_identity_text or "SHA" not in main_identity_text: raise RuntimeError("Main runtime identity is not clearly visible beside Gate Pack")
