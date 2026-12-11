@@ -1,4 +1,4 @@
-name: Promote machine-passed Product candidate to the single Live-Pack
+name: Promote Main candidate and dispatch the dual-pack QA hub
 
 on:
   workflow_run:
