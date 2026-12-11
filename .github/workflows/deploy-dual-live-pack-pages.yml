@@ -271,8 +271,8 @@ jobs:
           PRODUCT_SHA: ${{ inputs.expected_product_source_sha }}
         run: |
           set -euo pipefail
-          for path in index.html pack-hub.js pack-hub.css pack-registry.json main/index.html main/build-info.json emergency/emergency-demo.html emergency/emergency-pack-manifest.json; do
-            curl --fail --location --silent --show-error --retry 12 --retry-delay 5 "$PUBLIC_URL/$path" --output "/tmp/served-$(basename "$path")"
+          for path in index.html pack-registry.json main/index.html main/pack-passport.json main/build-info.json emergency/index.html emergency/pack-passport.json emergency/emergency-demo.html emergency/emergency-pack-manifest.json; do
+            curl --fail --location --silent --show-error --retry 12 --retry-delay 5 "$PUBLIC_URL/$path" --output "/tmp/served-$(echo "$path" | tr '/' '-')"
           done
           curl --fail --location --silent --show-error "$PUBLIC_URL/pack-registry.json" -o /tmp/served-pack-registry.json
           test "$(jq -r '.productSourceSha' /tmp/served-pack-registry.json)" = "$PRODUCT_SHA"
@@ -280,7 +280,21 @@ jobs:
           test "$(jq -r '.packs.emergency.packCommit' /tmp/served-pack-registry.json)" = "$EMERGENCY_SHA"
           test "$(jq -r '.runtimePolicy' /tmp/served-pack-registry.json)" = "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME"
           test "$(jq -r '.deploymentMode' /tmp/served-pack-registry.json)" = "PUBLIC_QA_PREVIEW_ONLY"
-          echo "PASS: public hub, Main and Emergency routes return HTTP 200 and the served registry matches all exact SHAs."
+          test "$(jq -r '.packCommit' /tmp/served-main-pack-passport.json)" = "$MAIN_SHA"
+          test "$(jq -r '.packCommit' /tmp/served-emergency-pack-passport.json)" = "$EMERGENCY_SHA"
+          grep -q './main/index.html' /tmp/served-index.html
+          if [ "$(jq -r '.packs.emergency.availabilityStatus' /tmp/served-pack-registry.json)" = "ACTIVE_TEST_CANDIDATE" ]; then
+            curl --fail --location --silent --show-error "$PUBLIC_URL/pack-gate.js" -o /tmp/served-pack-gate.js
+            curl --fail --location --silent --show-error "$PUBLIC_URL/pack-gate.css" -o /tmp/served-pack-gate.css
+            grep -q '../pack-gate.js' /tmp/served-main-index.html
+            grep -q '../pack-gate.js' /tmp/served-emergency-index.html
+          else
+            if curl --fail --location --silent "$PUBLIC_URL/pack-gate.js" -o /dev/null; then
+              echo "Gate Pack assets must be absent when no candidate is active." >&2
+              exit 1
+            fi
+          fi
+          echo "PASS: Main-default entry, exact pack passports, conditional Gate Pack assets and both pack routes are served with matching SHAs."
 
       - name: Archive and verify the deployed dual-pack site
         env:
