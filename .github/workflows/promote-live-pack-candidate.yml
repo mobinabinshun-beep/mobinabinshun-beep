@@ -596,7 +596,7 @@ jobs:
           test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
           while IFS= read -r file; do
-            [[ -z "$file" || "$file" == \\#* || "$file" == "build-info.json" ]] && continue
+            [[ -z "$file" || "$file" == \#* || "$file" == "build-info.json" ]] && continue
             mkdir -p "livepack/$(dirname "$file")"
             cp "$file" "livepack/$file"
           done < .github/security/publication-guard/runtime-allowlist.txt
@@ -648,7 +648,7 @@ jobs:
               for line in Path(".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.lstrip().startswith("#")
           ]
-          Path("/tmp/live-pack-pathspecs.nul").write_bytes(b"\\0".join(p.encode() for p in paths) + b"\\0")
+          Path("/tmp/live-pack-pathspecs.nul").write_bytes(b"\0".join(p.encode() for p in paths) + b"\0")
           PY
           git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul
           git -C livepack config user.name "N.U Promotion Automation"
