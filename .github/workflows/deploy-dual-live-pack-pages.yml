@@ -94,23 +94,45 @@ jobs:
 
           check_product_run() {
             local run_id="$1" expected_sha="$2" expected_name="$3"
-            local data actual_sha actual_conclusion actual_name
-            data="$(curl --fail --silent --show-error -H "Accept: application/vnd.github+json" "https://api.github.com/repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id")"
+            local data actual_sha actual_conclusion actual_name http_status response_file
+            response_file="$RUNNER_TEMP/product-gate-$run_id.json"
+            if ! http_status="$(curl --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" -H "User-Agent: NUGS-Dual-Pack-QA" --output "$response_file" --write-out '%{http_code}' "https://api.github.com/repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id")"; then
+              echo "::error::Product run API request failed for run $run_id."
+              return 1
+            fi
+            if [[ "$http_status" != "200" ]]; then
+              echo "::error::Product run API returned HTTP $http_status: $(jq -r '.message // empty' "$response_file" 2>/dev/null || true)"
+              return 1
+            fi
+            data="$(cat "$response_file")"
             actual_sha="$(jq -r '.head_sha // empty' <<<"$data")"
             actual_conclusion="$(jq -r '.conclusion // empty' <<<"$data")"
             actual_name="$(jq -r '.name // empty' <<<"$data")"
-            echo "Product gate evidence: run_id=$run_id head_sha=$actual_sha conclusion=$actual_conclusion name=$actual_name"
+            echo "Product gate evidence: run_id=$run_id http=$http_status head_sha=$actual_sha conclusion=$actual_conclusion name=$actual_name expected_sha=$expected_sha expected_name=$expected_name"
             test "$actual_sha" = "$expected_sha"
             test "$actual_conclusion" = "success"
             test "$actual_name" = "$expected_name"
           }
           check_public_run() {
             local repository="$1" run_id="$2" expected_sha="$3" expected_name="$4"
-            local data
-            data="$(curl --fail --silent --show-error "https://api.github.com/repos/$repository/actions/runs/$run_id")"
-            test "$(jq -r '.head_sha' <<<"$data")" = "$expected_sha"
-            test "$(jq -r '.conclusion' <<<"$data")" = "success"
-            test "$(jq -r '.name' <<<"$data")" = "$expected_name"
+            local data actual_sha actual_conclusion actual_name http_status response_file
+            response_file="$RUNNER_TEMP/public-run-$run_id.json"
+            if ! http_status="$(curl --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" -H "User-Agent: NUGS-Dual-Pack-QA" --output "$response_file" --write-out '%{http_code}' "https://api.github.com/repos/$repository/actions/runs/$run_id")"; then
+              echo "::error::Public run API request failed for $repository run $run_id."
+              return 1
+            fi
+            if [[ "$http_status" != "200" ]]; then
+              echo "::error::Public run API returned HTTP $http_status for $repository run $run_id: $(jq -r '.message // empty' "$response_file" 2>/dev/null || true)"
+              return 1
+            fi
+            data="$(cat "$response_file")"
+            actual_sha="$(jq -r '.head_sha // empty' <<<"$data")"
+            actual_conclusion="$(jq -r '.conclusion // empty' <<<"$data")"
+            actual_name="$(jq -r '.name // empty' <<<"$data")"
+            echo "Public run evidence: repository=$repository run_id=$run_id http=$http_status head_sha=$actual_sha conclusion=$actual_conclusion name=$actual_name expected_sha=$expected_sha expected_name=$expected_name"
+            test "$actual_sha" = "$expected_sha"
+            test "$actual_conclusion" = "success"
+            test "$actual_name" = "$expected_name"
           }
 
           check_product_run "$MAIN_GATE_RUN_ID" "$PRODUCT_SHA" "N.U Live-Pack pre-transfer machine gate"
@@ -128,13 +150,25 @@ jobs:
           check_public_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_QA" "$EMERGENCY_SHA" "Emergency Candidate — Machine QA (Non-Publishing)"
           check_public_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_INTEGRITY" "$EMERGENCY_SHA" "Emergency Candidate Integrity (No Deployment)"
 
-          MAIN_VALIDATION_RUN_ID=""
-          for attempt in $(seq 1 30); do
-            MAIN_VALIDATION_RUN_ID="$(curl --fail --silent --show-error "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/runs?branch=main&event=push&per_page=100" | jq -r --arg sha "$MAIN_SHA" '.workflow_runs | map(select(.head_sha==$sha and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
-            if [[ -n "$MAIN_VALIDATION_RUN_ID" ]]; then break; fi
-            sleep 5
-          done
-          test -n "$MAIN_VALIDATION_RUN_ID"
+          MAIN_RUNS_JSON="$RUNNER_TEMP/live-pack-actions-runs.json"
+          if ! MAIN_RUNS_HTTP="$(curl --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" -H "User-Agent: NUGS-Dual-Pack-QA" --output "$MAIN_RUNS_JSON" --write-out '%{http_code}' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/runs?branch=main&event=push&per_page=100")"; then
+            echo "::error::Could not query Live-Pack Actions run list."
+            exit 1
+          fi
+          if [[ "$MAIN_RUNS_HTTP" != "200" ]]; then
+            echo "::error::Live-Pack Actions run list returned HTTP $MAIN_RUNS_HTTP: $(jq -r '.message // empty' "$MAIN_RUNS_JSON" 2>/dev/null || true)"
+            exit 1
+          fi
+          MAIN_RUN_COUNT="$(jq -r '.workflow_runs | length' "$MAIN_RUNS_JSON")"
+          MAIN_MATCH_COUNT="$(jq -r --arg sha "$MAIN_SHA" '[.workflow_runs[]? | select(.head_sha==$sha and .conclusion=="success")] | length' "$MAIN_RUNS_JSON")"
+          MAIN_VALIDATION_RUN_ID="$(jq -r --arg sha "$MAIN_SHA" '.workflow_runs | map(select(.head_sha==$sha and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty' "$MAIN_RUNS_JSON")"
+          echo "Live-Pack validation lookup: http=$MAIN_RUNS_HTTP returned_runs=$MAIN_RUN_COUNT exact_sha_success_matches=$MAIN_MATCH_COUNT expected_main_sha=$MAIN_SHA selected_run_id=$MAIN_VALIDATION_RUN_ID"
+          if [[ -z "$MAIN_VALIDATION_RUN_ID" ]]; then
+            echo "Recent successful Live-Pack runs:"
+            jq -r '.workflow_runs[]? | select(.conclusion=="success") | [.id,.head_sha,.event,.head_branch,.name] | @tsv' "$MAIN_RUNS_JSON" | head -n 12
+            echo "::error::No successful Live-Pack push validation run matches exact Main SHA $MAIN_SHA."
+            exit 1
+          fi
           echo "main_validation_run_id=$MAIN_VALIDATION_RUN_ID" >> "$GITHUB_OUTPUT"
           echo "PASS: Product, Main and Emergency SHAs are exact; all four required machine evidence records match their exact commits."
 
