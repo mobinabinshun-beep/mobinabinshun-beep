@@ -42,7 +42,7 @@ No branch or pull request is created. The workflow never bypasses branch protect
 ## Gateway and Gate Pack context
 
 - Gateway is in-pack navigation with exactly three destinations: Profile, List/Menu and Home. It never appears on Home. Launcher and the Identity header are separate surfaces.
-- Gate Pack is not Gateway. Gate Pack appears only on Home and only while an eligible Emergency candidate is active. It performs explicit, confirmed two-way switching between Main and Emergency.
+- Gate Pack is not Gateway. Gate Pack appears only on Home and only while an eligible Emergency candidate is active. It performs explicit, confirmed two-way switching between Main and Emergency. Its Home affordance is a text-free portal (no label, caption or option list); a successful hold opens the neutralized translucent notice with the direction-specific question and explicit confirm/decline actions. Gateway remains absent from Home and has exactly Profile, List/Menu and same-pack Home destinations in applicable in-pack views.
 - Main and Emergency memory are isolated. Main memory persists locally. Emergency test memory is temporary, expires after 24 hours of inactivity and is cleared on confirmed exit; submitted reports are not cleared.
 - A Main report may target allowlisted in-pack Gateway files, but it may not modify Gate Pack, Emergency or the candidate registry.
 
