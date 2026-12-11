@@ -116,6 +116,21 @@ async def run(base_url: str, output: Path) -> None:
         await page.goto(base_url.rstrip("/")+"/main/pixel-art-studio.html",wait_until="domcontentloaded")
         await page.locator("#pixel-canvas").wait_for(state="visible")
         await page.screenshot(path=str(output/"studio-gateway-desktop.png"),full_page=True)
+        await page.goto(base_url.rstrip("/")+"/main/casino.html",wait_until="domcontentloaded")
+        casino_gateway=page.locator("#nu-hex-gateway")
+        await casino_gateway.wait_for(state="attached")
+        casino_actions=await casino_gateway.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
+        if casino_actions!=["profile","menu","back"]: raise RuntimeError("Casino Gateway must expose Profile, Menu, Home only: "+str(casino_actions))
+        await casino_gateway.locator(".nu-gateway-trigger").wait_for(state="visible",timeout=15000)
+
+        await page.goto(base_url.rstrip("/")+"/main/sim-pixel-demo.html",wait_until="domcontentloaded")
+        sim_gateway=page.locator("#nu-hex-gateway")
+        await sim_gateway.wait_for(state="attached")
+        sim_actions=await sim_gateway.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
+        if sim_actions!=["profile","menu","back"]: raise RuntimeError("SIM PIXEL test slice must have the three-action Gateway: "+str(sim_actions))
+        await sim_gateway.locator(".nu-gateway-trigger").wait_for(state="visible",timeout=15000)
+        if await page.locator("#nu-pack-gate").count(): raise RuntimeError("Gate Pack must not render in SIM PIXEL test slice")
+
         await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
         gateway=page.locator("#nu-hex-gateway")
         await gateway.wait_for(state="attached")
@@ -151,7 +166,7 @@ async def run(base_url: str, output: Path) -> None:
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
             "emergencyMemory":"refresh-preserved / exit-cleared","mainMemory":"preserved",
-            "studioGateway":actions,"launcherGateway":["profile","menu","home"],"svgExport":"PASS","pageErrors":errors
+            "studioGateway":actions,"casinoGateway":casino_actions,"simPixelGateway":sim_actions,"launcherGateway":["profile","menu","home"],"svgExport":"PASS","pageErrors":errors
         },indent=2)+"\n",encoding="utf-8")
         await context.close(); await browser.close()
 
