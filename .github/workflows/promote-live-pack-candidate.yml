@@ -276,12 +276,21 @@ jobs:
                   i+=1
               raise SystemExit("Unclosed Fill-owned JS block: "+token)
 
+          def delimited_block(text,start_token,end_token):
+              start=text.find(start_token)
+              if start<0:raise SystemExit("Missing protected Fill handler start: "+start_token)
+              end=text.find(end_token,start)
+              if end<0 or end<=start:raise SystemExit("Missing protected Fill handler end: "+end_token)
+              block=text[start:end].rstrip()
+              if not block.endswith("};"):raise SystemExit("Protected Fill handler terminator changed")
+              return block
+
           def fingerprint(root):
               core=(root/"nu-pixel-art-studio.js").read_text(encoding="utf-8")
               tools=(root/"nu-studio-pro-tools.js").read_text(encoding="utf-8")
               html=(root/"pixel-art-studio.html").read_text(encoding="utf-8")
               fragments={
-                  "fill_handler": js_block(core,"flood=function(x,y,next)"),
+                  "fill_handler": delimited_block(core,"flood=function(x,y,next)","const resizeArtworkBase"),
                   "fill_tool_branch": re.findall(r"""if\(tool==="fill"\)\{[^{}]*\}""",core),
                   "fill_picker_lifecycle": re.findall(r"""if\(tool==="fill"\|\|tool==="picker"\)\{[^{}]*\}""",core),
                   "fill_panel": re.findall(r"""<section\b[^>]*id=["']panel-fill["'][^>]*>[\s\S]*?</section>""",core,re.I),
