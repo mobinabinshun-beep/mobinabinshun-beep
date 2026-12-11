@@ -18,5 +18,20 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
         self.assertTrue(lines[start + 1].startswith(" " * block_indent))
 
 
+    def test_public_404s_and_unresolved_references_are_preserved_as_gaps(self):
+        workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
+        self.assertIn("run: |2", workflow)
+        self.assertIn("missing-public-paths.txt", workflow)
+        self.assertIn("404-responses", workflow)
+        self.assertIn('mv "$ROOT/site/$file.response" "$ROOT/404-responses/$file"', workflow)
+        self.assertIn("missing-local-references.txt", workflow)
+        self.assertIn('elif [[ "$HTTP_FILE_STATUS" == "404" ]]', workflow)
+        self.assertIn("SERVED_PUBLIC_RUNTIME_WITH_GAPS", workflow)
+        self.assertIn("startsWith(steps.capture.outputs.baseline_kind, 'SERVED_PUBLIC_RUNTIME')", workflow)
+        self.assertIn('test "$((FILES + MISSING_COUNT))" = "$SOURCE_COUNT"', workflow)
+        self.assertIn("issueMentorDemoTest", workflow)
+        self.assertIn("SKIPPED_404_OR_MISSING_ASSET", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
