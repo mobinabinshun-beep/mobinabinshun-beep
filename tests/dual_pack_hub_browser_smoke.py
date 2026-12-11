@@ -52,17 +52,19 @@ async def run(base_url: str, output: Path) -> None:
         await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
         await page.wait_for_function("localStorage.getItem('nu-emergency-world-save-v1') === null")
         await page.evaluate("localStorage.setItem('nu-emergency-world-save-v1', JSON.stringify({turn:5}))")
-        emergency_gate=page.frame_locator("#game").locator("#nu-pack-gate")
-        await hold(emergency_gate,page)
         emergency_frame=page.frame_locator("#game")
         if await emergency_frame.locator(".nu-gateway-item").count()!=3:
             raise RuntimeError("Emergency Gateway must have exactly three destinations")
         emergency_actions=await emergency_frame.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
         if emergency_actions!=["profile","menu","back"]:
             raise RuntimeError("Emergency Gateway destinations/order are incorrect: "+str(emergency_actions))
+        if await emergency_frame.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
+            raise RuntimeError("Emergency Gateway must not render on its Home page")
         # Exercise the Emergency Studio Gateway and prove it stays inside Emergency.
         await page.locator("#game").evaluate("(el)=>{el.src='./pixel-art-studio.html'}")
-        await emergency_frame.locator(".nu-gateway-item").count()
+        await emergency_frame.locator(".nu-gateway-item").first.wait_for(timeout=30000)
+        if await emergency_frame.locator(".nu-gateway-item").count()!=3:
+            raise RuntimeError("Emergency Studio Gateway must have exactly three destinations")
         await emergency_frame.locator('[data-action="menu"]').click()
         await page.wait_for_function("document.querySelector('#game').contentWindow.location.pathname.endsWith('/emergency/index.html')")
         await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
