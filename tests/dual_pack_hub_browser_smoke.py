@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 from playwright.async_api import async_playwright
 
 
@@ -13,7 +14,7 @@ async def run(base_url: str, output: Path) -> None:
     errors = []
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch()
-        context = await browser.new_context(viewport={"width": 1440, "height": 1000})
+        context = await browser.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
         page = await context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
 
@@ -36,7 +37,64 @@ async def run(base_url: str, output: Path) -> None:
         if await page.title() == "":
             raise RuntimeError("Main pack did not render a document title")
         main_url = page.url
-        await page.go_back(wait_until="domcontentloaded")
+
+        shield_layout = await page.evaluate("""() => {
+          const view = document.querySelector("#game-view");
+          const bar = document.querySelector("#hp-bar");
+          const panel = document.querySelector("#arcane-shield-panel");
+          if (!view || !bar || !panel) return { nested: false, display: "missing", belowHp: false };
+          view.classList.add("active");
+          bar.classList.add("has-arcane-shield");
+          panel.hidden = false;
+          const barRect = bar.getBoundingClientRect();
+          const panelRect = panel.getBoundingClientRect();
+          const hpRect = bar.querySelector("#hp-value").getBoundingClientRect();
+          return {
+            nested: panel.parentElement === bar,
+            display: getComputedStyle(bar).display,
+            belowHp: panelRect.top >= hpRect.bottom - 1 && panelRect.bottom <= barRect.bottom + 1,
+            panelWidth: panelRect.width
+          };
+        }""")
+        if not shield_layout["nested"] or shield_layout["display"] != "grid" or not shield_layout["belowHp"]:
+            raise RuntimeError("Arcane Shield meter is not nested below the HP rail inside the HP frame")
+
+        pixel_studio_url = base_url.rstrip("/") + "/main/pixel-art-studio.html"
+        studio_response = await page.goto(pixel_studio_url, wait_until="domcontentloaded")
+        if not studio_response or studio_response.status != 200:
+            raise RuntimeError("Pixel Art Studio did not return HTTP 200")
+        await page.locator("#pixel-canvas").wait_for()
+        await page.locator("#desktop-tools-toggle").click()
+        await page.locator("#export-svg").wait_for(state="visible")
+        canvas_box = await page.locator("#pixel-canvas").bounding_box()
+        if not canvas_box:
+            raise RuntimeError("Pixel Art Studio canvas has no visible bounds")
+        await page.mouse.click(
+            canvas_box["x"] + canvas_box["width"] / 2,
+            canvas_box["y"] + canvas_box["height"] / 2,
+        )
+        pixel_count = await page.locator("#pixel-count").inner_text()
+        if "1" not in pixel_count:
+            raise RuntimeError("Pixel Art Studio smoke draw did not paint a pixel")
+        async with page.expect_download(timeout=30000) as download_info:
+            await page.locator("#export-svg").click()
+        svg_download = await download_info.value
+        svg_path = output / "pixel-art-studio-smoke.svg"
+        await svg_download.save_as(str(svg_path))
+        await page.locator("#export-download-fallback a").wait_for(state="visible")
+        svg_root = ET.parse(svg_path).getroot()
+        if not svg_root.tag.endswith("svg"):
+            raise RuntimeError("Pixel Art Studio exported a non-SVG document")
+        svg_paths = svg_root.findall(".//{http://www.w3.org/2000/svg}path")
+        if not svg_paths:
+            raise RuntimeError("Pixel Art Studio SVG contains no editable vector paths")
+        if await page.locator("#adv-export-downloads a").count():
+            raise RuntimeError("Basic SVG fallback link was routed into the hidden advanced panel")
+        await page.screenshot(path=str(output / "pixel-art-studio-export-desktop.png"), full_page=True)
+
+        await page.goto(base_url.rstrip("/") + "/index.html", wait_until="domcontentloaded")
+        await page.locator("#pack-list .pack-card").nth(1).wait_for()
+        emergency_link = page.locator('a[href="./emergency/emergency-demo.html"]')
         await emergency_link.wait_for()
         await emergency_link.click()
         await page.wait_for_url("**/emergency/emergency-demo.html")
@@ -61,6 +119,10 @@ async def run(base_url: str, output: Path) -> None:
                 "hubIframeCount": 0,
                 "topLevelPageCount": len(context.pages),
                 "emergencyIntegrity": "DEMO READY",
+                "arcaneShieldLayout": shield_layout,
+                "pixelArtSvgExport": "PASS",
+                "pixelArtSvgPathCount": len(svg_paths),
+                "pixelArtSvgBytes": svg_path.stat().st_size,
                 "pageErrors": errors,
             }, indent=2) + "\n",
             encoding="utf-8",
