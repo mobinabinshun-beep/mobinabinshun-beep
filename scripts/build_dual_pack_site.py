@@ -192,9 +192,9 @@ def main() -> None:
     normalize_gateway_navigation(main_output / "index.html")
     normalize_gateway_navigation(main_output / "pixel-art-studio.html")
     remove_gateway_from_launcher(main_output / "launcher.html")
-    main_hashes["index.html"] = sha256_file(main_output / "index.html")
-    main_hashes["pixel-art-studio.html"] = sha256_file(main_output / "pixel-art-studio.html")
-    main_hashes["launcher.html"] = sha256_file(main_output / "launcher.html")
+    for relative in ("index.html", "pixel-art-studio.html", "launcher.html"):
+        if (main_output / relative).is_file():
+            main_hashes[relative] = sha256_file(main_output / relative)
 
     emergency_active = emergency_config.get("candidateStatus") == "ACTIVE_TEST_CANDIDATE"
     if emergency_active:
