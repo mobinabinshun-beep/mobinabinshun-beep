@@ -63,29 +63,29 @@ def read_json(path: Path) -> dict:
 
 def normalize_gateway_navigation(path: Path) -> None:
     html = path.read_text(encoding="utf-8")
-    match = re.search(r'<nav id="nu-hex-gateway"[^>]*>[\\s\\S]*?</nav>', html)
+    match = re.search(r'<nav id="nu-hex-gateway"[^>]*>[\s\S]*?</nav>', html)
     if not match:
         raise SystemExit(f"Gateway mount missing from {path.name}")
     block = match.group(0)
-    trigger = re.search(r'<button class="nu-gateway-trigger"[^>]*>[\\s\\S]*?</button>', block)
-    hint = re.search(r'<span class="nu-gateway-hint"[^>]*>[\\s\\S]*?</span>', block)
+    trigger = re.search(r'<button class="nu-gateway-trigger"[^>]*>[\s\S]*?</button>', block)
+    hint = re.search(r'<span class="nu-gateway-hint"[^>]*>[\s\S]*?</span>', block)
     if not trigger or not hint:
         raise SystemExit(f"Gateway trigger/hint missing from {path.name}")
-    nav = ('<nav id="nu-hex-gateway" aria-label="N.U in-pack navigation gateway">\\n'
-        + trigger.group(0) + '\\n' + hint.group(0) + '\\n'
-        + '<div class="nu-gateway-items">\\n'
-        + '<button class="nu-gateway-item" type="button" data-action="profile"><span>PROFILE</span></button>\\n'
-        + '<button class="nu-gateway-item" type="button" data-action="menu"><span>LIST / MENU</span></button>\\n'
-        + '<button class="nu-gateway-item" type="button" data-action="back"><span>HOME</span></button>\\n'
-        + '</div>\\n</nav>')
+    nav = ('<nav id="nu-hex-gateway" aria-label="N.U in-pack navigation gateway">\n'
+        + trigger.group(0) + '\n' + hint.group(0) + '\n'
+        + '<div class="nu-gateway-items">\n'
+        + '<button class="nu-gateway-item" type="button" data-action="profile"><span>PROFILE</span></button>\n'
+        + '<button class="nu-gateway-item" type="button" data-action="menu"><span>LIST / MENU</span></button>\n'
+        + '<button class="nu-gateway-item" type="button" data-action="back"><span>HOME</span></button>\n'
+        + '</div>\n</nav>')
     path.write_text(html[:match.start()] + nav + html[match.end():], encoding="utf-8")
 
 
 def remove_gateway_from_launcher(path: Path) -> None:
     html = path.read_text(encoding="utf-8")
     html = re.sub(r'<div class="nu-gateway-scrim"[^>]*></div>', '', html)
-    html = re.sub(r'<nav id="nu-hex-gateway"[^>]*>[\\s\\S]*?</nav>', '', html)
-    html = re.sub(r'<script src="./nu-hex-gateway\\.js[^"]*"></script>', '', html)
+    html = re.sub(r'<nav id="nu-hex-gateway"[^>]*>[\s\S]*?</nav>', '', html)
+    html = re.sub(r'<script src="./nu-hex-gateway\.js[^"]*"></script>', '', html)
     path.write_text(html, encoding="utf-8")
 
 
@@ -95,13 +95,13 @@ def inject_pack_gate(path: Path) -> None:
     if not marker:
         raise SystemExit(f"Pack Home mount missing from {path}")
     if 'id="nu-pack-gate-mount"' not in html:
-        html = html[:marker.end()] + '\\n<div id="nu-pack-gate-mount"></div>' + html[marker.end():]
+        html = html[:marker.end()] + '\n<div id="nu-pack-gate-mount"></div>' + html[marker.end():]
     if "../pack-gate.css" not in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="../pack-gate.css">\\n</head>', 1)
+        html = html.replace("</head>", '<link rel="stylesheet" href="../pack-gate.css">\n</head>', 1)
     if "../pack-gate.js" not in html:
         if "</body>" not in html:
             raise SystemExit(f"Pack Gate script insertion point missing from {path}")
-        html = html.replace("</body>", '<script src="../pack-gate.js" defer></script>\\n</body>', 1)
+        html = html.replace("</body>", '<script src="../pack-gate.js" defer></script>\n</body>', 1)
     path.write_text(html, encoding="utf-8")
 
 def main() -> None:
@@ -200,6 +200,7 @@ def main() -> None:
         copy_exact(safe_source_file(gate_source, "pack-gate.js"), output / "pack-gate.js")
         copy_exact(safe_source_file(gate_source, "pack-gate.css"), output / "pack-gate.css")
         inject_pack_gate(main_output / "index.html")
+        main_hashes["index.html"] = sha256_file(main_output / "index.html")
 
     main_build = read_json(main_output / "build-info.json")
     main_version = (
@@ -254,7 +255,7 @@ def main() -> None:
         emergency_hashes["index.html"] = hashlib.sha256(generated_index).hexdigest()
 
     generated_manifest = emergency_output / "emergency-pack-manifest.json"
-    generated_manifest.write_text(json.dumps(emergency_manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    generated_manifest.write_text(json.dumps(emergency_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     emergency_hashes["emergency-pack-manifest.json"] = sha256_file(generated_manifest)
     verifier_source = safe_source_file(emergency_source, "emergency-demo.html")
     copy_exact(verifier_source, emergency_output / "emergency-demo.html")
