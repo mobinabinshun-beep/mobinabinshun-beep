@@ -120,7 +120,8 @@ jobs:
               if [[ "$HTTP_FILE_STATUS" == "200" ]]; then
                 mv "$ROOT/site/$file.response" "$ROOT/site/$file"
               elif [[ "$HTTP_FILE_STATUS" == "404" ]]; then
-                rm -f "$ROOT/site/$file.response"
+                mkdir -p "$ROOT/404-responses/$(dirname "$file")"
+                mv "$ROOT/site/$file.response" "$ROOT/404-responses/$file"
                 printf '%s\n' "$file" >> "$ROOT/missing-public-paths.txt"
               else
                 echo "BLOCKED: $file returned HTTP $HTTP_FILE_STATUS" >&2
