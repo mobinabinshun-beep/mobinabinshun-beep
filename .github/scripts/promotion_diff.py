@@ -87,10 +87,28 @@ def git_tree(root: Path) -> dict[str, str]:
     return result
 
 
+def runtime_allowlist(source_root: Path) -> set[str]:
+    """Read the owner-reviewed runtime allowlist; keep a legacy fallback for isolated unit fixtures."""
+    allowlist_path = source_root / ".github/security/publication-guard/runtime-allowlist.txt"
+    if not allowlist_path.is_file():
+        return set(RUNTIME_ALLOWLIST)
+    paths = [
+        line.strip()
+        for line in allowlist_path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if len(paths) != len(set(paths)):
+        raise SystemExit("Duplicate paths in the approved runtime allowlist")
+    if "build-info.json" not in paths:
+        raise SystemExit("Approved runtime allowlist must include build-info.json metadata")
+    return set(paths) - METADATA_ALLOWLIST
+
+
 def classify(source_root: Path, live_root: Path):
     source = git_tree(source_root)
     live = git_tree(live_root)
-    allowed = RUNTIME_ALLOWLIST | METADATA_ALLOWLIST
+    runtime_paths = runtime_allowlist(source_root)
+    allowed = runtime_paths | METADATA_ALLOWLIST
 
     for path in live:
         if path.startswith(".github/") or path in EXCLUDED:
@@ -119,7 +137,7 @@ def classify(source_root: Path, live_root: Path):
             else:
                 operational_metadata_only = True
             continue
-        if path not in RUNTIME_ALLOWLIST:
+        if path not in runtime_paths:
             unexpected.append(path)
         else:
             runtime_changes.append(path)
