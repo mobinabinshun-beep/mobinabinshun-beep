@@ -22,6 +22,13 @@ on:
       - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
     paths:
       - ".github/security/publication-guard/**"
+      - ".github/scripts/promotion_diff.py"
+      - "tests/test_promotion_diff.py"
+      - "tests/test_build_dual_pack_site.py"
+      - "tests/dual_pack_hub_browser_smoke.py"
+      - "scripts/build_dual_pack_site.py"
+      - "pack-hub/**"
+      - "dual-pack-manifest.json"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
