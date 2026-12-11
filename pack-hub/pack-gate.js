@@ -101,7 +101,7 @@
     identity.className = "nu-pack-identity";
     const identityMatches = !!currentPack && currentPack.packCommit === currentPassport.packCommit;
     identity.textContent = identityMatches
-      ? currentPack.name + " · " + (emergencyPath ? "EMERGENCY TEST" : "MAIN LIVE") + " · " + (currentPack.version || "VERSION UNKNOWN") + " · " + currentPassport.packCommit.slice(0, 12)
+      ? String(currentPack.name).toUpperCase() + " · " + (emergencyPath ? "EMERGENCY TEST" : "MAIN LIVE") + " · " + (currentPack.version || "VERSION UNKNOWN") + " · " + currentPassport.packCommit.slice(0, 12)
       : "PACK IDENTITY UNVERIFIED";
     identity.dataset.packId = identityMatches ? currentPack.id : "UNVERIFIED";
     identity.dataset.packCommit = identityMatches ? currentPassport.packCommit : "";
