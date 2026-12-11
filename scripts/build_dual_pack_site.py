@@ -253,7 +253,7 @@ def main() -> None:
 
     normalize_gateway_navigation(emergency_output / "index.html")
     normalize_gateway_navigation(emergency_output / "pixel-art-studio.html")
-    remove_gateway_from_launcher(emergency_output / "launcher.html")
+    normalize_gateway_navigation(emergency_output / "launcher.html")
     if emergency_active:
         inject_pack_gate(emergency_output / "index.html")
     for relative in ("index.html", "pixel-art-studio.html", "launcher.html"):
