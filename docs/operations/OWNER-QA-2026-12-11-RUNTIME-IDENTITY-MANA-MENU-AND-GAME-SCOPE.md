@@ -241,3 +241,27 @@ Tester entry remains:
 ### 8. Acceptance boundary
 
 The two dual-pack deployment runs above are machine/browser verified and publicly served with exact pack passports. They do **not** close the owner's direct live report until the owner retests the new deployment. No new branch was created. No Casino redesign, full SIM PIXEL implementation, full input-translator acceptance or background surgery is claimed complete.
+
+
+### 9. Final explicit pack-identity presentation
+
+- Product source: `6888306469c7edd27881134eb2c445d4cf897d0d`.
+- Dual-pack deployment: [run 48777785471](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48777785471) — SUCCESS.
+- Gate Pack's adjacent identity now explicitly reads `YOU ARE PLAYING · MAIN LIVE-PACK` or `YOU ARE TESTING · EMERGENCY LIVE-PACK`, followed by version and the first 12 characters of the exact pack SHA.
+- The identity element uses `role=status` and `aria-live=polite`; its width, contrast and text size were increased while keeping the portal on the right side of Home.
+- Browser smoke now asserts the Main and Emergency identity labels, SHA text, role and live-region attributes in addition to the hold-to-transition behavior.
+- Main and Emergency pack SHAs remain `566ff20d252c89ab1df18478996e181cd674f369` and `22289050ff6c1dffd42846738fb2d9c6ad8891fd` respectively.
+
+### 10. Recovered Generation 1 mini-game / Casino classification evidence
+
+- The canonical handoff `Repository/Operations/2026-12-02/NUGS-G1-RANDOM-MINIGAMES-L1-L2-HANDOFF-fa.md` identifies four independent Generation 1 Random MiniGames: Pixel F1 / race, Pixel Tank / tank, Pixel Blocks / line clear, and Pixel Pong / pong. A fifth owner phrase, «اسکوعاش», remains unresolved and must not be guessed as Squash.
+- Those four games are **Random Games**, not Casino. The handoff defines the path `Generation 1 → Random Games → MiniGame`, keeps Bubble Hunt, Mana Collector and Chaos Attack independent, and excludes Pixel Art Studio from the random game pool.
+- The current Emergency candidate contains `random-games.html` (blob `fff9dc4f7970b18653f56d9cf50b2314c8e9bf67`), its manifest entry, and the `Random Game` Library card/link in Emergency `nu-games.js`. Main Live-Pack does not contain this candidate page; it remains an Emergency candidate for testing, not a Main release.
+- The Generation 2 quarantine dossier historically lists these Casino/mini-game concepts: noughts-and-crosses/territory mini-game, coin flip, choose a card from three, choose a cup from three, dice prediction, roulette-like red/black and number selection, and other lightweight probability games.
+- The owner explicitly corrected the earlier assistant classification on 2026-12-11: Casino mini-game concepts in that list are Generation 1 Casino scope, not Generation 2 merely because they appeared in the quarantine dossier. Reclassify only the Casino-game concepts; do **not** reactivate the Generation 2 renderer, territory engine, AI profile system, wallet/economy or other quarantined systems without a separate owner decision.
+- The current Casino page still exposes Coin Flip, Lucky Dice and Mini Slots. Lucky Dice's one-in-six / 5× and Mini Slots' 8×/2× are inconsistent with the owner-recorded 50/50 / gross 2× contract. Casino game inventory and rules therefore remain OPEN; the old quarantine text is not a complete finalized G1 Casino spec.
+- Random Games candidate status from the handoff: L2 candidate committed; manual browser/touch/keyboard QA pending; no Main promotion. The current dual-pack QA deployment makes the Emergency candidate available for tester use. Do not mark the four games accepted until the tester report is recorded.
+
+### 11. Owner acceptance remains outstanding
+
+The exact dual-pack candidate at Product SHA `6888306469c7edd27881134eb2c445d4cf897d0d` is machine/browser tested and deployed. The direct owner report that triggered this work remains historical evidence of failure on the earlier served build. Request a new human retest against the displayed Main/Emergency identities; do not overwrite the old failure or infer acceptance.
