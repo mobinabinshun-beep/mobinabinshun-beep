@@ -10,7 +10,7 @@
     "packCommit": "RESOLVE_AFTER_MAIN_PROMOTION",
     "entry": "./main/index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
-    "expectedRuntimeFileCount": 66,
+    "expectedRuntimeFileCount": 65,
     "humanQaStatus": "PENDING",
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
