@@ -117,36 +117,36 @@ jobs:
             node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
             node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
             python - <<'PY'
-            from pathlib import Path
-            from urllib.parse import unquote
-            import re
-            root=Path("snapshot/site")
-            missing=set()
-            refs=0
-            pages=sorted(root.glob("*.html"))
-            def check(raw,origin):
-                global refs
-                raw=raw.strip().strip('"').strip("'")
-                if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
-                    return
-                raw=unquote(raw.split("#",1)[0].split("?",1)[0])
-                if raw.startswith("./"): raw=raw[2:]
-                if raw.startswith("/"): raw=raw[1:]
-                if not raw: return
-                refs+=1
-                if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
-            attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
-            css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
-            for page in pages:
-                html=page.read_text(encoding="utf-8")
-                html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
-                for value in attr.findall(html): check(value,page.name)
-                for value in css_url.findall(html_without_scripts): check(value,page.name)
-            for css in root.rglob("*.css"):
-                for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
-            if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
-            print(f"Verified {refs} local references resolve inside the 65-file served snapshot.")
-            PY
+          from pathlib import Path
+          from urllib.parse import unquote
+          import re
+          root=Path("snapshot/site")
+          missing=set()
+          refs=0
+          pages=sorted(root.glob("*.html"))
+          def check(raw,origin):
+              global refs
+              raw=raw.strip().strip('"').strip("'")
+              if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
+                  return
+              raw=unquote(raw.split("#",1)[0].split("?",1)[0])
+              if raw.startswith("./"): raw=raw[2:]
+              if raw.startswith("/"): raw=raw[1:]
+              if not raw: return
+              refs+=1
+              if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
+          attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
+          css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
+          for page in pages:
+              html=page.read_text(encoding="utf-8")
+              html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
+              for value in attr.findall(html): check(value,page.name)
+              for value in css_url.findall(html_without_scripts): check(value,page.name)
+          for css in root.rglob("*.css"):
+              for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
+          if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
+          print(f"Verified {refs} local references resolve inside the 65-file served snapshot.")
+          PY
             BASELINE_KIND="SERVED_PUBLIC_RUNTIME"
             SERVED_SOURCE_COMMIT="$(node -p "require('./snapshot/site/build-info.json').sourceCommit")"
             BROWSER_EVIDENCE="CHROMIUM_HOME_STUDIO_AND_ISSUE_MENTOR_DEMO"
