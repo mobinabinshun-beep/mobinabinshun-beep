@@ -4,7 +4,7 @@
 - Authority: owner contract and direct clarification, 2026-12-11
 - Status: PRE-IMPLEMENTATION / baseline evidence recorded
 - Working line: repository default branch (no new branch created)
-- Product source pre-change SHA: `77d62f004ef248b48b4dfa778a118170d610f617`
+- Product source pre-change SHA immediately before the first runtime-file write: `097d4553e6af8061da73c586f1f39ab20a9f608f` (this includes the preceding DOC-ONLY change record; `77d62f004ef248b48b4dfa778a118170d610f617` is the pre-record documentation baseline)
 - Main Live-Pack SHA: `2a2ba0a907485fb79f473cf86a62edd47a9e664b`
 - Emergency Live-Pack SHA: `b3fff4152d7de3f07c97060b7697ed41de35be82`
 
@@ -47,3 +47,14 @@ No changes to Main or Emergency game runtime, Gateway pause/controller implement
 ## Recovery
 
 Restore the two scoped source files from Product commit `77d62f004ef248b48b4dfa778a118170d610f617` if a critical regression is proven. Preserve reports and the candidate's immutable evidence. Do not delete the candidate or roll back unrelated work.
+
+
+## Implementation commits and verification state
+
+- `pack-hub/pack-gate.js`: `3138da4c6a123983af020b45aa97eb5735b8098c` — removed visible portal words; the existing screen-reader label remains.
+- `pack-hub/pack-gate.css`: `c6fd0f167f7a988c59616e921e34f96d622579e0` — replaced the labelled rectangular control with a visually distinct portal/ring control.
+- `tests/dual_pack_hub_browser_smoke.py`: `11f57ac0adac8440e92885ec258785537510946f` — asserts zero visible portal text and an accessible name in both Main and Emergency.
+- Product current head at this record update: `11f57ac0adac8440e92885ec258785537510946f`.
+- Exact-head push workflows: baseline capture run `48758807426`, pre-transfer machine gate `48758807494`, Arcane Shield/Mana `48758807354`, graphics `48758807393`, Studio export `48758807483`, publication security `48758807401`, Issue Mentor tests `48758807330`.
+- Initial completed checks: Arcane Shield/Mana PASS; graphics PASS; Studio export PASS; publication security PASS; Issue Mentor tests PASS. Baseline capture and pre-transfer gate were still running at the time of this update.
+- The manual dual-pack Pages deployment workflow is not dispatched by the available GitHub connection. Do not claim that the modified portal is live until a successful exact-SHA dual-pack deployment and served-browser verification are recorded.
