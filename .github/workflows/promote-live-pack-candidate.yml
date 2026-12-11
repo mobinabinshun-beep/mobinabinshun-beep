@@ -928,6 +928,11 @@ jobs:
           ## Automated promotion and demo QA handoff
 
           - Product source SHA: $SOURCE_SHA
+          - Tester entry: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+          - Main Live-Pack SHA: $LIVE_PACK_SHA
+          - Emergency Live-Pack SHA: $EMERGENCY_PACK_SHA
+          - Emergency machine QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.machineQaRunId' dual-pack-manifest.json)
+          - Emergency integrity QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.integrityRunId' dual-pack-manifest.json)
           - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
           - Served-runtime baseline capture: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$BASELINE_RUN_ID
           - Studio 3×3 matrix: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_MATRIX_RUN_ID
@@ -935,19 +940,16 @@ jobs:
           - Gateway regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GATEWAY_RUN_ID
           - Graphics Preview: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GRAPHICS_PREVIEW_RUN_ID
           - Arcane Shield/Mana: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$ARCANE_SHIELD_RUN_ID
-          - Destination-content Studio/full regression and Chromium smoke: PASS in promotion run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GITHUB_RUN_ID
           - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
-          - New Live-Pack SHA: $LIVE_PACK_SHA
-          - Live-Pack validation: https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/$LIVE_PACK_VALIDATION_RUN_ID
-          - Canonical Pages deployment: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
-          - Private pre-write recovery snapshot: written, read back and verified in the access-controlled Archive.
-          - Private post-write recovery snapshot: written, read back and verified in the access-controlled Archive.
-          - Live-Pack exact-commit validation: PASS.
-          - Canonical Product Pages deployment and served build identity: PASS.
+          - Dual-pack staging, manifest integrity and Chromium desktop smoke: PASS in deployment run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
+          - Main and Emergency packs plus exact staged site: archived before Pages write and read-back verified.
+          - Deployed dual-pack site: archived after Pages write and read-back verified.
+          - Main Live-Pack exact-commit validation and Emergency machine/integrity QA: PASS.
+          - Public hub, Main route, Emergency route and served pack registry: PASS.
           - Human QA: HUMAN-QA-PENDING.
           - Owner product approval: PENDING.
 
-          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
+          This is a public QA-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
           EOF
           )"
           gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments" --raw-field body="$BODY"
