@@ -16,7 +16,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 
@@ -72,7 +72,7 @@ def run(args: list[str], cwd: Path = ROOT, check: bool = True) -> subprocess.Com
     return subprocess.run(args, cwd=cwd, text=True, capture_output=True, check=check)
 
 def redact(text: str) -> str:
-    text = re.sub(r"(?im)^(tester(?:\s+name)?|name|email|phone|contact|ip(?:\s+address)?|device\s+serial)\s*[:=].*$", r"\1: [REDACTED]", text)
+    text = re.sub(r"(?im)^(tester(?:\s+name)?|reporter|reported\s+by|submitter|username|name|email|phone|contact|ip(?:\s+address)?|device\s+serial)\s*[:=].*$", r"\1: [REDACTED]", text)
     text = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[REDACTED_EMAIL]", text, flags=re.I)
     text = re.sub(r"\b(?:\+?\d[\d .()/-]{7,}\d)\b", "[REDACTED_PHONE]", text)
     text = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "[REDACTED_IP]", text)
@@ -242,8 +242,8 @@ def validate_patch_paths(patch: str, allowlist: set[str]) -> list[str]:
             if not match or match.group(1) != match.group(2):
                 raise ValueError(f"Malformed or rename diff is not allowed: {line}")
             path = match.group(1)
-            parts = Path(path).parts
-            if "\\" in path or Path(path).is_absolute() or ".." in parts or path.startswith(("/", "~")):
+            posix_path = PurePosixPath(path)
+            if "\\" in path or posix_path.is_absolute() or ".." in posix_path.parts or str(posix_path) != path or path.startswith("~"):
                 raise ValueError(f"Unsafe patch path: {path}")
             if path not in allowlist and not path.startswith("tests/"):
                 raise ValueError(f"Patch path is outside the runtime allowlist/tests/: {path}")
