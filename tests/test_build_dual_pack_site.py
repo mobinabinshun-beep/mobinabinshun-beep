@@ -40,12 +40,12 @@ class DualPackBuildTests(unittest.TestCase):
         for path, data in main_files.items():
             (main / path).write_bytes(data)
             (product / path).write_bytes(
-                data if path == "index.html" else b'{"packageVersion":"1.0.0","sourceCommit":"old-source"}'
+                data if path != "build-info.json" else b'{"packageVersion":"1.0.0","sourceCommit":"old-source"}'
             )
 
         allowlist = product / ".github/security/publication-guard/runtime-allowlist.txt"
         allowlist.parent.mkdir(parents=True)
-        allowlist.write_text("index.html\nbuild-info.json\n", encoding="utf-8")
+        allowlist.write_text("index.html\nlauncher.html\nbuild-info.json\n", encoding="utf-8")
 
         hub = product / "pack-hub"
         hub.mkdir()
