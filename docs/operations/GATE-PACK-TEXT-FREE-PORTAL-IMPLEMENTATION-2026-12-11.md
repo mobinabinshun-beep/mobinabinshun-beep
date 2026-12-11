@@ -72,3 +72,15 @@ Restore the two scoped source files from Product commit `77d62f004ef248b48b4dfa7
 - Public served hub, Main and Emergency routes and pack identities were verified against the exact SHAs above.
 - QA URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
 - Human QA remains PENDING; owner product approval remains PENDING. This deployment is a QA tester candidate, not production release.
+
+
+## Final portal geometry correction and latest live QA deployment
+
+- CSS geometry correction: `pack-hub/pack-gate.css` commit `d74f209a8aea2955e07f0b45cdf47efe82b44fd2` anchors the portal rings to the actual portal control.
+- Final Product Source SHA: `d74f209a8aea2955e07f0b45cdf47efe82b44fd2`.
+- Main Live-Pack SHA: `2a2ba0a907485fb79f473cf86a62edd47a9e664b`.
+- Emergency Live-Pack SHA: `b3fff4152d7de3f07c97060b7697ed41de35be82`.
+- [Final dual-pack QA deployment run 48760618404](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48760618404): SUCCESS.
+- Exact local Chromium dual-pack smoke, pre-deployment archive/read-back, public served-route and identity verification, and post-deployment archive/read-back: PASS.
+- Browser evidence artifact: `nugs-dual-pack-browser-smoke` (artifact ID `16510671649`).
+- The deployment includes the final text-free portal CSS. Human QA remains PENDING; owner product approval remains PENDING.
