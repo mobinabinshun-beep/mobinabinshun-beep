@@ -72,10 +72,10 @@ def run(args: list[str], cwd: Path = ROOT, check: bool = True) -> subprocess.Com
     return subprocess.run(args, cwd=cwd, text=True, capture_output=True, check=check)
 
 def redact(text: str) -> str:
-    text = re.sub(r"(?im)^(tester(?:\s+name)?|reporter|reported\s+by|submitter|username|name|email|phone|contact|ip(?:\s+address)?|device\s+serial)\s*[:=].*$", r"\1: [REDACTED]", text)
-    text = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[REDACTED_EMAIL]", text, flags=re.I)
-    text = re.sub(r"\b(?:\+?\d[\d .()/-]{7,}\d)\b", "[REDACTED_PHONE]", text)
-    text = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "[REDACTED_IP]", text)
+    text = re.sub(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", "[REDACTED_EMAIL]", text, flags=re.I)
+    text = re.sub(r"\\b(?:\\+?\\d[\\d .()/-]{7,}\\d)\\b", "[REDACTED_PHONE]", text)
+    text = re.sub(r"\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b", "[REDACTED_IP]", text)
+    text = re.sub(r"(?im)^(tester(?:\\s+name)?|reporter|reported\\s+by|submitter|username|name|contact|device\\s+serial)\\s*[:=].*$", r"\\1: [REDACTED]", text)
     return text
 
 def report_triage_path(report: Path, triage_dir: Path) -> Path | None:
