@@ -25,9 +25,15 @@ async def run(base_url: str, output: Path) -> None:
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
             raise RuntimeError("Gateway must not render on the Home page")
         gate=page.locator("#nu-pack-gate")
+        if (await gate.inner_text()).strip():
+            raise RuntimeError("Gate Pack portal must not display visible words or options")
+        if not (await gate.get_attribute("aria-label")):
+            raise RuntimeError("Text-free Gate Pack portal must retain an accessible name")
         await hold(gate,page)
         await page.get_by_text("Do you want to test the Emergency Pack?",exact=True).wait_for()
+        await page.wait_for_function("document.body.classList.contains('nu-pack-gate-open')")
         await page.get_by_role("button",name="Stay here").click()
+        await page.wait_for_function("!document.body.classList.contains('nu-pack-gate-open')")
         if await page.locator("#nu-pack-gate").count()!=1: raise RuntimeError("Declining Gate Pack did not preserve Main")
         await hold(gate,page)
         await page.get_by_role("button",name="Test Emergency Pack").click()
@@ -71,7 +77,12 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_function("document.querySelector('#game').contentWindow.location.pathname.endsWith('/emergency/index.html')")
         await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
         await emergency_frame.locator("#nu-pack-gate").wait_for(timeout=30000)
-        await hold(emergency_frame.locator("#nu-pack-gate"),page)
+        emergency_gate=emergency_frame.locator("#nu-pack-gate")
+        if (await emergency_gate.inner_text()).strip():
+            raise RuntimeError("Emergency Gate Pack portal must not display visible words or options")
+        if not (await emergency_gate.get_attribute("aria-label")):
+            raise RuntimeError("Emergency Gate Pack portal must retain an accessible name")
+        await hold(emergency_gate,page)
         await emergency_frame.get_by_text("Do you want to return to the Live Pack?",exact=True).wait_for()
         await emergency_frame.get_by_role("button",name="Return to Live Pack").click()
         await page.wait_for_url("**/main/index.html")
