@@ -183,10 +183,9 @@ def main() -> None:
     # The visible verifier is an explicit entrypoint outside the pack's
     # self-referential file list. Its dependencies remain relative to /emergency/.
     for relative in ("emergency-demo.html", "emergency-pack-manifest.json"):
-        copy_exact(
-            safe_source_file(emergency_source, relative),
-            emergency_output / relative,
-        )
+        source_file = safe_source_file(emergency_source, relative)
+        copy_exact(source_file, emergency_output / relative)
+        emergency_hashes[relative] = hashlib.sha256(source_file.read_bytes()).hexdigest()
     emergency_build = read_json(emergency_output / "build-info.json")
     emergency_version = emergency_manifest.get("packVersion", "UNSPECIFIED")
 
