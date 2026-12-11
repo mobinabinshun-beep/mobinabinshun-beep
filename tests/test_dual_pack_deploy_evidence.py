@@ -32,9 +32,9 @@ class DualPackDeployEvidenceTests(unittest.TestCase):
     def test_issue_mentor_contract_accepts_valid_no_diff_canonical_state(self):
         contract = (ROOT / ".github/workflows/issue-mentor-publication-contract.yml").read_text(encoding="utf-8")
         step = contract.split("Verify promotion diff is fail-closed and understands the new assets", 1)[1]
-        self.assertIn("has_changes=(true|false)", step)
-        self.assertIn("runtime_change_count=[0-9]+", step)
-        self.assertIn("stable_metadata_change=(true|false)", step)
+        self.assertIn("grep -Eq '^has_changes=(true|false)$'", step)
+        self.assertIn("grep -Eq '^runtime_change_count=[0-9]+$'", step)
+        self.assertIn("grep -Eq '^stable_metadata_change=(true|false)$'", step)
         self.assertNotIn("grep -Fq 'has_changes=true'", step)
 
 if __name__ == "__main__":
