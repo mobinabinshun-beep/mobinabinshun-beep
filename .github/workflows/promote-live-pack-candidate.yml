@@ -373,18 +373,56 @@ jobs:
         id: dual
         env:
           MAIN_RUNTIME_CHANGED: ${{ steps.allowlist.outputs.has_changes }}
+          MAIN_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
           EMERGENCY_PACK_SHA="$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
+          [[ "$MAIN_PACK_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$EMERGENCY_PACK_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "emergency_pack_sha=$EMERGENCY_PACK_SHA" >> "$GITHUB_OUTPUT"
           git diff --name-only "$SOURCE_SHA^1" "$SOURCE_SHA" > /tmp/product-changed-paths.txt
-          if [[ "$MAIN_RUNTIME_CHANGED" == "true" ]] || grep -Eq '^(pack-hub/|dual-pack-manifest.json|scripts/build_dual_pack_site.py|tests/test_build_dual_pack_site.py|tests/dual_pack_hub_browser_smoke.py|.github/workflows/deploy-dual-live-pack-pages.yml|.github/workflows/promote-live-pack-candidate.yml)' /tmp/product-changed-paths.txt; then
+          CANONICAL_URL="$(jq -r '.canonicalTesterUrl' dual-pack-manifest.json)"
+          CANONICAL_BASE="${CANONICAL_URL%/index.html}"
+          REGISTRY_URL="${CANONICAL_BASE%/}/pack-registry.json"
+          INDEX_URL="${CANONICAL_BASE%/}/index.html"
+          CURRENT_REGISTRY="$RUNNER_TEMP/current-pack-registry.json"
+          CURRENT_INDEX="$RUNNER_TEMP/current-public-index.html"
+          if ! REGISTRY_STATUS="$(curl --location --silent --show-error --output "$CURRENT_REGISTRY" --write-out '%{http_code}' "$REGISTRY_URL")"; then
+            echo "::error::Could not query the public dual-pack registry; refusing to guess deployment state."
+            exit 1
+          fi
+          CURRENT_MAIN_SHA=""
+          CURRENT_EMERGENCY_SHA=""
+          if [[ "$REGISTRY_STATUS" == "200" ]]; then
+            CURRENT_MAIN_SHA="$(jq -r '.packs.main.packCommit // empty' "$CURRENT_REGISTRY" 2>/dev/null || true)"
+            CURRENT_EMERGENCY_SHA="$(jq -r '.packs.emergency.packCommit // empty' "$CURRENT_REGISTRY" 2>/dev/null || true)"
+          elif [[ "$REGISTRY_STATUS" != "404" ]]; then
+            echo "::error::Unexpected public registry HTTP status: $REGISTRY_STATUS"
+            exit 1
+          fi
+          if ! INDEX_STATUS="$(curl --location --silent --show-error --output "$CURRENT_INDEX" --write-out '%{http_code}' "$INDEX_URL")"; then
+            echo "::error::Could not query the public tester index; refusing to guess deployment state."
+            exit 1
+          fi
+          if [[ "$INDEX_STATUS" != "200" && "$INDEX_STATUS" != "404" ]]; then
+            echo "::error::Unexpected public index HTTP status: $INDEX_STATUS"
+            exit 1
+          fi
+          HUB_ENTRY_MATCH=false
+          if [[ "$INDEX_STATUS" == "200" ]] && grep -Fq 'N.U Studio — Dual Live-Pack Test Hub' "$CURRENT_INDEX" && grep -Fq 'pack-hub.js' "$CURRENT_INDEX"; then
+            HUB_ENTRY_MATCH=true
+          fi
+          HUB_IDENTITY_MATCH=false
+          if [[ "$HUB_ENTRY_MATCH" == "true" && "$CURRENT_MAIN_SHA" == "$MAIN_PACK_SHA" && "$CURRENT_EMERGENCY_SHA" == "$EMERGENCY_PACK_SHA" ]]; then
+            HUB_IDENTITY_MATCH=true
+          fi
+          echo "Public hub evidence: index_http=$INDEX_STATUS registry_http=$REGISTRY_STATUS entry_match=$HUB_ENTRY_MATCH main_sha=$CURRENT_MAIN_SHA emergency_sha=$CURRENT_EMERGENCY_SHA"
+          if [[ "$MAIN_RUNTIME_CHANGED" == "true" ]] || grep -Eq '^(pack-hub/|dual-pack-manifest.json|scripts/build_dual_pack_site.py|tests/test_build_dual_pack_site.py|tests/test_dual_pack_deploy_evidence.py|tests/dual_pack_hub_browser_smoke.py|.github/workflows/deploy-dual-live-pack-pages.yml|.github/workflows/promote-live-pack-candidate.yml)' /tmp/product-changed-paths.txt || [[ "$HUB_IDENTITY_MATCH" != "true" ]]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
-            echo "PASS: Main runtime or dual-pack hub/manifest changed; dispatching the shared QA hub."
+            echo "PASS: Main runtime/hub changed or the served public hub is missing/stale; dispatching the shared QA hub."
           else
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "NO-OP: neither Main runtime nor dual-pack hub/manifest changed."
+            echo "NO-OP: served Main/Emergency pack identities match the current canonical pack commits."
           fi
 
       - name: Check write credentials only when a real runtime promotion is required
