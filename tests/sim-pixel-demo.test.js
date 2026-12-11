@@ -6,7 +6,7 @@ const home = fs.readFileSync("index.html", "utf8");
 const page = fs.readFileSync("sim-pixel-demo.html", "utf8");
 
 test("SIM PIXEL is listed immediately after Painting in the public demo menu", () => {
-  const painting = '<a class="menu-item" href="./pixel-art-studio.html"><span>PAINTING</span><kbd>A</kbd></a>';
+  const painting = '<a class="menu-item" href="./pixel-art-studio.html"><span>🎨 PAINTING</span><kbd>A</kbd></a>';
   const simPixel = '<a class="menu-item" href="./sim-pixel-demo.html"><span>🏙️ SIM PIXEL · TEST SLICE</span><kbd>SP</kbd></a>';
   assert.ok(home.includes(painting + "\n     " + simPixel));
 });
