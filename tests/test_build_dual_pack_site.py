@@ -34,17 +34,18 @@ class DualPackBuildTests(unittest.TestCase):
 
         main_files = {
             "index.html": b"<title>Main fixture</title>",
+            "launcher.html": b"<title>Main Launcher</title>",
+            "pixel-art-studio.html": b"<title>Main Studio</title>",
             "build-info.json": json.dumps({"packageVersion": "1.0.0", "sourceCommit": "base-source"}).encode(),
         }
         for path, data in main_files.items():
             (main / path).write_bytes(data)
-            (product / path).write_bytes(
-                data if path == "index.html" else b'{"packageVersion":"1.0.0","sourceCommit":"old-source"}'
-            )
+            product_data = b'{"packageVersion":"1.0.0","sourceCommit":"old-source"}' if path == "build-info.json" else data
+            (product / path).write_bytes(product_data)
 
         allowlist = product / ".github/security/publication-guard/runtime-allowlist.txt"
         allowlist.parent.mkdir(parents=True)
-        allowlist.write_text("index.html\nbuild-info.json\n", encoding="utf-8")
+        allowlist.write_text("index.html\nlauncher.html\npixel-art-studio.html\nbuild-info.json\n", encoding="utf-8")
 
         hub = product / "pack-hub"
         hub.mkdir()
@@ -117,7 +118,7 @@ class DualPackBuildTests(unittest.TestCase):
                 "--emergency-pack-sha", emergency_sha,
                 "--main-machine-run-id", "201",
                 "--main-validation-run-id", "202",
-                "--expected-main-file-count", "2",
+                "--expected-main-file-count", "4",
                 "--expected-emergency-file-count", "3",
             ],
             text=True, capture_output=True,
@@ -143,6 +144,15 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertFalse("<iframe" in (output / "index.html").read_text().lower())
             self.assertTrue((output / "main/pack-passport.json").is_file())
             self.assertTrue((output / "emergency/pack-passport.json").is_file())
+            for alias, target in {
+                "launcher.html": "./main/launcher.html",
+                "pixel-art-studio.html": "./main/pixel-art-studio.html",
+            }.items():
+                alias_html = (output / alias).read_text(encoding="utf-8")
+                self.assertIn("url=" + target, alias_html)
+                self.assertIn('href="' + target + '"', alias_html)
+                self.assertNotIn("nu-launcher.js", alias_html)
+                self.assertNotIn("<script", alias_html.lower())
             self.assertTrue((output / "dual-pack-site-manifest.json").is_file())
 
     def test_fails_closed_when_main_runtime_differs_from_product_candidate(self):
