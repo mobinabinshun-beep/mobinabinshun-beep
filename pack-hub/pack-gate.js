@@ -78,17 +78,34 @@
 
   Promise.all([
     fetch("../pack-registry.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("registry unavailable"); return r.json(); }),
-    fetch(emergencyPath ? "./pack-passport.json" : "../emergency/pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("candidate passport unavailable"); return r.json(); })
-  ]).then(([registry, passport]) => {
+    fetch("./pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("current pack passport unavailable"); return r.json(); })
+  ]).then(async ([registry, currentPassport]) => {
     const candidate = registry?.packs?.emergency;
+    let emergencyPassport = currentPassport;
+    if (!emergencyPath) {
+      const response = await fetch("../emergency/pack-passport.json", { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) throw new Error("candidate passport unavailable");
+      emergencyPassport = await response.json();
+    }
     const active = !!candidate && candidate.availabilityStatus === "ACTIVE_TEST_CANDIDATE" &&
-      candidate.packCommit === passport.packCommit && candidate.machineQaStatus === "PASS" && candidate.integrityStatus === "PASS";
+      candidate.packCommit === emergencyPassport.packCommit && candidate.machineQaStatus === "PASS" && candidate.integrityStatus === "PASS";
     if (!active) { if (emergencyPath) window.top.location.replace("../main/index.html"); return; }
     ttlMs = Math.max(1, Number(candidate.sessionIdleTtlHours) || 24) * 3600000;
     if (emergencyPath) {
       readSession();
       ["pointerdown","keydown","input","change","scroll"].forEach(name => window.addEventListener(name, touchSession, { passive: true }));
     }
+    const currentPack = registry?.packs?.[emergencyPath ? "emergency" : "main"];
+    const identity = document.createElement("div");
+    identity.id = "nu-pack-identity";
+    identity.className = "nu-pack-identity";
+    const identityMatches = !!currentPack && currentPack.packCommit === currentPassport.packCommit;
+    identity.textContent = identityMatches
+      ? currentPack.name + " · " + (emergencyPath ? "EMERGENCY TEST" : "MAIN LIVE") + " · " + (currentPack.version || "VERSION UNKNOWN") + " · " + currentPassport.packCommit.slice(0, 12)
+      : "PACK IDENTITY UNVERIFIED";
+    identity.dataset.packId = identityMatches ? currentPack.id : "UNVERIFIED";
+    identity.dataset.packCommit = identityMatches ? currentPassport.packCommit : "";
+    mount.appendChild(identity);
     const button = document.createElement("button");
     button.type = "button"; button.id = "nu-pack-gate"; button.className = "nu-pack-gate";
     button.setAttribute("aria-haspopup","dialog");
