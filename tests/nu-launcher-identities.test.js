@@ -50,6 +50,8 @@ test("Active runtime identity comes from the current pack passport, not the cand
  assert.match(launcher,/id="active-runtime-identity"/);
  assert.match(script,/fetch\("\.\/pack-passport\.json\?passport=/);
  assert.match(script,/passport\?\.packCommit/);
+ assert.match(script,/sourceIdentityId:build\.identityId/);
+ assert.match(script,/Product source identity/);
  assert.match(script,/NUGS-MAIN-LIVE-PACK/);
  assert.match(script,/NUGS-EMERGENCY-LIVE-PACK/);
  assert.match(script,/PACK CONTEXT NOT DETECTED/);
