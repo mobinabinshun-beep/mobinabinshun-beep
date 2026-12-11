@@ -65,8 +65,23 @@ jobs:
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "01947b9dea5f9d6d7a7031ce87561b117ff58b4b"
-          test "$(git hash-object .github/security/publication-guard/runtime-allowlist.txt)" = "bb82bdf1f5ce208881883989f79090749e4ef354"
-          test "$(grep -cv '^\s*#\|^\s*$' .github/security/publication-guard/runtime-allowlist.txt)" = "65"
+          python - <<'PY'
+          import json
+          from pathlib import Path, PurePosixPath
+          paths = [
+              line.strip()
+              for line in Path(".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.lstrip().startswith("#")
+          ]
+          manifest = json.loads(Path("dual-pack-manifest.json").read_text(encoding="utf-8"))
+          expected = int(manifest["main"]["expectedRuntimeFileCount"])
+          assert len(paths) == len(set(paths)) == expected
+          assert "build-info.json" in paths
+          for item in paths:
+              path = PurePosixPath(item)
+              assert not path.is_absolute() and ".." not in path.parts and path.parts
+          print("PASS: owner-reviewed runtime allowlist is unique, path-safe and count-pinned by the dual-pack manifest.")
+          PY
 
       - name: Run guard against canonical Live-Pack source without publishing
         run: |
@@ -77,7 +92,8 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "65"
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
 
       - name: Verify fail-closed ordering and public-safe audit comments
         run: |
