@@ -157,3 +157,87 @@ The structured example and source-manifest entry are recorded in NU-Brain-Reposi
 
 ---
 This record is additive. It does not erase the earlier reports, historical failures, unresolved Casino requirements, SIM PIXEL design decisions or the pending background visual specification.
+
+
+---
+
+## Owner follow-up and verified correction — 2026-12-11
+
+This addendum supersedes any earlier diagnosis in this file that attributed the missing Launcher Gateway to the current build script removing it.
+
+### 1. Corrected root cause
+
+- The current source `launcher.html` already contains the Gateway markup and loads `nu-hex-gateway.js`.
+- The current builder contains a legacy `remove_gateway_from_launcher` helper, but the inspected build path did **not** call it.
+- The previous dual-pack deployment was blocked by the browser smoke test, not by a missing Gateway in the source: after selecting Menu from Launcher, the test had navigated to Home, then incorrectly tried to hold the Gateway there. The owner contract explicitly hides Gateway on Home.
+- Corrected the test to use the Home menu's Launcher entry to return to Launcher, test the three Gateway actions there, and separately assert Gateway remains hidden on Home.
+- The previous diagnosis that the builder removed the Launcher Gateway was inaccurate. Preserve this correction in future reasoning; do not repeat that conclusion.
+
+### 2. Published deployment and follow-up navigation correction
+
+First verified deployment:
+- Product source: `4d4b536b15d11f904e62359f036fea3ef65ac467`
+- Main Live-Pack: `566ff20d252c89ab1df18478996e181cd674f369`
+- Emergency Live-Pack: `22289050ff6c1dffd42846738fb2d9c6ad8891fd`
+- Dual-pack deployment: [run 48776330362](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48776330362) — SUCCESS.
+- Browser evidence: artifact `nugs-dual-pack-browser-smoke`, ID `16518951593`.
+- Served hub, Main and Emergency paths, pack registry and both passport SHAs were verified.
+
+Second verified deployment:
+- Product source: `2b621bda54dc2010ec81fe88142fcf3028d0b0be`
+- Main Live-Pack: `566ff20d252c89ab1df18478996e181cd674f369`
+- Emergency Live-Pack: `22289050ff6c1dffd42846738fb2d9c6ad8891fd`
+- Dual-pack deployment: [run 48776952058](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48776952058) — SUCCESS.
+- Browser evidence: artifact `nugs-dual-pack-browser-smoke`, ID `16519926169`.
+- Exact source/passport verification, local Chromium desktop/mobile smoke, public route HTTP checks, post-deployment archive and read-back all passed.
+
+Tester entry remains:
+`https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html`
+
+### 3. Additional Gateway scope corrected in the second deployment
+
+- Casino's previous nine-action Gateway was normalized to exactly Profile → Menu → Home.
+- SIM PIXEL's isolated movement test page had no Gateway and no back/menu route. The builder now injects the standard three-action Gateway and its existing shared runtime assets on that page.
+- Pixel Art Studio and Launcher retain the same three-action Gateway contract.
+- Home still has no Gateway; its Gate Pack remains a separate Home-only control.
+- The Home menu already contains Launcher, Casino and Game Library links with emoji cues; the three large duplicate Home hero links are absent.
+- The browser smoke now asserts the Casino and SIM PIXEL Gateway destinations and order. The SIM PIXEL change is navigation only; it does not claim that the full SIM PIXEL product is implemented.
+
+### 4. Mana capsule / shield evidence and preservation
+
+- Main and Emergency `nu-games.js` both render the current Mana fill as `min(10, mana)`, rather than wrapping a full 10/10 capsule to zero.
+- Empty Mana containers remain visible/refillable.
+- The N-BI and Arcane Shield drain animation is invoked only after the spend operation has persisted successfully.
+- Main focused regression file: `tests/nu-mana-capsule-display.test.js`.
+- Arcane Shield and Mana regression on Product source `2b621bda54dc2010ec81fe88142fcf3028d0b0be`: workflow run `48776691854` — SUCCESS.
+- Existing approved LV/XP and Mana rail geometry, economy, costs, save schema and progression were not changed by the navigation/build corrections.
+- Human visual retest is still required; machine checks are not owner acceptance.
+
+### 5. Recovered historical reports — keep open/closed state honest
+
+- [Issue #126](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/126): Launcher near-black lower-page background. Closed historical scoped correction; not the future in-game background surgery.
+- [Issue #179](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/179): classic XP rail and icon-interaction snackbars. Closed historical scoped task; retain its source/history and do not infer every later notification request was completed.
+- [Issue #187](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/187): open Generation 1 owner blocker register covering game interactions, HUD, Gateway, Bag/Profile, Exchange and Casino. This remains the parent execution backlog.
+- [Issue #204](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/204): open Human QA handoff for Arcane Shield + Mana. Update with the new exact dual-pack build; do not close without owner retest.
+- [Issue #210](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/210): open / HUMAN-QA-FAILED interaction-core and input-translator work. A Gateway render smoke is not proof that all physical mouse, touch, controller and in-world target interactions are accepted.
+- [Issue #237](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/237): deferred XP level-up/reset and notification visual standardization. Do not silently fold this into the accepted XP/Mana rail geometry.
+- [Issue #272](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/272): open HP frame / HP Capsule / Arcane Shield visual lifecycle. Its historical geometry prerequisite is still UNKNOWN in that issue; do not invent dimensions or claim closure.
+
+### 6. Casino and SIM PIXEL — correct generation and scope
+
+- `NU-GENERATION-1-MANIFEST.json` includes `casino.html`, `nu-casino.js` and `nu-casino.css`. Casino is Generation 1; do not classify it as Generation 2 based on a prior assistant inference.
+- Current Casino source exposes Coin Flip, Lucky Dice and Mini Slots. The current Lucky Dice (one-of-six, 5×) and Mini Slots (8×/2×) mechanics do not match the owner-recorded 50/50, gross 2× Casino contract in Issue #187. The loss-cycle/reset details and Casino Credits semantics are explicitly unresolved there. Do not mark Casino complete or invent those decisions; inventory the other historically specified games before rebuilding its full experience.
+- SIM PIXEL canonical design references are in `mobinabinshun-beep/Repository`: `RESEARCH/SIM-PIXEL-GAME-CONCEPT-fa.md`, `RESEARCH/SIM-PIXEL-PROJECT-ATLAS-fa.md`, `RESEARCH/SIM-PIXEL-DECISION-REGISTER-fa.md`, `RESEARCH/SIM-PIXEL-IMPLEMENTATION-AND-QA-RECORD-fa.md` and `RESEARCH/SIM-PIXEL-CONTINUATION-HANDOFF-fa.md`.
+- The public SIM PIXEL page remains only an isolated movement test slice. It is not the complete life-simulation product and is not connected to N.U Runtime, Manifest, shared save or Wallet. Adding Gateway does not change that status.
+
+### 7. Future background visual surgery — deferred, source recovery required
+
+- Preserve the canonical source artwork and current image-first background contract. The source asset is `Repository/Material/Background.svg`; the public copy is `assets/backgrounds/niroo-universe-background.svg`.
+- Existing audit: `docs/background-assets-inventory-2026-11-14.md`. Visual references: `NU-WORLD-VISUAL-BIBLE-G1.5.md` and `NU-WORLD-VISUAL-BIBLE-G1.6.md`.
+- Legacy `nu-dynamic-layers.js` is archived/stopped; do not reactivate it as a shortcut. PR #95 and PR #108 remain historical/open background integration records and are not blanket approval for a new overlay stack.
+- Owner has reiterated a future visual pass for classic neon-colored floating numbers, smoke/vapor and interactive game notifications. The complete original instruction/asset mapping for this pass has not yet been recovered; register it as OWNER-REPORTED / SOURCE-LOCATOR-PENDING and defer visual edits until the exact source records and protected-layer rules are recovered.
+- Do not change the accepted XP rail position/size or Mana bar geometry during that future pass.
+
+### 8. Acceptance boundary
+
+The two dual-pack deployment runs above are machine/browser verified and publicly served with exact pack passports. They do **not** close the owner's direct live report until the owner retests the new deployment. No new branch was created. No Casino redesign, full SIM PIXEL implementation, full input-translator acceptance or background surgery is claimed complete.
