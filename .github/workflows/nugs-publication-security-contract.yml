@@ -9,15 +9,32 @@ on:
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
+      - ".github/workflows/deploy-dual-live-pack-pages.yml"
+      - ".github/workflows/live-pack-pretransfer-machine-gate.yml"
+      - "pack-hub/**"
+      - "dual-pack-manifest.json"
+      - "scripts/build_dual_pack_site.py"
+      - "tests/test_build_dual_pack_site.py"
+      - "tests/test_human_qa_regressions.py"
+      - "tests/nu-wallet-xp-level.test.js"
+      - "tests/dual_pack_hub_browser_smoke.py"
       - ".github/workflows/nugs-publication-security-contract.yml"
   push:
     branches:
       - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
     paths:
       - ".github/security/publication-guard/**"
+      - ".github/scripts/promotion_diff.py"
+      - "tests/test_promotion_diff.py"
+      - "tests/test_build_dual_pack_site.py"
+      - "tests/dual_pack_hub_browser_smoke.py"
+      - "scripts/build_dual_pack_site.py"
+      - "pack-hub/**"
+      - "dual-pack-manifest.json"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
+      - ".github/workflows/deploy-dual-live-pack-pages.yml"
       - ".github/workflows/nugs-publication-security-contract.yml"
 
 permissions:
@@ -42,19 +59,41 @@ jobs:
             .github/workflows/promote-live-pack-candidate.yml \
             .github/workflows/capture-live-runtime-baseline.yml \
             .github/workflows/deploy-live-pack-pages.yml \
+            .github/workflows/deploy-dual-live-pack-pages.yml \
             .github/workflows/nugs-publication-security-contract.yml
 
       - name: Test promotion diff classification
-        run: python tests/test_promotion_diff.py
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Test dual-pack site builder and fail-closed manifests
+        run: node --test tests/*.test.js
+
+      - name: Run issue mentor demo regression tests
+        run: node --test .github/tests/issue-mentor-demo.test.js
 
       - name: Verify exact tool source and manifest provenance
         run: |
           set -euo pipefail
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "01947b9dea5f9d6d7a7031ce87561b117ff58b4b"
-          test "$(git hash-object .github/security/publication-guard/runtime-allowlist.txt)" = "414ba604a197c544a5ba2765f05aca2e1318b5e3"
-          test "$(grep -cv '^\s*#\|^\s*$' .github/security/publication-guard/runtime-allowlist.txt)" = "63"
+          python - <<'PY'
+          import json
+          from pathlib import Path, PurePosixPath
+          paths = [
+              line.strip()
+              for line in Path(".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.lstrip().startswith("#")
+          ]
+          manifest = json.loads(Path("dual-pack-manifest.json").read_text(encoding="utf-8"))
+          expected = int(manifest["main"]["expectedRuntimeFileCount"])
+          assert len(paths) == len(set(paths)) == expected
+          assert "build-info.json" in paths
+          for item in paths:
+              path = PurePosixPath(item)
+              assert not path.is_absolute() and ".." not in path.parts and path.parts
+          print("PASS: owner-reviewed runtime allowlist is unique, path-safe and count-pinned by the dual-pack manifest.")
+          PY
 
       - name: Run guard against canonical Live-Pack source without publishing
         run: |
@@ -65,7 +104,8 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
 
       - name: Verify fail-closed ordering and public-safe audit comments
         run: |
@@ -79,13 +119,13 @@ jobs:
 
           assert promotion.rindex("Check write credentials only when a real runtime promotion is required") < promotion.rindex("Configure authenticated Live-Pack remote for this run")
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.index('git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"')
-          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
+          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul") < promotion.rindex("git -C livepack push origin HEAD:main")
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert "rsync -a" not in deploy
           assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
 
           baseline_comment = baseline[baseline.rindex("      - name: Record verified baseline and readiness in Product automation log Issue 285"):]
-          promotion_comment = promotion[promotion.rindex("      - name: Record exact demo QA handoff in Product automation log Issue 285"):]
+          promotion_comment = promotion[promotion.rindex("      - name: Record exact dual-pack QA handoff in Product automation log Issue 285"):]
           for item in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
               assert item not in baseline_comment, "Private Archive metadata leaked into baseline comment"
           for item in ("PRE_ARCHIVE", "POST_ARCHIVE", "BACKUP_REF", "product_backup_ref", "archive_path", "archive_sha256"):

@@ -61,3 +61,5 @@ pixel-art-studio.html
 sim-pixel-demo.html
 sim-pixel-simulation-core.js
 sitemap.xml
+demos/issue-mentor/issue-mentor-demo.js
+issue-mentor-demo.html

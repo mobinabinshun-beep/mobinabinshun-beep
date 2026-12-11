@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 RUNTIME_ALLOWLIST = {
     "index.html",
@@ -24,6 +24,8 @@ RUNTIME_ALLOWLIST = {
     "nu-games.js",
     "nu-wallet.js",
     "nu-casino.js",
+    "issue-mentor-demo.html",
+    "demos/issue-mentor/issue-mentor-demo.js",
 }
 METADATA_ALLOWLIST = {"build-info.json"}
 EXCLUDED = {
@@ -85,10 +87,32 @@ def git_tree(root: Path) -> dict[str, str]:
     return result
 
 
+def runtime_allowlist(source_root: Path) -> set[str]:
+    """Read the owner-reviewed runtime allowlist; keep a legacy fallback for isolated unit fixtures."""
+    allowlist_path = source_root / ".github/security/publication-guard/runtime-allowlist.txt"
+    if not allowlist_path.is_file():
+        return set(RUNTIME_ALLOWLIST)
+    paths = [
+        line.strip()
+        for line in allowlist_path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if len(paths) != len(set(paths)):
+        raise SystemExit("Duplicate paths in the approved runtime allowlist")
+    for item in paths:
+        path = PurePosixPath(item)
+        if path.is_absolute() or ".." in path.parts or not path.parts:
+            raise SystemExit("Unsafe path in the approved runtime allowlist: " + item)
+    if "build-info.json" not in paths:
+        raise SystemExit("Approved runtime allowlist must include build-info.json metadata")
+    return set(paths) - METADATA_ALLOWLIST
+
+
 def classify(source_root: Path, live_root: Path):
     source = git_tree(source_root)
     live = git_tree(live_root)
-    allowed = RUNTIME_ALLOWLIST | METADATA_ALLOWLIST
+    runtime_paths = runtime_allowlist(source_root)
+    allowed = runtime_paths | METADATA_ALLOWLIST
 
     for path in live:
         if path.startswith(".github/") or path in EXCLUDED:
@@ -117,7 +141,7 @@ def classify(source_root: Path, live_root: Path):
             else:
                 operational_metadata_only = True
             continue
-        if path not in RUNTIME_ALLOWLIST:
+        if path not in runtime_paths:
             unexpected.append(path)
         else:
             runtime_changes.append(path)
@@ -127,9 +151,17 @@ def classify(source_root: Path, live_root: Path):
             "Out-of-allow-list runtime differences: " + ", ".join(sorted(unexpected))
         )
 
-    missing = sorted(path for path in allowed if path not in source or path not in live)
-    if missing:
-        raise SystemExit("Allow-list path missing from one side: " + ", ".join(missing))
+    missing_source = sorted(path for path in allowed if path not in source)
+    missing_live_metadata = sorted(path for path in METADATA_ALLOWLIST if path not in live)
+    if missing_source or missing_live_metadata:
+        missing = sorted(set(missing_source + missing_live_metadata))
+        raise SystemExit("Allow-list path missing from required source/live metadata: " + ", ".join(missing))
+
+    # New files are promotable only when the owner has explicitly added them
+    # to the Product runtime allowlist. Existing Live-Pack files are never
+    # silently deleted by this path.
+    runtime_additions = sorted(path for path in runtime_paths if path not in live)
+    runtime_changes.extend(runtime_additions)
 
     has_changes = bool(runtime_changes or stable_metadata_change)
     return {

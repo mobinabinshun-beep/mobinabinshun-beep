@@ -1,4 +1,4 @@
-name: Capture and archive the currently served N.U public runtime baseline
+name: Capture or bootstrap the N.U public runtime baseline
 
 on:
   push:
@@ -16,6 +16,8 @@ on:
       - "*.ico"
       - "build-info.json"
       - "assets/**"
+      - "demos/**"
+      - ".github/security/publication-guard/**"
       - "tests/**"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
@@ -25,6 +27,8 @@ on:
 permissions:
   contents: read
   issues: write
+  pages: read
+  deployments: read
 
 concurrency:
   group: nu-public-runtime-baseline-${{ github.sha }}
@@ -48,9 +52,11 @@ jobs:
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
 
-      - name: Capture every runtime file and its HTTP response headers
+      - name: Capture or bootstrap the exact 65-file runtime baseline
         id: capture
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ROOT="snapshot"
@@ -62,62 +68,100 @@ jobs:
             | grep -v '^PRODUCT-NAMING-AUTHORITY.md$' \
             | sort > /tmp/runtime-paths.txt
           COUNT="$(wc -l < /tmp/runtime-paths.txt | tr -d ' ')"
-          test "$COUNT" = "63"
-          while IFS= read -r file; do
-            mkdir -p "$ROOT/site/$(dirname "$file")"
-            header_name="$(printf '%s' "$file" | tr '/' '_')"
-            encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
-            echo "Capturing $file"
-            curl --globoff --fail --location --silent --show-error \
-              --dump-header "$ROOT/headers/$header_name.headers" \
-              "$PUBLIC_URL/$encoded_file" \
-              --output "$ROOT/site/$file"
-            test -f "$ROOT/site/$file"
-          done < /tmp/runtime-paths.txt
-          curl --fail --location --silent --show-error \
-            --dump-header "$ROOT/headers/root.headers" \
-            "$PUBLIC_URL/" --output "$ROOT/served-root.html"
-          cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
-          node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
-          node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
-          python - <<'PY'
-          from pathlib import Path
-          from urllib.parse import unquote
-          import re
-          root=Path("snapshot/site")
-          missing=set()
-          refs=0
-          pages=sorted(root.glob("*.html"))
-          def check(raw,origin):
-              global refs
-              raw=raw.strip().strip('"').strip("'")
-              if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
-                  return
-              raw=unquote(raw.split("#",1)[0].split("?",1)[0])
-              if raw.startswith("./"): raw=raw[2:]
-              if raw.startswith("/"): raw=raw[1:]
-              if not raw: return
-              refs+=1
-              if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
-          attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
-          css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
-          for page in pages:
-              html=page.read_text(encoding="utf-8")
-              # Keep HTML attributes (including external script src) but exclude inline JS
-              # before applying the CSS url(...) matcher to avoid URL.createObjectURL(blob).
-              html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
-              for value in attr.findall(html): check(value,page.name)
-              for value in css_url.findall(html_without_scripts): check(value,page.name)
-          for css in root.rglob("*.css"):
-              for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
-          if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
-          print(f"Verified {refs} local references resolve inside the 63-file served snapshot.")
-          PY
+          test "$COUNT" = "65"
+          HTTP_STATUS="$(curl --silent --show-error --location --output /tmp/public-root.html --write-out '%{http_code}' --max-time 20 "$PUBLIC_URL/" || true)"
+          if [[ "$HTTP_STATUS" == "404" ]]; then
+            DEPLOYMENT_COUNT="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/deployments?environment=github-pages&per_page=1" --jq 'length')"
+            if [[ "$DEPLOYMENT_COUNT" != "0" ]]; then
+              echo "BLOCKED: public URL is 404 but a prior GitHub Pages deployment exists; refusing bootstrap." >&2
+              exit 1
+            fi
+            PAGES_JSON="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/pages" 2>/dev/null || true)"
+            if [[ -n "$PAGES_JSON" ]]; then
+              PAGES_URL="$(printf '%s' "$PAGES_JSON" | jq -r '.html_url // empty')"
+              if [[ -n "$PAGES_URL" ]]; then
+                PAGES_URL="$(printf '%s' "$PAGES_URL" | sed 's:/*$::')"
+                EXPECTED_URL="$(printf '%s' "$PUBLIC_URL" | sed 's:/*$::')"
+                if [[ "$PAGES_URL" != "$EXPECTED_URL" ]]; then
+                  echo "BLOCKED: GitHub Pages URL does not match the canonical configured URL." >&2
+                  exit 1
+                fi
+              fi
+            fi
+            python .github/security/publication-guard/publication_guard.py \
+              --source livepack \
+              --destination "$ROOT/site" \
+              --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+              --report "$ROOT/publication-guard-bootstrap-report.json"
+            cp "$ROOT/site/index.html" "$ROOT/served-root.html"
+            printf '%s\n' "HTTP 404: no prior public deployment. Snapshot below is the exact canonical Live-Pack source, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
+            BASELINE_KIND="BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT"
+            SERVED_SOURCE_COMMIT="$(node -p "require('./livepack/build-info.json').sourceCommit")"
+            node -e "const x=require('./livepack/build-info.json');if(!x.sourceCommit)process.exit(1);console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
+            BROWSER_EVIDENCE="NOT_RUN_NO_EXISTING_PUBLIC_DEPLOYMENT"
+            echo "BOOTSTRAP: no public deployment exists; exact 65-file Live-Pack source archived as the pre-publication baseline."
+          elif [[ "$HTTP_STATUS" == "200" ]]; then
+            while IFS= read -r file; do
+              mkdir -p "$ROOT/site/$(dirname "$file")"
+              header_name="$(printf '%s' "$file" | tr '/' '_')"
+              encoded_file="$(python -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "$file")"
+              echo "Capturing $file"
+              curl --globoff --fail --location --silent --show-error \
+                --dump-header "$ROOT/headers/$header_name.headers" \
+                "$PUBLIC_URL/$encoded_file" \
+                --output "$ROOT/site/$file"
+              test -f "$ROOT/site/$file"
+            done < /tmp/runtime-paths.txt
+            cp /tmp/public-root.html "$ROOT/served-root.html"
+            cmp "$ROOT/served-root.html" "$ROOT/site/index.html"
+            node -e "const x=require('./snapshot/site/build-info.json');if(!x.sourceCommit)process.exit(1)"
+            node -e "const x=require('./snapshot/site/build-info.json');console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
+            python - <<'PY'
+            from pathlib import Path
+            from urllib.parse import unquote
+            import re
+            root=Path("snapshot/site")
+            missing=set()
+            refs=0
+            pages=sorted(root.glob("*.html"))
+            def check(raw,origin):
+                global refs
+                raw=raw.strip().strip('"').strip("'")
+                if not raw or raw.startswith(("#","http:","https:","//","data:","blob:","mailto:","tel:","javascript:")):
+                    return
+                raw=unquote(raw.split("#",1)[0].split("?",1)[0])
+                if raw.startswith("./"): raw=raw[2:]
+                if raw.startswith("/"): raw=raw[1:]
+                if not raw: return
+                refs+=1
+                if not (root/raw).is_file(): missing.add(f"{origin}: {raw}")
+            attr=re.compile(r"""\b(?:src|href|poster|data)=["']([^"']+)["']""",re.I)
+            css_url=re.compile(r"""url\(\s*["']?([^)"']+)["']?\s*\)""",re.I)
+            for page in pages:
+                html=page.read_text(encoding="utf-8")
+                html_without_scripts=re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>","",html,flags=re.I)
+                for value in attr.findall(html): check(value,page.name)
+                for value in css_url.findall(html_without_scripts): check(value,page.name)
+            for css in root.rglob("*.css"):
+                for value in css_url.findall(css.read_text(encoding="utf-8")): check(value,css.name)
+            if missing: raise SystemExit("Uncaptured local references: "+"; ".join(sorted(missing)))
+            print(f"Verified {refs} local references resolve inside the 65-file served snapshot.")
+            PY
+            BASELINE_KIND="SERVED_PUBLIC_RUNTIME"
+            SERVED_SOURCE_COMMIT="$(node -p "require('./snapshot/site/build-info.json').sourceCommit")"
+            BROWSER_EVIDENCE="CHROMIUM_HOME_STUDIO_AND_ISSUE_MENTOR_DEMO"
+          else
+            echo "BLOCKED: public URL returned HTTP $HTTP_STATUS; only a verified 404 with no prior deployment can use bootstrap." >&2
+            exit 1
+          fi
+          echo "baseline_kind=$BASELINE_KIND" >> "$GITHUB_OUTPUT"
+          echo "browser_evidence=$BROWSER_EVIDENCE" >> "$GITHUB_OUTPUT"
           echo "runtime_file_count=$COUNT" >> "$GITHUB_OUTPUT"
-          echo "served_source_commit=$(node -p "require('./snapshot/site/build-info.json').sourceCommit")" >> "$GITHUB_OUTPUT"
-          echo "Captured $COUNT/63 runtime files from $PUBLIC_URL"
-
-      - name: Capture real browser views of the served homepage and Studio
+          echo "baseline_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Captured exact $COUNT-file canonical runtime package." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Capture real browser views of homepage, Studio and Issue Mentor demo
+        if: steps.capture.outputs.baseline_kind == 'SERVED_PUBLIC_RUNTIME'
         run: |
           set -euo pipefail
           python -m pip install playwright
@@ -134,6 +178,8 @@ jobs:
                   context=await browser.new_context(viewport={"width":1440,"height":1000},device_scale_factor=1)
                   page=await context.new_page()
                   page.on("pageerror", lambda exc: errors.append(str(exc)))
+                  requests=[]
+                  page.on("request", lambda request: requests.append(request.url))
                   base=os.environ["PUBLIC_URL"]
                   response=await page.goto(base+"/",wait_until="domcontentloaded",timeout=60000)
                   if not response or response.status != 200:
@@ -149,6 +195,23 @@ jobs:
                   if canvas_count < 1:
                       raise RuntimeError("Served Studio page has no canvas element")
                   await page.screenshot(path="snapshot/browser/pixel-art-studio.png",full_page=True)
+                  # Real browser check of the public, offline Issue Mentor demo
+                  requests.clear()
+                  errors.clear()
+                  response=await page.goto(base+"/issue-mentor-demo.html",wait_until="domcontentloaded",timeout=60000)
+                  if not response or response.status != 200:
+                      raise RuntimeError("Issue Mentor demo did not return HTTP 200")
+                  await page.fill("#title","گزارش آزمون مرورگر")
+                  await page.fill("#body","دکمه کار نمی‌کند")
+                  await page.click("#run")
+                  category=await page.locator("#category").inner_text()
+                  priority=await page.locator("#priority").inner_text()
+                  external=[url for url in requests if not url.startswith(base)]
+                  if category != "qa" or priority != "P1":
+                      raise RuntimeError("Issue Mentor browser triage result mismatch")
+                  if external:
+                      raise RuntimeError("Issue Mentor demo attempted an external request")
+                  await page.screenshot(path="snapshot/browser/issue-mentor-demo.png",full_page=True)
                   ua=await page.evaluate("navigator.userAgent")
                   await context.close()
                   await browser.close()
@@ -157,6 +220,10 @@ jobs:
                   "userAgent":ua,
                   "homepageTitle":home_title,
                   "studioCanvasCount":canvas_count,
+                  "issueMentorDemoStatus":200,
+                  "issueMentorCategory":category,
+                  "issueMentorPriority":priority,
+                  "issueMentorExternalRequestCount":len(external),
                   "pageErrors":errors,
                   "homepageStatus":200,
                   "studioStatus":200
@@ -164,7 +231,14 @@ jobs:
           asyncio.run(main())
           PY
 
-      - name: Hash and package the decomposed served-runtime snapshot
+      - name: Record first-publication bootstrap metadata
+        if: steps.capture.outputs.baseline_kind == 'BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT'
+        run: |
+          cat > snapshot/browser/browser-capture.json <<EOF
+          {"browser":"NOT_RUN","baselineKind":"BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT","reason":"No existing GitHub Pages deployment; exact Live-Pack source captured before first publication."}
+          EOF
+
+      - name: Hash and package the exact runtime baseline snapshot
         id: package
         run: |
           set -euo pipefail
@@ -175,7 +249,7 @@ jobs:
           tar -czf /tmp/served-runtime-baseline.tar.gz -C snapshot .
           SHA256="$(sha256sum /tmp/served-runtime-baseline.tar.gz | awk '{print $1}')"
           FILES="$(find snapshot/site -type f | wc -l | tr -d ' ')"
-          test "$FILES" = "63"
+          test "$FILES" = "65"
           mkdir -p /tmp/served-runtime-restore
           tar -xzf /tmp/served-runtime-baseline.tar.gz -C /tmp/served-runtime-restore
           diff -qr snapshot /tmp/served-runtime-restore
@@ -208,10 +282,13 @@ jobs:
         id: archive
         env:
           ARCHIVE_SHA256: ${{ steps.package.outputs.archive_sha256 }}
-          SOURCE_COMMIT: ${{ steps.capture.outputs.served_source_commit }}
+          BASELINE_SOURCE_COMMIT: ${{ steps.capture.outputs.baseline_source_commit }}
+          BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
+          BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
         run: |
           set -euo pipefail
-          RUN_ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-2026-11-30/RUN-$GITHUB_RUN_ID"
+          DATE_UTC="$(date -u +%Y-%m-%d)"
+          RUN_ROOT="03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-$DATE_UTC/RUN-$GITHUB_RUN_ID"
           REL="$RUN_ROOT/served-runtime-baseline.tar.gz"
           mkdir -p "archive_repo/$RUN_ROOT"
           cp /tmp/served-runtime-baseline.tar.gz "archive_repo/$REL"
@@ -219,12 +296,13 @@ jobs:
           # Served public runtime baseline
           - Product capture commit: $GITHUB_SHA
           - Public URL: $PUBLIC_URL
-          - Served build sourceCommit: $SOURCE_COMMIT
-          - Runtime files captured: ${{ steps.package.outputs.file_count }}/63
-          - Browser capture: Chromium homepage + Pixel Art Studio screenshots; Studio canvas presence verified.
+          - Baseline sourceCommit: $BASELINE_SOURCE_COMMIT
+          - Baseline kind: $BASELINE_KIND
+          - Runtime files captured: ${{ steps.package.outputs.file_count }}/65
+          - Browser evidence: $BROWSER_EVIDENCE
           - Archive path: $REL
           - Archive SHA-256: $ARCHIVE_SHA256
-          - HTTP response headers for every runtime path are included.
+          - HTTP response headers are included for served captures; bootstrap records explicitly state that no prior public deployment existed.
           - This is a read-only capture; no public runtime was modified.
           EOF
           git -C archive_repo config user.name "N.U Runtime Baseline Automation"
@@ -249,20 +327,23 @@ jobs:
       - name: Record verified baseline and readiness in Product automation log Issue 285
         env:
           GH_TOKEN: ${{ github.token }}
-          SERVED_SOURCE_SHA: ${{ steps.capture.outputs.served_source_commit }}
+          BASELINE_SOURCE_SHA: ${{ steps.capture.outputs.baseline_source_commit }}
+          BASELINE_KIND: ${{ steps.capture.outputs.baseline_kind }}
+          BROWSER_EVIDENCE: ${{ steps.capture.outputs.browser_evidence }}
           FILE_COUNT: ${{ steps.capture.outputs.runtime_file_count }}
         run: |
           set -euo pipefail
           BODY="$(cat <<EOF
-          ## Served public runtime baseline captured and verified
+          ## Public runtime baseline captured and verified
 
           - Product capture commit: $GITHUB_SHA
           - Canonical URL: $PUBLIC_URL
-          - Served build sourceCommit: $SERVED_SOURCE_SHA
-          - Runtime files fetched: $FILE_COUNT/63
-          - Browser evidence: Chromium homepage + Pixel Art Studio screenshots; Studio canvas present.
+          - Baseline kind: $BASELINE_KIND
+          - Baseline sourceCommit: $BASELINE_SOURCE_SHA
+          - Runtime files captured: $FILE_COUNT/65
+          - Browser evidence: $BROWSER_EVIDENCE
           - Private Archive snapshot: written, fetched back, SHA-256 and extraction/diff restore verification passed. Exact path and hash remain in the access-controlled Archive.
-          - Capture method: GitHub-hosted runner HTTP read-back; no user HAR required.
+          - Capture method: HTTP read-back when a public site exists; otherwise an exact-source bootstrap snapshot from canonical Live-Pack.
           - This is a baseline snapshot only; no runtime transfer/deployment or Human QA status changed.
           EOF
           )"

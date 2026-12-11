@@ -137,6 +137,10 @@ jobs:
           PY
       - name: Run complete Node regression suite
         run: node --test tests/*.test.js
+      - name: Run Issue Mentor report-triage contract tests on this exact candidate SHA
+        run: node --test .github/tests/issue-mentor-demo.test.js
+      - name: Test dual-pack site builder and fail-closed pack manifests
+        run: python -m unittest discover -s tests -p 'test_*.py'
 
   browser-smoke:
     name: Chromium desktop and mobile interaction smoke

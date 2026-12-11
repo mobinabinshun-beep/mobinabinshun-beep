@@ -1,0 +1,314 @@
+name: Deploy NUGS Dual Live-Pack QA Hub to the existing Pages URL
+run-name: Dual QA deploy ${{ inputs.expected_product_source_sha }} / ${{ inputs.expected_main_pack_sha }} / ${{ inputs.expected_emergency_pack_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_main_pack_sha:
+        description: "Exact Live-Pack commit to publish under /main/"
+        required: true
+        type: string
+      expected_emergency_pack_sha:
+        description: "Exact Emergency-Live-Pack commit to publish under /emergency/"
+        required: true
+        type: string
+      expected_product_source_sha:
+        description: "Exact Product source commit containing the hub and pack registry"
+        required: true
+        type: string
+      main_machine_run_id:
+        description: "Successful Product pre-transfer machine gate run for this exact source SHA"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build-verify-and-deploy:
+    name: Build, archive, verify and deploy both packs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUGS_ARCHIVE_TOKEN: ${{ secrets.NUGS_ARCHIVE_TOKEN }}
+      PUBLIC_URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep
+    steps:
+      - name: Check out exact Product source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.expected_product_source_sha }}
+          fetch-depth: 0
+
+      - name: Check out exact Main Live-Pack commit
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/Live-Pack
+          ref: ${{ inputs.expected_main_pack_sha }}
+          path: main-source
+          fetch-depth: 0
+
+      - name: Check out exact Emergency Live-Pack commit
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/Emergency-Live-Pack
+          ref: ${{ inputs.expected_emergency_pack_sha }}
+          path: emergency-source
+          fetch-depth: 0
+
+      - name: Set up Node and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate exact source identities and successful QA evidence
+        id: evidence
+        shell: bash
+        env:
+          PRODUCT_SHA: ${{ inputs.expected_product_source_sha }}
+          MAIN_SHA: ${{ inputs.expected_main_pack_sha }}
+          EMERGENCY_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          MAIN_GATE_RUN_ID: ${{ inputs.main_machine_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCT_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$MAIN_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EMERGENCY_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$MAIN_GATE_RUN_ID" =~ ^[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test "$(git -C main-source rev-parse HEAD)" = "$MAIN_SHA"
+          test "$(git -C emergency-source rev-parse HEAD)" = "$EMERGENCY_SHA"
+
+          check_product_run() {
+            local run_id="$1" expected_sha="$2" expected_name="$3"
+            local data
+            data="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id")"
+            test "$(jq -r '.head_sha' <<<"$data")" = "$expected_sha"
+            test "$(jq -r '.conclusion' <<<"$data")" = "success"
+            test "$(jq -r '.name' <<<"$data")" = "$expected_name"
+          }
+          check_public_run() {
+            local repository="$1" run_id="$2" expected_sha="$3" expected_name="$4"
+            local data
+            data="$(curl --fail --silent --show-error "https://api.github.com/repos/$repository/actions/runs/$run_id")"
+            test "$(jq -r '.head_sha' <<<"$data")" = "$expected_sha"
+            test "$(jq -r '.conclusion' <<<"$data")" = "success"
+            test "$(jq -r '.name' <<<"$data")" = "$expected_name"
+          }
+
+          check_product_run "$MAIN_GATE_RUN_ID" "$PRODUCT_SHA" "N.U Live-Pack pre-transfer machine gate"
+
+          MANIFEST="dual-pack-manifest.json"
+          test "$(jq -r '.schemaVersion' "$MANIFEST")" = "NUGS-DUAL-PACK/1.0"
+          test "$(jq -r '.runtimePolicy' "$MANIFEST")" = "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME"
+          test "$(jq -r '.deploymentMode' "$MANIFEST")" = "PUBLIC_QA_PREVIEW_ONLY"
+          test "$(jq -r '.emergency.packCommit' "$MANIFEST")" = "$EMERGENCY_SHA"
+          test "$(jq -r '.emergency.deploymentMode' "$MANIFEST")" = "PUBLIC_QA_PREVIEW_ONLY"
+          test "$(jq -r '.emergency.ownerScopeAmendment | length' "$MANIFEST")" -gt 0
+
+          EMERGENCY_QA="$(jq -r '.emergency.machineQaRunId' "$MANIFEST")"
+          EMERGENCY_INTEGRITY="$(jq -r '.emergency.integrityRunId' "$MANIFEST")"
+          check_public_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_QA" "$EMERGENCY_SHA" "Emergency Candidate — Machine QA (Non-Publishing)"
+          check_public_run "mobinabinshun-beep/Emergency-Live-Pack" "$EMERGENCY_INTEGRITY" "$EMERGENCY_SHA" "Emergency Candidate Integrity (No Deployment)"
+
+          MAIN_VALIDATION_RUN_ID=""
+          for attempt in $(seq 1 30); do
+            MAIN_VALIDATION_RUN_ID="$(curl --fail --silent --show-error "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/runs?branch=main&event=push&per_page=100" | jq -r --arg sha "$MAIN_SHA" '.workflow_runs | map(select(.head_sha==$sha and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
+            if [[ -n "$MAIN_VALIDATION_RUN_ID" ]]; then break; fi
+            sleep 5
+          done
+          test -n "$MAIN_VALIDATION_RUN_ID"
+          echo "main_validation_run_id=$MAIN_VALIDATION_RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "PASS: Product, Main and Emergency SHAs are exact; all four required machine evidence records match their exact commits."
+
+      - name: Validate Main publication allowlist and exact runtime files
+        run: |
+          set -euo pipefail
+          MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          python .github/security/publication-guard/publication_guard.py \
+            --source main-source \
+            --destination "$RUNNER_TEMP/main-guard" \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+            --report "$RUNNER_TEMP/main-publication-guard-report.json"
+          test "$(find "$RUNNER_TEMP/main-guard" -type f | wc -l | tr -d ' ')" = "$MAIN_FILE_COUNT"
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find main-source -maxdepth 1 -type f -name '*.js' -print0)
+          node --test main-source/tests/*.test.js
+          node --test tests/*.test.js
+          node --test .github/tests/issue-mentor-demo.test.js
+
+      - name: Test dual-pack staging contract
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Build two pinned packs under one navigation-only hub
+        id: build
+        env:
+          PRODUCT_SHA: ${{ inputs.expected_product_source_sha }}
+          MAIN_SHA: ${{ inputs.expected_main_pack_sha }}
+          EMERGENCY_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          MAIN_GATE_RUN_ID: ${{ inputs.main_machine_run_id }}
+          MAIN_VALIDATION_RUN_ID: ${{ steps.evidence.outputs.main_validation_run_id }}
+        run: |
+          set -euo pipefail
+          python scripts/build_dual_pack_site.py \
+            --product-source . \
+            --main-source main-source \
+            --emergency-source emergency-source \
+            --output site \
+            --product-source-sha "$PRODUCT_SHA" \
+            --main-pack-sha "$MAIN_SHA" \
+            --emergency-pack-sha "$EMERGENCY_SHA" \
+            --main-machine-run-id "$MAIN_GATE_RUN_ID" \
+            --main-validation-run-id "$MAIN_VALIDATION_RUN_ID" \
+            --expected-main-file-count "$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)" \
+            --expected-emergency-file-count "$(jq -r '.emergency.expectedFileCount' dual-pack-manifest.json)"
+          echo "main_validation_run_id=$MAIN_VALIDATION_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Install Chromium for real-browser pack switching tests
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run local Pages server and real-browser dual-pack smoke
+        run: |
+          set -euo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 --directory site > /tmp/nugs-dual-pack-pages.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/dual_pack_hub_browser_smoke.py --base-url http://127.0.0.1:8765 --output-dir artifacts/dual-pack-smoke
+
+      - name: Preserve dual-pack browser smoke evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nugs-dual-pack-browser-smoke
+          path: artifacts/dual-pack-smoke
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create and verify private pre-deployment archives before Pages write
+        id: prearchive
+        env:
+          MAIN_SHA: ${{ inputs.expected_main_pack_sha }}
+          EMERGENCY_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          PRODUCT_SHA: ${{ inputs.expected_product_source_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$NUGS_ARCHIVE_TOKEN"
+          tar --exclude=.git -czf /tmp/main-live-pack-predeploy.tar.gz -C main-source .
+          tar --exclude=.git -czf /tmp/emergency-live-pack-predeploy.tar.gz -C emergency-source .
+          tar -czf /tmp/dual-pack-site-predeploy.tar.gz -C site .
+          MAIN_HASH="$(sha256sum /tmp/main-live-pack-predeploy.tar.gz | awk '{print $1}')"
+          EMERGENCY_HASH="$(sha256sum /tmp/emergency-live-pack-predeploy.tar.gz | awk '{print $1}')"
+          SITE_HASH="$(sha256sum /tmp/dual-pack-site-predeploy.tar.gz | awk '{print $1}')"
+          git clone --no-tags --branch main "https://x-access-token:$NUGS_ARCHIVE_TOKEN@github.com/mobinabinshun-beep/N.U-Game-Studio-Archive.git" archive_repo
+          ROOT="03-PROJECT-ARCHIVES/NUGS/2026/DUAL-PACK-QA-DEPLOY-$GITHUB_RUN_ID/PRE-DEPLOY"
+          mkdir -p "archive_repo/$ROOT"
+          cp /tmp/main-live-pack-predeploy.tar.gz "archive_repo/$ROOT/main-live-pack-$MAIN_SHA.tar.gz"
+          cp /tmp/emergency-live-pack-predeploy.tar.gz "archive_repo/$ROOT/emergency-live-pack-$EMERGENCY_SHA.tar.gz"
+          cp /tmp/dual-pack-site-predeploy.tar.gz "archive_repo/$ROOT/dual-pack-site.tar.gz"
+          cat > "archive_repo/$ROOT/MANIFEST.md" <<EOF
+          # NUGS dual-pack pre-deployment archive
+          - Product source SHA: $PRODUCT_SHA
+          - Main Live-Pack SHA: $MAIN_SHA
+          - Main Live-Pack SHA-256: $MAIN_HASH
+          - Emergency Live-Pack SHA: $EMERGENCY_SHA
+          - Emergency Live-Pack SHA-256: $EMERGENCY_HASH
+          - Staged dual-pack site SHA-256: $SITE_HASH
+          - Human QA: PENDING
+          - Owner production acceptance: PENDING
+          - This is a public QA preview archive; it contains no secrets or tester report data.
+          EOF
+          git -C archive_repo config user.name "N.U Dual-Pack QA Automation"
+          git -C archive_repo config user.email "actions@users.noreply.github.com"
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: preserve both NUGS packs before dual Pages QA deploy"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$ROOT/main-live-pack-$MAIN_SHA.tar.gz" > /tmp/main-predeploy-readback.tar.gz
+          git -C archive_repo show "origin/main:$ROOT/emergency-live-pack-$EMERGENCY_SHA.tar.gz" > /tmp/emergency-predeploy-readback.tar.gz
+          git -C archive_repo show "origin/main:$ROOT/dual-pack-site.tar.gz" > /tmp/site-predeploy-readback.tar.gz
+          test "$(sha256sum /tmp/main-predeploy-readback.tar.gz | awk '{print $1}')" = "$MAIN_HASH"
+          test "$(sha256sum /tmp/emergency-predeploy-readback.tar.gz | awk '{print $1}')" = "$EMERGENCY_HASH"
+          test "$(sha256sum /tmp/site-predeploy-readback.tar.gz | awk '{print $1}')" = "$SITE_HASH"
+          echo "archive_commit=$(git -C archive_repo rev-parse origin/main)" >> "$GITHUB_OUTPUT"
+          echo "archive_path=$ROOT" >> "$GITHUB_OUTPUT"
+          echo "PASS: both pack sources and the exact staged site were archived and read back before deployment."
+
+      - name: Configure existing GitHub Pages target
+        uses: actions/configure-pages@v5
+
+      - name: Upload dual-pack Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy dual-pack QA hub to the existing Pages URL
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify the served hub and both exact pack routes
+        env:
+          MAIN_SHA: ${{ inputs.expected_main_pack_sha }}
+          EMERGENCY_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          PRODUCT_SHA: ${{ inputs.expected_product_source_sha }}
+        run: |
+          set -euo pipefail
+          for path in index.html pack-hub.js pack-hub.css pack-registry.json main/index.html main/build-info.json emergency/emergency-demo.html emergency/emergency-pack-manifest.json; do
+            curl --fail --location --silent --show-error --retry 12 --retry-delay 5 "$PUBLIC_URL/$path" --output "/tmp/served-$(basename "$path")"
+          done
+          curl --fail --location --silent --show-error "$PUBLIC_URL/pack-registry.json" -o /tmp/served-pack-registry.json
+          test "$(jq -r '.productSourceSha' /tmp/served-pack-registry.json)" = "$PRODUCT_SHA"
+          test "$(jq -r '.packs.main.packCommit' /tmp/served-pack-registry.json)" = "$MAIN_SHA"
+          test "$(jq -r '.packs.emergency.packCommit' /tmp/served-pack-registry.json)" = "$EMERGENCY_SHA"
+          test "$(jq -r '.runtimePolicy' /tmp/served-pack-registry.json)" = "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME"
+          test "$(jq -r '.deploymentMode' /tmp/served-pack-registry.json)" = "PUBLIC_QA_PREVIEW_ONLY"
+          echo "PASS: public hub, Main and Emergency routes return HTTP 200 and the served registry matches all exact SHAs."
+
+      - name: Archive and verify the deployed dual-pack site
+        env:
+          MAIN_SHA: ${{ inputs.expected_main_pack_sha }}
+          EMERGENCY_SHA: ${{ inputs.expected_emergency_pack_sha }}
+          PRODUCT_SHA: ${{ inputs.expected_product_source_sha }}
+          PRE_ARCHIVE_COMMIT: ${{ steps.prearchive.outputs.archive_commit }}
+        run: |
+          set -euo pipefail
+          git -C archive_repo fetch origin main
+          git -C archive_repo reset --hard origin/main
+          tar -czf /tmp/dual-pack-site-postdeploy.tar.gz -C site .
+          POST_HASH="$(sha256sum /tmp/dual-pack-site-postdeploy.tar.gz | awk '{print $1}')"
+          ROOT="03-PROJECT-ARCHIVES/NUGS/2026/DUAL-PACK-QA-DEPLOY-$GITHUB_RUN_ID/POST-DEPLOY"
+          mkdir -p "archive_repo/$ROOT"
+          cp /tmp/dual-pack-site-postdeploy.tar.gz "archive_repo/$ROOT/dual-pack-site-postdeploy.tar.gz"
+          cat > "archive_repo/$ROOT/MANIFEST.md" <<EOF
+          # NUGS dual-pack post-deployment archive
+          - Product source SHA: $PRODUCT_SHA
+          - Main Live-Pack SHA: $MAIN_SHA
+          - Emergency Live-Pack SHA: $EMERGENCY_SHA
+          - Pre-deployment archive commit: $PRE_ARCHIVE_COMMIT
+          - Post-deployment site SHA-256: $POST_HASH
+          - Served hub, Main route, Emergency route and pack registry: HTTP 200
+          - Served pack-registry exact SHA checks: PASS
+          - Human QA: PENDING (not an approval)
+          - Owner production acceptance: PENDING
+          EOF
+          git -C archive_repo add "$ROOT"
+          git -C archive_repo commit -m "archive: preserve deployed NUGS dual-pack QA site"
+          git -C archive_repo push origin HEAD:main
+          git -C archive_repo fetch origin main
+          git -C archive_repo show "origin/main:$ROOT/dual-pack-site-postdeploy.tar.gz" > /tmp/dual-pack-site-postdeploy-readback.tar.gz
+          test "$(sha256sum /tmp/dual-pack-site-postdeploy-readback.tar.gz | awk '{print $1}')" = "$POST_HASH"
+          echo "PASS: deployed dual-pack site archived and read back."

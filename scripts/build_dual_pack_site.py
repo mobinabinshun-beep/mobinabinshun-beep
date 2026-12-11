@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""Build a fail-closed, same-origin NUGS dual-pack QA site.
+
+The hub performs full-page navigation. It never loads either runtime in the
+background, and the two pack trees remain separately pinned and verifiable.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+from pathlib import Path, PurePosixPath
+
+
+def git_head(root: Path) -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+    ).strip()
+
+
+def git_blob_sha(data: bytes) -> str:
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
+    return hashlib.sha1(header + data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def safe_source_file(root: Path, relative: str) -> Path:
+    pure = PurePosixPath(relative)
+    if pure.is_absolute() or not pure.parts or ".." in pure.parts:
+        raise ValueError(f"unsafe pack path: {relative}")
+    candidate = root.joinpath(*pure.parts)
+    if candidate.is_symlink() or not candidate.is_file():
+        raise ValueError(f"missing, non-file or symlink pack asset: {relative}")
+    resolved_root = root.resolve()
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(resolved_root):
+        raise ValueError(f"pack asset escapes source root: {relative}")
+    return candidate
+
+
+def copy_exact(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+
+
+def read_json(path: Path) -> dict:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"expected JSON object: {path}")
+    return value
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--product-source", type=Path, required=True)
+    parser.add_argument("--main-source", type=Path, required=True)
+    parser.add_argument("--emergency-source", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--product-source-sha", required=True)
+    parser.add_argument("--main-pack-sha", required=True)
+    parser.add_argument("--emergency-pack-sha", required=True)
+    parser.add_argument("--main-machine-run-id", type=int, required=True)
+    parser.add_argument("--main-validation-run-id", type=int, required=True)
+    parser.add_argument("--expected-main-file-count", type=int)
+    parser.add_argument("--expected-emergency-file-count", type=int)
+    args = parser.parse_args()
+
+    product = args.product_source.resolve()
+    main_source = args.main_source.resolve()
+    emergency_source = args.emergency_source.resolve()
+    output = args.output.resolve()
+
+    for label, root, expected in (
+        ("Product", product, args.product_source_sha),
+        ("Main Live-Pack", main_source, args.main_pack_sha),
+        ("Emergency Live-Pack", emergency_source, args.emergency_pack_sha),
+    ):
+        actual = git_head(root)
+        if actual != expected:
+            raise SystemExit(f"{label} SHA mismatch: expected {expected}, got {actual}")
+
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+
+    config = read_json(product / "dual-pack-manifest.json")
+    if config.get("schemaVersion") != "NUGS-DUAL-PACK/1.0":
+        raise SystemExit("unsupported dual-pack manifest schema")
+    if config.get("runtimePolicy") != "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME":
+        raise SystemExit("dual-pack manifest does not enforce one active runtime")
+    if config.get("deploymentMode") != "PUBLIC_QA_PREVIEW_ONLY":
+        raise SystemExit("dual-pack deployment must remain QA-preview-only")
+
+    main_config = config.get("main", {})
+    emergency_config = config.get("emergency", {})
+    if main_config.get("repository") != "mobinabinshun-beep/Live-Pack":
+        raise SystemExit("unexpected Main Live-Pack repository")
+    if emergency_config.get("repository") != "mobinabinshun-beep/Emergency-Live-Pack":
+        raise SystemExit("unexpected Emergency Live-Pack repository")
+    if emergency_config.get("packCommit") != args.emergency_pack_sha:
+        raise SystemExit("Emergency pack SHA differs from the owner-pinned manifest")
+
+    allowlist_path = product / main_config.get(
+        "runtimeAllowlist", ".github/security/publication-guard/runtime-allowlist.txt"
+    )
+    allowlist = [
+        line.strip()
+        for line in allowlist_path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    expected_main_count = args.expected_main_file_count or int(main_config.get("expectedRuntimeFileCount", 0))
+    if expected_main_count <= 0 or len(allowlist) != expected_main_count or len(set(allowlist)) != len(allowlist):
+        raise SystemExit(
+            f"Main allowlist count/uniqueness mismatch: {len(allowlist)} "
+            f"(expected {expected_main_count})"
+        )
+
+    main_output = output / "main"
+    main_output.mkdir()
+    main_hashes = {}
+    for relative in allowlist:
+        source_file = safe_source_file(main_source, relative)
+        product_file = safe_source_file(product, relative)
+        source_bytes = source_file.read_bytes()
+        product_bytes = product_file.read_bytes()
+        # build-info contains volatile provenance and QA state; every other
+        # allowlisted runtime asset must match Product source exactly.
+        if relative != "build-info.json" and source_bytes != product_bytes:
+            raise SystemExit(f"Product/Main runtime drift: {relative}")
+        target = main_output / PurePosixPath(relative)
+        copy_exact(source_file, target)
+        main_hashes[relative] = hashlib.sha256(source_bytes).hexdigest()
+
+    main_build = read_json(main_output / "build-info.json")
+    main_version = (
+        main_build.get("packageVersion")
+        or main_build.get("version")
+        or main_build.get("buildVersion")
+        or "UNSPECIFIED"
+    )
+    if not (main_output / "index.html").is_file():
+        raise SystemExit("Main Live-Pack entrypoint is missing")
+
+    emergency_manifest_path = safe_source_file(
+        emergency_source, "emergency-pack-manifest.json"
+    )
+    emergency_manifest = read_json(emergency_manifest_path)
+    emergency_files = emergency_manifest.get("files")
+    if not isinstance(emergency_files, list):
+        raise SystemExit("Emergency manifest has no file list")
+    expected_emergency_count = args.expected_emergency_file_count or int(emergency_config.get("expectedFileCount", 0))
+    if expected_emergency_count <= 0 or len(emergency_files) != expected_emergency_count:
+        raise SystemExit("Emergency manifest file count mismatch")
+    if emergency_manifest.get("sourceFileCount") != len(emergency_files):
+        raise SystemExit("Emergency manifest sourceFileCount mismatch")
+    if emergency_manifest.get("packId") != "NUGS-EMERGENCY-LIVE-PACK":
+        raise SystemExit("unexpected Emergency pack identity")
+
+    emergency_output = output / "emergency"
+    emergency_output.mkdir()
+    emergency_hashes = {}
+    for entry in emergency_files:
+        if not isinstance(entry, dict):
+            raise SystemExit("invalid Emergency manifest entry")
+        relative = str(entry.get("path", ""))
+        source_file = safe_source_file(emergency_source, relative)
+        data = source_file.read_bytes()
+        if len(data) != entry.get("bytes"):
+            raise SystemExit(f"Emergency byte-count mismatch: {relative}")
+        if git_blob_sha(data) != entry.get("gitBlobSha"):
+            raise SystemExit(f"Emergency Git blob mismatch: {relative}")
+        target = emergency_output / PurePosixPath(relative)
+        copy_exact(source_file, target)
+        emergency_hashes[relative] = hashlib.sha256(data).hexdigest()
+
+    # The visible verifier is an explicit entrypoint outside the pack's
+    # self-referential file list. Its dependencies remain relative to /emergency/.
+    for relative in ("emergency-demo.html", "emergency-pack-manifest.json"):
+        source_file = safe_source_file(emergency_source, relative)
+        copy_exact(source_file, emergency_output / relative)
+        emergency_hashes[relative] = hashlib.sha256(source_file.read_bytes()).hexdigest()
+    emergency_build = read_json(emergency_output / "build-info.json")
+    emergency_version = emergency_manifest.get("packVersion", "UNSPECIFIED")
+
+    hub_source = product / "pack-hub"
+    for relative in ("index.html", "pack-hub.js", "pack-hub.css"):
+        copy_exact(
+            safe_source_file(hub_source, relative),
+            output / ("index.html" if relative == "index.html" else relative),
+        )
+    hub_html = (output / "index.html").read_text(encoding="utf-8")
+    if "pack-registry.json" not in hub_html or "pack-hub.js" not in hub_html:
+        raise SystemExit("Hub entrypoint is missing its registry or script reference")
+    if "<iframe" in hub_html.lower():
+        raise SystemExit("Hub must use full-page navigation, not a hidden pack iframe")
+
+    registry = {
+        "schemaVersion": "NUGS-DUAL-PACK/1.0",
+        "registryId": config["registryId"],
+        "runtimePolicy": config["runtimePolicy"],
+        "deploymentMode": config["deploymentMode"],
+        "canonicalTesterUrl": config["canonicalTesterUrl"],
+        "productSourceSha": args.product_source_sha,
+        "packs": {
+            "main": {
+                "id": "NUGS-MAIN-LIVE-PACK",
+                "name": "Main Live-Pack",
+                "line": "MAIN · LINE 3",
+                "description": "Primary N.U Studio test environment.",
+                "entry": "./main/index.html",
+                "repository": main_config["repository"],
+                "packCommit": args.main_pack_sha,
+                "baseProductCommit": main_build.get("sourceCommit", "UNSPECIFIED"),
+                "version": main_version,
+                "machineQaStatus": "PASS",
+                "machineQaRunId": args.main_machine_run_id,
+                "destinationValidationRunId": args.main_validation_run_id,
+                "humanQaStatus": "PENDING",
+                "releaseStatus": "QA ONLY · NOT PRODUCTION",
+                "fileCount": len(main_hashes),
+            },
+            "emergency": {
+                "id": emergency_manifest["packId"],
+                "name": "Emergency Live-Pack",
+                "line": "EMERGENCY · LINE 2",
+                "description": "Independent Emergency test environment.",
+                "entry": "./emergency/emergency-demo.html",
+                "repository": emergency_config["repository"],
+                "packCommit": args.emergency_pack_sha,
+                "sourceRuntimeCommit": emergency_manifest.get("sourceRuntimeCommit"),
+                "version": emergency_version,
+                "machineQaStatus": "PASS",
+                "machineQaRunId": emergency_config["machineQaRunId"],
+                "integrityRunId": emergency_config["integrityRunId"],
+                "humanQaStatus": "PENDING",
+                "releaseStatus": "QA ONLY · NOT PRODUCTION",
+                "publicQaAuthorization": emergency_config.get("ownerScopeAmendment", []),
+                "fileCount": len(emergency_hashes),
+            },
+        },
+    }
+    (output / "pack-registry.json").write_text(
+        json.dumps(registry, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    (main_output / "pack-passport.json").write_text(
+        json.dumps(
+            {
+                "packId": "NUGS-MAIN-LIVE-PACK",
+                "packCommit": args.main_pack_sha,
+                "productSourceSha": args.product_source_sha,
+                "machineQaRunId": args.main_machine_run_id,
+                "destinationValidationRunId": args.main_validation_run_id,
+                "humanQaStatus": "PENDING",
+                "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
+                "files": main_hashes,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (emergency_output / "pack-passport.json").write_text(
+        json.dumps(
+            {
+                "packId": emergency_manifest["packId"],
+                "packCommit": args.emergency_pack_sha,
+                "sourceRuntimeCommit": emergency_manifest.get("sourceRuntimeCommit"),
+                "machineQaRunId": emergency_config["machineQaRunId"],
+                "integrityRunId": emergency_config["integrityRunId"],
+                "humanQaStatus": "PENDING",
+                "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
+                "deploymentMode": emergency_config.get("deploymentMode", "PUBLIC_QA_PREVIEW_ONLY"),
+                "ownerScopeAmendment": emergency_config.get("ownerScopeAmendment", []),
+                "files": emergency_hashes,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    (output / ".nojekyll").write_text("", encoding="utf-8")
+    (output / "404.html").write_text(
+        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./index.html"><a href="./index.html">Open N.U Studio Test Hub</a>\n',
+        encoding="utf-8",
+    )
+    (output / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '  <url><loc>https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html</loc></url>\n'
+        '  <url><loc>https://mobinabinshun-beep.github.io/mobinabinshun-beep/main/index.html</loc></url>\n'
+        '  <url><loc>https://mobinabinshun-beep.github.io/mobinabinshun-beep/emergency/emergency-demo.html</loc></url>\n'
+        '</urlset>\n',
+        encoding="utf-8",
+    )
+
+    files = sorted(
+        path for path in output.rglob("*")
+        if path.is_file() and path.name != "dual-pack-site-manifest.json"
+    )
+    site_manifest = {
+        "schemaVersion": "NUGS-DUAL-PACK-SITE/1.0",
+        "productSourceSha": args.product_source_sha,
+        "mainPackSha": args.main_pack_sha,
+        "emergencyPackSha": args.emergency_pack_sha,
+        "mainFileCount": len(main_hashes),
+        "emergencyFileCount": len(emergency_hashes),
+        "files": {
+            path.relative_to(output).as_posix(): sha256_file(path)
+            for path in files
+        },
+    }
+    (output / "dual-pack-site-manifest.json").write_text(
+        json.dumps(site_manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(
+        {
+            "status": "PASS",
+            "output": str(output),
+            "mainFileCount": len(main_hashes),
+            "emergencyFileCount": len(emergency_hashes),
+            "hubEntry": "index.html",
+            "runtimePolicy": registry["runtimePolicy"],
+            "productSourceSha": args.product_source_sha,
+            "mainPackSha": args.main_pack_sha,
+            "emergencyPackSha": args.emergency_pack_sha,
+        },
+        indent=2,
+    ))
+
+
+if __name__ == "__main__":
+    main()

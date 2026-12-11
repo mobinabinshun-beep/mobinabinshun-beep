@@ -3,10 +3,12 @@
   "generation": 1,
   "runtime": "N.U Adaptive Runtime",
   "runtimeVersion": "0.1-prototype",
-  "packageVersion": "0.5.5-gen1-wallet-casino-ladder",
+  "packageVersion": "0.5.7-gen1-issue-mentor-demo",
   "entry": "index.html",
   "modules": [
     "index.html",
+    "issue-mentor-demo.html",
+    "demos/issue-mentor/issue-mentor-demo.js",
     "nu-world.css",
     "nu-engine.js",
     "nu-pixel-world.js",

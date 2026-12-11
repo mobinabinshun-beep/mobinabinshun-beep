@@ -1,4 +1,4 @@
-name: Promote machine-passed Product candidate to the single Live-Pack
+name: Promote Main candidate and dispatch the dual-pack QA hub
 
 on:
   workflow_run:
@@ -38,15 +38,16 @@ jobs:
           set -euo pipefail
           git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'publication_guard_blob=01947b9dea5f9d6d7a7031ce87561b117ff58b4b' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'runtime_allowlist_blob=414ba604a197c544a5ba2765f05aca2e1318b5e3' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'runtime_allowlist_blob=bb82bdf1f5ce208881883989f79090749e4ef354' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           python .github/security/publication-guard/publication_guard.py \
             --source livepack-contract \
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-contract-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "63"
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
       - name: Test build-info and runtime diff classification
         run: python tests/test_promotion_diff.py
       - name: Check promotion safety contract
@@ -76,7 +77,7 @@ jobs:
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline_comment=baseline[baseline.index("Record verified baseline and readiness in Product automation log Issue 285"):]
-          promotion_comment=promotion[promotion.rindex("      - name: Record exact demo QA handoff in Product automation log Issue 285"): ]
+          promotion_comment=promotion[promotion.rindex("      - name: Record exact dual-pack QA handoff in Product automation log Issue 285"): ]
           for forbidden in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
               assert forbidden not in baseline_comment, "Private archive metadata leaked into public baseline comment"
           for forbidden in ("PRE_ARCHIVE:", "POST_ARCHIVE:", "$PRE_ARCHIVE", "$POST_ARCHIVE", "BACKUP_REF:", "product_backup_ref", "Live-Pack recovery ref", "Product candidate recovery ref", "prearchive.outputs.archive_sha256", "postarchive.outputs.post_archive_sha256"):
@@ -84,7 +85,7 @@ jobs:
           print("PASS: public automation comments contain no private Archive paths or hashes.")
           PY
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'runtime-allowlist.txt' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
@@ -107,14 +108,15 @@ jobs:
           grep -Fq 'base64 -w0' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
-          grep -Fxq 'source_commit=12940becb25eef16218c226ad033bb205f1357a9' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' "$FILE"
           grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'nu-wallet.js' .github/scripts/promotion_diff.py
           grep -Fq 'nu-games.js' .github/scripts/promotion_diff.py
           grep -Fq 'nu-casino.js' .github/scripts/promotion_diff.py
-          grep -Fq 'nu-games.js nu-wallet.js nu-casino.js' "$FILE"
+          grep -Fq 'while IFS= read -r file' "$FILE"
+          grep -Fq 'git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul' "$FILE"
           grep -Fq 'anchorScrollDelta' "$FILE"
           grep -Fq 'Layout module changed beyond the three authorized pure Stage 5 helpers' "$FILE"
           grep -Fq 'backup/pre-promotion-' "$FILE"
@@ -130,13 +132,21 @@ jobs:
           from pathlib import Path
           promotion=Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
           baseline=Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
-          assert promotion.rindex("      - name: Enforce the exact twelve-file Gen1/Studio runtime promotion allow-list") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
+          assert promotion.rindex("      - name: Classify exact Product-to-Live-Pack differences") < promotion.rindex("      - name: Check write credentials only when a real runtime promotion is required") < promotion.rindex("      - name: Configure authenticated Live-Pack remote for this run") < promotion.rindex("      - name: Clone the private N.U Archive after runtime diff and credential check")
           assert baseline.index("      - name: Preserve captured public baseline as a workflow artifact") < baseline.index("      - name: Clone the private N.U Archive after public capture artifact")
           deploy=Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
-          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add index.html") < promotion.rindex("git -C livepack push origin HEAD:main")
+          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul") < promotion.rindex("git -C livepack push origin HEAD:main")
+          assert "deploy-dual-live-pack-pages.yml/dispatches" in promotion
+          assert "steps.dual.outputs.deploy == 'true'" in promotion
+          assert "expected_emergency_pack_sha" in promotion
+          dual=Path(".github/workflows/deploy-dual-live-pack-pages.yml").read_text()
+          assert "expected_main_pack_sha" in dual and "expected_emergency_pack_sha" in dual
+          assert "build_dual_pack_site.py" in dual
+          assert dual.index("Create and verify private pre-deployment archives before Pages write") < dual.index("Deploy dual-pack QA hub to the existing Pages URL")
+          assert "PUBLIC_QA_PREVIEW_ONLY" in dual
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
-          assert "12940becb25eef16218c226ad033bb205f1357a9" in deploy
+          assert "7450f6bb8378e1402d1169cf422b122398985cae" in deploy
           layout_step=promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
           import re
           for pattern in (r"function\s+([A-Za-z_$][\w$]*)\s*\(", r"(?m)^  return\s*\{([^}]*)\};", r"(?m)^  return\s*\{[^}]*\};"):
@@ -358,6 +368,24 @@ jobs:
             --live livepack \
             --github-output "$GITHUB_OUTPUT" \
             --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Detect whether the dual-pack tester hub must be redeployed
+        id: dual
+        env:
+          MAIN_RUNTIME_CHANGED: ${{ steps.allowlist.outputs.has_changes }}
+        run: |
+          set -euo pipefail
+          EMERGENCY_PACK_SHA="$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
+          [[ "$EMERGENCY_PACK_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "emergency_pack_sha=$EMERGENCY_PACK_SHA" >> "$GITHUB_OUTPUT"
+          git diff --name-only "$SOURCE_SHA^1" "$SOURCE_SHA" > /tmp/product-changed-paths.txt
+          if [[ "$MAIN_RUNTIME_CHANGED" == "true" ]] || grep -Eq '^(pack-hub/|dual-pack-manifest.json|scripts/build_dual_pack_site.py|tests/test_build_dual_pack_site.py|tests/dual_pack_hub_browser_smoke.py|.github/workflows/deploy-dual-live-pack-pages.yml|.github/workflows/promote-live-pack-candidate.yml)' /tmp/product-changed-paths.txt; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "PASS: Main runtime or dual-pack hub/manifest changed; dispatching the shared QA hub."
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "NO-OP: neither Main runtime nor dual-pack hub/manifest changed."
+          fi
 
       - name: Check write credentials only when a real runtime promotion is required
         if: steps.allowlist.outputs.has_changes == 'true'
@@ -595,9 +623,11 @@ jobs:
           git -C livepack fetch origin main
           test "$(git -C livepack rev-parse origin/main)" = "$LIVE_PACK_PRE_SHA"
           test "$(git -C livepack rev-parse HEAD)" = "$LIVE_PACK_PRE_SHA"
-          for file in index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js; do
+          while IFS= read -r file; do
+            [[ -z "$file" || "$file" == \#* || "$file" == "build-info.json" ]] && continue
+            mkdir -p "livepack/$(dirname "$file")"
             cp "$file" "livepack/$file"
-          done
+          done < .github/security/publication-guard/runtime-allowlist.txt
           cp build-info.json livepack/build-info.json
           SOURCE_SHA="$SOURCE_SHA" LIVE_PACK_PRE_SHA="$LIVE_PACK_PRE_SHA" GATE_RUN_ID="$GATE_RUN_ID" GATE_RUN_URL="$GATE_RUN_URL" node <<'NODE'
           const fs=require('fs');
@@ -638,8 +668,18 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "63"
-          git -C livepack add index.html launcher.html nu-launcher.css nu-launcher.js pixel-art-studio.html nu-pixel-art-studio.js nu-studio-pro-tools.js nu-studio-layout.js nu-games.js nu-wallet.js nu-casino.js build-info.json
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
+          python - <<'PY'
+          from pathlib import Path
+          paths = [
+              line.strip()
+              for line in Path(".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.lstrip().startswith("#")
+          ]
+          Path("/tmp/live-pack-pathspecs.nul").write_bytes(b"\0".join(p.encode() for p in paths) + b"\0")
+          PY
+          git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul
           git -C livepack config user.name "N.U Promotion Automation"
           git -C livepack config user.email "actions@users.noreply.github.com"
           git -C livepack commit -m "promote: Product candidate $SOURCE_SHA"
@@ -842,27 +882,29 @@ jobs:
           echo "Timed out waiting for exact Live-Pack commit validation" >&2
           exit 1
 
-      - name: Dispatch canonical Product Pages deployment pinned to both SHAs
-        if: steps.allowlist.outputs.has_changes == 'true'
+      - name: Dispatch dual-pack Product Pages deployment pinned to both pack SHAs
+        if: steps.dual.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
+          EMERGENCY_PACK_SHA: ${{ steps.dual.outputs.emergency_pack_sha }}
         run: |
           set -euo pipefail
           echo "DEPLOY_DISPATCH_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
-          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg live "$LIVE_PACK_SHA" --arg source "$SOURCE_SHA" '{ref:$ref,inputs:{expected_live_pack_sha:$live,expected_source_sha:$source}}')"
-          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/dispatches" --input -
+          echo "EMERGENCY_PACK_SHA=$EMERGENCY_PACK_SHA" >> "$GITHUB_ENV"
+          PAYLOAD="$(jq -n --arg ref "$PRODUCT_DEFAULT_BRANCH" --arg main "$LIVE_PACK_SHA" --arg emergency "$EMERGENCY_PACK_SHA" --arg source "$SOURCE_SHA" --arg gate "$GATE_RUN_ID" '{ref:$ref,inputs:{expected_main_pack_sha:$main,expected_emergency_pack_sha:$emergency,expected_product_source_sha:$source,main_machine_run_id:$gate}}')"
+          printf '%s' "$PAYLOAD" | gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-dual-live-pack-pages.yml/dispatches" --input -
 
-      - name: Wait for canonical Pages deployment and served build identity
-        if: steps.allowlist.outputs.has_changes == 'true'
+      - name: Wait for dual-pack Pages deployment and served pack identities
+        if: steps.dual.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
           DEPLOY_RUN_ID=""
           for attempt in $(seq 1 30); do
-            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq '.workflow_runs | map(select((.created_at | fromdateiso8601) >= '"$DEPLOY_DISPATCH_EPOCH"')) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
+            DEPLOY_RUN_ID="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-dual-live-pack-pages.yml/runs?event=workflow_dispatch&per_page=20" --jq --arg source "$SOURCE_SHA" --arg since "$DEPLOY_DISPATCH_EPOCH" '.workflow_runs | map(select((.display_title | contains($source)) and (.created_at | fromdateiso8601) >= ($since|tonumber))) | sort_by(.created_at) | reverse | .[0].id // empty' || true)"
             if [[ -n "$DEPLOY_RUN_ID" ]]; then break; fi
             sleep 10
           done
@@ -884,11 +926,12 @@ jobs:
           echo "Timed out waiting for canonical Pages deployment" >&2
           exit 1
 
-      - name: Record exact demo QA handoff in Product automation log Issue 285
-        if: steps.allowlist.outputs.has_changes == 'true'
+      - name: Record exact dual-pack QA handoff in Product automation log Issue 285
+        if: steps.dual.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha }}
+          LIVE_PACK_SHA: ${{ steps.write.outputs.live_pack_sha || steps.identity.outputs.live_pack_pre_sha }}
+          EMERGENCY_PACK_SHA: ${{ steps.dual.outputs.emergency_pack_sha }}
           PREVIOUS_LIVE_PACK_SHA: ${{ steps.identity.outputs.live_pack_pre_sha }}
         run: |
           set -euo pipefail
@@ -896,6 +939,11 @@ jobs:
           ## Automated promotion and demo QA handoff
 
           - Product source SHA: $SOURCE_SHA
+          - Tester entry: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+          - Main Live-Pack SHA: $LIVE_PACK_SHA
+          - Emergency Live-Pack SHA: $EMERGENCY_PACK_SHA
+          - Emergency machine QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.machineQaRunId' dual-pack-manifest.json)
+          - Emergency integrity QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.integrityRunId' dual-pack-manifest.json)
           - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
           - Served-runtime baseline capture: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$BASELINE_RUN_ID
           - Studio 3×3 matrix: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_MATRIX_RUN_ID
@@ -903,19 +951,16 @@ jobs:
           - Gateway regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GATEWAY_RUN_ID
           - Graphics Preview: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GRAPHICS_PREVIEW_RUN_ID
           - Arcane Shield/Mana: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$ARCANE_SHIELD_RUN_ID
-          - Destination-content Studio/full regression and Chromium smoke: PASS in promotion run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GITHUB_RUN_ID
           - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
-          - New Live-Pack SHA: $LIVE_PACK_SHA
-          - Live-Pack validation: https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/$LIVE_PACK_VALIDATION_RUN_ID
-          - Canonical Pages deployment: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
-          - Private pre-write recovery snapshot: written, read back and verified in the access-controlled Archive.
-          - Private post-write recovery snapshot: written, read back and verified in the access-controlled Archive.
-          - Live-Pack exact-commit validation: PASS.
-          - Canonical Product Pages deployment and served build identity: PASS.
+          - Dual-pack staging, manifest integrity and Chromium desktop smoke: PASS in deployment run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
+          - Main and Emergency packs plus exact staged site: archived before Pages write and read-back verified.
+          - Deployed dual-pack site: archived after Pages write and read-back verified.
+          - Main Live-Pack exact-commit validation and Emergency machine/integrity QA: PASS.
+          - Public hub, Main route, Emergency route and served pack registry: PASS.
           - Human QA: HUMAN-QA-PENDING.
           - Owner product approval: PENDING.
 
-          This is a demo-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
+          This is a public QA-only candidate handoff. It is not HUMAN-PASS, ACCEPTED or RELEASED.
           EOF
           )"
           gh api --method POST "repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments" --raw-field body="$BODY"

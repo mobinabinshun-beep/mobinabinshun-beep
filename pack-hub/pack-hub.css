@@ -1,0 +1,26 @@
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#071018;color:#edf5fb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#17364a 0,#071018 62%);line-height:1.6}
+.shell{width:min(1040px,calc(100% - 32px));margin:0 auto;padding:44px 0 24px}
+.masthead{text-align:center;padding:12px 0 28px}
+.brand{font-weight:900;letter-spacing:.14em;font-size:1.2rem}
+.brand span{display:block;color:#9eb4c3;font-size:.62rem;letter-spacing:.18em;margin-top:3px}
+.eyebrow,.pack-kicker{color:#8ed8d2;font-size:.72rem;font-weight:800;letter-spacing:.14em}
+h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.08;margin:14px 0}
+.intro{max-width:680px;margin:0 auto;color:#b9c9d5}
+.pack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pack-card{display:flex;flex-direction:column;min-width:0;padding:24px;border:1px solid #315164;border-radius:18px;background:linear-gradient(145deg,rgba(24,49,65,.96),rgba(10,22,32,.98));box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.pack-card h2{font-size:1.55rem;margin:4px 0 8px}
+.pack-description{color:#b9c9d5;min-height:3em}
+.facts{display:grid;gap:8px;margin:18px 0}
+.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #294252;padding-bottom:7px}
+.facts dt{color:#9eb4c3}.facts dd{margin:0;text-align:right;font-size:.82rem;overflow-wrap:anywhere;max-width:65%}
+.open-pack{display:block;margin-top:auto;text-align:center;padding:13px 16px;border-radius:10px;background:#a6eee2;color:#08212a;font-weight:900;text-decoration:none;letter-spacing:.04em}
+.open-pack:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.rules{margin-top:24px;padding:20px 24px;border:1px solid #294252;border-radius:16px;background:rgba(9,24,34,.78)}
+.rules h2{margin:0 0 8px;font-size:1.1rem}.rules ol{padding-inline-start:22px;color:#c4d2dc}
+.status-note{padding:10px 12px;border-inline-start:3px solid #d5a85c;background:#211e18;color:#f3d9a8;border-radius:4px}
+footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#829aa9;font-size:.75rem;letter-spacing:.08em}
+.error{color:#ffb5ad;background:#321f25;padding:12px;border-radius:10px}
+.loading{opacity:.7}
+@media(max-width:720px){.shell{padding-top:28px}.pack-grid{grid-template-columns:1fr}.pack-card{padding:20px}.pack-description{min-height:0}footer{flex-direction:column}}
