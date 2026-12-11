@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "NUGS-DUAL-PACK/1.0",
+  "registryId": "NUGS-DUAL-PACK-QA-2026-12-11",
+  "runtimePolicy": "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME",
+  "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+  "canonicalTesterUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+  "main": {
+    "repository": "mobinabinshun-beep/Live-Pack",
+    "ref": "main",
+    "packCommit": "RESOLVE_AFTER_MAIN_PROMOTION",
+    "entry": "./main/index.html",
+    "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
+    "expectedRuntimeFileCount": 65,
+    "humanQaStatus": "PENDING",
+    "releaseStatus": "QA_ONLY_NOT_PRODUCTION"
+  },
+  "emergency": {
+    "repository": "mobinabinshun-beep/Emergency-Live-Pack",
+    "ref": "main",
+    "packCommit": "8f39d07ce4a73d9054c36eb8847d95dfa1010fb2",
+    "packVersion": "EMERGENCY-L2-CANDIDATE-2026-12-07.5",
+    "entry": "./emergency/emergency-demo.html",
+    "machineQaRunId": 48159857930,
+    "integrityRunId": 48159857959,
+    "humanQaStatus": "PENDING",
+    "releaseStatus": "QA_ONLY_NOT_PRODUCTION"
+  },
+  "classicDemo": {
+    "status": "NOT_IN_TESTER_NAVIGATION",
+    "preservation": "The prior deployed Main runtime remains recoverable from the private pre/post-write archives and the pinned Live-Pack source."
+  }
+}
