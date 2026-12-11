@@ -989,6 +989,13 @@ jobs:
           BASELINE_RUN_ID: ${{ steps.baseline.outputs.run_id || 'NOT_REQUIRED_NO_RUNTIME_CHANGES' }}
         run: |
           set -euo pipefail
+          # These source-gate runs are intentionally skipped when no Main runtime file changed.
+          # Preserve that state explicitly instead of failing the QA handoff on unset variables.
+          STUDIO_MATRIX_RUN_ID="${STUDIO_MATRIX_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
+          STUDIO_EXPORT_RUN_ID="${STUDIO_EXPORT_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
+          GATEWAY_RUN_ID="${GATEWAY_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
+          GRAPHICS_PREVIEW_RUN_ID="${GRAPHICS_PREVIEW_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
+          ARCANE_SHIELD_RUN_ID="${ARCANE_SHIELD_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
           BODY="$(cat <<EOF
           ## Automated promotion and demo QA handoff
 
@@ -1000,11 +1007,11 @@ jobs:
           - Emergency integrity QA: https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/$(jq -r '.emergency.integrityRunId' dual-pack-manifest.json)
           - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
           - Served-runtime baseline capture run: $BASELINE_RUN_ID
-          - Studio 3×3 matrix: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_MATRIX_RUN_ID
-          - Studio Export regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$STUDIO_EXPORT_RUN_ID
-          - Gateway regression: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GATEWAY_RUN_ID
-          - Graphics Preview: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$GRAPHICS_PREVIEW_RUN_ID
-          - Arcane Shield/Mana: https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$ARCANE_SHIELD_RUN_ID
+          - Studio 3×3 matrix run: $STUDIO_MATRIX_RUN_ID
+          - Studio Export regression run: $STUDIO_EXPORT_RUN_ID
+          - Gateway regression run: $GATEWAY_RUN_ID
+          - Graphics Preview run: $GRAPHICS_PREVIEW_RUN_ID
+          - Arcane Shield/Mana run: $ARCANE_SHIELD_RUN_ID
           - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
           - Dual-pack staging, manifest integrity and Chromium desktop smoke: PASS in deployment run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
           - Main and Emergency packs plus exact staged site: archived before Pages write and read-back verified.
