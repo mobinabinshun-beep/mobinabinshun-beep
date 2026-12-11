@@ -14,13 +14,15 @@ SPEC.loader.exec_module(AGENT)
 
 class ReportAgentGuardTests(unittest.TestCase):
     def test_redacts_contact_and_network_identifiers(self):
-        source = "Tester: Alice Example\nEmail: alice@example.test\nPhone: +49 123 456 7890\nIP Address: 192.0.2.8"
+        source = "Date: 2026-12-11\nTester: Alice Example\nEmail: alice@example.test\nPhone: +49 123 456 7890\nIP Address: 192.0.2.8"
         safe = AGENT.redact(source)
         self.assertNotIn("alice@example.test", safe)
         self.assertNotIn("192.0.2.8", safe)
         self.assertIn("[REDACTED]", safe)
         self.assertIn("[REDACTED_EMAIL]", safe)
         self.assertIn("[REDACTED_IP]", safe)
+        self.assertIn("[REDACTED_PHONE]", safe)
+        self.assertIn("2026-12-11", safe)
 
     def test_selects_existing_runtime_files_for_report_topics(self):
         allowlist = ["nu-games.js", "nu-wallet.js", "nu-arcane-shield.css", "index.html", "exchange.html"]
@@ -36,7 +38,7 @@ class ReportAgentGuardTests(unittest.TestCase):
         self.assertEqual(AGENT.validate_patch_paths(test_patch, set()), ["tests/test_new.py"])
 
     def test_rejects_protected_or_traversal_paths(self):
-        for path in (".github/workflows/deploy.yml", "dual-pack-manifest.json", "../index.html"):
+        for path in (".github/workflows/deploy.yml", "dual-pack-manifest.json", "../index.html", r"tests\evil.py"):
             patch = f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-a\n+b\n"
             with self.subTest(path=path):
                 with self.assertRaises(ValueError):
@@ -49,6 +51,25 @@ class ReportAgentGuardTests(unittest.TestCase):
             AGENT.validate_patch_paths(binary, {"nu-games.js"})
         with self.assertRaises(ValueError):
             AGENT.validate_patch_paths(deletion, {"nu-games.js"})
+
+    def test_stateful_paths_never_remain_low_risk(self):
+        gameplay = {"risk": "low", "needs_owner": False, "notes": ""}
+        AGENT.enforce_risk_floor(gameplay, ["nu-games.js"])
+        self.assertEqual(gameplay["risk"], "medium")
+        self.assertFalse(gameplay["needs_owner"])
+        wallet = {"risk": "low", "needs_owner": False, "notes": ""}
+        AGENT.enforce_risk_floor(wallet, ["nu-wallet.js"])
+        self.assertEqual(wallet["risk"], "high")
+        self.assertTrue(wallet["needs_owner"])
+
+    def test_report_agent_workflow_isolated_from_private_report_and_checkout_tokens(self):
+        workflow = (ROOT / ".github/workflows/nugs-human-report-agent.yml").read_text(encoding="utf-8")
+        self.assertGreaterEqual(workflow.count("persist-credentials: false"), 2)
+        self.assertIn("Remove raw private report checkout before running model-generated code", workflow)
+        self.assertIn('rm -rf "$GITHUB_WORKSPACE/reports-source"', workflow)
+        self.assertIn('rm -f "$RUNNER_TEMP/nugs-report-input.json"', workflow)
+        self.assertIn('gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$BRANCH_NAME"', workflow)
+        self.assertIn('gh run watch "$RUN_ID" --exit-status', workflow)
 
 
 if __name__ == "__main__":
