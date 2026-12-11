@@ -72,7 +72,7 @@ def local_reference_target(root: Path, origin: Path, raw: str) -> Path | None:
     try:
         candidate.relative_to(root_resolved)
     except ValueError:
-        return candidate
+        return root_resolved / "__OUTSIDE_ROOT_REFERENCE__" / candidate.name
     if candidate.is_dir():
         candidate = candidate / "index.html"
     return candidate
@@ -194,9 +194,10 @@ def capture(base_url: str, output: Path) -> dict:
         "\n".join(unresolved) + ("\n" if unresolved else ""), encoding="utf-8"
     )
 
-    baseline_kind = "SERVED_DUAL_PACK_RUNTIME"
     if missing or mismatches or unresolved:
-        baseline_kind += "_WITH_GAPS"
+        baseline_kind = "SERVED_DUAL_PACK_RUNTIME_WITH_GAPS"
+    else:
+        baseline_kind = "SERVED_DUAL_PACK_RUNTIME"
     identity = {
         "baselineKind": baseline_kind,
         "productSourceSha": manifest["productSourceSha"],
