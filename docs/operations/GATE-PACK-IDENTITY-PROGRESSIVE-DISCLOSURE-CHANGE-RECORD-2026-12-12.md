@@ -129,3 +129,22 @@ function openDialog() {
 - **Required replacement:** add a dedicated identity line inside the dialog itself, populated with textContent from the already-verified #nu-pack-identity element. It must state Main Live-Pack or Emergency Live-Pack, version and the same 12-character SHA already shown by the passport. If the identity element is missing, show PACK IDENTITY UNVERIFIED; never infer identity from URL alone.
 - **Acceptance:** both Main→Emergency and Emergency→Main dialogs visibly show the current pack name, version and SHA before confirmation; Stay/Escape leaves the current pack unchanged; the portal remains text-free; memory behavior is unchanged.
 - **Recovery:** exact pre-change Product commit and JS/CSS blob SHAs above. The previous dialog code is preserved in this dossier before replacement.
+
+## 11. Surgical replacement — verified identity inside the transition dialog
+
+- Replaced only the Gate Pack dialog template in pack-hub/pack-gate.js and appended a dedicated identity style in pack-hub/pack-gate.css.
+- The dialog now reads the already-created, registry/passport-matched #nu-pack-identity element and copies its textContent into a visible role=status line inside the modal. Missing identity is explicitly shown as PACK IDENTITY UNVERIFIED.
+- The portal remains text-free. No registry/passport matching, candidate gate, hold timing, confirm/decline route, emergency TTL, or storage key was changed.
+- Exact replacement logic:
+
+```javascript
+dialog.innerHTML = '<section class="nu-pack-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="nu-pack-gate-question"><p class="nu-pack-gate-eyebrow">N.U · PACK TRANSITION</p><p id="nu-pack-gate-current" class="nu-pack-gate-current" role="status" aria-live="polite"></p><h2 id="nu-pack-gate-question"></h2><p class="nu-pack-gate-detail">Your current pack stays active unless you confirm this change.</p><div class="nu-pack-gate-actions"><button type="button" class="nu-pack-gate-confirm"></button><button type="button" class="nu-pack-gate-stay">Stay here</button></div></section>';
+const identity = document.getElementById("nu-pack-identity");
+dialog.querySelector("#nu-pack-gate-current").textContent = identity?.textContent?.trim() || "PACK IDENTITY UNVERIFIED";
+```
+
+- Regression smoke now requires the dialog identity text to equal the exact identity text already sourced from the active pack passport for both Main and Emergency.
+- Product JS commit: 115e6234531b5bcff455079b26aeecb585f365c0 (blob 8d5f708879d41851b686353bac192d0895965cd0).
+- Product CSS commit: a147939f3f9d0657e25af0a92cdb086cb99e6843 (blob 9fdfe7b8a3c0c220d189700c688160a725859843).
+- Browser-smoke assertion commit: efd2cf5afc7239612d1bb3ef086678d8c4a682ed (blob 7397bc43bcf9e89c39aaca1146b7803ff8b9ce8f).
+- Verification status at record time: source and tests committed; exact-source machine and Chromium run pending. No new branch or tag created. The previous immutable commit/blob remains the recovery target.
