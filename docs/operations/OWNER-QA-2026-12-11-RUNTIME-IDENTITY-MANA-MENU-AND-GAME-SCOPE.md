@@ -513,3 +513,14 @@ The owner separately reported that Launcher → Identities does not identify the
 - Record: [existing Launcher Identity Tab dossier](LAUNCHER-IDENTITY-TAB-CHANGE-RECORD-2026-11-29.md).
 
 Status: SOURCE-INSPECTED / TEST-COVERAGE-CORRECTED / BUILT-DUAL-PACK-IDENTITY-SMOKE-PENDING / NOT-DEPLOYED / HUMAN-QA-PENDING.
+
+## Verification boundary — built dual-pack smoke pending
+
+The latest Product source candidate is `e7b495ebf49ba86018395b89c713da38cae8f43e`; exact Product pre-transfer gate [49008643054](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49008643054) passed. This run covers Product-root regression and browser smoke; it does **not** execute the generated dual-pack browser suite.
+
+The following newly added assertions run only in the manual Pages workflow after building the exact Main/Emergency site and before the Pages write:
+- Gate Pack Main→Emergency and Emergency→Main dialog identity equality.
+- Main and Emergency Launcher Gateway visibility, exact three actions and same-pack routes.
+- Main and Emergency Launcher → Identities Current runtime card with exact pack passport SHA.
+
+The prior dual-pack browser smoke run 48760618404 belongs to the previous candidate and is not evidence for the 2026-12-12 corrections. The current built-dual-pack smoke is **PENDING**. Pages deployment is **NOT STARTED**; Human QA remains **PENDING**. The exact manual workflow inputs are listed in the final response and in the deployment workflow.
