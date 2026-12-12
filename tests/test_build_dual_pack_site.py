@@ -51,8 +51,8 @@ class DualPackBuildTests(unittest.TestCase):
         hub = product / "pack-hub"
         hub.mkdir()
         (hub / "index.html").write_text(
-            '<!doctype html><meta http-equiv="refresh" content="0;url=./main/index.html">'
-            '<a href="./main/index.html">Continue to Main</a><script>location.replace("./main/index.html")</script>',
+            '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=./main/index.html"><title>Hub</title></head>'
+            '<body><a href="./main/index.html">Continue to Main</a><script>location.replace("./main/index.html")</script></body></html>',
             encoding="utf-8"
         )
         (hub / "pack-hub.js").write_text("fetch('./pack-registry.json');", encoding="utf-8")
@@ -234,6 +234,11 @@ class DualPackBuildTests(unittest.TestCase):
                     "runtimePolicy": "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME",
                     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
                     "canonicalTesterUrl": "https://example.invalid/index.html",
+                    "navigationUiPolicy": {
+                        "packGateVisibility": "HOME_ONLY",
+                        "gameLibraryMenuEntry": "OMITTED_GATEWAY_HOME_IS_RETURN_PATH",
+                        "pageTransitionScope": "ALL_GENERATED_HTML_PAGES"
+                    },
                     "main": {
                         "repository": "mobinabinshun-beep/Live-Pack",
                         "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
