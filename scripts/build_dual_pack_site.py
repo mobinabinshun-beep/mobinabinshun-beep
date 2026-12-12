@@ -67,7 +67,7 @@ def version_local_runtime_assets(path: Path, version: str) -> None:
     html = path.read_text(encoding="utf-8")
     assets = ("nu-hex-gateway.css", "nu-hex-gateway.js", "nu-interaction-core.js", "nu-controller-pointer.js", "nu-launcher.js", "pack-gate.css", "pack-gate.js")
     for asset in assets:
-        pattern = re.compile(r"((?:src|href)=['\\\"])([^'\\\"]*" + re.escape(asset) + r")(?:\\?[^'\\\"]*)?(['\\\"])")
+        pattern = re.compile(r'((?:src|href)=")([^"]*' + re.escape(asset) + r')(?:\?[^"]*)?(")')
         html = pattern.sub(lambda match: match.group(1) + match.group(2) + "?v=" + version + match.group(3), html)
     path.write_text(html, encoding="utf-8")
 
@@ -91,7 +91,11 @@ def normalize_gateway_navigation(path: Path, version: str) -> None:
         + '<button class="nu-gateway-item" type="button" data-action="menu"><span>LIST / MENU</span></button>\n'
         + '<button class="nu-gateway-item" type="button" data-action="back"><span>HOME</span></button>\n'
         + '</div>\n</nav>')
-    html = html[:match.start()] + nav + html[match.end():]\n    path.write_text(html, encoding="utf-8")\n    version_local_runtime_assets(path, version)
+    html = html[:match.start()] + nav + html[match.end():]
+    path.write_text(html, encoding="utf-8")
+    version_local_runtime_assets(path, version)
+
+
 
 
 def inject_standalone_gateway(path: Path, version: str) -> None:
@@ -123,6 +127,7 @@ def inject_standalone_gateway(path: Path, version: str) -> None:
     )
     html = html.replace("</body>", nav + "\n" + scripts + "</body>", 1)
     path.write_text(html, encoding="utf-8")
+    version_local_runtime_assets(path, version)
 
 
 def remove_gateway_from_launcher(path: Path) -> None:
@@ -152,6 +157,7 @@ def inject_pack_gate(path: Path, version: str) -> None:
             raise SystemExit(f"Pack Gate script insertion point missing from {path}")
         html = html.replace("</body>", '<script src="../pack-gate.js" defer></script>\n</body>', 1)
     path.write_text(html, encoding="utf-8")
+    version_local_runtime_assets(path, version)
 
 def main() -> None:
     parser = argparse.ArgumentParser()
