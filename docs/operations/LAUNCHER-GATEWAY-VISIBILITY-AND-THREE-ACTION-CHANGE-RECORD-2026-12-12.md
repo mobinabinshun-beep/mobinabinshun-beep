@@ -83,3 +83,25 @@ The owner contract defines the Gateway's only three destinations, in order:
 ## 8. Recovery
 
 Restore only the affected launcher.html file(s) from the exact per-repository pre-change commit/blob above. Restore the Product builder/test files from the recorded Product baseline. Do not reset a repository or pack. Re-run the Launcher Gateway smoke after any point-scoped recovery.
+
+## 9. Applied source correction
+
+- Product launcher.html: 0efbad80d7ff6a1ad8fe1fce492e0cb242b36c8f.
+- Main Live-Pack launcher.html: 5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5.
+- Emergency Live-Pack launcher.html: 58ced0db1cbc5f9e82b5ba6772f98d3370f6dbcd.
+- All three corrected launcher.html files now have the same Git blob SHA: 79509be839c00027635351b2723a6e9782728714.
+- The body now declares both nu-launcher-page and nu-gateway-utility-active, so the Gateway has its utility-page scope before JavaScript initialization.
+- Source Gateway actions are now exactly profile → menu → back. Their labels are 👤 PROFILE, 📋 MENU, 🏠 HOME, each with a concise accessible label.
+- Product build normalizer emits the same three child-readable options and explicit aria-labels: builder commit 751b1f89e2c60c177a4ad0a27d5c277a41227c59 (blob 1ecf7e1aabc5f27708efeb57bcb792e4398911fd).
+- Source contract test: Product commit edc2889dacb073c86a00479cd573444492a511d7 (blob c2e459ff794cc216fd422f4769b04964d3818b0f).
+- Build fixture test: Product commit 831fe19cc6d25011ab8527a18e67d8449b7f4190 (blob c406f0ddf8c63fdc18c7ca8de7a48dfd28e44c40).
+- Dual-pack browser test now checks the Main Launcher visible state and exact child-readable labels, and exercises the Emergency Launcher Profile and Menu routes in the Emergency runtime: Product commit 213c659d0a2b59f6cb8e1f8b0e5d7a37fe4f9b99 (blob 77d9f7d513483e1d06d20515cdcc512b7b2c36d6).
+- No Gateway controller, pause/resume, pointer translation, page route implementation, or gameplay state code was changed. No Gate Pack, Home, Casino, Pixel Studio, HUD, XP, Mana, wallet, or save-state code was changed by this correction.
+- Exact pre-change launcher.html blob ce30287efeed3bba4fbe044c0d0103850882a8a8 remains the per-repository recovery target. No branches were created.
+
+## 10. Verification and deployment gate
+
+- Source changes are committed sequentially in the existing default branches.
+- Product pre-transfer machine gate, Main Live-Pack validation, Emergency candidate machine QA/integrity and the dual-pack browser smoke must pass on these exact new source SHAs before deployment.
+- The Pages deploy workflow is workflow_dispatch-only. The connected GitHub actions available in this session do not include workflow dispatch; therefore no live deployment is claimed.
+- Owner retest remains required after the corrected build is served. A successful source commit or machine test is not human approval.
