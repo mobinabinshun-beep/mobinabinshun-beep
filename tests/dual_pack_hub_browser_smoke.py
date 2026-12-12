@@ -34,6 +34,8 @@ async def run(base_url: str, output: Path) -> None:
         if await main_identity.get_attribute("role")!="status" or await main_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Main pack identity is not announced accessibly")
         if await main_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden" or float(await main_identity.evaluate("(e)=>getComputedStyle(e).opacity"))>0.01:
             raise RuntimeError("Main pack identity must be hidden in the default state")
+        if await page.locator("#nu-pack-gate-mount").evaluate("(e)=>e.getBoundingClientRect().width")>90:
+            raise RuntimeError("Hidden identity card must not reserve visual layout width beside the portal")
         await gate.hover()
         await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>.95; }")
         await page.mouse.move(0,0)
