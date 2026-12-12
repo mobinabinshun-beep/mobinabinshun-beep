@@ -217,7 +217,7 @@ async def run(base_url: str, output: Path) -> None:
         await emergency_launcher_gateway.locator('[data-action="profile"]').click()
         await emergency_frame.locator("#profile-view.active").wait_for(timeout=15000)
         await page.locator("#game").evaluate("(el)=>{el.src='./launcher.html'}")
-        await emergency_launcher_gateway.locator("#nu-hex-gateway").wait_for(timeout=30000)
+        await emergency_launcher_gateway.wait_for(timeout=30000)
         await emergency_launcher_gateway.locator(".nu-gateway-trigger").hover()
         await page.wait_for_timeout(650)
         await emergency_launcher_gateway.locator('[data-action="menu"]').click()
