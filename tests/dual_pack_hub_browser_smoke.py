@@ -99,11 +99,13 @@ async def run(base_url: str, output: Path) -> None:
         await page.locator("#menu-close").click()
         await gate.hover()
         await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>.95; }")
-        await page.mouse.move(0,0)
-        await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden'; }")
         card_box=await main_identity.bounding_box()
         if not card_box or card_box["width"]<160 or card_box["height"]<24:
             raise RuntimeError("Pack identity card must remain readable when revealed")
+        if card_box["y"] <= menu_box["y"]+menu_box["height"]:
+            raise RuntimeError("Revealed pack identity card must not cover the Home MENU control")
+        await page.mouse.move(0,0)
+        await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden'; }")
 
         # Touch reveals the identity only while the finger is on the Gate; release dismisses it.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
@@ -122,6 +124,11 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Mobile Gate Pack must sit below the Home MENU control")
         await mobile_gate.evaluate("(e)=>e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',pointerId:17,isPrimary:true,button:0}))")
         await mobile_page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible'; }")
+        mobile_card_box=await mobile_identity.bounding_box()
+        if not mobile_card_box or mobile_card_box["width"]<160 or mobile_card_box["height"]<24:
+            raise RuntimeError("Mobile pack identity card must remain readable while touched")
+        if mobile_card_box["y"]<=mobile_menu_box["y"]+mobile_menu_box["height"]:
+            raise RuntimeError("Mobile pack identity card must not cover the Home MENU control")
         await mobile_gate.evaluate("(e)=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerType:'touch',pointerId:17,isPrimary:true,button:0}))")
         await mobile_page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden'; }")
         await mobile_context.close()
