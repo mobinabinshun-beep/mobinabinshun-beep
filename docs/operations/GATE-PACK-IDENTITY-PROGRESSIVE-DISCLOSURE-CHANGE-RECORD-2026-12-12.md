@@ -154,7 +154,7 @@ dialog.querySelector("#nu-pack-gate-current").textContent = identity?.textConten
 - Exact Product candidate SHA: c22846bd559ff2c7d131b75ddcca2d72811851c0.
 - Exact-source pre-transfer gate: [run 49006817653](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817653) — SUCCESS.
 - Runtime integrity and complete regression suite: SUCCESS.
-- Chromium desktop and mobile interaction smoke: SUCCESS. This includes exact Main identity equality in the Main→Emergency dialog and exact Emergency identity equality in the Emergency→Main dialog.
+- Product-root Chromium desktop/mobile smoke: SUCCESS. It does NOT run the built dual-pack smoke; therefore it does not verify Main→Emergency or Emergency→Main dialog identity equality on this candidate.
 - Arcane Shield/Mana regression on the same Product SHA: [run 49006817727](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817727) — SUCCESS.
 - Graphics preview smoke: [run 49006817616](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817616) — SUCCESS.
 - Studio export regression: [run 49006817598](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817598) — SUCCESS.
@@ -165,3 +165,16 @@ dialog.querySelector("#nu-pack-gate-current").textContent = identity?.textConten
 - The earlier Emergency failure on run 49006402067 was caused by the old manifest hash/size for launcher.html; the exact manifest entry was corrected and the new exact-source QA/integrity runs above passed.
 - **Deployment status:** NOT DEPLOYED. The canonical Pages workflow is workflow_dispatch-only; this GitHub connection exposes no workflow-dispatch action. Do not treat machine PASS as a live deployment or human acceptance.
 - **Current status:** MACHINE-QA-PASS / READY-FOR-OWNER-APPROVED-QA-DEPLOY / HUMAN-QA-PENDING.
+
+## 13. Corrected verification boundary — built dual-pack smoke pending
+
+A previous wording in section 12 overstated what the Product pre-transfer browser job exercised. Correction:
+
+- Product pre-transfer run `49006817653` and the later exact candidate run `49008643054` execute the Product-root Chromium smoke. They do not build the dual-pack site and do not execute `tests/dual_pack_hub_browser_smoke.py`.
+- The new Main→Emergency and Emergency→Main dialog identity assertions live in `tests/dual_pack_hub_browser_smoke.py`. They run only in `.github/workflows/deploy-dual-live-pack-pages.yml` after the exact dual-pack site is built and before the Pages write.
+- The prior dual-pack smoke run `48760618404` belongs to the previous candidate; it is not evidence for the 2026-12-12 identity-dialog correction.
+- Latest Product source candidate: `e7b495ebf49ba86018395b89c713da38cae8f43e`.
+- Exact Product pre-transfer gate for that candidate: [run 49008643054](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49008643054) — SUCCESS. This validates Product source/regression, not the built dual-pack dialog.
+- Main source validation [49006389448](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49006389448), Emergency Machine QA [49006661123](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661123), and Emergency Integrity [49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) remain SUCCESS.
+- **Current Gate Pack identity-dialog status:** SOURCE-CORRECTED / PRODUCT-MACHINE-QA-PASS / BUILT-DUAL-PACK-SMOKE-PENDING / NOT-DEPLOYED / HUMAN-QA-PENDING.
+- Do not claim the corrected dialog was browser-verified on the built dual-pack candidate until the manual deployment workflow runs its pre-deploy smoke. That workflow is not dispatched from this connection.
