@@ -67,7 +67,7 @@ def version_local_runtime_assets(path: Path, version: str) -> None:
     html = path.read_text(encoding="utf-8")
     assets = ("nu-hex-gateway.css", "nu-hex-gateway.js", "nu-interaction-core.js", "nu-controller-pointer.js", "nu-launcher.js", "pack-gate.css", "pack-gate.js")
     for asset in assets:
-        pattern = re.compile(r'((?:src|href)=["\\'])([^"\\']*' + re.escape(asset) + r')(?:\\?[^"\\']*)?(["\\'])')
+        pattern = re.compile(r"((?:src|href)=['\\\"])([^'\\\"]*" + re.escape(asset) + r")(?:\\?[^'\\\"]*)?(['\\\"])")
         html = pattern.sub(lambda match: match.group(1) + match.group(2) + "?v=" + version + match.group(3), html)
     path.write_text(html, encoding="utf-8")
 
