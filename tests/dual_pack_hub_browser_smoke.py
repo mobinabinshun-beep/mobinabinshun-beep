@@ -46,6 +46,8 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Text-free Gate Pack portal must retain an accessible name")
         await hold(gate,page)
         await page.get_by_text("Do you want to test the Emergency Pack?",exact=True).wait_for()
+        dialog_identity=await page.locator("#nu-pack-gate-current").text_content()
+        if dialog_identity.strip()!=main_identity_text.strip(): raise RuntimeError("Main transition dialog does not identify the exact current Main pack")
         await page.wait_for_function("document.body.classList.contains('nu-pack-gate-open')")
         await page.get_by_role("button",name="Stay here").click()
         await page.wait_for_function("!document.body.classList.contains('nu-pack-gate-open')")
@@ -114,6 +116,8 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Emergency Gate Pack portal must retain an accessible name")
         await hold(emergency_gate,page)
         await emergency_frame.get_by_text("Do you want to return to the Live Pack?",exact=True).wait_for()
+        emergency_dialog_identity=await emergency_frame.locator("#nu-pack-gate-current").text_content()
+        if emergency_dialog_identity.strip()!=emergency_identity_text.strip(): raise RuntimeError("Emergency transition dialog does not identify the exact current Emergency pack")
         await emergency_frame.get_by_role("button",name="Return to Live Pack").click()
         await page.wait_for_url("**/main/index.html")
         if await page.evaluate("localStorage.getItem('nu-emergency-world-save-v1')") is not None:
