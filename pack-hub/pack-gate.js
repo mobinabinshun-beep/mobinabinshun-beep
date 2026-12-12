@@ -79,10 +79,6 @@
     holdTimer = window.setTimeout(openDialog, 500);
   }
   function endHold() { clearTimeout(holdTimer); holdTimer = 0; }
-  document.addEventListener("pointerdown", event => {
-    if (!mount.contains(event.target)) mount.classList.remove("nu-pack-identity-revealed");
-  }, true);
-
   Promise.all([
     fetch("../pack-registry.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("registry unavailable"); return r.json(); }),
     fetch("./pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("current pack passport unavailable"); return r.json(); })
@@ -121,6 +117,9 @@
     button.setAttribute("aria-label", emergencyPath ? "Hold to return to the Live Pack" : "Hold to test the Emergency Pack");
     button.innerHTML = '<span class="nu-pack-gate-portal" aria-hidden="true"><span class="nu-pack-gate-portal-core"></span></span>';
     mount.appendChild(button);
+    document.addEventListener("pointerdown", event => {
+      if (!mount.contains(event.target)) mount.classList.remove("nu-pack-identity-revealed");
+    }, true);
     button.addEventListener("pointerdown", startHold);
     ["pointerup","pointercancel","pointerleave"].forEach(name => button.addEventListener(name, endHold));
     button.addEventListener("keydown", event => { if (event.code === "Space" && !event.repeat) startHold(event); });
