@@ -1,0 +1,72 @@
+# Gate Pack identity — progressive disclosure change record
+
+- Record ID: NUGS-GATE-PACK-IDENTITY-DISCLOSURE-20261212-01
+- Date: 2026-12-12
+- Status: SOURCE-CORRECTION-COMMITTED / MACHINE-QA-PENDING / PUBLIC-QA-DEPLOYMENT-PENDING / HUMAN-QA-PENDING
+- Authority: direct owner request to remove the permanently visible information/description card and reveal it only after hover or touch.
+- Working line: existing Product default branch; no new branch created.
+
+## 1. Observed defect
+
+The active Gate Pack script appended `#nu-pack-identity` beside the portal, and the stylesheet had no hidden default state. The pack/version/SHA identity therefore remained visible continuously and occupied visual space beside the portal.
+
+This conflicted with the owner's text-free portal presentation contract and the request that supporting information be progressive disclosure rather than permanent UI.
+
+## 2. Baseline and recovery
+
+- Product branch head before this correction: `a078da96bd4f3a8613b27de5a0a70eeee3097f5e`.
+- The current served runtime was the exact Product source parent `f1659665e587f44ad924ea2cf2b1ed4e06201136`; the intervening Product commit was documentation-only.
+- The deployed source's Gate Pack CSS, JS and browser-smoke test blob SHAs were independently read back and matched the pre-change branch:
+  - CSS: `cbaf9362c0a1662f96a584604c1bf753a1a2e50b`
+  - JS: `4e6ec496beee57d1bbae1bfd4e2777768ac4e762`
+  - Browser smoke: `368c17d5cbdac1ed6515544ee2bbe81214cf24ee`
+- Current QA deployment and archive evidence: [dual-pack deployment run 48914779978](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48914779978), SUCCESS; the deployment record reports exact Main/Emergency passport verification and pre/post deployment archive read-back. Browser artifact ID: `16590539349`.
+- Exact pre-change Product commit and the above file blobs are the recovery targets. No tag or backup branch is claimed.
+
+## 3. Authorized scope
+
+**Changed paths**
+- `pack-hub/pack-gate.css`
+- `pack-hub/pack-gate.js`
+- `tests/dual_pack_hub_browser_smoke.py`
+- This change record.
+
+**Explicitly unchanged**
+- Gate Pack's candidate admission checks, registry/passport identity matching, 500 ms hold gesture, dialog wording, confirm/decline behavior and transition destinations.
+- Main/Emergency memory separation, Emergency idle expiry and cleanup.
+- Gateway, game runtime, HUD, pack registry, manifests, deployment workflows, permissions and release policy.
+
+## 4. Correction
+
+- The identity card is hidden by default with opacity and visibility, so it no longer creates a permanent visual panel.
+- It is positioned outside the flex layout while hidden, so the portal stays anchored and does not reserve a blank card-sized area.
+- Desktop hover reveals the identity with a short opacity/position transition.
+- Keyboard focus-visible reveals it for accessible discovery.
+- Touch/pen press reveals it; a touch outside the Gate Pack dismisses it. The existing press-and-hold action is unchanged.
+- Closing the transition dialog clears the touch-reveal state.
+- Reduced-motion preferences disable the reveal transition.
+- The portal itself remains text-free and retains its accessible name.
+
+## 5. Regression coverage added
+
+The dual-pack browser smoke now checks:
+- Main and Emergency identity content remains available to the runtime but is visually hidden by default.
+- Hover reveals the identity and leaving the portal hides it again.
+- Mobile touch reveals the identity and tapping elsewhere dismisses it.
+- Existing hold-to-open, confirm/decline, both transition directions, pack memory behavior and Gateway checks remain in the same smoke path.
+
+## 6. Verification and delivery status
+
+- Source writes were committed sequentially on the existing default branch.
+- The push-triggered pre-transfer machine gate and publication-security contract must pass on the exact final Product SHA before a QA deployment is eligible.
+- The dual-pack Pages deployment is a separate manual workflow. It has not been dispatched from this connection; therefore this source correction is **not yet claimed live**.
+- Human QA and owner acceptance remain pending until the exact corrected build is served and retested.
+
+## 7. Commit trail
+
+- CSS initial progressive-disclosure rule: `0dfad14b88b4f40918ce726397f5607158fd9ecc`.
+- CSS layout-safe positioning: `c2d8e98ee005ce85859385bb362ec07b52e4871d`.
+- JS touch reveal and dismissal behavior: `9e1d9816bc9e16b992b465c2502b0f5756574050`, refined so the outside-tap listener is initialized only after a valid active candidate: `b0b1132174a3bf28a2e82bf4a177a35c854592c3`.
+- Browser smoke coverage: `d18f33d808c3e6fe5767daeeb4040ecbeb97788e`, refined to read hidden text without making it visible: `18167d0566171b7e26b5b5d2ff913432c199de1f`.
+
+No other runtime surface was changed.
