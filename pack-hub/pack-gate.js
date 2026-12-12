@@ -3,7 +3,11 @@
   const mount = document.getElementById("nu-pack-gate-mount");
   const home = document.getElementById("home-view");
   if (!mount || !home) return;
-  const syncHomeVisibility = () => { mount.hidden = !home.classList.contains("active"); };
+  const syncHomeVisibility = () => {
+    const onHome = home.classList.contains("active");
+    mount.hidden = !onHome;
+    if (!onHome) mount.classList.remove("nu-pack-identity-revealed");
+  };
   new MutationObserver(syncHomeVisibility).observe(home, { attributes: true, attributeFilter: ["class"] });
   syncHomeVisibility();
   const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;
