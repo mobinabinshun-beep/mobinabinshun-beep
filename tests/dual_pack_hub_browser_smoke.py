@@ -339,6 +339,15 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_url("**/main/index.html")
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
             raise RuntimeError("Gateway must remain hidden on Home by the owner navigation contract")
+        # A standalone Main Studio page has the shared loader but never mounts the Pack Gate.
+        await page.goto(base_url.rstrip("/")+"/main/pixel-art-studio.html",wait_until="domcontentloaded")
+        await assert_page_transition(page,"Main Studio")
+        if await page.locator("#nu-pack-gate-mount").count():
+            raise RuntimeError("Pack Gate must not be mounted on Main Studio")
+        await page.goto(base_url.rstrip("/")+"/main/index.html",wait_until="domcontentloaded")
+        await assert_page_transition(page,"Main Home after Studio")
+        await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
+
         # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile_page=await mobile_context.new_page()
