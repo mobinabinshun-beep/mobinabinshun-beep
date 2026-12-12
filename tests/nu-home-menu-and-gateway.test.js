@@ -7,6 +7,7 @@ const gateway=fs.readFileSync(require.resolve("../nu-hex-gateway.js"),"utf8");
 const playerUi=fs.readFileSync(require.resolve("../nu-player-ui.js"),"utf8");
 const gate=fs.readFileSync(require.resolve("../pack-hub/pack-gate.js"),"utf8");
 const gateCss=fs.readFileSync(require.resolve("../pack-hub/pack-gate.css"),"utf8");
+const launcher=fs.readFileSync(require.resolve("../launcher.html"),"utf8");
 
 test("Launcher, Casino and Library are menu destinations, not hero calls-to-action",()=>{
  assert.match(home,/aria-label="World"[\s\S]*href="#library-section"[\s\S]*href="\.\/launcher\.html"[\s\S]*href="\.\/casino\.html"/);
@@ -29,4 +30,11 @@ test("Gate Pack identity is separate from the text-free portal and anchored righ
  assert.match(gate,/currentPassport\.packCommit/);
  assert.ok(gate.includes("currentPack.packCommit === currentPassport.packCommit"));
  assert.match(gateCss,/#nu-pack-gate-mount\{position:fixed;right:/);
+});
+
+test("Launcher always exposes the exact child-readable Profile, Menu and Home Gateway",()=>{
+ assert.match(launcher,/<body class="nu-launcher-page nu-gateway-utility-active">/);
+ const nav=launcher.match(/<nav id="nu-hex-gateway"[\\s\\S]*?<\\/nav>/)?.[0]||"";
+ assert.deepEqual([...nav.matchAll(/data-action="([^"]+)"/g)].map(match=>match[1]),["profile","menu","back"]);
+ for(const cue of ["👤 PROFILE","📋 MENU","🏠 HOME"])assert.ok(nav.includes(cue),"missing Gateway cue "+cue);
 });
