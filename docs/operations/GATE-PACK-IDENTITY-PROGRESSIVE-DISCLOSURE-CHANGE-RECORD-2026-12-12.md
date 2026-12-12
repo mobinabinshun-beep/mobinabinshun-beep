@@ -178,3 +178,56 @@ A previous wording in section 12 overstated what the Product pre-transfer browse
 - Main source validation [49006389448](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49006389448), Emergency Machine QA [49006661123](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661123), and Emergency Integrity [49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) remain SUCCESS.
 - **Current Gate Pack identity-dialog status:** SOURCE-CORRECTED / PRODUCT-MACHINE-QA-PASS / BUILT-DUAL-PACK-SMOKE-PENDING / NOT-DEPLOYED / HUMAN-QA-PENDING.
 - Do not claim the corrected dialog was browser-verified on the built dual-pack candidate until the manual deployment workflow runs its pre-deploy smoke. That workflow is not dispatched from this connection.
+
+
+## 14. Owner follow-up — transient identity card, menu clearance and exact QA deployment (2026-12-12)
+
+This section supersedes the older `NOT-DEPLOYED` / `BUILT-DUAL-PACK-SMOKE-PENDING` status in sections 12–13 for the final candidate recorded below. Earlier failed candidates remain preserved; they are not erased or reclassified as successful.
+
+### Owner requirements understood
+- Identity/details card is hidden in the normal state and remains readable when revealed.
+- Desktop mouse hover and active touch may reveal it; on touch/pen release it must close again. It must not stay open after the finger is removed.
+- Gate button and its revealed card must sit below the Home MENU control and must not obstruct the MENU click.
+- Gate remains conditional on a real, exact, active Emergency QA candidate; no candidate or failed evidence means no Gate.
+- A confirmed Gate action must change the active pack, not merely animate a decorative selector.
+- Future Generation 2 Gate role and cross-generation shared-service continuity are preserved in the existing Generation 2 inventory; they are not activated by this UI correction.
+
+### Root causes found and surgical changes
+1. The touch handler added `nu-pack-identity-revealed` on pointerdown, but the prior `endHold()` only cleared the hold timer. It did not remove the reveal class on pointerup/pointercancel/pointerleave. Updated `endHold(event)` to clear the class for touch/pen release.
+2. The Gate mount was positioned at the top edge of the page, level with the Home top bar. Moved only the Gate mount to `top:clamp(88px,11vh,118px)` on desktop and `top:clamp(82px,10vh,96px)` on mobile.
+3. The identity card had a max-width but no explicit width while absolutely positioned next to a narrow mount. Browser measurement showed it could shrink below a readable width. Added an explicit responsive width: `min(420px, calc(100vw - 112px))` on desktop and `calc(100vw - 94px)` on mobile.
+4. The browser test was corrected to assert actual menu/profile state rather than transient URL query parameters that the app intentionally removes; the first-visit intro is closed before the independent MENU click check; the Emergency Launcher test no longer nests the same `#nu-hex-gateway` selector twice; and the mobile test now requires dismissal on touch release instead of incorrectly expecting a persistent card after a tap.
+
+### Exact changed Product paths
+Only these Product files changed for this correction:
+- `pack-hub/pack-gate.css` — final blob `87c58b1ba1c05a7fb3e9734f4891f51a50544b60`.
+- `pack-hub/pack-gate.js` — final blob `12c0c463ea9a0f792dcbfdc359116ae9f10e959b`.
+- `tests/dual_pack_hub_browser_smoke.py` — final blob `d03309ad7d354db4058b75ad233f0b8da1b86be5`.
+
+No Main or Emergency game/runtime source, Launcher source, renderer source, calibration engine, economy, wallet, store, exchange, profile, storage schema, pack manifest, pack SHA, Pages settings or route implementation was changed by this UI correction.
+
+### Archive and recovery
+- Exact pre-change Product CSS/JS/test and pre-change documents are preserved under `04-OPERATIONAL-EVIDENCE/2026-12-12/NU-GATE-PACK-UI-CHANGE-001/pre-change/` and `documentation-pre-change/`.
+- Failed machine candidates 1–5 are preserved individually under the same archive record; each has its own source manifest and exact read-back verification.
+- Final post-change Product CSS/JS/test are preserved under `04-OPERATIONAL-EVIDENCE/2026-12-12/NU-GATE-PACK-UI-CHANGE-001/post-change/`, with exact Product source SHA `43bcb28c2ebc7449508b9d0ed3116b44e325bf74`.
+- Served public runtime baseline: run `49011220099`, captured `140/140` paths, zero HTTP 404, zero hash mismatches, zero unresolved local references; archive SHA-256 `09ade07ac0ca14fdfc4862f12957aec0f0e48e5a6e18075454fd06436e80e4c5`.
+- Dual-pack deployment archive: `03-PROJECT-ARCHIVES/NUGS/2026/DUAL-PACK-QA-DEPLOY-49012443768/`. Pre-deploy Main archive SHA-256 `7e03a8ed42cdfe702c6b092d52c329381dd20dc3f8245b896d201d303bc5d2bd`; Emergency archive SHA-256 `cb532bd5963e20c40af0633ca92da5174eef8b6402806875238d44cb7229556e`; staged site SHA-256 `7ff600157f2cc7ce22393df9166950aa086790c1c66971768c12407df4d06782`. Post-deploy site was read back and matched the same SHA-256.
+
+### Exact-source machine QA and deployment
+- Product source SHA: `43bcb28c2ebc7449508b9d0ed3116b44e325bf74`.
+- Main Live-Pack SHA: `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`.
+- Emergency candidate SHA: `13d7e2fff4f72b3796c97733a92ba1659d4101f1`.
+- Product pre-transfer machine gate: [run 49012329487](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49012329487) — SUCCESS.
+- Dual-pack real-browser smoke and Pages deployment: [run 49012443768](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49012443768) — SUCCESS.
+- Browser evidence artifact: `nugs-dual-pack-browser-smoke`, artifact ID `16633645522`.
+- Pages artifact: `github-pages`, artifact ID `16633431149`.
+- Served hub, Main route, Emergency route and pack registry returned HTTP 200; served pack-registry exact SHA checks passed.
+- Promotion/handoff workflow: [run 49012420074](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49012420074) — SUCCESS; exact handoff recorded in Product automation log Issue 285.
+- QA URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+
+### Current status and remaining architecture boundary
+- **Gate UI correction:** DEPLOYED TO PUBLIC QA PREVIEW / MACHINE-BROWSER-PASS.
+- **Human QA:** PENDING. Owner production acceptance: PENDING. This is not a production release.
+- The Gate performs a real transition: Main navigates to the Emergency demo wrapper, the wrapper verifies the Emergency manifest and starts the Emergency runtime; the reverse Gate returns to Main. Current Emergency entry still uses an iframe and the Gate bypasses the standalone Launcher calibration page. The game page performs its own runtime calibration; the separate Launcher calibration state is pack-specific but is not yet wired into the game/render loop.
+- The full-page/no-iframe transition and Launcher-to-runtime calibration integration remain architecture work. Repository issue #99 and protocol amendment PR #3 remain the governance path; the amendment is still draft and the active single-Live-Pack protocol remains in force. Do not change production topology, pack runtime routes or Pages configuration until that amendment is explicitly approved and activated.
+- The owner requirements for per-pack entry announcement, calibration actually applied to the selected renderer, exclusive renderer lifecycle, and cross-generation Launcher/calibration/renderer continuity are recorded in `Repository/Operations/2026-12-09/NUGS-DUAL-LIVE-PACK-AND-MACHINE-HUMAN-DELIVERY-ARCHITECTURE-001-fa.md`. The future Generation 2 continuity and Gate role are recorded in `Repository/PARKED/GENERATION-2/GEN2-PRESERVATION-INVENTORY-2026-11-11.md`.
