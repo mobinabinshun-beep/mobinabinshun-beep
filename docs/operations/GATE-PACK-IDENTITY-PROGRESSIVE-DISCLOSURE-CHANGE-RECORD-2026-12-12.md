@@ -70,3 +70,6 @@ The dual-pack browser smoke now checks:
 - Browser smoke coverage: `d18f33d808c3e6fe5767daeeb4040ecbeb97788e`, refined to read hidden text without making it visible: `18167d0566171b7e26b5b5d2ff913432c199de1f`.
 
 No other runtime surface was changed.
+
+- Home-exit state cleanup: `550009b8f74e46b3e7cbaa7522400c847533fe33` clears the touch-reveal state whenever Gate Pack leaves Home.
+- Mobile navigation regression assertion: `d4ca12f5e01aa86b7560fab34bd74b7949dcd03e` verifies that leaving and returning to Home does not leave the identity card exposed.
