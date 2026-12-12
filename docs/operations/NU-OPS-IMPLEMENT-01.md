@@ -126,3 +126,63 @@ The owner explicitly confirms that the **public Generation 1 demo is the project
 - This clarification does not authorize direct edits to the default branch, bypass of PR/review protections, Generation 2 activation, or production promotion.
 
 This section records the owner's clarification of the existing Section 7 demo-QA rule; it makes the operational meaning explicit and does not weaken any safety, backup, machine-test, protected-area or human-acceptance requirement.
+
+
+---
+
+## 10. Owner IP — surgical correction and traceable recovery protocol (2026-12-12)
+
+**Authority:** direct instruction from the Product/IP owner. This section adds mandatory granularity and traceability to the standard cycle above; it does not weaken existing locks, safety gates, backup requirements, or human acceptance.
+
+### 10.1 Operation hierarchy
+
+An operation may contain one or more packages. Each package may contain one or more stages. Each stage may contain one or more steps. A step may itself be decomposed into smaller steps. Every level must have a stable identifier and a traceable parent. Progress is recorded at the smallest completed level; do not restart unrelated completed work because one leaf step failed.
+
+### 10.2 Twelve mandatory steps for each correction point
+
+1. **Understand and preserve the human report.** Record the original wording, source, date, reporter authority, tested product/build/environment if supplied, and expected versus actual behavior. Do not silently rewrite the report as a technical diagnosis.
+2. **Locate the exact correction point.** Identify the specific page, component, DOM node, function, selector, file, asset, data contract, and line range. Record exact current source SHA/blob SHA.
+3. **Map dependencies and blast radius.** Trace direct and transitive dependencies, shared state, event listeners, DOM ownership, CSS cascade, build/promotion allow-lists, runtime manifests, save/wallet contracts, and adjacent tests. Identify locked/protected areas explicitly.
+4. **Create or update one durable point dossier.** One dossier per correction point, not one file per attempt. Append dates, original reports, evidence, source refs, dependency maps, changes, tests, archive refs, deployments, and human outcomes to that dossier. Preserve the original report unchanged.
+5. **Extract and archive the previous code.** Save the exact relevant pre-change source in neutral plain-text code blocks with source SHA/blob SHA, path, line range, encoding, and archive commit. Link the extract to the report, feature specification, and point dossier.
+6. **Engineer the replacement and archive it in the same dossier.** Record the complete replacement code, rationale, expected behavior, explicit non-goals, compatibility assumptions, and exact files/lines. Do not create a second dossier for a later correction to the same point.
+7. **Validate documentation and references.** Read back all report/spec/test/source/archive links. Verify identifiers, paths, SHAs, references, and that both previous and replacement code are recoverable. Correct broken links before proceeding.
+8. **Re-check the change identity and scope.** Confirm the correction point's canonical issue, exact target, allowed-file list, deny-list, source-of-truth document, and rollback target. Do not infer identity from a similar page or component.
+9. **Apply the replacement on an authorized candidate line.** Replace only the named correction point. Keep neighboring behavior byte-for-byte unchanged where possible. If the patch requires a protected or shared dependency, pause and use Section 10.4.
+10. **Test safety and compatibility.** Run syntax, focused behavior, regression, browser/device, accessibility, responsive, security/privacy, and build/publication checks appropriate to the dependency map. Review the full diff and fail closed on unrelated file changes, unsafe behavior, hidden data, or unexplained failures.
+11. **Archive, deploy, and record Machine QA.** Verify a recoverable pre-change checkpoint and exact candidate backup; record the exact tested SHA, test names/results, archive read-back, deployment workflow, served URL/build identity, and post-deploy smoke. Never equate machine PASS with human approval.
+12. **Hand off for human testing.** Publish the exact demo URL, pack identity/SHA, focused test instructions and report route. Set HUMAN-QA-PENDING until an actual human result arrives. On rejection, reopen only the affected correction point, append the new evidence to its existing dossier, restore the previous code if needed, and repeat only the affected package/stage/step.
+
+### 10.3 Explicit exception rule
+
+No additional approval is required when the requested correction is explicitly specified and one of the following is demonstrably true:
+- the request names the exact correction point and behavior;
+- the change is confined to that point and has no external dependency;
+- the intended behavior is unambiguously specified by an authoritative project record;
+- the change is a reversible, isolated operation with a verified recovery point.
+
+The exception rule never overrides a separate active lock, a security/privacy boundary, a required human approval, a missing destructive-operation safeguard, or an unresolved cross-system dependency.
+
+### 10.4 Cross-system dependency gate
+
+If the target depends on or would alter a shared/locked subsystem, stop before changing that dependency. Record:
+- exact dependent component and source path;
+- how the requested correction uses it;
+- what changes if it is modified;
+- what remains broken or unavailable if it is not modified;
+- three implementation options: minimal isolated, narrow coordinated, and structural;
+- the recommended option and why.
+
+Wait for the owner to select or clarify the cross-system option. Continue all independent, non-conflicting packages while that decision is pending. Do not treat silence or a general request to “fix reports” as authorization to unlock a separately protected subsystem.
+
+### 10.5 Minimal-diff and non-regression rule
+
+The correction's allowed-file list is the positive scope. Every other file and behavior is protected by default. If a necessary dependency expands the list, document the reason and the observable consequence before editing it. The final diff must be reviewed against the original report and dossier. No cleanup, formatting, refactoring, dependency upgrade, visual polish, or adjacent feature adjustment may be bundled into a surgical correction.
+
+### 10.6 Recovery rule
+
+Recovery is point-scoped. Restore the exact previous code for the affected file/function/selector from the point dossier or verified snapshot. Do not reset the whole repository, pack, or unrelated modules. After restoration, run the focused regression and append the recovery SHA/result to the same dossier.
+
+### 10.7 Current operation tracking
+
+The consolidated owner-report triage index is Product Issue #187. Every active correction point must link from that index to its own existing issue and single durable dossier. Closed historical reports remain closed unless the owner explicitly reopens them.
