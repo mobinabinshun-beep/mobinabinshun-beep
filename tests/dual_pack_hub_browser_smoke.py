@@ -23,6 +23,14 @@ async def assert_runtime_identity(scope, expected_status: str, expected_sha: str
     if await scope.locator("#runtime-identity-empty").is_visible():
         raise RuntimeError(f"{label} Launcher reports that the active pack identity is unverified")
 
+
+async def assert_page_transition(scope, label: str) -> None:
+    script = scope.locator('script[src*="nu-page-transition.js"]')
+    stylesheet = scope.locator('link[rel="stylesheet"][href*="nu-page-transition.css"]')
+    if await script.count() != 1 or await stylesheet.count() != 1:
+        raise RuntimeError(f"{label} is missing the shared neon page transition assets")
+    await scope.locator("#nu-page-transition.is-hidden").wait_for(timeout=15000)
+
 async def run(base_url: str, output: Path) -> None:
     errors=[]
     async with async_playwright() as p:
@@ -39,6 +47,9 @@ async def run(base_url: str, output: Path) -> None:
 
         # Main Launcher: prove the active runtime identity is resolved from the generated pack registry/passport.
         await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
+        await assert_page_transition(page,"Main Launcher")
+        if await page.locator("#nu-pack-gate-mount").count():
+            raise RuntimeError("Pack Gate must not be mounted on the Launcher page")
         await page.locator("#tab-identities").wait_for(state="visible")
         await assert_runtime_identity(page,"MAIN LIVE-PACK · RUNNING",main_pack_sha,"Main")
         main_launcher_gateway=page.locator("#nu-hex-gateway")
@@ -73,6 +84,7 @@ async def run(base_url: str, output: Path) -> None:
         # Return to the canonical Main Home before Gate Pack checks.
         await page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
         await page.wait_for_url("**/main/index.html")
+        await assert_page_transition(page,"Main Home")
         # Gate Pack is appended only after registry/passport fetches complete.
         await page.locator("#nu-pack-identity").wait_for(state="attached",timeout=15000)
         await page.locator("#nu-pack-gate").wait_for(state="attached",timeout=15000)
@@ -96,7 +108,20 @@ async def run(base_url: str, output: Path) -> None:
             await page.locator("#intro-close").click()
         await page.locator("#menu-open").click()
         await page.locator("#menu.open").wait_for(timeout=15000)
+        if await page.locator('#menu a[href="#library-section"]').count():
+            raise RuntimeError("Game Library must not be duplicated as a Menu destination")
+        if await page.locator('#menu .menu-item').filter(has_text="GAME LIBRARY").count():
+            raise RuntimeError("Game Library label must not appear in the Menu")
         await page.locator("#menu-close").click()
+        await page.locator("#menu-open").click()
+        await page.locator("#menu.open").wait_for(timeout=15000)
+        await page.locator("#menu-bag").click()
+        await page.locator("#bag-view.active").wait_for(timeout=15000)
+        if not await page.locator("#nu-pack-gate-mount").evaluate("(e)=>e.hidden && e.inert && e.getAttribute('aria-hidden')==='true'"):
+            raise RuntimeError("Pack Gate must be fully hidden and inert outside the Home view")
+        await page.locator("#bag-back").click()
+        await page.locator("#home-view.active").wait_for(timeout=15000)
+        await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
         await gate.hover()
         await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>.95; }")
         card_box=await main_identity.bounding_box()
@@ -147,8 +172,10 @@ async def run(base_url: str, output: Path) -> None:
         await hold(gate,page)
         await page.get_by_role("button",name="Test Emergency Pack").click()
         await page.wait_for_url("**/emergency/emergency-demo.html")
+        await assert_page_transition(page,"Emergency wrapper")
         await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
         frame=page.frame_locator("#game")
+        await assert_page_transition(frame,"Emergency Home iframe")
         await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
         await frame.locator("#nu-pack-identity").wait_for(state="attached")
         emergency_identity=frame.locator("#nu-pack-identity")
@@ -202,6 +229,9 @@ async def run(base_url: str, output: Path) -> None:
         # Exercise the Emergency Launcher Gateway independently of the Home and Studio gates.
         await page.locator("#game").evaluate("(el)=>{el.src='./launcher.html'}")
         await emergency_frame.locator("#nu-hex-gateway").wait_for(timeout=30000)
+        if await emergency_frame.locator("#nu-pack-gate-mount").count():
+            raise RuntimeError("Emergency Pack Gate must not be mounted on the Launcher page")
+        await assert_page_transition(emergency_frame,"Emergency Launcher")
         emergency_launcher_gateway=emergency_frame.locator("#nu-hex-gateway")
         await assert_runtime_identity(emergency_frame,"EMERGENCY TEST PACK · RUNNING",emergency_pack_sha,"Emergency")
         if await emergency_launcher_gateway.evaluate("(e)=>getComputedStyle(e).display")=="none":
