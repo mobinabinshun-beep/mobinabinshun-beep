@@ -1,0 +1,14 @@
+:root{--nu-page-loader-accent:#65dcff;--nu-page-loader-accent-2:#ffc86b}
+#nu-page-transition{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(5,18,30,.82),rgba(2,7,14,.96));opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s linear .28s}
+#nu-page-transition[hidden],#nu-page-transition.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.nu-page-transition-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nu-frame-trace{fill:none;stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34 366;stroke-dashoffset:0;filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);opacity:.96;animation:nu-frame-travel 1.35s linear infinite}
+.nu-frame-trace-a{stroke:var(--nu-page-loader-accent);color:var(--nu-page-loader-accent)}
+.nu-frame-trace-b{stroke:var(--nu-page-loader-accent-2);color:var(--nu-page-loader-accent-2);animation-delay:-.675s}
+#nu-page-transition.is-ready .nu-frame-trace,#nu-page-transition.is-leaving .nu-frame-trace{animation:none;stroke-dasharray:400 0;stroke-dashoffset:0;transition:stroke-dasharray .42s ease,opacity .2s ease}
+.nu-page-transition-label{position:relative;padding:8px 13px;border:1px solid color-mix(in srgb,var(--nu-page-loader-accent) 48%,transparent);border-radius:999px;background:rgba(3,12,22,.72);color:#eaf8ff;font:800 9px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.24em;text-shadow:0 0 12px var(--nu-page-loader-accent);box-shadow:0 0 22px color-mix(in srgb,var(--nu-page-loader-accent) 18%,transparent);pointer-events:none}
+#nu-page-transition.is-ready .nu-page-transition-label{opacity:0;transition:opacity .16s ease}
+body.nu-page-loading{overflow:hidden!important}
+@keyframes nu-frame-travel{to{stroke-dashoffset:-400}}
+@media(prefers-reduced-motion:reduce){.nu-frame-trace{animation:none;stroke-dasharray:400 0;stroke-dashoffset:0;opacity:.95}#nu-page-transition{transition:none}.nu-page-transition-label{letter-spacing:.12em}}
+@media(prefers-contrast:more){#nu-page-transition{background:#000}.nu-frame-trace{stroke-width:2.5;filter:none}.nu-page-transition-label{background:#000;border:2px solid #fff;color:#fff;text-shadow:none;box-shadow:none}}
