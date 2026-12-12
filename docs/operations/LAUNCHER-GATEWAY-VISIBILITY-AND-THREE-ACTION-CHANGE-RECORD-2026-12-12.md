@@ -171,3 +171,13 @@ The Product builder emits the same three destinations and labels with explicit a
 - Emergency Candidate Integrity: [run 49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) — SUCCESS.
 - The dual-pack Pages workflow is workflow_dispatch-only and no dispatch action is exposed in this connection. The source candidate is **not deployed**; no live build identity or owner Human QA is claimed.
 - Final state: SOURCE-CORRECTED / MACHINE-QA-PASS / READY-FOR-QA-DEPLOY / HUMAN-QA-PENDING.
+
+## 14. Corrected verification boundary — built dual-pack smoke pending
+
+- The Product pre-transfer runs `49006817653` and `49008643054` execute the Product-root regression/browser suite. They do not execute `tests/dual_pack_hub_browser_smoke.py` against the generated Main/Emergency site.
+- The new Main and Emergency Launcher Gateway assertions (visibility, exact Profile → Menu → Home actions/labels, and same-pack Profile/Menu navigation) are in `tests/dual_pack_hub_browser_smoke.py`. They run in the manual dual-pack Pages workflow after the exact site is built and before the Pages write.
+- The prior dual-pack smoke run `48760618404` predates the 2026-12-12 Launcher correction and is not evidence for the current candidate.
+- Latest Product source candidate: `e7b495ebf49ba86018395b89c713da38cae8f43e`; exact Product pre-transfer gate [49008643054](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49008643054) — SUCCESS.
+- Main validation [49006389448](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49006389448), Emergency Machine QA [49006661123](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661123), and Emergency Integrity [49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) — SUCCESS.
+- **Current Launcher Gateway status:** SOURCE-CORRECTED / PRODUCT-MACHINE-QA-PASS / BUILT-DUAL-PACK-SMOKE-PENDING / NOT-DEPLOYED / HUMAN-QA-PENDING.
+- Do not claim the corrected Main/Emergency Launcher Gateway passed built-site browser QA until the manual dual-pack workflow runs the new assertions. No deployment is claimed.
