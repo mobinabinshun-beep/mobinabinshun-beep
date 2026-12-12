@@ -4,11 +4,20 @@
   const home = document.getElementById("home-view");
   if (!mount || !home) return;
   const syncHomeVisibility = () => {
-    const onHome = home.classList.contains("active");
+    const activeViews = Array.from(document.querySelectorAll(".view.active"));
+    const onHome = activeViews.length === 1 &&
+      activeViews[0] === home &&
+      home.classList.contains("active") &&
+      !document.body.classList.contains("article-mode");
     mount.hidden = !onHome;
+    mount.inert = !onHome;
+    mount.setAttribute("aria-hidden", String(!onHome));
     if (!onHome) mount.classList.remove("nu-pack-identity-revealed");
   };
-  new MutationObserver(syncHomeVisibility).observe(home, { attributes: true, attributeFilter: ["class"] });
+  const visibilityObserver = new MutationObserver(syncHomeVisibility);
+  [document.body, ...document.querySelectorAll(".view")].forEach(element => {
+    visibilityObserver.observe(element, { attributes: true, attributeFilter: ["class"] });
+  });
   syncHomeVisibility();
   const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;
   const SESSION_KEY = "nu.emergency.session.v1";
