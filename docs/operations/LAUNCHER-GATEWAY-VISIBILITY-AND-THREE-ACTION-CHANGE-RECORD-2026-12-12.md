@@ -2,7 +2,7 @@
 
 - Record ID: NUGS-LAUNCHER-GATEWAY-20261212-01
 - Date: 2026-12-12
-- Status: OWNER-REPORTED / PRE-CHANGE-SOURCE-ARCHIVED / IMPLEMENTATION-PENDING
+- Status: SOURCE-CORRECTED / MACHINE-QA-PASS / DEPLOYMENT-PENDING / HUMAN-QA-PENDING
 - Authority: direct repository-owner live test.
 - Working lines: existing default branches only; no new branch.
 - Parent owner report: docs/operations/OWNER-QA-2026-12-11-RUNTIME-IDENTITY-MANA-MENU-AND-GAME-SCOPE.md
@@ -127,3 +127,47 @@ Restore only the affected launcher.html file(s) from the exact per-repository pr
 - New Main commit: 5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5; exact Main push validation run 49006389448 is SUCCESS.
 - New Emergency commit: 13d7e2fff4f72b3796c97733a92ba1659d4101f1; exact Emergency Candidate Machine QA run 49006661123 is SUCCESS; exact Emergency Candidate Integrity run 49006661114 is SUCCESS.
 - Only these existing pin/evidence fields in dual-pack-manifest.json may change: main.packCommit, main.machineQaRunId, emergency.packCommit, emergency.machineQaRunId, emergency.integrityRunId. Candidate status, release status, file counts, runtime policy, QA-only mode, owner-scope evidence and TTL remain unchanged.
+
+## 13. Exact replacement source and verification
+
+### Corrected Launcher source
+
+```html
+<body class="nu-launcher-page nu-gateway-utility-active">
+<nav id="nu-hex-gateway" aria-label="N.U quick navigation">
+  <button class="nu-gateway-trigger" type="button" aria-expanded="false" aria-label="Open N.U navigation gateway">
+    <svg viewBox="0 0 58 58" role="img" aria-hidden="true"><polygon class="hex-core" points="16,3 42,3 55,29 42,55 16,55 3,29"/><polygon class="hex-inner" points="18,9 40,9 49,29 40,49 18,49 9,29"/><text class="hex-mark" x="29" y="32" text-anchor="middle">N.U</text></svg>
+  </button>
+  <span class="nu-gateway-hint">MOVE TO NAVIGATE · TAP TO ENTER</span>
+  <div class="nu-gateway-items">
+    <button class="nu-gateway-item" type="button" data-action="profile" aria-label="Profile"><span>👤 PROFILE</span></button>
+    <button class="nu-gateway-item" type="button" data-action="menu" aria-label="List / Menu"><span>📋 MENU</span></button>
+    <button class="nu-gateway-item" type="button" data-action="back" aria-label="Home"><span>🏠 HOME</span></button>
+  </div>
+</nav>
+```
+
+### Corrected build-normalizer output
+
+The Product builder emits the same three destinations and labels with explicit accessible names:
+```html
+<button class="nu-gateway-item" type="button" data-action="profile" aria-label="Profile"><span>👤 PROFILE</span></button>
+<button class="nu-gateway-item" type="button" data-action="menu" aria-label="List / Menu"><span>📋 MENU</span></button>
+<button class="nu-gateway-item" type="button" data-action="back" aria-label="Home"><span>🏠 HOME</span></button>
+```
+
+### Manifest dependency replacement
+
+- Emergency integrity manifest correction commit: 13d7e2fff4f72b3796c97733a92ba1659d4101f1; manifest blob b45ae118737e2b371bc39d7d6d45b773d18fbe49. Only launcher.html entry changed to blob 79509be839c00027635351b2723a6e9782728714, 11214 bytes.
+- Product dual-pack pin commit: a7c442c900d9b31a4279313391bbd5bf799b08be; manifest blob ef199237e64fe70ff8570643059f7ca2ebefafca. Main and Emergency source SHAs and their exact successful QA run IDs are pinned.
+
+### Exact-source machine verification
+
+- Product code candidate SHA: c22846bd559ff2c7d131b75ddcca2d72811851c0.
+- Product pre-transfer machine gate: [run 49006817653](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817653) — SUCCESS; runtime regression suite and Chromium desktop/mobile smoke both passed.
+- Arcane Shield/Mana regression: [run 49006817727](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817727) — SUCCESS.
+- Main Live-Pack validation: [run 49006389448](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49006389448) — SUCCESS.
+- Emergency Candidate Machine QA: [run 49006661123](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661123) — SUCCESS.
+- Emergency Candidate Integrity: [run 49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) — SUCCESS.
+- The dual-pack Pages workflow is workflow_dispatch-only and no dispatch action is exposed in this connection. The source candidate is **not deployed**; no live build identity or owner Human QA is claimed.
+- Final state: SOURCE-CORRECTED / MACHINE-QA-PASS / READY-FOR-QA-DEPLOY / HUMAN-QA-PENDING.
