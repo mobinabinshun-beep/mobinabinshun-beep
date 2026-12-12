@@ -33,7 +33,7 @@ class DualPackBuildTests(unittest.TestCase):
             directory.mkdir()
 
         main_files = {
-            "index.html": b'<!doctype html><html><head><title>Main fixture</title></head><body><main id="home-view" class="view active"></main><div class="intro" id="intro"></div><a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a></body></html>',
+            "index.html": '<!doctype html><html><head><title>Main fixture</title></head><body><main id="home-view" class="view active"></main><div class="intro" id="intro"></div><a class="menu-item" href="#library-section"><span>GAME LIBRARY</span><kbd>L</kbd></a></body></html>'.encode("utf-8"),
             "launcher.html": b'<!doctype html><html><head><title>Launcher</title></head><body class="nu-launcher-page nu-gateway-utility-active"><link rel="stylesheet" href="./nu-hex-gateway.css?v=old"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script><script src="./nu-games.js"></script><script src="./nu-wallet.js"></script><link rel="stylesheet" href="./nu-world.css"></body></html>',
             "issue-mentor-demo.html": b'<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'unsafe-inline\'"><title>Issue Mentor</title></head><body><main>Mentor</main></body></html>',
             "build-info.json": json.dumps({"packageVersion": "1.0.0", "sourceCommit": "base-source"}).encode(),
@@ -63,7 +63,7 @@ class DualPackBuildTests(unittest.TestCase):
         (product / "nu-page-transition.css").write_text("/* shared loader styles */", encoding="utf-8")
 
         emergency_files = {
-            "index.html": b'<!doctype html><html><head><title>Emergency fixture</title></head><body><main id="home-view" class="view active"></main><div class="intro" id="intro"></div><a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a></body></html>',
+            "index.html": '<!doctype html><html><head><title>Emergency fixture</title></head><body><main id="home-view" class="view active"></main><div class="intro" id="intro"></div><a class="menu-item" href="#library-section"><span>GAME LIBRARY</span><kbd>L</kbd></a></body></html>'.encode("utf-8"),
             "launcher.html": b'<!doctype html><html><head><title>Emergency Launcher</title></head><body class="nu-launcher-page nu-gateway-utility-active"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button></div></nav><script src="./nu-hex-gateway.js"></script></body></html>',
             "build-info.json": b'{"version":"E1"}',
             "health.txt": b"OK\n",
