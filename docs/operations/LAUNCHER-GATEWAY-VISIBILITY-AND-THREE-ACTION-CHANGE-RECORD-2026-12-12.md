@@ -117,3 +117,13 @@ Restore only the affected launcher.html file(s) from the exact per-repository pr
 - The source correction is already recorded in section 9. The manifest update is a required same-file integrity dependency, not an expansion into another runtime subsystem.
 - New launcher.html blob: 79509be839c00027635351b2723a6e9782728714; exact UTF-8 byte size: 11214.
 - Only this Emergency manifest entry is authorized to change. Every other manifest entry and all candidate admission / publication permissions remain unchanged.
+
+## 12. Pack identity pin dependency — pre-change archived
+
+- The corrected Launcher source changes the exact Main and Emergency pack commits. The dual-pack manifest must pin those new commits and their successful machine evidence before any QA deployment can be built.
+- Exact pre-change Product manifest blob: eadcc7c4d09255fbc99b2dba770af494db8eadcb.
+- Pre-change Main pin: commit 566ff20d252c89ab1df18478996e181cd674f369; machine evidence 48771885047.
+- Pre-change Emergency pin: commit 22289050ff6c1dffd42846738fb2d9c6ad8891fd; machine QA 48770697003; integrity 48770697166.
+- New Main commit: 5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5; exact Main push validation run 49006389448 is SUCCESS.
+- New Emergency commit: 13d7e2fff4f72b3796c97733a92ba1659d4101f1; exact Emergency Candidate Machine QA run 49006661123 is SUCCESS; exact Emergency Candidate Integrity run 49006661114 is SUCCESS.
+- Only these existing pin/evidence fields in dual-pack-manifest.json may change: main.packCommit, main.machineQaRunId, emergency.packCommit, emergency.machineQaRunId, emergency.integrityRunId. Candidate status, release status, file counts, runtime policy, QA-only mode, owner-scope evidence and TTL remain unchanged.
