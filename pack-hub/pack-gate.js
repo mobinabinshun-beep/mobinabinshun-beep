@@ -39,6 +39,7 @@
   function closeDialog() {
     if (!dialog) return;
     dialog.remove(); dialog = null;
+    mount.classList.remove("nu-pack-identity-revealed");
     document.body.classList.remove("nu-pack-gate-open");
     window.dispatchEvent(new Event("nu:gateway-close"));
     document.getElementById("nu-pack-gate")?.focus();
@@ -70,11 +71,17 @@
   }
   function startHold(event) {
     if (event && event.button !== undefined && event.button !== 0) return;
+    if (event && (event.pointerType === "touch" || event.pointerType === "pen")) {
+      mount.classList.add("nu-pack-identity-revealed");
+    }
     if (event) event.preventDefault();
     clearTimeout(holdTimer);
     holdTimer = window.setTimeout(openDialog, 500);
   }
   function endHold() { clearTimeout(holdTimer); holdTimer = 0; }
+  document.addEventListener("pointerdown", event => {
+    if (!mount.contains(event.target)) mount.classList.remove("nu-pack-identity-revealed");
+  }, true);
 
   Promise.all([
     fetch("../pack-registry.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("registry unavailable"); return r.json(); }),
