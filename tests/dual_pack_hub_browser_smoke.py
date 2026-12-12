@@ -22,7 +22,7 @@ async def run(base_url: str, output: Path) -> None:
         if not response or response.status!=200: raise RuntimeError("Canonical entry did not return HTTP 200")
         await page.wait_for_url("**/main/index.html")
         # Gate Pack is appended only after registry/passport fetches complete.
-        await page.locator("#nu-pack-identity").wait_for(state="visible",timeout=15000)
+        await page.locator("#nu-pack-identity").wait_for(state="attached",timeout=15000)
         await page.locator("#nu-pack-gate").wait_for(state="attached",timeout=15000)
         if await page.locator("#nu-pack-gate").count()!=1: raise RuntimeError("Active Emergency candidate did not render one Gate Pack on Main Home")
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
@@ -30,8 +30,14 @@ async def run(base_url: str, output: Path) -> None:
         gate=page.locator("#nu-pack-gate")
         main_identity=page.locator("#nu-pack-identity")
         main_identity_text=await main_identity.inner_text()
-        if "MAIN LIVE-PACK" not in main_identity_text or "SHA" not in main_identity_text: raise RuntimeError("Main runtime identity is not clearly visible beside Gate Pack")
+        if "MAIN LIVE-PACK" not in main_identity_text or "SHA" not in main_identity_text: raise RuntimeError("Main runtime identity content is missing")
         if await main_identity.get_attribute("role")!="status" or await main_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Main pack identity is not announced accessibly")
+        if await main_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden" or float(await main_identity.evaluate("(e)=>getComputedStyle(e).opacity"))>0.01:
+            raise RuntimeError("Main pack identity must be hidden in the default state")
+        await gate.hover()
+        await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>.95; }")
+        await page.mouse.move(0,0)
+        await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden'; }")
         if (await gate.inner_text()).strip():
             raise RuntimeError("Gate Pack portal must not display visible words or options")
         if not (await gate.get_attribute("aria-label")):
@@ -48,11 +54,17 @@ async def run(base_url: str, output: Path) -> None:
         await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
         frame=page.frame_locator("#game")
         await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
-        await frame.locator("#nu-pack-identity").wait_for(state="visible")
+        await frame.locator("#nu-pack-identity").wait_for(state="attached")
         emergency_identity=frame.locator("#nu-pack-identity")
         emergency_identity_text=await emergency_identity.inner_text()
-        if "EMERGENCY LIVE-PACK" not in emergency_identity_text or "SHA" not in emergency_identity_text: raise RuntimeError("Emergency runtime identity is not clearly visible beside Gate Pack")
+        if "EMERGENCY LIVE-PACK" not in emergency_identity_text or "SHA" not in emergency_identity_text: raise RuntimeError("Emergency runtime identity content is missing")
         if await emergency_identity.get_attribute("role")!="status" or await emergency_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Emergency pack identity is not announced accessibly")
+        if await emergency_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
+            raise RuntimeError("Emergency pack identity must be hidden in the default state")
+        await frame.locator("#nu-pack-gate").hover()
+        await page.wait_for_function("() => { const f=document.querySelector('#game'); const e=f?.contentDocument?.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible'; }")
+        await page.mouse.move(0,0)
+        await page.wait_for_function("() => { const f=document.querySelector('#game'); const e=f?.contentDocument?.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden'; }")
         if await frame.locator("#hp-bar #arcane-shield-panel").count()!=1: raise RuntimeError("Emergency Shield control is not docked in the HP frame")
         if await frame.locator("#hp-pill-use img[src='./assets/nu-hp-pill-golden-pixel.svg']").count()!=1: raise RuntimeError("Emergency HP capsule SVG is missing")
         if await frame.locator("#arcane-shield-panel img[src='./assets/material/nu-arcane-shield.svg']").count()!=1: raise RuntimeError("Emergency Shield SVG is missing")
@@ -170,6 +182,23 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_url("**/main/index.html")
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
             raise RuntimeError("Gateway must remain hidden on Home by the owner navigation contract")
+        # Mobile tap reveals the identity card; tapping elsewhere dismisses it.
+        mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+        mobile_page=await mobile_context.new_page()
+        mobile_page.on("pageerror",lambda e: errors.append(str(e)))
+        mobile_response=await mobile_page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
+        if not mobile_response or mobile_response.status!=200: raise RuntimeError("Mobile canonical entry did not return HTTP 200")
+        await mobile_page.wait_for_url("**/main/index.html")
+        mobile_identity=mobile_page.locator("#nu-pack-identity")
+        mobile_gate=mobile_page.locator("#nu-pack-gate")
+        await mobile_identity.wait_for(state="attached",timeout=15000)
+        await mobile_gate.wait_for(state="attached",timeout=15000)
+        if await mobile_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
+            raise RuntimeError("Mobile pack identity must be hidden before touch")
+        await mobile_gate.tap()
+        await mobile_page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && e.parentElement.classList.contains('nu-pack-identity-revealed'); }")
+        await mobile_page.locator("body").tap(position={"x":12,"y":12})
+        await mobile_page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden' && !e.parentElement.classList.contains('nu-pack-identity-revealed'); }")
         if errors: raise RuntimeError("Browser page errors: "+" | ".join(errors[:5]))
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
