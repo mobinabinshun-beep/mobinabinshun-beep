@@ -34,7 +34,7 @@ test("Gate Pack identity is separate from the text-free portal and anchored righ
 
 test("Launcher always exposes the exact child-readable Profile, Menu and Home Gateway",()=>{
  assert.match(launcher,/<body class="nu-launcher-page nu-gateway-utility-active">/);
- const nav=launcher.match(/<nav id="nu-hex-gateway"[\\s\\S]*?<\\/nav>/)?.[0]||"";
+ const nav=launcher.match(/<nav id="nu-hex-gateway"[\s\S]*?<\/nav>/)?.[0]||"";
  assert.deepEqual([...nav.matchAll(/data-action="([^"]+)"/g)].map(match=>match[1]),["profile","menu","back"]);
  for(const cue of ["👤 PROFILE","📋 MENU","🏠 HOME"])assert.ok(nav.includes(cue),"missing Gateway cue "+cue);
 });
