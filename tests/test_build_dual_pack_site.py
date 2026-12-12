@@ -34,7 +34,7 @@ class DualPackBuildTests(unittest.TestCase):
 
         main_files = {
             "index.html": b"<title>Main fixture</title>",
-            "launcher.html": b'<nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script>',
+            "launcher.html": b'<link rel="stylesheet" href="./nu-hex-gateway.css?v=old"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script>',
             "build-info.json": json.dumps({"packageVersion": "1.0.0", "sourceCommit": "base-source"}).encode(),
         }
         for path, data in main_files.items():
