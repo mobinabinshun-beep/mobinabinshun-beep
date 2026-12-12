@@ -132,7 +132,6 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_function("document.querySelector('#game').contentWindow.location.search.includes('openMenu=1')")
         await emergency_frame.locator("#menu.open").wait_for(timeout=15000)
         await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
-        await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
         await emergency_frame.locator("#nu-pack-gate").wait_for(timeout=30000)
         emergency_gate=emergency_frame.locator("#nu-pack-gate")
         if (await emergency_gate.inner_text()).strip():
