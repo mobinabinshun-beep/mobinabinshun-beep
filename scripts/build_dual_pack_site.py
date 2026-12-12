@@ -517,7 +517,7 @@ def main() -> None:
 
     (output / ".nojekyll").write_text("", encoding="utf-8")
     (output / "404.html").write_text(
-        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./index.html"><a href="./index.html">Open N.U Studio Test Hub</a>\n',
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./index.html"><title>404 · N.U</title></head><body><a href="./index.html">Open N.U Studio Test Hub</a></body></html>\n',
         encoding="utf-8",
     )
     inject_page_transition(output / "404.html", "./", args.product_source_sha)
