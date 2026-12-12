@@ -22,7 +22,7 @@ test("Launcher core exposes one reusable simulated-mouse controller adapter",()=
  assert.ok(studio.indexOf("nu-controller-pointer.js")<studio.indexOf("nu-hex-gateway.js"));
  for(const page of [index,casino,launcher,studio])assert.ok(page.includes("nu-controller-pointer.js?v=20261121-independent-r1"));
  assert.ok(index.includes("nu-games.js?v=20261121-asset-profile-hover-only-r1"));
- assert.match(launcher,/<body class="nu-launcher-page">/);
+ assert.match(launcher,/<body class="nu-launcher-page nu-gateway-utility-active">/);
  assert.match(gatewayCss,/body\.nu-launcher-page #nu-hex-gateway/);
  assert.doesNotMatch(gateway,/if\(!root\|\|!scrim\|\|!gameView\)return/);
 });
