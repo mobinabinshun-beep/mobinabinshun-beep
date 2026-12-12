@@ -472,3 +472,31 @@ Read-back against current Main and Emergency source confirms:
 - No Home layout or Gate Pack positioning rewrite was needed in this pass. The new candidate is not yet deployed, so the public URL may still serve an earlier build; live verification remains pending.
 - Canonical background contract: use the owner-supplied static Background.svg; do not reintroduce the previously rejected dynamic/parallax background layers. Issue #126 remains the closed historical record.
 - Future background/visual-effects surgery remains deferred. Preserve the requested interactive visual feedback, classic colorful/neon numbers, smoke/vapor and related effects as requirements, but do not modify canonical artwork or add dynamic layers until the original layer/asset map is recovered.
+
+## Recovered 2026-12-10 human QA report and issue mapping
+
+Source: [NUGS-HUMAN-QA-2026-12-10.md](https://github.com/mobinabinshun-beep/Manual-Testing-and-Reporting-Log/blob/main/reports/human/product/NUGS-HUMAN-QA-2026-12-10.md).
+
+The report records five FAIL and three tester-reported PASS outcomes. It explicitly provides no tested URL, build SHA, device, OS/browser, viewport or visual evidence. Its outcomes remain unverified human observations.
+
+Issue mapping after duplicate search:
+- DEF-01 invalid Drawing SVG export → [#321](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/321).
+- DEF-02 N-BI Shield behind HP frame → existing [#272](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/272).
+- DEF-03 XP reset/Level Up → existing [#237](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/237).
+- DEF-04 pixel-system documentation mismatch → existing [#304](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/304), now clarified by the owner as SIM PIXEL.
+- DEF-05 EXchange unavailable → [#322](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/322).
+
+The three PASS results (Bubble Hunt, Mana collection and Attack Chaos) remain tester-reported only. #321 and #322 are triage records, not confirmed defects or fixes. No runtime change or Human QA acceptance is implied.
+
+## Focused follow-up issue register — 2026-12-12
+
+The separate 2026-12-12 UI report was mapped to:
+- DRAW-MOB-01 → [#323](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/323)
+- DRAW-MOB-02 → [#324](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/324)
+- DRAW-BRUSH-01 → [#325](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/325)
+- DRAW-UI-01 → [#326](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/326)
+- DRAW-UI-02 → [#327](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/327)
+- GAME-STATE-LEAK-01 → [#328](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/328)
+- GATE-PASSPORT-01 → Gate Pack identity dossier and umbrella #187; no duplicate issue.
+
+All six new issues remain REPRODUCTION-PENDING. Healthy Drawing Tools, Sizing, Palette and Image Export are regression invariants. No root cause or fix is asserted without exact build/environment and reproduction.
