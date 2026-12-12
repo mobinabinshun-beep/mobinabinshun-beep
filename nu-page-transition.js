@@ -51,6 +51,7 @@
     if (leaving) return;
     leaving = true;
     lockPage();
+    overlay.classList.remove("is-hidden");
     overlay.classList.add("is-leaving");
     overlay.classList.remove("is-ready");
     overlay.hidden = false;
@@ -95,7 +96,6 @@
     await new Promise(resolve => window.setTimeout(resolve, 360));
     overlay.classList.add("is-hidden");
     unlockPage();
-    window.setTimeout(() => { overlay.remove(); }, 320);
   }
 
   if (document.readyState === "complete") {
