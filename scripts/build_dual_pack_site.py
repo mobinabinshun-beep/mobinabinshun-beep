@@ -65,7 +65,7 @@ def version_local_runtime_assets(path: Path, version: str) -> None:
     if not path.is_file():
         return
     html = path.read_text(encoding="utf-8")
-    assets = ("nu-hex-gateway.css", "nu-hex-gateway.js", "nu-interaction-core.js", "nu-controller-pointer.js", "nu-launcher.js", "nu-games.js", "nu-wallet.js", "nu-player-ui.js", "nu-world.css", "nu-arcane-shield.css", "nu-pixel-art-studio.js", "nu-background-engine.js", "nu-graphics-runtime.js", "pack-gate.css", "pack-gate.js")
+    assets = ("nu-page-transition.css", "nu-page-transition.js", "nu-hex-gateway.css", "nu-hex-gateway.js", "nu-interaction-core.js", "nu-controller-pointer.js", "nu-launcher.js", "nu-games.js", "nu-wallet.js", "nu-player-ui.js", "nu-world.css", "nu-arcane-shield.css", "nu-pixel-art-studio.js", "nu-background-engine.js", "nu-graphics-runtime.js", "pack-gate.css", "pack-gate.js")
     for asset in assets:
         pattern = re.compile(r'((?:src|href)=")([^"]*' + re.escape(asset) + r')(?:\?[^"]*)?(")')
         html = pattern.sub(lambda match: match.group(1) + match.group(2) + "?v=" + version + match.group(3), html)
@@ -140,6 +140,66 @@ def remove_gateway_from_launcher(path: Path) -> None:
     path.write_text(html, encoding="utf-8")
 
 
+
+
+def remove_game_library_menu_item(path: Path) -> None:
+    if not path.is_file():
+        return
+    html = path.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r'<a\b(?=[^>]*class="menu-item")(?=[^>]*href="#library-section")[^>]*>[\s\S]*?</a>\s*',
+        re.IGNORECASE,
+    )
+    html, removed = pattern.subn("", html)
+    if removed > 1:
+        raise SystemExit(f"Duplicate Game Library menu destinations found in {path}")
+    if re.search(r'<a\b[^>]*href="#library-section"[^>]*>[\s\S]*?GAME LIBRARY', html, re.IGNORECASE):
+        raise SystemExit(f"Game Library menu destination was not removed from {path}")
+    path.write_text(html, encoding="utf-8")
+
+
+def inject_page_transition(path: Path, asset_prefix: str, version: str) -> None:
+    if not path.is_file():
+        return
+    html = path.read_text(encoding="utf-8")
+    css_href = f'{asset_prefix}nu-page-transition.css?v={version}'
+    js_src = f'{asset_prefix}nu-page-transition.js?v={version}'
+    if "nu-page-transition.css" not in html:
+        link = f'<link rel="stylesheet" href="{css_href}">\n'
+        if "</head>" not in html:
+            raise SystemExit(f"Page transition stylesheet insertion point missing from {path}")
+        html = html.replace("</head>", link + "</head>", 1)
+    if "nu-page-transition.js" not in html:
+        script = f'<script src="{js_src}" defer></script>\n'
+        if "</head>" not in html:
+            raise SystemExit(f"Page transition script insertion point missing from {path}")
+        html = html.replace("</head>", script + "</head>", 1)
+
+    # Respect restrictive page CSPs while allowing only same-origin shared assets.
+    csp = re.compile(
+        r'(<meta\s+http-equiv="Content-Security-Policy"\s+content=")(.*?)(")',
+        re.IGNORECASE | re.DOTALL,
+    )
+    match = csp.search(html)
+    if match:
+        directives = [part.strip() for part in match.group(2).split(";") if part.strip()]
+        for name in ("script-src", "style-src"):
+            directive = next((item for item in directives if item.split()[0].lower() == name), None)
+            if directive is None:
+                directives.append(name + " 'self'")
+            elif "'self'" not in directive.split()[1:]:
+                directives[directives.index(directive)] = directive + " 'self'"
+        html = html[:match.start(2)] + "; ".join(directives) + html[match.end(2):]
+    path.write_text(html, encoding="utf-8")
+
+
+def inject_transition_into_tree(root: Path, site_root: Path, version: str) -> None:
+    for page in sorted(root.rglob("*.html")):
+        relative = page.relative_to(site_root)
+        depth = len(relative.parent.parts)
+        prefix = "../" * depth if depth else "./"
+        inject_page_transition(page, prefix, version)
+
 def inject_pack_gate(path: Path, version: str) -> None:
     html = path.read_text(encoding="utf-8")
     if not re.search(r'<main id="home-view"[^>]*>', html):
@@ -191,6 +251,8 @@ def main() -> None:
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
+    copy_exact(safe_source_file(product, "nu-page-transition.js"), output / "nu-page-transition.js")
+    copy_exact(safe_source_file(product, "nu-page-transition.css"), output / "nu-page-transition.css")
 
     config = read_json(product / "dual-pack-manifest.json")
     if config.get("schemaVersion") != "NUGS-DUAL-PACK/1.0":
@@ -199,6 +261,13 @@ def main() -> None:
         raise SystemExit("dual-pack manifest does not enforce one active runtime")
     if config.get("deploymentMode") != "PUBLIC_QA_PREVIEW_ONLY":
         raise SystemExit("dual-pack deployment must remain QA-preview-only")
+    ui_policy = config.get("navigationUiPolicy", {})
+    if ui_policy.get("packGateVisibility") != "HOME_ONLY":
+        raise SystemExit("Pack Gate visibility policy must be HOME_ONLY")
+    if ui_policy.get("gameLibraryMenuEntry") != "OMITTED_GATEWAY_HOME_IS_RETURN_PATH":
+        raise SystemExit("duplicate Game Library menu destination is not permitted")
+    if ui_policy.get("pageTransitionScope") != "ALL_GENERATED_HTML_PAGES":
+        raise SystemExit("neon page transition must cover every generated HTML page")
 
     main_config = config.get("main", {})
     emergency_config = config.get("emergency", {})
@@ -258,7 +327,8 @@ def main() -> None:
         copy_exact(safe_source_file(gate_source, "pack-gate.js"), output / "pack-gate.js")
         copy_exact(safe_source_file(gate_source, "pack-gate.css"), output / "pack-gate.css")
         inject_pack_gate(main_output / "index.html", args.product_source_sha)
-        main_hashes["index.html"] = sha256_file(main_output / "index.html")
+    remove_game_library_menu_item(main_output / "index.html")
+    main_hashes["index.html"] = sha256_file(main_output / "index.html")
 
     main_build = read_json(main_output / "build-info.json")
     main_version = (
@@ -310,6 +380,7 @@ def main() -> None:
     normalize_gateway_navigation(emergency_output / "sim-pixel-demo.html", args.product_source_sha)
     if emergency_active:
         inject_pack_gate(emergency_output / "index.html", args.product_source_sha)
+    remove_game_library_menu_item(emergency_output / "index.html")
     for relative in ("index.html", "pixel-art-studio.html", "launcher.html", "casino.html", "sim-pixel-demo.html"):
         generated_path = emergency_output / relative
         if not generated_path.is_file():
@@ -322,17 +393,32 @@ def main() -> None:
         entry["gitBlobSha"] = git_blob_sha(generated_bytes)
         emergency_hashes[relative] = hashlib.sha256(generated_bytes).hexdigest()
 
+    verifier_source = safe_source_file(emergency_source, "emergency-demo.html")
+    copy_exact(verifier_source, emergency_output / "emergency-demo.html")
+
+    # One shared, theme-aware loading frame is injected into every generated page.
+    inject_transition_into_tree(main_output, output, args.product_source_sha)
+    inject_transition_into_tree(emergency_output, output, args.product_source_sha)
+    for page in sorted(main_output.rglob("*.html")):
+        main_hashes[page.relative_to(main_output).as_posix()] = sha256_file(page)
+    for page in sorted(emergency_output.rglob("*.html")):
+        relative = page.relative_to(emergency_output).as_posix()
+        emergency_hashes[relative] = sha256_file(page)
+        entry = next((item for item in emergency_files if item.get("path") == relative), None)
+        if entry is not None:
+            data = page.read_bytes()
+            entry["bytes"] = len(data)
+            entry["gitBlobSha"] = git_blob_sha(data)
+
     generated_manifest = emergency_output / "emergency-pack-manifest.json"
     generated_manifest.write_text(json.dumps(emergency_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     emergency_hashes["emergency-pack-manifest.json"] = sha256_file(generated_manifest)
-    verifier_source = safe_source_file(emergency_source, "emergency-demo.html")
-    copy_exact(verifier_source, emergency_output / "emergency-demo.html")
-    emergency_hashes["emergency-demo.html"] = sha256_file(emergency_output / "emergency-demo.html")
     emergency_build = read_json(emergency_output / "build-info.json")
     emergency_version = emergency_manifest.get("packVersion", "UNSPECIFIED")
 
     hub_source = product / "pack-hub"
     copy_exact(safe_source_file(hub_source, "index.html"), output / "index.html")
+    inject_page_transition(output / "index.html", "./", args.product_source_sha)
     hub_html = (output / "index.html").read_text(encoding="utf-8")
     if "./main/index.html" not in hub_html:
         raise SystemExit("Canonical tester entry must open Main by default")
@@ -434,6 +520,7 @@ def main() -> None:
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./index.html"><a href="./index.html">Open N.U Studio Test Hub</a>\n',
         encoding="utf-8",
     )
+    inject_page_transition(output / "404.html", "./", args.product_source_sha)
     (output / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
