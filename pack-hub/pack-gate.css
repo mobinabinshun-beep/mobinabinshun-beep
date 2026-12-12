@@ -19,9 +19,12 @@
 
 /* Gate Pack identity: progressive disclosure, never a permanent visual label. */
 .nu-pack-identity{
+  position:absolute;
+  right:88px;
+  top:50%;
   opacity:0;
   visibility:hidden;
-  transform:translateX(8px);
+  transform:translate(8px,-50%);
   pointer-events:none;
   transition:opacity .24s ease,transform .24s ease,visibility 0s linear .24s;
 }
@@ -30,9 +33,12 @@
 #nu-pack-gate-mount.nu-pack-identity-revealed .nu-pack-identity{
   opacity:1;
   visibility:visible;
-  transform:translateX(0);
+  transform:translate(0,-50%);
   transition-delay:0s;
 }
+@media(max-width:600px){
+  #nu-pack-gate-mount .nu-pack-identity{right:71px}
+}
 @media(prefers-reduced-motion:reduce){
-  .nu-pack-identity{transition:none!important;transform:none}
+  .nu-pack-identity{transition:none!important;transform:translate(0,-50%)}
 }
