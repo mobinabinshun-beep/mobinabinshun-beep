@@ -61,7 +61,18 @@ def read_json(path: Path) -> dict:
 
 
 
-def normalize_gateway_navigation(path: Path) -> None:
+def version_local_runtime_assets(path: Path, version: str) -> None:
+    if not path.is_file():
+        return
+    html = path.read_text(encoding="utf-8")
+    assets = ("nu-hex-gateway.css", "nu-hex-gateway.js", "nu-interaction-core.js", "nu-controller-pointer.js", "nu-launcher.js", "pack-gate.css", "pack-gate.js")
+    for asset in assets:
+        pattern = re.compile(r'((?:src|href)=["\\'])([^"\\']*' + re.escape(asset) + r')(?:\\?[^"\\']*)?(["\\'])')
+        html = pattern.sub(lambda match: match.group(1) + match.group(2) + "?v=" + version + match.group(3), html)
+    path.write_text(html, encoding="utf-8")
+
+
+def normalize_gateway_navigation(path: Path, version: str) -> None:
     if not path.is_file():
         return
     html = path.read_text(encoding="utf-8")
@@ -80,10 +91,10 @@ def normalize_gateway_navigation(path: Path) -> None:
         + '<button class="nu-gateway-item" type="button" data-action="menu"><span>LIST / MENU</span></button>\n'
         + '<button class="nu-gateway-item" type="button" data-action="back"><span>HOME</span></button>\n'
         + '</div>\n</nav>')
-    path.write_text(html[:match.start()] + nav + html[match.end():], encoding="utf-8")
+    html = html[:match.start()] + nav + html[match.end():]\n    path.write_text(html, encoding="utf-8")\n    version_local_runtime_assets(path, version)
 
 
-def inject_standalone_gateway(path: Path) -> None:
+def inject_standalone_gateway(path: Path, version: str) -> None:
     if not path.is_file():
         return
     html = path.read_text(encoding="utf-8")
@@ -124,7 +135,7 @@ def remove_gateway_from_launcher(path: Path) -> None:
     path.write_text(html, encoding="utf-8")
 
 
-def inject_pack_gate(path: Path) -> None:
+def inject_pack_gate(path: Path, version: str) -> None:
     html = path.read_text(encoding="utf-8")
     if not re.search(r'<main id="home-view"[^>]*>', html):
         raise SystemExit(f"Pack Home mount missing from {path}")
@@ -223,12 +234,12 @@ def main() -> None:
         copy_exact(source_file, target)
         main_hashes[relative] = hashlib.sha256(source_bytes).hexdigest()
 
-    normalize_gateway_navigation(main_output / "index.html")
-    normalize_gateway_navigation(main_output / "pixel-art-studio.html")
-    normalize_gateway_navigation(main_output / "launcher.html")
-    normalize_gateway_navigation(main_output / "casino.html")
-    inject_standalone_gateway(main_output / "sim-pixel-demo.html")
-    normalize_gateway_navigation(main_output / "sim-pixel-demo.html")
+    normalize_gateway_navigation(main_output / "index.html", args.product_source_sha)
+    normalize_gateway_navigation(main_output / "pixel-art-studio.html", args.product_source_sha)
+    normalize_gateway_navigation(main_output / "launcher.html", args.product_source_sha)
+    normalize_gateway_navigation(main_output / "casino.html", args.product_source_sha)
+    inject_standalone_gateway(main_output / "sim-pixel-demo.html", args.product_source_sha)
+    normalize_gateway_navigation(main_output / "sim-pixel-demo.html", args.product_source_sha)
     for relative in ("index.html", "pixel-art-studio.html", "launcher.html", "casino.html", "sim-pixel-demo.html"):
         if (main_output / relative).is_file():
             main_hashes[relative] = sha256_file(main_output / relative)
@@ -240,7 +251,7 @@ def main() -> None:
         gate_source = product / "pack-hub"
         copy_exact(safe_source_file(gate_source, "pack-gate.js"), output / "pack-gate.js")
         copy_exact(safe_source_file(gate_source, "pack-gate.css"), output / "pack-gate.css")
-        inject_pack_gate(main_output / "index.html")
+        inject_pack_gate(main_output / "index.html", args.product_source_sha)
         main_hashes["index.html"] = sha256_file(main_output / "index.html")
 
     main_build = read_json(main_output / "build-info.json")
@@ -285,14 +296,14 @@ def main() -> None:
         copy_exact(source_file, target)
         emergency_hashes[relative] = hashlib.sha256(data).hexdigest()
 
-    normalize_gateway_navigation(emergency_output / "index.html")
-    normalize_gateway_navigation(emergency_output / "pixel-art-studio.html")
-    normalize_gateway_navigation(emergency_output / "launcher.html")
-    normalize_gateway_navigation(emergency_output / "casino.html")
-    inject_standalone_gateway(emergency_output / "sim-pixel-demo.html")
-    normalize_gateway_navigation(emergency_output / "sim-pixel-demo.html")
+    normalize_gateway_navigation(emergency_output / "index.html", args.product_source_sha)
+    normalize_gateway_navigation(emergency_output / "pixel-art-studio.html", args.product_source_sha)
+    normalize_gateway_navigation(emergency_output / "launcher.html", args.product_source_sha)
+    normalize_gateway_navigation(emergency_output / "casino.html", args.product_source_sha)
+    inject_standalone_gateway(emergency_output / "sim-pixel-demo.html", args.product_source_sha)
+    normalize_gateway_navigation(emergency_output / "sim-pixel-demo.html", args.product_source_sha)
     if emergency_active:
-        inject_pack_gate(emergency_output / "index.html")
+        inject_pack_gate(emergency_output / "index.html", args.product_source_sha)
     for relative in ("index.html", "pixel-art-studio.html", "launcher.html", "casino.html", "sim-pixel-demo.html"):
         generated_path = emergency_output / relative
         if not generated_path.is_file():
