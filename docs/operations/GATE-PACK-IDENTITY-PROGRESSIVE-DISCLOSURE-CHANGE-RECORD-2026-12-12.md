@@ -148,3 +148,20 @@ dialog.querySelector("#nu-pack-gate-current").textContent = identity?.textConten
 - Product CSS commit: a147939f3f9d0657e25af0a92cdb086cb99e6843 (blob 9fdfe7b8a3c0c220d189700c688160a725859843).
 - Browser-smoke assertion commit: efd2cf5afc7239612d1bb3ef086678d8c4a682ed (blob 7397bc43bcf9e89c39aaca1146b7803ff8b9ce8f).
 - Verification status at record time: source and tests committed; exact-source machine and Chromium run pending. No new branch or tag created. The previous immutable commit/blob remains the recovery target.
+
+## 12. Exact-source machine verification
+
+- Exact Product candidate SHA: c22846bd559ff2c7d131b75ddcca2d72811851c0.
+- Exact-source pre-transfer gate: [run 49006817653](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817653) — SUCCESS.
+- Runtime integrity and complete regression suite: SUCCESS.
+- Chromium desktop and mobile interaction smoke: SUCCESS. This includes exact Main identity equality in the Main→Emergency dialog and exact Emergency identity equality in the Emergency→Main dialog.
+- Arcane Shield/Mana regression on the same Product SHA: [run 49006817727](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817727) — SUCCESS.
+- Graphics preview smoke: [run 49006817616](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817616) — SUCCESS.
+- Studio export regression: [run 49006817598](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817598) — SUCCESS.
+- Public runtime baseline capture: [run 49006817668](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817668) — SUCCESS.
+- Main pack source validation: [run 49006389448](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49006389448) — SUCCESS.
+- Emergency candidate machine QA: [run 49006661123](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661123) — SUCCESS.
+- Emergency candidate integrity: [run 49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) — SUCCESS.
+- The earlier Emergency failure on run 49006402067 was caused by the old manifest hash/size for launcher.html; the exact manifest entry was corrected and the new exact-source QA/integrity runs above passed.
+- **Deployment status:** NOT DEPLOYED. The canonical Pages workflow is workflow_dispatch-only; this GitHub connection exposes no workflow-dispatch action. Do not treat machine PASS as a live deployment or human acceptance.
+- **Current status:** MACHINE-QA-PASS / READY-FOR-OWNER-APPROVED-QA-DEPLOY / HUMAN-QA-PENDING.
