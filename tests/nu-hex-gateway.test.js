@@ -23,7 +23,7 @@ test("Gateway and simulated pointer mount on every page containing Gateway",()=>
  assert.match(js,/const utility=standalone\|\|utilityViews\.some/);
  assert.match(css,/body\.nu-gateway-utility-active #nu-hex-gateway/);
  assert.match(css,/body\.nu-gateway-utility-active \.casino-top \.back-link/);
- assert.match(launcher,/<body class="nu-launcher-page">/);
+ assert.match(launcher,/<body class="nu-launcher-page nu-gateway-utility-active">/);
  assert.match(css,/body\.nu-launcher-page #nu-hex-gateway/);
 });
 
