@@ -54,7 +54,9 @@
     document.body.classList.add("nu-pack-gate-open");
     dialog = document.createElement("div");
     dialog.className = "nu-pack-gate-backdrop";
-    dialog.innerHTML = '<section class="nu-pack-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="nu-pack-gate-question"><p class="nu-pack-gate-eyebrow">N.U · PACK TRANSITION</p><h2 id="nu-pack-gate-question"></h2><p class="nu-pack-gate-detail">Your current pack stays active unless you confirm this change.</p><div class="nu-pack-gate-actions"><button type="button" class="nu-pack-gate-confirm"></button><button type="button" class="nu-pack-gate-stay">Stay here</button></div></section>';
+    dialog.innerHTML = '<section class="nu-pack-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="nu-pack-gate-question"><p class="nu-pack-gate-eyebrow">N.U · PACK TRANSITION</p><p id="nu-pack-gate-current" class="nu-pack-gate-current" role="status" aria-live="polite"></p><h2 id="nu-pack-gate-question"></h2><p class="nu-pack-gate-detail">Your current pack stays active unless you confirm this change.</p><div class="nu-pack-gate-actions"><button type="button" class="nu-pack-gate-confirm"></button><button type="button" class="nu-pack-gate-stay">Stay here</button></div></section>';
+    const identity = document.getElementById("nu-pack-identity");
+    dialog.querySelector("#nu-pack-gate-current").textContent = identity?.textContent?.trim() || "PACK IDENTITY UNVERIFIED";
     dialog.querySelector("#nu-pack-gate-question").textContent = emergencyPath ? "Do you want to return to the Live Pack?" : "Do you want to test the Emergency Pack?";
     const confirm = dialog.querySelector(".nu-pack-gate-confirm");
     confirm.textContent = emergencyPath ? "Return to Live Pack" : "Test Emergency Pack";
