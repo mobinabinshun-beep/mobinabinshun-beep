@@ -34,7 +34,7 @@ class DualPackBuildTests(unittest.TestCase):
 
         main_files = {
             "index.html": b"<title>Main fixture</title>",
-            "launcher.html": b'<link rel="stylesheet" href="./nu-hex-gateway.css?v=old"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script>',
+            "launcher.html": b'<link rel="stylesheet" href="./nu-hex-gateway.css?v=old"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script><script src="./nu-games.js"></script><script src="./nu-wallet.js"></script><link rel="stylesheet" href="./nu-world.css">',
             "build-info.json": json.dumps({"packageVersion": "1.0.0", "sourceCommit": "base-source"}).encode(),
         }
         for path, data in main_files.items():
@@ -154,6 +154,9 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertLess(launcher.index('data-action="profile"'), launcher.index('data-action="menu"'))
             self.assertLess(launcher.index('data-action="menu"'), launcher.index('data-action="back"'))
             self.assertIn('href="./nu-hex-gateway.css?v=' + product_sha + '"', launcher)
+            self.assertIn('src="./nu-games.js?v=' + product_sha + '"', launcher)
+            self.assertIn('src="./nu-wallet.js?v=' + product_sha + '"', launcher)
+            self.assertIn('href="./nu-world.css?v=' + product_sha + '"', launcher)
             self.assertTrue((output / "pack-registry.json").is_file())
             self.assertTrue((output / "main/pack-passport.json").is_file())
             emergency_launcher = (output / "emergency/launcher.html").read_text(encoding="utf-8")
