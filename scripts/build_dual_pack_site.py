@@ -251,8 +251,12 @@ def main() -> None:
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
-    copy_exact(safe_source_file(product, "nu-page-transition.js"), output / "nu-page-transition.js")
-    copy_exact(safe_source_file(product, "nu-page-transition.css"), output / "nu-page-transition.css")
+    transition_js = safe_source_file(product, "nu-page-transition.js")
+    transition_css = safe_source_file(product, "nu-page-transition.css")
+    if not transition_js.read_bytes() or not transition_css.read_bytes():
+        raise SystemExit("shared page-transition assets must be present and non-empty")
+    copy_exact(transition_js, output / "nu-page-transition.js")
+    copy_exact(transition_css, output / "nu-page-transition.css")
 
     config = read_json(product / "dual-pack-manifest.json")
     if config.get("schemaVersion") != "NUGS-DUAL-PACK/1.0":
