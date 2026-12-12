@@ -2,7 +2,7 @@
 
 - Record ID: NUGS-GATE-PACK-IDENTITY-DISCLOSURE-20261212-01
 - Date: 2026-12-12
-- Status: SOURCE-CORRECTION-COMMITTED / MACHINE-QA-PENDING / PUBLIC-QA-DEPLOYMENT-PENDING / HUMAN-QA-PENDING
+- Status: SOURCE-CORRECTION-COMMITTED / MACHINE-QA-PASS / DEMO-QA-DEPLOYED / HUMAN-QA-PENDING
 - Authority: direct owner request to remove the permanently visible information/description card and reveal it only after hover or touch.
 - Working line: existing Product default branch; no new branch created.
 
@@ -73,3 +73,32 @@ No other runtime surface was changed.
 
 - Home-exit state cleanup: `550009b8f74e46b3e7cbaa7522400c847533fe33` clears the touch-reveal state whenever Gate Pack leaves Home.
 - Mobile navigation regression assertion: `d4ca12f5e01aa86b7560fab34bd74b7949dcd03e` verifies that leaving and returning to Home does not leave the identity card exposed.
+
+## 8. Final machine verification and public QA deployment
+
+- Final Product source SHA: `165e63c4637f82730b6b6149892a5777c30b134d`.
+- Final Gate Pack CSS commit: `f0ffc6ded23436d094d5b91aec45db44d45659bb`; final CSS blob: `220c1c1202ccfd816d9f44117c0aec953a3291e4`.
+- Final Gate Pack JS commit: `550009b8f74e46b3e7cbaa7522400c847533fe33`; final JS blob: `3b4a685af1c89339a655e6566b406867cb0e4d67`.
+- Final browser-smoke test commit: `165e63c4637f82730b6b6149892a5777c30b134d`; final test blob: `f3de67bb9a59caab23ffaebdb17bbdec956c873d`.
+- Exact-source baseline capture: [run 48921603516](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48921603516), SUCCESS.
+- Exact-source pre-transfer machine gate: [run 48921603554](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48921603554), SUCCESS; runtime regression suite and Chromium desktop/mobile smoke passed.
+- Publication security contract: [run 48921603570](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48921603570), SUCCESS.
+- Final dual-pack QA deployment: [run 48921781528](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48921781528), SUCCESS.
+- The final dual-pack browser smoke passed on the exact staged candidate, including Main/Emergency identity hidden by default, desktop hover reveal, touch reveal and outside dismissal, Home-exit reset, and the existing hold/transition/memory/Gateway regressions.
+- Pre-deployment archive/read-back and post-deployment archive/read-back: PASS.
+- Served hub, Main and Emergency routes, registry identity and both exact pack passport SHAs: PASS.
+- Main Live-Pack SHA: `566ff20d252c89ab1df18478996e181cd674f369`.
+- Emergency Live-Pack SHA: `22289050ff6c1dffd42846738fb2d9c6ad8891fd`.
+- Browser evidence artifact: `nugs-dual-pack-browser-smoke`, ID `16593179826`.
+- Pages artifact ID: `16594276197`.
+- QA URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Promotion/handoff workflow: [run 48921757897](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48921757897), SUCCESS; exact dual-pack QA handoff recorded in Product automation log Issue 285.
+
+## 9. Preserved failed candidates and correction
+
+- Dual-pack candidate Product SHA `812df09355b2c2036c0873e1f699fe3c4e69fbc7`, deployment run `48921372383`: browser smoke correctly rejected the candidate because a touch browser retained a sticky CSS `:hover` state after returning to Home.
+- Candidate Product SHA `9420231fe6b5b126bee54b1b27935d7f3b75a8ad`, deployment run `48921498893`: the same mobile sticky-hover regression remained; deployment did not proceed.
+- Root cause was the unconditional CSS hover selector matching touch-emulated hover. The final correction limits CSS hover reveal to `(hover:hover) and (pointer:fine)`; touch/pen uses its explicit pointer path. The exact final candidate then passed the full dual-pack browser smoke and was deployed.
+- These failed runs remain preserved as evidence; neither was treated as a successful deployment or owner acceptance.
+
+Human QA and owner product approval remain PENDING. This is a public QA candidate, not a production release.
