@@ -3,7 +3,7 @@
 - **Record ID:** NUGS-OWNER-QA-2026-12-11-001
 - **Date:** 2026-12-11
 - **Authority:** direct repository-owner browser test and correction in the project conversation
-- **Status:** OWNER-REPORTED / SOURCE-CANDIDATE-COMMITTED / MACHINE-QA-IN-PROGRESS / PUBLIC-DEPLOYMENT-NOT-STARTED / HUMAN-RETEST-REQUIRED
+- **Status:** OWNER-REPORTED / SOURCE-CORRECTED / MACHINE-QA-PASS / PUBLIC-DEPLOYMENT-PENDING / HUMAN-RETEST-REQUIRED
 - **Scope:** Main Live-Pack, Emergency Live-Pack, Product dual-pack builder, Launcher, Home menu, Generation 1 HUD and Brain learning record
 - **Branch rule:** no new branch was created; changes were made on the repositories' existing default lines
 - **Safety rule:** no save schema, XP progression, LV layout, Mana economy, shield cost, cannon cost or game-rule redesign was intended by the focused display corrections
@@ -362,3 +362,79 @@ This is a new candidate supervised example for learning to:
 - separate Machine QA, Pages deployment, served verification and owner acceptance.
 
 This record is not proof of ingestion, retrieval activation, SFT, fine-tuning or model-weight training.
+
+---
+
+## Owner live retest — 2026-12-12
+
+### Original report
+
+The owner directly tested the public route and reported:
+- Gate Pack did not disclose which live pack was active.
+- Launcher and Runtime Identity did not identify the active pack.
+- Launcher and Identity pages lacked the Gateway needed to return to Menu/Home.
+- Home had visible Launcher/Library/Casino clutter; these destinations should be in Menu.
+- Mana capsule appeared to empty at full; owner reaffirmed the intended choice-based spend lifecycle.
+- Existing approved HP pill and Shield SVG assets should be used.
+- SIM PIXEL remains only a slice, not the intended product.
+- Casino remains incomplete and must not be misclassified as Generation 2.
+- Other historical visual reports (interactive feedback, neon numbers, smoke/vapor and background behavior) must remain tracked.
+
+### Surgical corrections applied
+
+**1. Gate Pack identity**
+- Root cause: the verified passport identity was hidden behind the transition backdrop at the moment the modal opened.
+- Correction: the dialog now displays the exact text of the already-verified current identity element, including pack name, version and SHA; missing identity is explicitly labelled unverified.
+- Record: [Gate Pack identity dossier](GATE-PACK-IDENTITY-PROGRESSIVE-DISCLOSURE-CHANGE-RECORD-2026-12-12.md).
+- Exact Product source candidate: c22846bd559ff2c7d131b75ddcca2d7282728714 is not the source SHA; the verified source candidate is c22846bd559ff2c7d131b75ddcca2d72811851c0.
+- The Main→Emergency and Emergency→Main dialog identity equality assertions passed in the Chromium desktop/mobile smoke.
+
+**2. Launcher Gateway**
+- Corrected Product, Main and Emergency launcher.html to declare the utility Gateway scope and contain exactly Profile → Menu → Home.
+- Labels are 👤 PROFILE, 📋 MENU, 🏠 HOME, with accessible names.
+- Product build normalizer now emits the same three options.
+- Emergency integrity manifest was updated only for the corrected launcher.html blob/byte size; Product dual-pack manifest pins were updated to the exact new Main/Emergency commits and successful evidence.
+- Record: [Launcher Gateway dossier](LAUNCHER-GATEWAY-VISIBILITY-AND-THREE-ACTION-CHANGE-RECORD-2026-12-12.md).
+
+### Exact source and machine evidence
+
+- Product candidate SHA: c22846bd559ff2c7d131b75ddcca2d72811851c0.
+- Main Live-Pack SHA: 5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5.
+- Emergency Live-Pack SHA: 13d7e2fff4f72b3796c97733a92ba1659d4101f1.
+- Main validation: [49006389448](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49006389448) — SUCCESS.
+- Emergency Machine QA: [49006661123](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661123) — SUCCESS.
+- Emergency Integrity: [49006661114](https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/49006661114) — SUCCESS.
+- Product pre-transfer gate, full regression and Chromium desktop/mobile smoke: [49006817653](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817653) — SUCCESS.
+- Product Arcane Shield/Mana regression: [49006817727](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817727) — SUCCESS.
+- Product Graphics preview: [49006817616](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817616) — SUCCESS.
+- Product Studio export regression: [49006817598](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49006817598) — SUCCESS.
+- The first Emergency validation correctly rejected the stale launcher manifest entry; after the one-entry manifest correction, both Emergency QA and Integrity passed.
+- **Deployment remains pending:** the canonical Pages workflow is workflow_dispatch-only, and no workflow-dispatch action is available in this connection. The candidate is not yet on the public URL. Human QA remains PENDING.
+
+### Mana / HP / Shield — no unrelated runtime rewrite
+
+- Main and Emergency already use the approved HP pill SVG and Arcane Shield SVG; both assets and their references are present in each pack.
+- The current Mana renderer clamps the first capsule at 10, keeps empty containers visible, and calls the drain animation only after a successful persisted N-BI shot or Shield charge.
+- The exact Product Arcane Shield/Mana regression passed on the candidate SHA. No Mana cost, save key, wallet transaction, XP, shield charge or cannon rule was changed.
+- The owner's reported public visual defect still requires retest on the corrected deployed build. If it persists there, record the exact game, input sequence and active pack identity before changing the display code.
+- Issue #272 remains a separate HP-frame/Shield lifecycle workstream. Its historical combined geometry is still UNKNOWN and the independent classic Mana HUD lock remains; the current request did not authorize moving the Shield control beside or into the Mana rail. No HP frame or classic LV/XP/Mana geometry was changed.
+
+### Home menu, Casino and Random Games — recovered, not conflated
+
+- In both pack source pages, Launcher, Casino and Game Library are already in the Home Menu with recognizable emoji cues; the three large duplicate hero calls-to-action are absent. No Home layout change was needed in this correction.
+- Canonical recovery: [NUGS G1 Casino and Random MiniGames recovery](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-11/NUGS-G1-CASINO-AND-RANDOM-MINIGAMES-RECOVERY-fa.md).
+- Casino is Generation 1. Its recovered candidate concepts include territory/noughts-and-crosses, Coin Flip, three-card selection, three-cup selection, Dice prediction, and roulette-like red/black/number selection.
+- Random Games are separate from Casino: Pixel F1, Pixel Tank, Pixel Blocks and Pixel Pong. These are currently in the Emergency candidate only; they are not yet Main features. The term «اسکوعاش» remains unresolved.
+- Current Casino code is incomplete: Lucky Dice 1-in-6/5× and Mini Slots 8×/2× do not match the owner-recorded 50/50/gross 2× model. CAS-04 and CAS-13 remain unresolved. No Casino code or generation manifest was changed in this turn.
+
+### SIM PIXEL and background visual surgery
+
+- Canonical SIM PIXEL sources recovered in Repository: mother design, decision register, project atlas, implementation/QA record, continuation handoff and no-repeat governance protocol.
+- The public implementation is an isolated movement slice, not the complete life simulator. Product status remains DESIGN-IN-PROGRESS / HUMAN-QA-PENDING.
+- The SIM PIXEL 13-category runtime baseline is still PARTIAL / NOT BACKUP COMPLETE. No Runtime/Manifest/Save/Wallet connection or other SIM PIXEL runtime write was made.
+- Background surgery remains DEFERRED. The preserved requirements include interactive visual feedback, classic colorful/neon numbers, smoke/vapor and background effects. Existing visual Bible, background asset inventory and Issue #237 remain references. Do not edit canonical background artwork until the historical source and layer map are recovered.
+- Issue states remain honest: #187 open; #204 Human QA pending; #210 Human QA failed/reopened; #237 deferred; #272 geometry prerequisite unresolved; #126 and #179 closed historical records.
+
+### Learning / Brain record
+
+This owner correction cycle is a candidate supervised example: distinguish owner report from assistant inference, read canonical source before action, map exact point and dependencies, archive before/after code in one dossier per point, make only the narrow correction, run exact-SHA tests, preserve unresolved blockers, and never equate Machine PASS with deployment or owner acceptance. This record does not claim model training, fine-tuning or weight updates.
