@@ -438,3 +438,22 @@ The owner directly tested the public route and reported:
 ### Learning / Brain record
 
 This owner correction cycle is a candidate supervised example: distinguish owner report from assistant inference, read canonical source before action, map exact point and dependencies, archive before/after code in one dossier per point, make only the narrow correction, run exact-SHA tests, preserve unresolved blockers, and never equate Machine PASS with deployment or owner acceptance. This record does not claim model training, fine-tuning or weight updates.
+
+## Recovered tester UI report — 2026-12-12
+
+A separate human report was recovered from the Manual Testing and Reporting Log:
+- Source: [NUGS-HUMAN-UI-REPORT-2026-12-12.md](https://github.com/mobinabinshun-beep/Manual-Testing-and-Reporting-Log/blob/main/reports/human/product/NUGS-HUMAN-UI-REPORT-2026-12-12.md)
+- Source repository commit: `98fe7fe8ee3c25c0f4a08aebb5c7f0fc89c877c1`
+- Source blob: `3f57f2421c8877f76a28194c8d0e3c77729fe7da`
+- Tracking: added to the existing umbrella [Issue #187](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/187) in comment 7657073625; no duplicate issues were opened.
+
+New report IDs:
+- DRAW-MOB-01 — mobile Import Image failure.
+- DRAW-MOB-02 — Drawing unusable in Portrait, reportedly usable in Landscape.
+- DRAW-BRUSH-01 — two distinct Fading and Color-Mixing modes; Fading behavior detail remains OPEN.
+- DRAW-UI-01 — Drawing tool drawer conflicts with Gateway; requested lower placement.
+- DRAW-UI-02 — Gate Pack too intrusive on mobile; responsive size/presentation review.
+- GATE-PASSPORT-01 — passport remains hidden until valid hold/hover disclosure.
+- GAME-STATE-LEAK-01 — Bubble/Chaos/Mana overlay reportedly renders on the previous non-game page after entering a game from Profile/another page.
+
+The report supplies no exact URL, build SHA, device/OS/browser, viewport or visual evidence. All seven items remain REPRODUCTION-PENDING; no root cause or fix is claimed. Preserve the explicitly healthy Tools, Sizing, Palette and Image Export as regression invariants. This report is distinct from the direct owner retest above and must retain its own provenance.
