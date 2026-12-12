@@ -457,3 +457,18 @@ New report IDs:
 - GAME-STATE-LEAK-01 — Bubble/Chaos/Mana overlay reportedly renders on the previous non-game page after entering a game from Profile/another page.
 
 The report supplies no exact URL, build SHA, device/OS/browser, viewport or visual evidence. All seven items remain REPRODUCTION-PENDING; no root cause or fix is claimed. Preserve the explicitly healthy Tools, Sizing, Palette and Image Export as regression invariants. This report is distinct from the direct owner retest above and must retain its own provenance.
+
+## Recovered original Home and background contract
+
+The original owner UI request was recovered from:
+[ NUGS-OWNER-UI-CHANGE-REQUEST-2026-12-11-fa.md ](https://github.com/mobinabinshun-beep/Manual-Testing-and-Reporting-Log/blob/main/reports/defects-and-corrections/product/NUGS-OWNER-UI-CHANGE-REQUEST-2026-12-11-fa.md)
+and the closed historical correction:
+[ product-126-launcher-background-regression.md ](https://github.com/mobinabinshun-beep/Manual-Testing-and-Reporting-Log/blob/main/reports/defects-and-corrections/issues/product-126-launcher-background-regression.md).
+
+Read-back against current Main and Emergency source confirms:
+- Launcher, Game Library and N.U Casino are Home Menu destinations with recognizable icons.
+- The duplicate large Home hero calls-to-action are absent from current source.
+- Gate Pack is already positioned on the right side in current source.
+- No Home layout or Gate Pack positioning rewrite was needed in this pass. The new candidate is not yet deployed, so the public URL may still serve an earlier build; live verification remains pending.
+- Canonical background contract: use the owner-supplied static Background.svg; do not reintroduce the previously rejected dynamic/parallax background layers. Issue #126 remains the closed historical record.
+- Future background/visual-effects surgery remains deferred. Preserve the requested interactive visual feedback, classic colorful/neon numbers, smoke/vapor and related effects as requirements, but do not modify canonical artwork or add dynamic layers until the original layer/asset map is recovered.
