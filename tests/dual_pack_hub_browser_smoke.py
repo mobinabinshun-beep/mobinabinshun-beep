@@ -92,6 +92,8 @@ async def run(base_url: str, output: Path) -> None:
         gate_box=await gate.bounding_box()
         if not menu_box or not gate_box or gate_box["y"] <= menu_box["y"]+menu_box["height"]+6:
             raise RuntimeError("Gate Pack must sit below the Home MENU control and never overlap it")
+        if await page.locator("#intro").is_visible():
+            await page.locator("#intro-close").click()
         await page.locator("#menu-open").click()
         await page.locator("#menu.open").wait_for(timeout=15000)
         await page.locator("#menu-close").click()
