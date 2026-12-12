@@ -124,3 +124,15 @@ await assert_runtime_identity(emergency_frame,"EMERGENCY TEST PACK · RUNNING",e
 - Test correction commit: `e7b495ebf49ba86018395b89c713da38cae8f43e`.
 - Test file blob: `e713c16aa104933a8074b6910e70592b74c5b479`.
 - Machine verification status: PENDING at record time. No live root cause or public fix is claimed until the built-site browser test passes and the candidate is deployed/owner-retested.
+
+## Exact-source Product gate — 2026-12-12
+
+- Product source candidate with the new built-dual-pack Identity assertions: `e7b495ebf49ba86018395b89c713da38cae8f43e`.
+- Product pre-transfer machine gate: [run 49008643054](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49008643054) — SUCCESS.
+- Runtime integrity and complete regression suite: SUCCESS.
+- Chromium desktop/mobile Product-root smoke: SUCCESS, including the existing Launcher candidate identity/copy checks and Studio browser checks.
+- Important distinction: this pre-transfer run serves the Product source root; it does not create the generated Main/Emergency pack registry/passports. The new Main/Emergency Current runtime assertions are in `tests/dual_pack_hub_browser_smoke.py`, which is executed by the canonical dual-pack deployment workflow after building the exact site.
+- The built-dual-pack Current runtime identity smoke has not yet run because the deployment workflow is workflow_dispatch-only and no dispatch action is available in this connection.
+- Exact expected pack pins for that built-site smoke: Main `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`; Emergency `13d7e2fff4f72b3796c97733a92ba1659d4101f1`.
+- Tracking: [Issue #329](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/329), parent #187.
+- `nu-launcher.js` remains unchanged. No current runtime root cause or public fix is claimed. Status remains BUILT-DUAL-PACK-IDENTITY-SMOKE-PENDING / DEPLOYMENT-PENDING / HUMAN-QA-PENDING.
