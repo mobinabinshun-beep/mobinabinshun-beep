@@ -500,3 +500,16 @@ The separate 2026-12-12 UI report was mapped to:
 - GATE-PASSPORT-01 → Gate Pack identity dossier and umbrella #187; no duplicate issue.
 
 All six new issues remain REPRODUCTION-PENDING. Healthy Drawing Tools, Sizing, Palette and Image Export are regression invariants. No root cause or fix is asserted without exact build/environment and reproduction.
+
+## Launcher Current Runtime Identity — separate open point
+
+The owner separately reported that Launcher → Identities does not identify the active pack. This is not the same UI surface as the Home Gate Pack disclosure.
+
+- Tracking issue: [#329](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/329), parent #187.
+- Existing runtime source `nu-launcher.js` already verifies `../pack-registry.json` against `./pack-passport.json` and only renders the current-runtime card on an exact pack SHA match. The source code was not changed.
+- The previous browser test only checked candidate identities on the Product root page; it did not test generated Main/Emergency passports.
+- A built-dual-pack browser smoke now asserts the Current runtime card and exact pack SHA in both Main and Emergency Launcher pages. The Product pre-transfer gate [49008643054](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49008643054) passed, but that run does not build the dual-pack site.
+- The actual Main/Emergency Current runtime browser assertions run in the manual dual-pack deployment workflow before Pages write. They remain pending because the workflow has no connected dispatch action.
+- Record: [existing Launcher Identity Tab dossier](LAUNCHER-IDENTITY-TAB-CHANGE-RECORD-2026-11-29.md).
+
+Status: SOURCE-INSPECTED / TEST-COVERAGE-CORRECTED / BUILT-DUAL-PACK-IDENTITY-SMOKE-PENDING / NOT-DEPLOYED / HUMAN-QA-PENDING.
