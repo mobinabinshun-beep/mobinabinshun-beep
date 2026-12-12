@@ -231,3 +231,31 @@ No Main or Emergency game/runtime source, Launcher source, renderer source, cali
 - The Gate performs a real transition: Main navigates to the Emergency demo wrapper, the wrapper verifies the Emergency manifest and starts the Emergency runtime; the reverse Gate returns to Main. Current Emergency entry still uses an iframe and the Gate bypasses the standalone Launcher calibration page. The game page performs its own runtime calibration; the separate Launcher calibration state is pack-specific but is not yet wired into the game/render loop.
 - The full-page/no-iframe transition and Launcher-to-runtime calibration integration remain architecture work. Repository issue #99 and protocol amendment PR #3 remain the governance path; the amendment is still draft and the active single-Live-Pack protocol remains in force. Do not change production topology, pack runtime routes or Pages configuration until that amendment is explicitly approved and activated.
 - The owner requirements for per-pack entry announcement, calibration actually applied to the selected renderer, exclusive renderer lifecycle, and cross-generation Launcher/calibration/renderer continuity are recorded in `Repository/Operations/2026-12-09/NUGS-DUAL-LIVE-PACK-AND-MACHINE-HUMAN-DELIVERY-ARCHITECTURE-001-fa.md`. The future Generation 2 continuity and Gate role are recorded in `Repository/PARKED/GENERATION-2/GEN2-PRESERVATION-INVENTORY-2026-11-11.md`.
+
+
+## 15. Owner amendment — Home-only Gate, minimal menu and universal page loading (2026-12-12)
+
+**Authority:** direct owner instruction in the current conversation.  
+**Working line:** existing Product default branch only. No branch is created.  
+**Baseline Product SHA:** 994ca82da0205ea0d384f9db9077942b9c5d269b.  
+**Pinned source baselines:** Main Live-Pack 5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5; Emergency Live-Pack 13d7e2fff4f72b3796c97733a92ba1659d4101f1.  
+**Pre-change archive:** [HOME-GATE-AND-ALL-PAGE-NEON-TRANSITION-001](https://github.com/mobinabinshun-beep/N.U-Game-Studio-Archive/tree/main/04-OPERATIONAL-EVIDENCE/2026-12-12/HOME-GATE-AND-ALL-PAGE-NEON-TRANSITION-001/pre-change/). All seven source snapshots were read back after archival.
+
+### Binding owner decisions
+1. Gate Pack belongs only to the Home / Game Library view. It is not mounted on Launcher, Store, Wallet, Profile, Exchange, Casino, Studio, standalone game pages, or other routes. Within the Home document it is visible only while Home is the sole active view; any other active view or article overlay hides it and removes its hit area.
+2. The Menu must not contain a separate Game Library destination. The Home/Gateway route already provides the return path; a second library link is redundant and is removed from the generated Main and Emergency Home menus. The existing Menu open/close control remains the only control for closing a Menu opened from Home.
+3. Every generated HTML page in the dual-pack QA site receives the same shared full-page loading transition. The two neon traces begin at the upper-right and lower-right frame corners, travel in opposite directions around the viewport edges, and complete the frame only after the destination document's load/readiness gate succeeds. The accent colors are read from each page's own theme variables, with a safe fallback.
+4. While loading, page controls are unavailable. Navigation remains full-page; no background pack runtime, iframe preloading or concurrent renderer is introduced. Reduced-motion and high-contrast preferences must remain usable.
+5. The classic LV/XP/Mana HUD, game rules, wallet/save namespaces, Gateway controller semantics and unrelated modules are excluded.
+
+### Implementation scope
+- Product dual-pack builder: inject shared transition assets into every generated HTML page and apply the Game Library menu removal to both generated Home pages.
+- Dual-pack manifest: declare HOME_ONLY Gate visibility, no duplicate Game Library menu destination, and the all-page neon transition contract.
+- Gate script/style: fail closed outside the sole active Home view; keep the Gate mount hidden and non-interactive elsewhere.
+- Focused builder, browser and regression tests must prove page coverage, menu absence, and Gate visibility only on Home.
+
+### Acceptance and delivery boundary
+- Build output must show transition assets on the hub, Main and Emergency HTML pages; page-specific accent values must be resolved from each page theme.
+- Browser checks must verify Gate is absent/hidden on non-Home views and other routes, and the Menu has no Game Library option.
+- All existing pack identity, QA, exact-SHA, archive, rollback and human acceptance gates remain in force. No deployment, protocol activation, Pages settings, DNS, permissions or secrets are changed by this record alone.
+- Status remains IMPLEMENTATION-IN-PROGRESS until exact-head machine tests and a verified post-change archive pass; deployment/human QA are separate states.
