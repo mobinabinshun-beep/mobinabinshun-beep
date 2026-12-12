@@ -87,9 +87,9 @@ def normalize_gateway_navigation(path: Path, version: str) -> None:
     nav = ('<nav id="nu-hex-gateway" aria-label="N.U in-pack navigation gateway">\n'
         + trigger.group(0) + '\n' + hint.group(0) + '\n'
         + '<div class="nu-gateway-items">\n'
-        + '<button class="nu-gateway-item" type="button" data-action="profile"><span>PROFILE</span></button>\n'
-        + '<button class="nu-gateway-item" type="button" data-action="menu"><span>LIST / MENU</span></button>\n'
-        + '<button class="nu-gateway-item" type="button" data-action="back"><span>HOME</span></button>\n'
+        + '<button class="nu-gateway-item" type="button" data-action="profile" aria-label="Profile"><span>👤 PROFILE</span></button>\n'
+        + '<button class="nu-gateway-item" type="button" data-action="menu" aria-label="List / Menu"><span>📋 MENU</span></button>\n'
+        + '<button class="nu-gateway-item" type="button" data-action="back" aria-label="Home"><span>🏠 HOME</span></button>\n'
         + '</div>\n</nav>')
     html = html[:match.start()] + nav + html[match.end():]
     path.write_text(html, encoding="utf-8")
