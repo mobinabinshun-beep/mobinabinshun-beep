@@ -306,7 +306,7 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_url("**/main/index.html")
         if await page.locator("#nu-hex-gateway").evaluate("(e)=>getComputedStyle(e).display")!="none":
             raise RuntimeError("Gateway must remain hidden on Home by the owner navigation contract")
-        # Mobile tap reveals the identity card; tapping elsewhere dismisses it.
+        # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile_page=await mobile_context.new_page()
         mobile_page.on("pageerror",lambda e: errors.append(str(e)))
@@ -322,7 +322,7 @@ async def run(base_url: str, output: Path) -> None:
         if await mobile_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
             raise RuntimeError("Mobile pack identity must be hidden before touch")
         await mobile_gate.tap()
-        await mobile_page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && e.parentElement.classList.contains('nu-pack-identity-revealed'); }")
+        await mobile_page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='hidden' && !e.parentElement.classList.contains('nu-pack-identity-revealed'); }")
         await mobile_page.evaluate("document.getElementById('home-view').classList.remove('active')")
         await mobile_page.wait_for_function("() => { const m=document.getElementById('nu-pack-gate-mount'); return m.hidden && !m.classList.contains('nu-pack-identity-revealed'); }")
         await mobile_page.evaluate("document.getElementById('home-view').classList.add('active')")
