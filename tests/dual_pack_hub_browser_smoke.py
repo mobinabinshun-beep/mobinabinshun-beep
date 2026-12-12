@@ -219,6 +219,9 @@ async def run(base_url: str, output: Path) -> None:
         # Exercise the Emergency Studio Gateway and prove it stays inside Emergency.
         await page.locator("#game").evaluate("(el)=>{el.src='./pixel-art-studio.html'}")
         await emergency_frame.locator(".nu-gateway-item").first.wait_for(timeout=30000)
+        await assert_page_transition(emergency_frame,"Emergency Studio")
+        if await emergency_frame.locator("#nu-pack-gate-mount").count():
+            raise RuntimeError("Emergency Pack Gate must not be mounted on Studio")
         if await emergency_frame.locator(".nu-gateway-item").count()!=3:
             raise RuntimeError("Emergency Studio Gateway must have exactly three destinations")
         await emergency_frame.locator(".nu-gateway-trigger").hover()
