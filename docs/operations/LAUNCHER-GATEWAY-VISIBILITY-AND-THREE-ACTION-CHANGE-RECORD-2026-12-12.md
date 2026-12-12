@@ -105,3 +105,15 @@ Restore only the affected launcher.html file(s) from the exact per-repository pr
 - Product pre-transfer machine gate, Main Live-Pack validation, Emergency candidate machine QA/integrity and the dual-pack browser smoke must pass on these exact new source SHAs before deployment.
 - The Pages deploy workflow is workflow_dispatch-only. The connected GitHub actions available in this session do not include workflow dispatch; therefore no live deployment is claimed.
 - Owner retest remains required after the corrected build is served. A successful source commit or machine test is not human approval.
+
+## 11. Required Emergency integrity-manifest dependency — pre-change archived
+
+- Emergency Machine QA run 49006402067 and Candidate Integrity run 49006402121 failed only at the declared launcher.html hash/byte-size check; the run logs identify `launcher.html` specifically. No other manifest entry was reported mismatched.
+- Exact pre-change Emergency manifest blob: 7795b60a1f0b7b64bf9c00c9d61b180e44c371c6.
+- Exact pre-change manifest entry:
+```json
+{"path":"launcher.html","gitBlobSha":"ce30287efeed3bba4fbe044c0d0103850882a8a8","bytes":11792,"verify":true}
+```
+- The source correction is already recorded in section 9. The manifest update is a required same-file integrity dependency, not an expansion into another runtime subsystem.
+- New launcher.html blob: 79509be839c00027635351b2723a6e9782728714; exact UTF-8 byte size: 11214.
+- Only this Emergency manifest entry is authorized to change. Every other manifest entry and all candidate admission / publication permissions remain unchanged.
