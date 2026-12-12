@@ -188,6 +188,8 @@ async def run(base_url: str, output: Path) -> None:
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile_page=await mobile_context.new_page()
         mobile_page.on("pageerror",lambda e: errors.append(str(e)))
+        if await mobile_page.evaluate("matchMedia('(hover:hover) and (pointer:fine)').matches"):
+            raise RuntimeError("Touch browser must not use sticky desktop-hover disclosure")
         mobile_response=await mobile_page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
         if not mobile_response or mobile_response.status!=200: raise RuntimeError("Mobile canonical entry did not return HTTP 200")
         await mobile_page.wait_for_url("**/main/index.html")
