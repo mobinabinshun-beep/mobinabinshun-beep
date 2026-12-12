@@ -207,9 +207,9 @@ def inject_pack_gate(path: Path, version: str) -> None:
     if 'id="nu-pack-gate-mount"' not in html:
         intro = re.search(r'<div class="intro" id="intro">', html)
         if intro:
-            html = html[:intro.start()] + '<div id="nu-pack-gate-mount"></div>\n' + html[intro.start():]
+            html = html[:intro.start()] + '<div id="nu-pack-gate-mount" hidden data-gate-scope="home-only" aria-hidden="true" inert></div>\n' + html[intro.start():]
         else:
-            html = html.replace("</body>", '<div id="nu-pack-gate-mount"></div>\n</body>', 1)
+            html = html.replace("</body>", '<div id="nu-pack-gate-mount" hidden data-gate-scope="home-only" aria-hidden="true" inert></div>\n</body>', 1)
     if "../pack-gate.css" not in html:
         html = html.replace("</head>", '<link rel="stylesheet" href="../pack-gate.css">\n</head>', 1)
     if "../pack-gate.js" not in html:
