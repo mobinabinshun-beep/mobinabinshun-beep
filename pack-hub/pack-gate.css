@@ -28,13 +28,20 @@
   pointer-events:none;
   transition:opacity .24s ease,transform .24s ease,visibility 0s linear .24s;
 }
-#nu-pack-gate-mount:hover .nu-pack-identity,
 #nu-pack-gate-mount:has(.nu-pack-gate:focus-visible) .nu-pack-identity,
 #nu-pack-gate-mount.nu-pack-identity-revealed .nu-pack-identity{
   opacity:1;
   visibility:visible;
   transform:translate(0,-50%);
   transition-delay:0s;
+}
+@media(hover:hover) and (pointer:fine){
+  #nu-pack-gate-mount:hover .nu-pack-identity{
+    opacity:1;
+    visibility:visible;
+    transform:translate(0,-50%);
+    transition-delay:0s;
+  }
 }
 @media(max-width:600px){
   #nu-pack-gate-mount .nu-pack-identity{right:71px}
