@@ -524,3 +524,15 @@ The following newly added assertions run only in the manual Pages workflow after
 - Main and Emergency Launcher → Identities Current runtime card with exact pack passport SHA.
 
 The prior dual-pack browser smoke run 48760618404 belongs to the previous candidate and is not evidence for the 2026-12-12 corrections. The current built-dual-pack smoke is **PENDING**. Pages deployment is **NOT STARTED**; Human QA remains **PENDING**. The exact manual workflow inputs are listed in the final response and in the deployment workflow.
+
+## Exact manual Pages dispatch inputs
+
+Canonical workflow: [Deploy NUGS Dual Live-Pack QA Hub](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/workflows/deploy-dual-live-pack-pages.yml).
+
+The workflow is `workflow_dispatch` only. Exact inputs for the latest candidate:
+- `expected_product_source_sha`: `e7b495ebf49ba86018395b89c713da38cae8f43e`
+- `expected_main_pack_sha`: `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`
+- `expected_emergency_pack_sha`: `13d7e2fff4f72b3796c97733a92ba1659d4101f1`
+- `main_machine_run_id`: `49008643054`
+
+The Product candidate manifest already pins Main validation run `49006389448`, Emergency Machine QA `49006661123` and Emergency Integrity `49006661114`. The workflow must complete its built-site browser smoke before Pages write. Do not mark deployed unless the workflow reports success and the served routes/identities are read back.
