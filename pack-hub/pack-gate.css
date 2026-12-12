@@ -16,3 +16,23 @@
 .nu-pack-gate-actions{display:grid;gap:10px;margin-top:24px}.nu-pack-gate-actions button{min-height:46px;border-radius:10px;border:1px solid #6b8394;background:#142b3c;color:#edf8ff;font-weight:800;cursor:pointer;padding:10px 16px}.nu-pack-gate-actions .nu-pack-gate-confirm{background:#e8c17d;border-color:#ffe0a6;color:#241a0d}
 @media(max-width:600px){#nu-pack-gate-mount{right:10px;top:10px;gap:7px}.nu-pack-identity{max-width:calc(100vw - 94px);padding:7px 8px;font-size:8px}.nu-pack-gate{width:64px;height:64px}.nu-pack-gate-portal{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.nu-pack-gate,.nu-pack-gate-backdrop{transition:none!important}}
+
+/* Gate Pack identity: progressive disclosure, never a permanent visual label. */
+.nu-pack-identity{
+  opacity:0;
+  visibility:hidden;
+  transform:translateX(8px);
+  pointer-events:none;
+  transition:opacity .24s ease,transform .24s ease,visibility 0s linear .24s;
+}
+#nu-pack-gate-mount:hover .nu-pack-identity,
+#nu-pack-gate-mount:has(.nu-pack-gate:focus-visible) .nu-pack-identity,
+#nu-pack-gate-mount.nu-pack-identity-revealed .nu-pack-identity{
+  opacity:1;
+  visibility:visible;
+  transform:translateX(0);
+  transition-delay:0s;
+}
+@media(prefers-reduced-motion:reduce){
+  .nu-pack-identity{transition:none!important;transform:none}
+}
