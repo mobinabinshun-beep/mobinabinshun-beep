@@ -102,3 +102,30 @@ No other runtime surface was changed.
 - These failed runs remain preserved as evidence; neither was treated as a successful deployment or owner acceptance.
 
 Human QA and owner product approval remain PENDING. This is a public QA candidate, not a production release.
+
+---
+## 10. Owner live retest — identity disappears at the moment of transition (2026-12-12)
+
+- **Status update:** OWNER-RETEST-FAILED / CORRECTION-OPEN. The prior successful machine/browser deployment remains historical evidence; it does not override this direct owner finding.
+- **Original owner finding:** «گیت پک هیچ اعلان و اطلاعیه ای نشون نمیده که بشه فهمید داخل کدوم پک زنده ای».
+- **Exact live source baseline:** Product 165e63c4637f82730b6b6149892a5777c30b134d; pack-hub/pack-gate.js blob 3b4a685af1c89339a655e6566b406867cb0e4d67; pack-hub/pack-gate.css blob 220c1c1202ccfd816d9f44117c0aec953a3291e4.
+- **Root cause confirmed:** the runtime identity is correctly fetched from a matching registry/passport and attached beside the text-free portal, but it is hidden by default. When the 500 ms hold opens the full-screen transition backdrop (z-index 10000), the identity remains behind that backdrop (mount z-index 9998). The tester therefore loses the identity at the exact moment the transition question appears.
+- **Allowed point:** Gate Pack transition dialog identity disclosure only. Preserve text-free portal, progressive disclosure, hold duration, registry/passport matching, candidate admission, memory rules, dialog choices, and both transition destinations.
+- **Forbidden:** no Gateway changes, no Home layout changes, no pack memory or wallet changes, no pack registry/passport/deployment-policy changes.
+- **Pre-change source extract — exact existing dialog markup and identity question setup:**
+
+```javascript
+function openDialog() {
+  if (dialog) return;
+  window.dispatchEvent(new Event("nu:gateway-open"));
+  document.body.classList.add("nu-pack-gate-open");
+  dialog = document.createElement("div");
+  dialog.className = "nu-pack-gate-backdrop";
+  dialog.innerHTML = '<section class="nu-pack-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="nu-pack-gate-question"><p class="nu-pack-gate-eyebrow">N.U · PACK TRANSITION</p><h2 id="nu-pack-gate-question"></h2><p class="nu-pack-gate-detail">Your current pack stays active unless you confirm this change.</p><div class="nu-pack-gate-actions"><button type="button" class="nu-pack-gate-confirm"></button><button type="button" class="nu-pack-gate-stay">Stay here</button></div></section>';
+  dialog.querySelector("#nu-pack-gate-question").textContent = emergencyPath ? "Do you want to return to the Live Pack?" : "Do you want to test the Emergency Pack?";
+}
+```
+
+- **Required replacement:** add a dedicated identity line inside the dialog itself, populated with textContent from the already-verified #nu-pack-identity element. It must state Main Live-Pack or Emergency Live-Pack, version and the same 12-character SHA already shown by the passport. If the identity element is missing, show PACK IDENTITY UNVERIFIED; never infer identity from URL alone.
+- **Acceptance:** both Main→Emergency and Emergency→Main dialogs visibly show the current pack name, version and SHA before confirmation; Stay/Escape leaves the current pack unchanged; the portal remains text-free; memory behavior is unchanged.
+- **Recovery:** exact pre-change Product commit and JS/CSS blob SHAs above. The previous dialog code is preserved in this dossier before replacement.
