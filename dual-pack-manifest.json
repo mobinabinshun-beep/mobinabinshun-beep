@@ -43,5 +43,32 @@
   "classicDemo": {
     "status": "NOT_IN_TESTER_NAVIGATION",
     "preservation": "The prior deployed Main runtime remains recoverable from the private pre/post-write archives and the pinned Live-Pack source."
+  },
+  "navigationUiPolicy": {
+    "packGateVisibility": "HOME_ONLY",
+    "packGateMount": "index.html:#home-view",
+    "packGateRequiresSoleActiveView": true,
+    "packGateOutsideHome": "HIDDEN_NO_LAYOUT_NO_POINTER",
+    "gameLibraryMenuEntry": "OMITTED_GATEWAY_HOME_IS_RETURN_PATH",
+    "pageTransitionScope": "ALL_GENERATED_HTML_PAGES",
+    "pageTransitionMode": "FULL_PAGE_NAVIGATION",
+    "pageTransitionVisual": {
+      "frame": "TWO_NEON_TRACES",
+      "startCorners": [
+        "TOP_RIGHT",
+        "BOTTOM_RIGHT"
+      ],
+      "travel": "OPPOSITE_DIRECTIONS_ALONG_VIEWPORT_EDGES",
+      "completion": "ONLY_AFTER_DESTINATION_DOCUMENT_LOAD_AND_LAYOUT_READY",
+      "accentSource": [
+        "--accent",
+        "--cyan",
+        "--gold",
+        "theme-color"
+      ],
+      "reducedMotion": "STATIC_COMPLETE_FRAME"
+    },
+    "interactionDuringLoading": "BLOCKED_UNTIL_READY",
+    "pageRuntimePolicy": "ONE_ACTIVE_RUNTIME_FULL_PAGE_RELOAD"
   }
 }
