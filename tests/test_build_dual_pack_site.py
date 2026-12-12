@@ -223,7 +223,8 @@ class DualPackBuildTests(unittest.TestCase):
     def test_fails_closed_when_emergency_manifest_blob_is_tampered(self):
         with tempfile.TemporaryDirectory() as temp:
             product, main, emergency, product_sha, main_sha, emergency_sha = self.fixture(Path(temp))
-            (emergency / "index.html").write_text("<title>Emergencx fixture</title>")
+            tampered = (emergency / "index.html").read_text(encoding="utf-8").replace("Emergency fixture", "Emergencx fixture")
+            (emergency / "index.html").write_text(tampered, encoding="utf-8")
             subprocess.run(["git", "-C", str(emergency), "add", "index.html"], check=True)
             subprocess.run(["git", "-C", str(emergency), "commit", "-qm", "tamper"], check=True)
             emergency_sha = subprocess.check_output(["git", "-C", str(emergency), "rev-parse", "HEAD"], text=True).strip()
