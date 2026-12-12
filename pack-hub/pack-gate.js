@@ -84,7 +84,7 @@
     clearTimeout(holdTimer);
     holdTimer = window.setTimeout(openDialog, 500);
   }
-  function endHold() { clearTimeout(holdTimer); holdTimer = 0; }
+  function endHold(event) { clearTimeout(holdTimer); holdTimer = 0; if (event && (event.pointerType === "touch" || event.pointerType === "pen")) mount.classList.remove("nu-pack-identity-revealed"); }
   Promise.all([
     fetch("../pack-registry.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("registry unavailable"); return r.json(); }),
     fetch("./pack-passport.json", { cache: "no-store", credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("current pack passport unavailable"); return r.json(); })
