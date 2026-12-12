@@ -285,3 +285,80 @@ The exact dual-pack candidate at Product SHA `6888306469c7edd27881134eb2c445d4cf
 - Testers reach them through the same QA link: switch to Emergency with Gate Pack, open Game Library, choose Random Game. This is separate from Casino.
 - These games remain L2 candidate / manual QA pending. The current deployment does not promote them to Main.
 - The reclassification and inventory are recorded in [NUGS-G1-CASINO-AND-RANDOM-MINIGAMES-RECOVERY-fa.md](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-11/NUGS-G1-CASINO-AND-RANDOM-MINIGAMES-RECOVERY-fa.md).
+
+
+---
+
+## Owner retest follow-up — cache freshness and runtime visibility — 2026-12-12
+
+- **Authority:** direct owner retest of the public tester URL.
+- **Status:** OWNER-REPORTED / CACHE-FRESHNESS-CAUSE-ADDRESSED / MACHINE-QA-PASS / DUAL-PACK-QA-DEPLOYED / OWNER-RETEST-REQUIRED.
+- **No new branch created.** Main and Emergency pack source SHAs were preserved.
+
+### Owner's latest observations
+
+1. Gate Pack did not make the active Main/Emergency identity obvious.
+2. Launcher → Identities did not show a reliable current-runtime passport.
+3. Launcher Gateway was not visible/usable for Profile → Menu → Home navigation.
+4. Mana's full/empty capsule lifecycle still appeared incorrect in the owner's browser.
+5. The Home menu and its child-facing visual discoverability remain subject to owner retest.
+6. SIM PIXEL remains a movement-test slice, not the complete life-simulation product.
+7. Casino remains incomplete and must retain its Generation 1 classification.
+8. The future background visual surgery remains required but deferred pending exact historical source/asset/layer recovery.
+
+### Source inspection and diagnosis
+
+- The Product source already contained Gate Pack's adjacent Main/Emergency identity label, accessible live-region attributes, the Launcher current-runtime identity resolver, and the three-action Gateway normalization.
+- The dual-pack builder rewrites the published HTML. Runtime script and stylesheet URLs were using fixed or absent cache keys. In particular, Gateway, Launcher identity, nu-games.js, nu-wallet.js, nu-world.css, and Gate Pack could therefore remain stale in a browser even when the new Product source and generated site were deployed.
+- This is the identified cache-freshness failure path consistent with the owner's report. It does not prove which individual browser cache entry caused the original observation.
+- The Mana renderer and wallet transaction source already enforce the intended state order: a full 10-Mana capsule remains full until a successful Shield charge or N-BI shot is persisted; the drain animation runs after persistence. The current source does not spend Mana merely because the capsule reaches 10. The regression and browser-visible asset freshness were therefore targeted without changing the wallet economy, costs, save schema or accepted HUD geometry.
+- Main Home already has Launcher, Casino and Game Library in its menu with topic emoji; Home itself has no Gateway. The generated Launcher Gateway is normalized to Profile → Menu → Home.
+
+### Minimal correction
+
+Product builder scripts/build_dual_pack_site.py now versions the relevant local runtime scripts and stylesheets with the exact Product source SHA. This includes:
+- Gateway CSS/JS and interaction/controller scripts;
+- Launcher identity JS;
+- nu-games.js, nu-wallet.js, nu-player-ui.js, nu-world.css and Arcane Shield CSS;
+- Gate Pack CSS/JS.
+
+The version is rewritten at build time for both Main and Emergency outputs. This is a build-pipeline correction, not a one-page workaround. Builder tests were updated to assert exact source-versioned asset URLs.
+
+### Exact evidence
+
+- Product builder fix: 30b10db1eb0bdcac870b656bbfa69c924394ef09.
+- HUD/wallet cache version extension: 0e41e7dcc50cecbc25961f818a5a2f8d5b142f3f.
+- Builder test coverage: 1c6c3ac2c61a12abb03c5f0117491b4ccd0e1641 and f1659665e587f44ad924ea2cf2b1ed4e06201136.
+- Exact Product source deployed: f1659665e587f44ad924ea2cf2b1ed4e06201136.
+- Main Live-Pack unchanged: 566ff20d252c89ab1df18478996e181cd674f369.
+- Emergency Live-Pack unchanged: 22289050ff6c1dffd42846738fb2d9c6ad8891fd.
+- [Pre-transfer machine gate](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48914639888): SUCCESS, including complete regression suite, builder tests, Chromium Studio smoke and Launcher identity-tab desktop/mobile smoke.
+- [Dual-pack QA deployment](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48914779978): SUCCESS.
+- Dual-pack browser evidence artifact: nugs-dual-pack-browser-smoke, artifact ID 16590539349.
+- Pages artifact ID: 16590751759.
+- Pre-deployment archive commit: 6fd38fc667e574092aafb404a62c21df18566967.
+- Post-deployment archive commit: b429267 in mobinabinshun-beep/N.U-Game-Studio-Archive, under 03-PROJECT-ARCHIVES/NUGS/2026/DUAL-PACK-QA-DEPLOY-48914779978/POST-DEPLOY/.
+- The deployment workflow completed served-hub, Main/Emergency route and pack-passport verification, and post-deployment archive read-back.
+
+### Preserved open work — no false completion
+
+- Owner must retest the newly deployed exact Product/Main/Emergency identities. Machine QA is not owner acceptance.
+- Casino's Generation 1 inventory includes Coin Flip, three-card selection, three-cup selection, dice prediction, roulette-like red/black and number selection, and a territory/noughts-and-crosses mini-game concept. Current Lucky Dice and Mini Slots still conflict with the recorded 50/50 / gross 2× contract. CAS-04 and CAS-13 remain unresolved; no payout, loss-cycle or Casino Credits rule was invented.
+- Random MiniGames remain separate from Casino: Pixel F1, Pixel Tank, Pixel Blocks and Pixel Pong are in the Emergency candidate only; the phrase «اسکوعاش» remains unresolved.
+- SIM PIXEL canonical design is in mobinabinshun-beep/Repository/RESEARCH/SIM-PIXEL-GAME-CONCEPT-fa.md, its decision register, atlas and continuation handoff. The project remains design-in-progress and the current public movement slice is not the complete product. No unapproved Runtime/Manifest/Save/Wallet connection was added.
+- Background visual surgery remains deferred. Preserve Repository/Material/Background.svg, the current image-first contract, accepted LV/XP and Mana geometry, and the archived/stopped nu-dynamic-layers.js. Exact historical owner instructions and asset/layer mapping still need recovery before visual edits.
+- Historical reports/issues #126, #179, #187, #204, #210, #237 and #272 remain separately classified as in the previous sections; this follow-up does not close or overwrite them.
+
+### NUGS Brain learning target
+
+This is a new candidate supervised example for learning to:
+- treat direct owner QA as authoritative evidence;
+- inspect the exact deployed pipeline before assuming source code is absent;
+- diagnose stale asset caching as a distinct failure mode;
+- version all relevant runtime assets at the builder boundary;
+- preserve pack identities and exact provenance;
+- avoid changing accepted Mana economics or HUD geometry;
+- keep Casino, Random Games and SIM PIXEL product boundaries distinct;
+- separate Machine QA, Pages deployment, served verification and owner acceptance.
+
+This record is not proof of ingestion, retrieval activation, SFT, fine-tuning or model-weight training.
