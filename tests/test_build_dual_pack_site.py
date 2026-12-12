@@ -33,8 +33,9 @@ class DualPackBuildTests(unittest.TestCase):
             directory.mkdir()
 
         main_files = {
-            "index.html": b"<title>Main fixture</title>",
-            "launcher.html": b'<body class="nu-launcher-page nu-gateway-utility-active"><link rel="stylesheet" href="./nu-hex-gateway.css?v=old"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script><script src="./nu-games.js"></script><script src="./nu-wallet.js"></script><link rel="stylesheet" href="./nu-world.css">',
+            "index.html": b'<!doctype html><html><head><title>Main fixture</title></head><body><main id="home-view" class="view active"></main><div class="intro" id="intro"></div><a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a></body></html>',
+            "launcher.html": b'<!doctype html><html><head><title>Launcher</title></head><body class="nu-launcher-page nu-gateway-utility-active"><link rel="stylesheet" href="./nu-hex-gateway.css?v=old"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button><button class="nu-gateway-item" data-action="casino">CASINO</button></div></nav><script src="./nu-hex-gateway.js"></script><script src="./nu-games.js"></script><script src="./nu-wallet.js"></script><link rel="stylesheet" href="./nu-world.css"></body></html>',
+            "issue-mentor-demo.html": b'<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'unsafe-inline\'"><title>Issue Mentor</title></head><body><main>Mentor</main></body></html>',
             "build-info.json": json.dumps({"packageVersion": "1.0.0", "sourceCommit": "base-source"}).encode(),
         }
         for path, data in main_files.items():
@@ -45,7 +46,7 @@ class DualPackBuildTests(unittest.TestCase):
 
         allowlist = product / ".github/security/publication-guard/runtime-allowlist.txt"
         allowlist.parent.mkdir(parents=True)
-        allowlist.write_text("index.html\nlauncher.html\nbuild-info.json\n", encoding="utf-8")
+        allowlist.write_text("index.html\nlauncher.html\nissue-mentor-demo.html\nbuild-info.json\n", encoding="utf-8")
 
         hub = product / "pack-hub"
         hub.mkdir()
@@ -56,10 +57,14 @@ class DualPackBuildTests(unittest.TestCase):
         )
         (hub / "pack-hub.js").write_text("fetch('./pack-registry.json');", encoding="utf-8")
         (hub / "pack-hub.css").write_text("body{margin:0}", encoding="utf-8")
+        (hub / "pack-gate.js").write_text("/* fixture Gate */", encoding="utf-8")
+        (hub / "pack-gate.css").write_text("/* fixture Gate styles */", encoding="utf-8")
+        (product / "nu-page-transition.js").write_text("/* shared loader */", encoding="utf-8")
+        (product / "nu-page-transition.css").write_text("/* shared loader styles */", encoding="utf-8")
 
         emergency_files = {
-            "index.html": b"<title>Emergency fixture</title>",
-            "launcher.html": b'<body class="nu-launcher-page nu-gateway-utility-active"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button></div></nav><script src="./nu-hex-gateway.js"></script>',
+            "index.html": b'<!doctype html><html><head><title>Emergency fixture</title></head><body><main id="home-view" class="view active"></main><div class="intro" id="intro"></div><a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a></body></html>',
+            "launcher.html": b'<!doctype html><html><head><title>Emergency Launcher</title></head><body class="nu-launcher-page nu-gateway-utility-active"><nav id="nu-hex-gateway"><button class="nu-gateway-trigger">N.U</button><span class="nu-gateway-hint">HINT</span><div class="nu-gateway-items"><button class="nu-gateway-item" data-action="back">BACK</button><button class="nu-gateway-item" data-action="menu">MENU</button><button class="nu-gateway-item" data-action="profile">PROFILE</button></div></nav><script src="./nu-hex-gateway.js"></script></body></html>',
             "build-info.json": b'{"version":"E1"}',
             "health.txt": b"OK\n",
         }
@@ -80,7 +85,7 @@ class DualPackBuildTests(unittest.TestCase):
             }), encoding="utf-8"
         )
         (emergency / "emergency-demo.html").write_text(
-            '<!doctype html><iframe src="./index.html"></iframe>', encoding="utf-8"
+            '<!doctype html><html><head><title>Emergency wrapper</title></head><body><iframe src="./index.html"></iframe></body></html>', encoding="utf-8"
         )
         emergency_sha = commit_repo(emergency)
 
@@ -91,6 +96,11 @@ class DualPackBuildTests(unittest.TestCase):
                 "runtimePolicy": "FULL_PAGE_NAVIGATION_ONE_ACTIVE_RUNTIME",
                 "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
                 "canonicalTesterUrl": "https://example.invalid/index.html",
+                "navigationUiPolicy": {
+                    "packGateVisibility": "HOME_ONLY",
+                    "gameLibraryMenuEntry": "OMITTED_GATEWAY_HOME_IS_RETURN_PATH",
+                    "pageTransitionScope": "ALL_GENERATED_HTML_PAGES"
+                },
                 "main": {
                     "repository": "mobinabinshun-beep/Live-Pack",
                     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
@@ -98,6 +108,9 @@ class DualPackBuildTests(unittest.TestCase):
                 "emergency": {
                     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
                     "packCommit": emergency_sha,
+                    "candidateStatus": "ACTIVE_TEST_CANDIDATE",
+                    "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+                    "ownerScopeAmendment": ["TEST-OWNER-SCOPE"],
                     "machineQaRunId": 101,
                     "integrityRunId": 102,
                 },
@@ -120,7 +133,7 @@ class DualPackBuildTests(unittest.TestCase):
                 "--emergency-pack-sha", emergency_sha,
                 "--main-machine-run-id", "201",
                 "--main-validation-run-id", "202",
-                "--expected-main-file-count", "3",
+                "--expected-main-file-count", "4",
                 "--expected-emergency-file-count", "4",
             ],
             text=True, capture_output=True,
