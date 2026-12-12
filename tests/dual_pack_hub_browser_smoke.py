@@ -29,7 +29,7 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Gateway must not render on the Home page")
         gate=page.locator("#nu-pack-gate")
         main_identity=page.locator("#nu-pack-identity")
-        main_identity_text=await main_identity.inner_text()
+        main_identity_text=await main_identity.text_content()
         if "MAIN LIVE-PACK" not in main_identity_text or "SHA" not in main_identity_text: raise RuntimeError("Main runtime identity content is missing")
         if await main_identity.get_attribute("role")!="status" or await main_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Main pack identity is not announced accessibly")
         if await main_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden" or float(await main_identity.evaluate("(e)=>getComputedStyle(e).opacity"))>0.01:
@@ -56,7 +56,7 @@ async def run(base_url: str, output: Path) -> None:
         await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
         await frame.locator("#nu-pack-identity").wait_for(state="attached")
         emergency_identity=frame.locator("#nu-pack-identity")
-        emergency_identity_text=await emergency_identity.inner_text()
+        emergency_identity_text=await emergency_identity.text_content()
         if "EMERGENCY LIVE-PACK" not in emergency_identity_text or "SHA" not in emergency_identity_text: raise RuntimeError("Emergency runtime identity content is missing")
         if await emergency_identity.get_attribute("role")!="status" or await emergency_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Emergency pack identity is not announced accessibly")
         if await emergency_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
