@@ -11,6 +11,18 @@ async def hold(locator, page):
     await page.wait_for_timeout(650)
     await page.mouse.up()
 
+async def assert_runtime_identity(scope, expected_status: str, expected_sha: str, label: str) -> None:
+    await scope.locator("#tab-identities").click()
+    card=scope.locator("#runtime-identity-list .identity-card").first
+    await card.wait_for(state="visible",timeout=20000)
+    text=(await card.inner_text()).strip()
+    if expected_status not in text:
+        raise RuntimeError(f"{label} Launcher Identity tab does not identify the active pack: {text}")
+    if expected_sha not in text:
+        raise RuntimeError(f"{label} Launcher Identity tab has the wrong pack SHA: {text}")
+    if await scope.locator("#runtime-identity-empty").is_visible():
+        raise RuntimeError(f"{label} Launcher reports that the active pack identity is unverified")
+
 async def run(base_url: str, output: Path) -> None:
     errors=[]
     async with async_playwright() as p:
@@ -20,6 +32,48 @@ async def run(base_url: str, output: Path) -> None:
         page.on("pageerror",lambda e: errors.append(str(e)))
         response=await page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
         if not response or response.status!=200: raise RuntimeError("Canonical entry did not return HTTP 200")
+        await page.wait_for_url("**/main/index.html")
+        manifest=json.loads((Path(__file__).resolve().parents[1]/"dual-pack-manifest.json").read_text(encoding="utf-8"))
+        main_pack_sha=manifest["main"]["packCommit"]
+        emergency_pack_sha=manifest["emergency"]["packCommit"]
+
+        # Main Launcher: prove the active runtime identity is resolved from the generated pack registry/passport.
+        await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
+        await page.locator("#tab-identities").wait_for(state="visible")
+        await assert_runtime_identity(page,"MAIN LIVE-PACK · RUNNING",main_pack_sha,"Main")
+        main_launcher_gateway=page.locator("#nu-hex-gateway")
+        await main_launcher_gateway.wait_for(state="attached")
+        if await main_launcher_gateway.evaluate("(e)=>getComputedStyle(e).display")=="none":
+            raise RuntimeError("Main Launcher Gateway is hidden")
+        if not await page.locator("body").evaluate("(e)=>e.classList.contains('nu-gateway-utility-active')"):
+            raise RuntimeError("Main Launcher must declare the utility Gateway scope")
+        main_launcher_actions=await main_launcher_gateway.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.dataset.action)")
+        main_launcher_labels=await main_launcher_gateway.locator(".nu-gateway-item").evaluate_all("(els)=>els.map(e=>e.innerText.trim())")
+        if main_launcher_actions!=["profile","menu","back"] or main_launcher_labels!=["👤 PROFILE","📋 MENU","🏠 HOME"]:
+            raise RuntimeError("Main Launcher Gateway contract mismatch")
+        await main_launcher_gateway.locator(".nu-gateway-trigger").hover()
+        await page.wait_for_timeout(650)
+        await main_launcher_gateway.locator('[data-action="profile"]').click()
+        await page.wait_for_function("location.pathname.endsWith('/main/index.html') && location.search.includes('openProfile=1')")
+        await page.locator("#profile-view.active").wait_for(timeout=15000)
+        await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
+        main_launcher_gateway=page.locator("#nu-hex-gateway")
+        await main_launcher_gateway.wait_for(state="attached")
+        await main_launcher_gateway.locator(".nu-gateway-trigger").hover()
+        await page.wait_for_timeout(650)
+        await main_launcher_gateway.locator('[data-action="menu"]').click()
+        await page.wait_for_function("location.pathname.endsWith('/main/index.html') && location.search.includes('openMenu=1')")
+        await page.locator("#menu.open").wait_for(timeout=15000)
+        await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
+        main_launcher_gateway=page.locator("#nu-hex-gateway")
+        await main_launcher_gateway.wait_for(state="attached")
+        await main_launcher_gateway.locator(".nu-gateway-trigger").hover()
+        await page.wait_for_timeout(650)
+        await main_launcher_gateway.locator('[data-action="back"]').click()
+        await page.wait_for_url("**/main/index.html")
+
+        # Return to the canonical Main Home before Gate Pack checks.
+        await page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
         await page.wait_for_url("**/main/index.html")
         # Gate Pack is appended only after registry/passport fetches complete.
         await page.locator("#nu-pack-identity").wait_for(state="attached",timeout=15000)
@@ -111,6 +165,7 @@ async def run(base_url: str, output: Path) -> None:
         await page.locator("#game").evaluate("(el)=>{el.src='./launcher.html'}")
         await emergency_frame.locator("#nu-hex-gateway").wait_for(timeout=30000)
         emergency_launcher_gateway=emergency_frame.locator("#nu-hex-gateway")
+        await assert_runtime_identity(emergency_frame,"EMERGENCY TEST PACK · RUNNING",emergency_pack_sha,"Emergency")
         if await emergency_launcher_gateway.evaluate("(e)=>getComputedStyle(e).display")=="none":
             raise RuntimeError("Emergency Launcher Gateway is hidden")
         if not await emergency_frame.locator("body").evaluate("(e)=>e.classList.contains('nu-gateway-utility-active')"):
