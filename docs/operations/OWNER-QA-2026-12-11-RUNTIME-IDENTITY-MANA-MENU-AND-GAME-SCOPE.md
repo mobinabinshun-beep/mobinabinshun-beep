@@ -386,7 +386,7 @@ The owner directly tested the public route and reported:
 - Root cause: the verified passport identity was hidden behind the transition backdrop at the moment the modal opened.
 - Correction: the dialog now displays the exact text of the already-verified current identity element, including pack name, version and SHA; missing identity is explicitly labelled unverified.
 - Record: [Gate Pack identity dossier](GATE-PACK-IDENTITY-PROGRESSIVE-DISCLOSURE-CHANGE-RECORD-2026-12-12.md).
-- Exact Product source candidate: c22846bd559ff2c7d131b75ddcca2d7282728714 is not the source SHA; the verified source candidate is c22846bd559ff2c7d131b75ddcca2d72811851c0.
+- Exact Product source candidate: c22846bd559ff2c7d131b75ddcca2d72811851c0.
 - The Main→Emergency and Emergency→Main dialog identity equality assertions passed in the Chromium desktop/mobile smoke.
 
 **2. Launcher Gateway**
