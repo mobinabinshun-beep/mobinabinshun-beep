@@ -72,17 +72,34 @@ def save_state(**overrides) -> dict:
 async def assert_zero_meters(browser, base_url: str, viewport: dict, mobile: bool):
     context, page, errors = await open_chaos(
         browser, base_url, viewport, mobile,
-        save_state(hp=5, xp=0, mana=0, manaCapsules=2, arcaneShieldCharge=0, arcaneShieldLevel=1),
+        save_state(hp=0, hpPills=0, xp=0, mana=0, manaCapsules=2, arcaneShieldCharge=0, arcaneShieldLevel=1),
     )
     assert await page.locator("#level-chip").is_visible(), "Level chip must remain visible at zero XP"
     assert await page.locator("#xp-fill").evaluate("(el) => el.parentElement.hidden"), "Zero XP bar must be hidden"
     assert await page.locator("#mana-fill").evaluate("(el) => el.parentElement.hidden"), "Zero Mana bar must be hidden"
     assert await page.locator("#mana-capsules").evaluate("(el) => el.hidden"), "Empty Mana capsules must be hidden"
-    assert await page.locator("#hp-bar").is_visible(), "Positive HP meter must remain visible"
+    assert await page.locator("#hp-bar").evaluate("(el) => el.hidden"), "Zero HP meter must be hidden"
     assert await page.locator("#arcane-shield-panel").evaluate("(el) => el.hidden"), "Unavailable zero Shield panel must be hidden"
     assert not errors, "Browser runtime errors: " + "; ".join(errors)
     await context.close()
 
+
+
+async def assert_hp_pill_only(browser, base_url: str, viewport: dict, mobile: bool):
+    context, page, errors = await open_chaos(
+        browser, base_url, viewport, mobile,
+        save_state(hp=0, hpPills=1, xp=0, mana=0, manaCapsules=1, arcaneShieldCharge=0, arcaneShieldLevel=1),
+    )
+    button = page.locator("#hp-pill-use")
+    await button.wait_for(state="visible", timeout=2500)
+    assert await page.locator("#hp-bar").is_visible(), "The HP control container must remain for an owned capsule"
+    assert await page.locator("#hp-bar").evaluate("(el) => el.classList.contains('hp-meter-empty')"), "Zero HP must use compact meter-free layout"
+    assert await page.locator("#hp-bar > span:first-child").evaluate("(el) => el.hidden"), "Zero HP label must be hidden"
+    assert await page.locator("#hp-bar .hp-track").evaluate("(el) => el.hidden"), "Zero HP track must be hidden"
+    assert await page.locator("#hp-value").evaluate("(el) => el.hidden"), "Zero HP numeric value must be hidden"
+    assert await button.is_enabled(), "Owned HP Capsule control must remain actionable"
+    assert not errors, "Browser runtime errors: " + "; ".join(errors)
+    await context.close()
 
 async def assert_positive_restore(browser, base_url: str, viewport: dict, mobile: bool):
     context, page, errors = await open_chaos(
@@ -132,6 +149,7 @@ async def run(base_url: str):
             ({"width": 390, "height": 844}, True, "mobile"),
         ]:
             await assert_zero_meters(browser, base_url, viewport, mobile)
+            await assert_hp_pill_only(browser, base_url, viewport, mobile)
             await assert_positive_restore(browser, base_url, viewport, mobile)
             await assert_charge_only(browser, base_url, viewport, mobile)
             print(f"PASS: zero-value, positive restoration and charge-only HUD on {label}")
