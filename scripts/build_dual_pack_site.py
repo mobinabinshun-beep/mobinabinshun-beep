@@ -277,6 +277,8 @@ def main() -> None:
     emergency_config = config.get("emergency", {})
     if main_config.get("repository") != "mobinabinshun-beep/Live-Pack":
         raise SystemExit("unexpected Main Live-Pack repository")
+    if main_config.get("packCommit") != args.main_pack_sha:
+        raise SystemExit("Main pack SHA differs from the owner-pinned manifest")
     if emergency_config.get("repository") != "mobinabinshun-beep/Emergency-Live-Pack":
         raise SystemExit("unexpected Emergency Live-Pack repository")
     if emergency_config.get("packCommit") != args.emergency_pack_sha:
