@@ -43,7 +43,11 @@ async def reveal_gate_after_intro_dismissal(scope, action: str = "close") -> Non
                 state["display"] == "none" and state["width"] == 0 and state["height"] == 0):
             raise RuntimeError("Gate Pack must have no layout or pointer access while the calibration notice is visible")
         if action == "confirm":
-            await scope.locator("#intro-start").wait_for(state="enabled", timeout=30000)
+            await scope.locator("#intro-start").wait_for(state="visible", timeout=30000)
+            await scope.wait_for_function(
+                "() => { const button = document.querySelector('#intro-start'); return !!button && !button.disabled; }",
+                timeout=30000,
+            )
             await scope.locator("#intro-start").click()
         elif action == "close":
             await scope.locator("#intro-close").click()
