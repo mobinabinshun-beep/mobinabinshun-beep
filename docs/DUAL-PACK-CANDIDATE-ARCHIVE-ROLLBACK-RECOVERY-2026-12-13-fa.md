@@ -114,3 +114,11 @@ A checkpoint is not complete until both the archive and its read-back verificati
 - Emergency remains independently pinned at `13d7e2fff4f72b3796c97733a92ba1659d4101f1`. The intended public tester experience is one QA hub URL with Main and Emergency destinations; the pack runtimes remain separately isolated and identity-verified, not flattened into one shared save/runtime namespace.
 - At this record's creation, the dual-pack Pages pre-deployment archive, Pages write, served identity read-back and post-deployment archive are NOT YET VERIFIED. Do not mark the candidate as publicly deployed until the dual-pack workflow completes successfully.
 - Human QA and owner approval remain PENDING. Machine PASS is not human acceptance.
+
+
+### Follow-up after Main promotion
+
+- Product manifest now pins Main to promoted Live-Pack commit `4c8cfd6dd6c22a5803cbd8165039cf8242cf6213` and records canonical Live-Pack validation run `49113903853`.
+- The first promotion attempt's destination identity guard correctly refused to treat the pre-promotion Main SHA as the now-promoted Main source. The manifest pin refresh is therefore required before the one-hub deployment can be revalidated.
+- This follow-up is documentation/manifest-only; it does not change the Live-Pack runtime payload. The exact new Product commit must pass the full pre-transfer machine gate before the deployment handoff is attempted again.
+- The corrected promotion waiter now filters for the named canonical Live-Pack push-validation workflow, not an arbitrary workflow run for the same SHA.
