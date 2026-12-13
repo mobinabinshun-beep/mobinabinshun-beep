@@ -141,3 +141,12 @@ A checkpoint is not complete until both the archive and its read-back verificati
 - Live-Pack QA PR #14 is the current validation path: https://github.com/mobinabinshun-beep/Live-Pack/pull/14. It keeps SVG-only behavior, updates stale foundation/browser smoke expectations, and does not create a production branch.
 - Next required steps: complete PR #14 foundation and browser smoke; merge it; capture exact resulting Live-Pack main SHA and successful canonical validation run; sync the exact `nu-graphics-runtime.js` blob and Main SHA into Product via a QA PR; pass Product exact-source gates; merge; then let the existing promotion workflow no-op on runtime and dispatch the dual-pack hub. The dual-pack workflow must create/read back pre-deployment Main, Emergency and staged-site archives before Pages write, then verify served passports and create/read back the post-deployment archive.
 - Human QA and owner approval remain PENDING. No public Pages deployment is claimed.
+
+
+### SVG-only Main source synchronization
+
+- Live-Pack PR #14 merged successfully as `4de7f2147d39d3eb273fa84c319baf1e6bb56d6c`. It restores the SVG-only background policy and aligns foundation/browser smoke tests with the current privacy-approved candidate scope.
+- Exact Main commit `4de7f2147d39d3eb273fa84c319baf1e6bb56d6c` has canonical Live-Pack push-validation run `49181450243` = PASS. Foundation and browser smoke passed on PR head `72b5c12656e547c21cfe9e5d3d768833f11716ed`; post-merge foundation/browser workflow is also running.
+- Product `nu-graphics-runtime.js` is synchronized byte-for-byte with the exact Live-Pack Main file. Manifest `main.packCommit` and `main.machineQaRunId` now pin the exact Main SHA/run. This removes the only runtime diff found by the prior promotion classifier.
+- Product QA PR `qa/sync-svg-only-main-pin-2026-12-14` must pass exact-source pre-transfer and six-viewport browser QA before merge. The next promotion should therefore be a runtime no-op and may dispatch the dual-pack hub only after exact identity checks pass.
+- No Pages deployment has yet succeeded. Pre-deployment archive, Pages write, served identity read-back and post-deployment archive remain required. Human QA remains PENDING.
