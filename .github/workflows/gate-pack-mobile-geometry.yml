@@ -104,7 +104,8 @@ jobs:
           done
           python test-source/tests/gate_pack_mobile_geometry.py \
             --base-url http://127.0.0.1:8765 \
-            --output-dir artifacts/gate-pack-mobile-geometry
+            --output-dir artifacts/gate-pack-mobile-geometry \
+            --manifest-path product-source/dual-pack-manifest.json
       - name: Preserve exact-candidate geometry evidence
         if: always()
         uses: actions/upload-artifact@v4
