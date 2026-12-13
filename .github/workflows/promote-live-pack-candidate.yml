@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=5df50db8c2d3c4e1853d049706f2889a342c4176' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'publication_guard_blob=a967b13a8626eb61b863cf841a6cf33d117f790e' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'runtime_allowlist_blob=daecbe848e88111267e4ffd6f75afe0b3c48f781' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           python .github/security/publication-guard/publication_guard.py \
@@ -86,7 +86,7 @@ jobs:
           print("PASS: public automation comments contain no private Archive paths or hashes.")
           PY
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
-          grep -Fxq 'source_commit=5df50db8c2d3c4e1853d049706f2889a342c4176' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'runtime-allowlist.txt' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
@@ -113,7 +113,7 @@ jobs:
           grep -Fq 'base64 -w0' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
-          grep -Fxq 'source_commit=5df50db8c2d3c4e1853d049706f2889a342c4176' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' "$FILE"
           grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
@@ -152,7 +152,7 @@ jobs:
           assert dual.index("Create and verify private pre-deployment archives before Pages write") < dual.index("Deploy dual-pack QA hub to the existing Pages URL")
           assert "PUBLIC_QA_PREVIEW_ONLY" in dual
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
-          assert "5df50db8c2d3c4e1853d049706f2889a342c4176" in deploy
+          assert "2c57484566e186cb61d7171c8137e5f656be3058" in deploy
           layout_step=promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
           import re
           for pattern in (r"function\s+([A-Za-z_$][\w$]*)\s*\(", r"(?m)^  return\s*\{([^}]*)\};", r"(?m)^  return\s*\{[^}]*\};"):
