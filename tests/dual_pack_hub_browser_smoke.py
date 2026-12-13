@@ -25,6 +25,34 @@ async def assert_runtime_identity(scope, expected_status: str, expected_sha: str
         raise RuntimeError(f"{label} Launcher reports that the active pack identity is unverified")
 
 
+async def reveal_gate_after_intro_dismissal(scope, action: str = "close") -> None:
+    intro = scope.locator("#intro")
+    mount = scope.locator("#nu-pack-gate-mount")
+    if await intro.count() and await intro.is_visible():
+        await mount.wait_for(state="hidden", timeout=15000)
+        state = await mount.evaluate("""(el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            hidden: el.hidden, inert: el.inert,
+            ariaHidden: el.getAttribute("aria-hidden"),
+            display: getComputedStyle(el).display,
+            width: rect.width, height: rect.height
+          };
+        }""")
+        if not (state["hidden"] and state["inert"] and state["ariaHidden"] == "true" and
+                state["display"] == "none" and state["width"] == 0 and state["height"] == 0):
+            raise RuntimeError("Gate Pack must have no layout or pointer access while the calibration notice is visible")
+        if action == "confirm":
+            await scope.locator("#intro-start").wait_for(state="enabled", timeout=30000)
+            await scope.locator("#intro-start").click()
+        elif action == "close":
+            await scope.locator("#intro-close").click()
+        else:
+            raise ValueError("unsupported calibration notice action")
+        await intro.wait_for(state="hidden", timeout=15000)
+    await scope.locator("#nu-pack-gate").wait_for(state="visible", timeout=15000)
+
+
 async def assert_page_transition(scope, label: str) -> None:
     script = scope.locator('script[src*="nu-page-transition.js"]')
     stylesheet = scope.locator('link[rel="stylesheet"][href*="nu-page-transition.css"]')
@@ -56,30 +84,7 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
         if not direct_main:
             await page.wait_for_url("**/main/index.html")
         gate = page.locator("#nu-pack-gate")
-        await gate.wait_for(state="visible", timeout=15000)
-        intro_close = await page.evaluate("""() => {
-          const gate = document.getElementById('nu-pack-gate');
-          const close = document.getElementById('intro-close');
-          if (!gate || !close) return null;
-          const g = gate.getBoundingClientRect(), r = close.getBoundingClientRect();
-          const style = getComputedStyle(close);
-          const visible = style.display !== 'none' && style.visibility === 'visible' &&
-            Number(style.opacity) > 0.01 && r.width > 0 && r.height > 0;
-          if (!visible) return null;
-          const overlaps = g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top;
-          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          const closeReceivesPointer = top === close || close.contains(top);
-          return {
-            x: r.x, y: r.y, width: r.width, height: r.height,
-            gateX: g.x, gateY: g.y, gateWidth: g.width, gateHeight: g.height,
-            overlaps, intercepted: overlaps && !closeReceivesPointer,
-            topElement: top?.id || top?.className || top?.tagName || null
-          };
-        }""")
-        if intro_close and intro_close["intercepted"]:
-            raise RuntimeError(f"Gate Pack intercepts pointer input intended for the interactive intro-close control at {viewport['label']}: {intro_close}")
-        if await page.locator("#intro").is_visible():
-            await page.locator("#intro-close").evaluate("(el) => el.click()")
+        await reveal_gate_after_intro_dismissal(page, "close")
         metrics = await gate.evaluate("""(gate) => {
           const rect = gate.getBoundingClientRect();
           const style = getComputedStyle(gate);
@@ -132,6 +137,16 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
         measurements.append({"viewport": viewport, **metrics})
         await context.close()
     return measurements
+
+
+async def assert_gate_after_calibration_confirmation(browser, base_url: str) -> None:
+    context = await browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    page = await context.new_page()
+    response = await page.goto(base_url.rstrip("/") + "/main/index.html", wait_until="domcontentloaded")
+    if not response or response.status != 200:
+        raise RuntimeError("Calibration confirmation test: Main Home did not return HTTP 200")
+    await reveal_gate_after_intro_dismissal(page, "confirm")
+    await context.close()
 
 
 async def run(base_url: str, output: Path) -> None:
@@ -228,9 +243,7 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_timeout(650)
         await bag_gateway.locator('[data-action="back"]').click()
         await page.locator("#home-view.active").wait_for(timeout=15000)
-        if await page.locator("#intro").is_visible():
-            await page.locator("#intro-close").click()
-        await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
+        await reveal_gate_after_intro_dismissal(page, "close")
         if await page.locator("#intro").is_visible(): raise RuntimeError("Top-level Home intro overlay must be dismissed before the Gate Pack interaction smoke")
         await gate.hover()
         await page.wait_for_function("() => { const e=document.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>.95; }")
@@ -250,7 +263,7 @@ async def run(base_url: str, output: Path) -> None:
         await mobile_page.wait_for_url("**/main/index.html")
         mobile_gate=mobile_page.locator("#nu-pack-gate")
         mobile_identity=mobile_page.locator("#nu-pack-identity")
-        await mobile_gate.wait_for(state="visible",timeout=15000)
+        await reveal_gate_after_intro_dismissal(mobile_page, "close")
         if await mobile_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
             raise RuntimeError("Mobile identity card must start hidden")
         mobile_menu_box=await mobile_page.locator("#menu-open").bounding_box()
@@ -286,7 +299,7 @@ async def run(base_url: str, output: Path) -> None:
         await page.get_by_text("DEMO READY",exact=True).wait_for(timeout=90000)
         frame=page.frame_locator("#game")
         await assert_page_transition(frame,"Emergency Home iframe")
-        await frame.locator("#nu-pack-gate").wait_for(timeout=30000)
+        await frame.locator("#nu-pack-gate").wait_for(state="attached", timeout=30000)
         await frame.locator("#nu-pack-identity").wait_for(state="attached")
         emergency_identity=frame.locator("#nu-pack-identity")
         emergency_identity_text=await emergency_identity.text_content()
@@ -294,8 +307,7 @@ async def run(base_url: str, output: Path) -> None:
         if await emergency_identity.get_attribute("role")!="status" or await emergency_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Emergency pack identity is not announced accessibly")
         if await emergency_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
             raise RuntimeError("Emergency pack identity must be hidden in the default state")
-        if await frame.locator("#intro").is_visible():
-            await frame.locator("#intro-close").click()
+        await reveal_gate_after_intro_dismissal(frame, "close")
         await frame.locator("#nu-pack-gate").hover()
         await page.wait_for_function("() => { const f=document.querySelector('#game'); const e=f?.contentDocument?.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible'; }")
         await page.mouse.move(0,0)
@@ -368,10 +380,9 @@ async def run(base_url: str, output: Path) -> None:
         await emergency_launcher_gateway.locator('[data-action="menu"]').click()
         await emergency_frame.locator("#menu.open").wait_for(timeout=15000)
         await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
-        await emergency_frame.locator("#nu-pack-gate").wait_for(timeout=30000)
+        await emergency_frame.locator("#nu-pack-gate").wait_for(state="attached", timeout=30000)
         await emergency_frame.locator("#nu-page-transition").wait_for(state="hidden",timeout=15000)
-        if await emergency_frame.locator("#intro").is_visible():
-            await emergency_frame.locator("#intro-close").click()
+        await reveal_gate_after_intro_dismissal(emergency_frame, "close")
         emergency_gate=emergency_frame.locator("#nu-pack-gate")
         if (await emergency_gate.inner_text()).strip():
             raise RuntimeError("Emergency Gate Pack portal must not display visible words or options")
@@ -461,10 +472,11 @@ async def run(base_url: str, output: Path) -> None:
             raise RuntimeError("Pack Gate must not be mounted on Main Studio")
         await page.goto(base_url.rstrip("/")+"/main/index.html",wait_until="domcontentloaded")
         await assert_page_transition(page,"Main Home after Studio")
-        await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
+        await reveal_gate_after_intro_dismissal(page, "close")
 
         # Measure the Gate Pack hit target across narrow, standard, wide and landscape touch layouts.
         gate_geometry = await assert_gate_geometry_matrix(browser, base_url)
+        await assert_gate_after_calibration_confirmation(browser, base_url)
 
         # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
@@ -476,9 +488,7 @@ async def run(base_url: str, output: Path) -> None:
         if not mobile_response or mobile_response.status!=200: raise RuntimeError("Mobile canonical entry did not return HTTP 200")
         await mobile_page.wait_for_url("**/main/index.html")
         await mobile_page.locator("#nu-page-transition").wait_for(state="hidden",timeout=15000)
-        if await mobile_page.locator("#intro").is_visible():
-            await mobile_page.locator("#intro-close").click()
-        await mobile_page.locator("#intro").wait_for(state="hidden",timeout=5000)
+        await reveal_gate_after_intro_dismissal(mobile_page, "close")
         mobile_identity=mobile_page.locator("#nu-pack-identity")
         mobile_gate=mobile_page.locator("#nu-pack-gate")
         await mobile_identity.wait_for(state="attached",timeout=15000)

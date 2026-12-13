@@ -2,21 +2,29 @@
   "use strict";
   const mount = document.getElementById("nu-pack-gate-mount");
   const home = document.getElementById("home-view");
+  const calibrationNotice = document.getElementById("intro");
   if (!mount || !home) return;
   const syncHomeVisibility = () => {
     const activeViews = Array.from(document.querySelectorAll(".view.active"));
+    const calibrationDismissed = !calibrationNotice ||
+      calibrationNotice.hidden ||
+      calibrationNotice.classList.contains("hidden") ||
+      getComputedStyle(calibrationNotice).display === "none" ||
+      getComputedStyle(calibrationNotice).visibility === "hidden";
     const onHome = activeViews.length === 1 &&
       activeViews[0] === home &&
       home.classList.contains("active") &&
-      !document.body.classList.contains("article-mode");
+      !document.body.classList.contains("article-mode") &&
+      calibrationDismissed;
     mount.hidden = !onHome;
     mount.inert = !onHome;
     mount.setAttribute("aria-hidden", String(!onHome));
     if (!onHome) mount.classList.remove("nu-pack-identity-revealed");
   };
   const visibilityObserver = new MutationObserver(syncHomeVisibility);
-  [document.body, ...document.querySelectorAll(".view")].forEach(element => {
-    visibilityObserver.observe(element, { attributes: true, attributeFilter: ["class"] });
+  [document.body, ...document.querySelectorAll(".view"), calibrationNotice].filter(Boolean).forEach(element => {
+    const attributeFilter = element === calibrationNotice ? ["class", "hidden", "style"] : ["class"];
+    visibilityObserver.observe(element, { attributes: true, attributeFilter });
   });
   syncHomeVisibility();
   const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;

@@ -69,6 +69,9 @@
       "reducedMotion": "STATIC_COMPLETE_FRAME"
     },
     "interactionDuringLoading": "BLOCKED_UNTIL_READY",
-    "pageRuntimePolicy": "ONE_ACTIVE_RUNTIME_FULL_PAGE_RELOAD"
+    "pageRuntimePolicy": "ONE_ACTIVE_RUNTIME_FULL_PAGE_RELOAD",
+    "packGateRequiresCalibrationDismissal": true,
+    "packGateBeforeDismissal": "HIDDEN_NO_LAYOUT_NO_POINTER",
+    "packGateAfterDismissal": "HOME_ONLY"
   }
 }
