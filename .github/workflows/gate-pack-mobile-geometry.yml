@@ -31,7 +31,7 @@ jobs:
       - name: Check out exact geometry-test candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || 'd87aaf3eb1f06e26d800196a30e5b5749092084b' }}
+          ref: ${{ github.event.pull_request.head.sha || '63518fcf1cd3ed1b58031abe94b765397189a507' }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
