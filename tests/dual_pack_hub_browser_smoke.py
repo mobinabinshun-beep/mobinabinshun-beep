@@ -112,13 +112,13 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
         }""")
         if metrics["x"] < 0 or metrics["y"] < 0 or metrics["x"] + metrics["width"] > viewport["width"] or metrics["y"] + metrics["height"] > viewport["height"]:
             raise RuntimeError(f"Gate Pack escapes viewport at {viewport['label']}: {metrics}")
-        expected_size = 64 if viewport["width"] <= 600 else 76
+        expected_size = 56 if viewport["width"] <= 600 else 76
         if metrics["width"] != expected_size or metrics["height"] != expected_size:
             raise RuntimeError(f"Gate Pack footprint differs from the responsive size contract at {viewport['label']}: {metrics}")
         if metrics["width"] < 48 or metrics["height"] < 48:
             raise RuntimeError(f"Gate Pack touch target is below 48 CSS px at {viewport['label']}: {metrics}")
         if viewport["width"] <= 600:
-            expected_top = max(88, min(96, viewport["height"] * 0.10))
+            expected_top = max(116, min(132, viewport["height"] * 0.14))
         else:
             expected_top = max(88, min(118, viewport["height"] * 0.11))
         if abs(metrics["y"] - expected_top) > 1.5:
