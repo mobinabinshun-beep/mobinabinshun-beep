@@ -54,9 +54,9 @@ jobs:
           test -s site/build-info.json
           test -s site/.github/workflows/continuous-pages-deploy.yml
           test -s site/N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md
-          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'publication_guard_blob=01947b9dea5f9d6d7a7031ce87561b117ff58b4b' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'runtime_allowlist_blob=bb82bdf1f5ce208881883989f79090749e4ef354' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=5df50db8c2d3c4e1853d049706f2889a342c4176' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'publication_guard_blob=a967b13a8626eb61b863cf841a6cf33d117f790e' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'runtime_allowlist_blob=daecbe848e88111267e4ffd6f75afe0b3c48f781' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           python .github/security/publication-guard/publication_guard.py \
             --source site \
             --destination publish \
