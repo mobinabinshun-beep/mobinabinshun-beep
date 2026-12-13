@@ -106,11 +106,16 @@ jobs:
             --base-url http://127.0.0.1:8765 \
             --output-dir artifacts/gate-pack-mobile-geometry \
             --manifest-path product-source/dual-pack-manifest.json
+          python test-source/tests/dual_pack_hub_browser_smoke.py \
+            --base-url http://127.0.0.1:8765 \
+            --output-dir artifacts/dual-pack-smoke
       - name: Preserve exact-candidate geometry evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gate-pack-mobile-geometry-${{ github.run_id }}
-          path: artifacts/gate-pack-mobile-geometry
+          path: |
+            artifacts/gate-pack-mobile-geometry
+            artifacts/dual-pack-smoke
           if-no-files-found: warn
           retention-days: 30
