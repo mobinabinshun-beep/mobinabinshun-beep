@@ -166,7 +166,7 @@ test("Generation 1.30 refreshes the Store count immediately after Store-side cap
 });
 
 test("Generation 1.30 HUD-side capsule use keeps the shared wallet count in sync",()=>{
-  assert.match(games,/const count=pill\.querySelector\("#hp-pill-count"\);if\(count\)count\.textContent="×"\+state\.save\.hpPills/);
+  assert.match(games,/const count=pill\.querySelector\("#hp-pill-count"\);\s*if\(count\)count\.textContent="×"\+state\.save\.hpPills/);
   assert.match(games,/if\(anchor\)showHpPillInteraction\(anchor\)/);
 });
 
