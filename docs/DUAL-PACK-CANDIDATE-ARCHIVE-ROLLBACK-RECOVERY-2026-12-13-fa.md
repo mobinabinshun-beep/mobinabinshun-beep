@@ -1,0 +1,94 @@
+# Dual-Pack Candidate — Archive, Rollback and Recovery Runbook
+
+Date: 2026-12-13  
+Scope: Product hub + canonical Main Live-Pack + Emergency-Live-Pack + existing GitHub Pages QA-preview URL.
+
+## Purpose and deployment boundary
+
+This runbook governs the single public candidate hub that presents both Main and Emergency. The two runtimes remain separately pinned and isolated; only one runtime is active per page navigation. This is a QA preview, not a production release. Human QA and owner acceptance remain separate and pending.
+
+No new production branch is created. The existing Product PR and the existing Live-Pack `main` ref remain the promotion path. Rollback refs are recovery anchors, not additional production branches.
+
+## Exact candidate identity
+
+- Product candidate PR: #356.
+- Main runtime is pinned by `dual-pack-manifest.json`; the current validated Main source at this revision is `b4805fa61c2e19f88a4c310b75a79f7cd9b670de`.
+- Emergency runtime remains pinned by the same manifest; its source is `13d7e2fff4f72b3796c97733a92ba1659d4101f1`.
+- Manifest pins and machine-run identifiers must be read from the exact candidate commit; never substitute a moving branch name for the recorded SHA during QA.
+
+## Required archive checkpoints
+
+1. **Pre-change public baseline:** preserve the existing Pages capture artifact and its workflow run record before any Pages write.
+2. **Pre-promotion Live-Pack archive:** the Product promotion workflow archives the exact current Live-Pack tree before applying allowlisted changes. It creates a rollback backup ref and verifies the archive by checksum/read-back.
+3. **Post-promotion Live-Pack archive:** after the write, archive the resulting exact tree, verify its checksum, restore it into a clean directory, and compare it byte-for-byte with the destination.
+4. **Pre-deployment dual-pack archive:** before Pages is written, archive the exact Main source, Emergency source, and current Pages candidate output. Verify the archive and both source SHAs.
+5. **Post-deployment Pages archive:** after Pages write, archive the deployed output and verify it by checksum/read-back against the served output.
+6. **Evidence retention:** keep workflow logs, run IDs, uploaded QA artifacts, manifests, checksums and before/after source SHAs together. Private archive locations and private archive identifiers stay in the private Archive; do not copy them into public comments or this public runbook.
+
+A checkpoint is not complete until both the archive and its read-back verification have succeeded.
+
+## Promotion sequence
+
+1. Validate the exact Product source SHA and pinned Main/Emergency SHAs.
+2. Require the exact-head pre-transfer machine gate and all required regression checks to complete successfully.
+3. Capture/verify the current public baseline.
+4. Run the existing Product promotion workflow only. It must classify the runtime diff, apply the exact publication allowlist, create the pre-write archive/rollback ref, write to the existing Live-Pack `main`, and create the post-write archive.
+5. Wait for exact-commit Live-Pack validation.
+6. Dispatch the existing dual-pack Pages workflow with both exact pack SHAs and the exact Product source SHA.
+7. Require pre-deployment archives, deployment, served identity read-back, and full browser smoke to pass.
+8. Record the Main SHA, Emergency SHA, Product SHA, all workflow run IDs, archive verification status and machine results in the QA handoff log.
+9. Keep `HUMAN-QA-PENDING` and `OWNER-APPROVAL-PENDING` unless those separate approvals are actually supplied.
+
+## Rollback and recovery procedure
+
+### A. Failure before Live-Pack write
+
+- Do not retry promotion by changing refs manually.
+- Preserve the failed run, logs and artifacts.
+- Fix the candidate on the existing PR branch, rerun the exact-head gates, and re-check the pinned pack SHAs.
+- No runtime restore is needed because the destination was not written.
+
+### B. Failure after Live-Pack write but before Pages deployment
+
+- Stop the sequence; do not dispatch Pages.
+- Locate the pre-promotion archive and backup ref in the private Archive/Live-Pack recovery record for that exact run.
+- Verify the archive checksum and read-back before restoring.
+- Restore the prior Live-Pack tree using the recorded backup ref and an expected-current-SHA lease. Do not force-update a ref without first reading its current head and confirming the recovery target.
+- Run the Live-Pack exact-commit validation, then verify the destination tree matches the archived bytes.
+- Keep the post-promotion archive as forensic evidence; do not overwrite or delete it.
+
+### C. Failure during or after Pages deployment
+
+- Stop subsequent deployment attempts.
+- Restore the previous Pages output from the pre-deployment archive only after checksum/read-back verification.
+- If Main or Emergency source refs were also changed, restore each independently from its own exact archive/backup reference; never infer one pack's state from the other.
+- Re-run the existing deployment workflow using the exact restored SHAs and verify the served registry/passports.
+- Confirm the canonical entry, Main route, Emergency route, Launcher identity cards and no cross-pack save leakage.
+- Preserve the failed post-deployment archive and all workflow evidence.
+
+### D. Candidate code rollback
+
+- Revert the exact Product merge commit (or the specific candidate commits) through the repository's normal reviewed revert path.
+- Do not delete the candidate branch or archives as a substitute for a revert.
+- Re-run the machine gate and archive/read-back checks for the restored state before declaring recovery complete.
+
+## Recovery acceptance checklist
+
+- [ ] Product source SHA and both pack SHAs are known and recorded.
+- [ ] Pre-change baseline archive is present and readable.
+- [ ] Pre-promotion archive checksum/read-back passed.
+- [ ] Live-Pack backup ref target was verified before restore.
+- [ ] Post-promotion archive checksum/read-back passed.
+- [ ] Pre-deployment Main, Emergency and Pages archives checksum/read-back passed.
+- [ ] Post-deployment Pages archive checksum/read-back passed.
+- [ ] Restored runtime tree matches the selected archive byte-for-byte.
+- [ ] Main and Emergency passport identities show the exact intended SHAs.
+- [ ] Browser and runtime regression gates pass after recovery.
+- [ ] Human QA and owner acceptance are recorded separately; machine PASS is not human approval.
+
+## Security and reporting rules
+
+- Never publish credentials, secret names/values, private archive paths, private archive IDs, or private checksums in public reports.
+- Public handoff comments contain only public source SHAs, run IDs, status summaries and the QA-preview URL.
+- Do not label the candidate ACCEPTED, HUMAN-PASS or RELEASED based only on automation.
+- If any archive, checksum, read-back, or exact-SHA check fails, stop and report the exact failed gate.
