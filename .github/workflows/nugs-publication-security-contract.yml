@@ -88,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=5df50db8c2d3c4e1853d049706f2889a342c4176' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "a967b13a8626eb61b863cf841a6cf33d117f790e"
           python - <<'PY'
           import json
