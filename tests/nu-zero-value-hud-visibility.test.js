@@ -99,7 +99,7 @@ function makeHarness(overrides = {}) {
 }
 
 test("zero XP and Mana meters and empty Mana capsules leave no layout nodes", () => {
-  const h = makeHarness({ hp: 0, hpPills: 0, xp: 100, mana: 0, manaCapsules: 2 });
+  const h = makeHarness({ hp: 0, hpPills: 0, xp: 0, mana: 0, manaCapsules: 2 });
   h.context.renderWallet();
   assert.equal(h.xpWrap.hidden, true, "XP progress is zero at a level boundary");
   assert.equal(h.manaWrap.hidden, true);
@@ -192,13 +192,16 @@ test("positive-to-zero transitions hide immediately and zero-to-positive restore
   assert.equal(h.xpWrap.hidden, true);
   assert.equal(h.manaWrap.hidden, true);
   assert.equal(h.manaCapsules.hidden, true);
-  assert.equal(h.hpBar.hidden, true);
+  assert.equal(h.hpBar.hidden, false, "an affordable HP capsule control remains available at the XP level boundary");
+  assert.equal(h.hpLabel.hidden, true);
+  assert.equal(h.pill.hidden, false);
   h.save.hp = 2; h.save.xp = 101; h.save.mana = 3;
   h.context.renderWallet();
   assert.equal(h.xpWrap.hidden, false);
   assert.equal(h.manaWrap.hidden, false);
   assert.equal(h.manaCapsules.hidden, false);
   assert.equal(h.hpBar.hidden, false);
+  assert.equal(h.hpLabel.hidden, false);
 });
 
 test("hidden HUD nodes are removed from layout without changing the existing HUD order", () => {
