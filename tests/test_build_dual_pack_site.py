@@ -88,6 +88,7 @@ class DualPackBuildTests(unittest.TestCase):
             '<!doctype html><html><head><title>Emergency wrapper</title></head><body><iframe src="./index.html"></iframe></body></html>', encoding="utf-8"
         )
         emergency_sha = commit_repo(emergency)
+        main_sha = commit_repo(main)
 
         (product / "dual-pack-manifest.json").write_text(
             json.dumps({
@@ -103,6 +104,7 @@ class DualPackBuildTests(unittest.TestCase):
                 },
                 "main": {
                     "repository": "mobinabinshun-beep/Live-Pack",
+                    "packCommit": main_sha,
                     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
                 },
                 "emergency": {
@@ -116,7 +118,6 @@ class DualPackBuildTests(unittest.TestCase):
                 },
             }), encoding="utf-8"
         )
-        main_sha = commit_repo(main)
         product_sha = commit_repo(product)
         return product, main, emergency, product_sha, main_sha, emergency_sha
 
@@ -220,6 +221,20 @@ class DualPackBuildTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Product/Main runtime drift: index.html", result.stderr)
 
+    def test_fails_closed_when_main_manifest_pack_sha_is_stale(self):
+        with tempfile.TemporaryDirectory() as temp:
+            product, main, emergency, product_sha, main_sha, emergency_sha = self.fixture(Path(temp))
+            manifest_path = product / "dual-pack-manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["main"]["packCommit"] = "0" * 40
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            subprocess.run(["git", "-C", str(product), "add", "dual-pack-manifest.json"], check=True)
+            subprocess.run(["git", "-C", str(product), "commit", "-qm", "stale Main pin"], check=True)
+            product_sha = subprocess.check_output(["git", "-C", str(product), "rev-parse", "HEAD"], text=True).strip()
+            result = self.run_builder(product, main, emergency, Path(temp) / "site", product_sha, main_sha, emergency_sha)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Main pack SHA differs from the owner-pinned manifest", result.stderr)
+
     def test_fails_closed_when_emergency_manifest_blob_is_tampered(self):
         with tempfile.TemporaryDirectory() as temp:
             product, main, emergency, product_sha, main_sha, emergency_sha = self.fixture(Path(temp))
@@ -242,6 +257,7 @@ class DualPackBuildTests(unittest.TestCase):
                     },
                     "main": {
                         "repository": "mobinabinshun-beep/Live-Pack",
+                        "packCommit": main_sha,
                         "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
                     },
                     "emergency": {
