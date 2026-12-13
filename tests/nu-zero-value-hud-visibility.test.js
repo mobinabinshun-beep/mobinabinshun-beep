@@ -54,7 +54,8 @@ function makeHarness(overrides = {}) {
   const xpFill = add("xp-fill"), manaFill = add("mana-fill"), hpFill = add("hp-fill");
   xpFill.parentElement = xpWrap;
   manaFill.parentElement = manaWrap;
-  const hpBar = add("hp-bar");
+  const hpBar = add("hp-bar"); hpBar.hidden = true;
+  let hpBarVisibleDuringPillSync = false;
   const hpLabel = makeElement(), hpTrack = makeElement();
   hpBar.children = [hpLabel];
   hpBar.queries[".hp-track"] = hpTrack;
@@ -86,6 +87,7 @@ function makeHarness(overrides = {}) {
   const context = {
     state, $, NUWallet: { HP_PILL_COST: 10 },
     syncHpPillDock() {
+      hpBarVisibleDuringPillSync = !hpBar.hidden;
       pill.hidden = !(save.hp < 10 && (save.hpPills > 0 || save.xp >= 10));
     },
     renderGameAssetProfile() {}
@@ -94,7 +96,7 @@ function makeHarness(overrides = {}) {
     gamesSource.slice(startWallet, endWallet) + "\n" + gamesSource.slice(startShield, endShield),
     context
   );
-  return { context, save, elements, xpWrap, manaWrap, hpBar, hpLabel, hpTrack, hpValue,
+  return { context, save, elements, xpWrap, manaWrap, hpBar, hpBarVisibleDuringPillSync: () => hpBarVisibleDuringPillSync, hpLabel, hpTrack, hpValue,
     pill, panel, heading, shieldTrack, status, shieldValue, shieldButton, footer, manaCapsules };
 }
 
@@ -138,6 +140,7 @@ test("zero HP hides only the meter while an owned HP capsule remains actionable"
   const h = makeHarness({ hp: 0, hpPills: 1, xp: 0, mana: 0, manaCapsules: 1 });
   h.context.renderWallet();
   assert.equal(h.hpBar.hidden, false);
+  assert.equal(h.hpBarVisibleDuringPillSync(), true, "the HP container is measurable before the capsule travel animation starts");
   assert.equal(h.hpLabel.hidden, true);
   assert.equal(h.hpTrack.hidden, true);
   assert.equal(h.hpValue.hidden, true);
