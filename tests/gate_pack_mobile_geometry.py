@@ -11,9 +11,8 @@ from playwright.async_api import async_playwright
 from dual_pack_hub_browser_smoke import assert_gate_geometry_matrix, assert_runtime_identity
 
 
-async def run(base_url: str, output: Path) -> None:
+async def run(base_url: str, output: Path, manifest_path: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
-    manifest_path = Path(__file__).resolve().parents[1] / "dual-pack-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     main_sha = manifest["main"]["packCommit"]
     emergency_sha = manifest["emergency"]["packCommit"]
@@ -105,8 +104,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--manifest-path", type=Path, default=Path(__file__).resolve().parents[1] / "dual-pack-manifest.json")
     args = parser.parse_args()
-    asyncio.run(run(args.base_url, args.output_dir))
+    asyncio.run(run(args.base_url, args.output_dir, args.manifest_path))
 
 
 if __name__ == "__main__":
