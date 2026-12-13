@@ -2,7 +2,7 @@
 
 - **Record ID:** NUGS-OD-2026-12-13-GATE-PACK-SCOPE-001
 - **Document ID:** NUGS-PROD-UI-GATE-PACK-001
-- **Version:** 1.0.0
+- **Version:** 1.0.1
 - **Date (UTC):** 2026-12-13
 - **Subject:** Gate Pack visibility, Gateway separation, candidate admission, traceability and archive policy
 - **Status:** CONTROLLING OWNER-DIRECTED CONTRACT; implementation tracked separately
@@ -20,7 +20,7 @@ Gate Pack is the inter-pack transition portal between Main (Live-Pack) and an ad
 Gateway is the in-pack navigation control. It provides only the owner-defined destinations Profile, List/Menu and Home within the currently selected pack. It never switches packs and is never displayed on Home.
 
 ### 1.3 Launcher
-Launcher is an out-of-pack setup/utility surface. It is not a Gateway destination and must not mount Gateway or Gate Pack.
+Launcher is an out-of-pack setup/utility surface. It is not a Gateway destination and must not mount Gate Pack. However, the Launcher explicitly requires Gateway as its navigation control for returning Home and moving to other sections. Gateway must remain mounted and functional on `launcher.html`; it is not Gate Pack.
 
 ## 2. Gate Pack placement contract
 
@@ -52,23 +52,23 @@ At the 2026-12-13 review:
 
 - Live-Pack and Emergency-Live-Pack both contain the fixed-position `#nu-hex-gateway` navigation mount in their Home HTML files; that control is Gateway, not Gate Pack.
 - `nu-hex-gateway.css` showed Gateway during `nu-game-active` and `nu-gateway-utility-active` states, which is the in-pack Gateway scope.
-- Live-Pack `launcher.html` additionally mounted the same Gateway markup and scripts, and its body carried `nu-gateway-utility-active`. The stylesheet also contained a Launcher-specific rule forcing Gateway visible. This was an out-of-pack mount and has been removed in the implementation branch recorded below.
+- Live-Pack `launcher.html` mounts the Gateway markup and scripts, and its body carries `nu-gateway-utility-active`. This is intentional and required: Launcher uses Gateway for return/navigation between sections. The Launcher-specific CSS visibility rule is also intentional. An initial remediation PR incorrectly removed these elements; that mistake was identified against the owner's clarification and reverted on the PR branch before merge. The correct scope fix must target Gate Pack on Home and must preserve Gateway on Launcher.
 - No Gate Pack implementation was found in the searched source files of Live-Pack, Emergency-Live-Pack or the Product repository. Therefore the currently valid behavior is **no Gate Pack UI**, because the inspected Emergency manifest is a manual demo candidate with promotion eligibility false and human QA/owner approval pending.
 
 ### Immediate code change submitted
 - Repository: `mobinabinshun-beep/Live-Pack`
 - Branch: `fix/gate-pack-scope-and-launcher-gateway-2026-12-13`
 - Files: `launcher.html`, `nu-hex-gateway.css`
-- Change: remove the Launcher Gateway DOM/scripts, remove the Launcher utility-active body class, and remove the CSS override that forced Gateway onto Launcher.
-- Commits: `2ebd073369d9525c00b1e1302e8fd75b538b8f42`, `87256678d3fa80e698e1bc5f44c01c9a58b2bce0`
-- Review state: branch change only; not merged or deployed at time of record creation.
+- Initial incorrect change: removed Gateway DOM/scripts and the Launcher visibility rule (commits `2ebd073369d9525c00b1e1302e8fd75b538b8f42`, `87256678d3fa80e698e1bc5f44c01c9a58b2bce0`).
+- Correction on the same PR branch: restored `launcher.html` and `nu-hex-gateway.css` byte-for-byte from `main`, preserving the Gateway mount, scripts, body class and Launcher visibility rule (commits `b947b9c24f184547c2ed8fb8595cc88eab938158`, `fc34dd5fb6a3da2088796bcf635397338cde1740`).
+- Review state: branch change only; not merged or deployed. PR description and scope must be corrected before review.
 
 ## 5. Required regression tests before merge/release
 
 - Home with no admitted candidate: no Gate Pack DOM, styles, listeners, focus target or executable code path.
 - Home with a valid admitted candidate: Gate Pack appears only after the entry announcement/notice sequence.
 - Gameplay, Profile, List/Menu, Launcher, Studio, Casino, Bag, Wallet, Inventory and all other non-Home routes: Gate Pack absent.
-- Gateway absent on Home and Launcher; Gateway present only on owner-authorized in-pack views.
+- Gateway absent on Home; Gateway present on Launcher and all owner-authorized in-pack views, with the three required destinations Profile, List/Menu and Home.
 - Gateway destinations are exactly Profile, List/Menu and Home and never alter pack selection.
 - Candidate retirement removes Gate Pack after navigation and refresh, including stale localStorage/service-worker states.
 - Main and Emergency storage namespaces remain isolated; decline/confirm flows preserve the required context and reporting evidence.
@@ -96,7 +96,8 @@ Any proposed exception requires a new owner-directed, versioned record. Do not s
 | Emergency manifest | Emergency-Live-Pack/emergency-pack-manifest.json |
 | Live runtime | mobinabinshun-beep/Live-Pack |
 | Remediation branch | fix/gate-pack-scope-and-launcher-gateway-2026-12-13 |
-| Remediation commits | 2ebd073369d9525c00b1e1302e8fd75b538b8f42; 87256678d3fa80e698e1bc5f44c01c9a58b2bce0 |
+| Initial mistaken commits | 2ebd073369d9525c00b1e1302e8fd75b538b8f42; 87256678d3fa80e698e1bc5f44c01c9a58b2bce0 |
+| Corrective restore commits | b947b9c24f184547c2ed8fb8595cc88eab938158; fc34dd5fb6a3da2088796bcf635397338cde1740 |
 | Current admission status observed | Not eligible; MANUAL-DEMO-CANDIDATE; promotion.eligible=false; human QA/owner approval pending |
 | Deployment status | NOT MERGED / NOT DEPLOYED / PUBLIC VERIFICATION PENDING |
 
@@ -104,4 +105,5 @@ Any proposed exception requires a new owner-directed, versioned record. Do not s
 
 | Version | Date | Change | Status |
 |---|---|---|---|
-| 1.0.0 | 2026-12-13 | Consolidated Gate Pack scope, candidate admission, Gateway separation, Launcher exclusion and traceability. | Controlling; implementation PR pending |
+| 1.0.0 | 2026-12-13 | Initial consolidation; incorrectly excluded Gateway from Launcher. | Superseded |
+| 1.0.1 | 2026-12-13 | Corrected Launcher contract: Gateway is required there; Gate Pack remains excluded. Recorded correction commits and regression expectations. | Controlling; implementation PR pending |
