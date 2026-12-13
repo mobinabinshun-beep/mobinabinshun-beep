@@ -38,13 +38,13 @@ jobs:
           node-version: "24"
       - name: Fetch canonical Live-Pack read-only
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
-      - name: Verify the exact publication guard and 65-file package
+      - name: Verify the exact publication guard and 66-file package
         run: |
           set -euo pipefail
           python .github/security/publication-guard/publication_guard.py --source livepack --destination "$RUNNER_TEMP/nugs-public-runtime" --allowlist .github/security/publication-guard/runtime-allowlist.txt --report "$RUNNER_TEMP/guard-report.json"
-          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "65"
+          test "$(find "$RUNNER_TEMP/nugs-public-runtime" -type f | wc -l | tr -d ' ')" = "66"
           grep -Fq '"status": "PASS"' "$RUNNER_TEMP/guard-report.json"
-          grep -Fq '"runtime_file_count": 65' "$RUNNER_TEMP/guard-report.json"
+          grep -Fq '"runtime_file_count": 66' "$RUNNER_TEMP/guard-report.json"
           grep -Fq 'issue-mentor-demo.html' .github/security/publication-guard/runtime-allowlist.txt
           grep -Fq 'demos/issue-mentor/issue-mentor-demo.js' .github/security/publication-guard/runtime-allowlist.txt
       - name: Verify Product and Live-Pack demo assets are byte-identical
