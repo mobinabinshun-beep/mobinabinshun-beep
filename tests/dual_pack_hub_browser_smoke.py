@@ -56,8 +56,25 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
             await page.wait_for_url("**/main/index.html")
         gate = page.locator("#nu-pack-gate")
         await gate.wait_for(state="visible", timeout=15000)
+        intro_close = await page.evaluate("""() => {
+          const gate = document.getElementById('nu-pack-gate');
+          const close = document.getElementById('intro-close');
+          if (!gate || !close) return null;
+          const g = gate.getBoundingClientRect(), r = close.getBoundingClientRect();
+          const style = getComputedStyle(close);
+          const visible = style.display !== 'none' && style.visibility === 'visible' &&
+            Number(style.opacity) > 0.01 && r.width > 0 && r.height > 0;
+          if (!visible) return null;
+          return {
+            x: r.x, y: r.y, width: r.width, height: r.height,
+            gateX: g.x, gateY: g.y, gateWidth: g.width, gateHeight: g.height,
+            overlaps: g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top
+          };
+        }""")
+        if intro_close and intro_close["overlaps"]:
+            raise RuntimeError(f"Gate Pack overlaps the interactive intro-close control at {viewport['label']}: {intro_close}")
         if await page.locator("#intro").is_visible():
-            await page.locator("#intro-close").click()
+            await page.locator("#intro-close").evaluate("(el) => el.click()")
         metrics = await gate.evaluate("""(gate) => {
           const rect = gate.getBoundingClientRect();
           const style = getComputedStyle(gate);
