@@ -31,6 +31,77 @@ async def assert_page_transition(scope, label: str) -> None:
         raise RuntimeError(f"{label} is missing the shared neon page transition assets")
     await scope.locator("#nu-page-transition.is-hidden").wait_for(timeout=15000)
 
+async def assert_gate_geometry_matrix(browser, base_url: str) -> list[dict]:
+    """Measure the Home-only Gate Pack on narrow, standard, wide and landscape touch viewports."""
+    matrix = [
+        {"width": 320, "height": 568, "label": "narrow-portrait"},
+        {"width": 360, "height": 800, "label": "small-portrait"},
+        {"width": 390, "height": 844, "label": "standard-portrait"},
+        {"width": 430, "height": 932, "label": "large-portrait"},
+        {"width": 667, "height": 375, "label": "compact-landscape"},
+        {"width": 844, "height": 390, "label": "wide-landscape"},
+    ]
+    measurements = []
+    for viewport in matrix:
+        context = await browser.new_context(
+            viewport={"width": viewport["width"], "height": viewport["height"]},
+            is_mobile=True, has_touch=True,
+        )
+        page = await context.new_page()
+        response = await page.goto(base_url.rstrip("/") + "/index.html", wait_until="domcontentloaded")
+        if not response or response.status != 200:
+            raise RuntimeError(f"Gate geometry {viewport['label']}: canonical entry did not return HTTP 200")
+        await page.wait_for_url("**/main/index.html")
+        gate = page.locator("#nu-pack-gate")
+        await gate.wait_for(state="visible", timeout=15000)
+        if await page.locator("#intro").is_visible():
+            await page.locator("#intro-close").click()
+        metrics = await gate.evaluate("""(gate) => {
+          const rect = gate.getBoundingClientRect();
+          const style = getComputedStyle(gate);
+          const mount = document.getElementById('nu-pack-gate-mount');
+          const mountRect = mount.getBoundingClientRect();
+          const menu = document.getElementById('menu-open');
+          const menuRect = menu?.getBoundingClientRect();
+          const visible = (el) => {
+            const s = getComputedStyle(el), r = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility === 'visible' &&
+              Number(s.opacity) > 0.01 && r.width > 0 && r.height > 0 &&
+              !el.disabled && !el.closest('[hidden],[inert]');
+          };
+          const targets = [...document.querySelectorAll(
+            'button,a[href],input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])'
+          )].filter(el => el !== gate && !gate.contains(el) && visible(el));
+          const overlaps = targets.filter(el => {
+            const r = el.getBoundingClientRect();
+            return rect.left < r.right && rect.right > r.left &&
+              rect.top < r.bottom && rect.bottom > r.top;
+          }).map(el => el.id ? '#' + el.id : el.tagName.toLowerCase() +
+            (el.className && typeof el.className === 'string' ? '.' + el.className.trim().replace(/\\s+/g,'.') : ''));
+          return {
+            x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+            rightGap: innerWidth - rect.right, bottomGap: innerHeight - rect.bottom,
+            mountWidth: mountRect.width, display: style.display,
+            menuBottom: menuRect ? menuRect.bottom : null,
+            overlaps
+          };
+        }""")
+        if metrics["x"] < 0 or metrics["y"] < 0 or metrics["x"] + metrics["width"] > viewport["width"] or metrics["y"] + metrics["height"] > viewport["height"]:
+            raise RuntimeError(f"Gate Pack escapes viewport at {viewport['label']}: {metrics}")
+        if metrics["width"] < 48 or metrics["height"] < 48:
+            raise RuntimeError(f"Gate Pack touch target is below 48 CSS px at {viewport['label']}: {metrics}")
+        expected_right = 10 if viewport["width"] <= 600 else max(12, min(28, viewport["width"] * 0.024))
+        if abs(metrics["rightGap"] - expected_right) > 1.5:
+            raise RuntimeError(f"Gate Pack right-edge inset is unexpected at {viewport['label']}: {metrics}")
+        if metrics["menuBottom"] is not None and metrics["y"] <= metrics["menuBottom"] + 6:
+            raise RuntimeError(f"Gate Pack overlaps or crowds Home MENU at {viewport['label']}: {metrics}")
+        if metrics["overlaps"]:
+            raise RuntimeError(f"Gate Pack overlaps interactive touch targets at {viewport['label']}: {metrics}")
+        measurements.append({"viewport": viewport, **metrics})
+        await context.close()
+    return measurements
+
+
 async def run(base_url: str, output: Path) -> None:
     errors=[]
     async with async_playwright() as p:
