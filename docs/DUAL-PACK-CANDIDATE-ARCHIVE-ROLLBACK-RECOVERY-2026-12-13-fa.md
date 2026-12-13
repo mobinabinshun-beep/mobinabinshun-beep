@@ -103,3 +103,14 @@ A checkpoint is not complete until both the archive and its read-back verificati
 - Public handoff comments contain only public source SHAs, run IDs, status summaries and the QA-preview URL.
 - Do not label the candidate ACCEPTED, HUMAN-PASS or RELEASED based only on automation.
 - If any archive, checksum, read-back, or exact-SHA check fails, stop and report the exact failed gate.
+
+## Execution record — 2026-12-14
+
+- Product PR #356 was merged as Product commit `18ef6b90b103924103a2b1a265794df6d1d3ed66`; no new production branch was created.
+- Exact source pre-transfer gate run `49113326459` passed, including runtime regression, Chromium desktop/mobile smoke, and six-viewport Gate Pack plus dual-pack Home/game browser QA. The public baseline capture/archive run `49113326420` also passed its archive read-back verification.
+- Main was promoted to the existing Live-Pack `main` ref as `4c8cfd6dd6c22a5803cbd8165039cf8242cf6213`. The promotion workflow reports successful pre-write archive, rollback-ref creation/read-back, allowlisted copy, post-write archive, and destination-content regression gates.
+- Live-Pack's canonical push-validation run `49113903853` passed on that exact SHA. A separate legacy `N.U foundation tests` run `49113903862` failed seven historical assertions (embedded sonification markers, previous background-layer assumptions, avatar editor controls, and older Studio/settings contracts). These are not the canonical push-validation workflow and must not be confused with its PASS; their compatibility remains an explicit follow-up, not a suppressed failure.
+- The Product promotion waiter had selected the first push workflow for the SHA rather than the specifically named canonical validation workflow. It therefore observed the unrelated legacy foundation-test failure and skipped dual-pack Pages deployment. The waiter is being corrected to select only the exact named canonical validation workflow and exact Main SHA.
+- Emergency remains independently pinned at `13d7e2fff4f72b3796c97733a92ba1659d4101f1`. The intended public tester experience is one QA hub URL with Main and Emergency destinations; the pack runtimes remain separately isolated and identity-verified, not flattened into one shared save/runtime namespace.
+- At this record's creation, the dual-pack Pages pre-deployment archive, Pages write, served identity read-back and post-deployment archive are NOT YET VERIFIED. Do not mark the candidate as publicly deployed until the dual-pack workflow completes successfully.
+- Human QA and owner approval remain PENDING. Machine PASS is not human acceptance.
