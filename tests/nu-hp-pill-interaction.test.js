@@ -20,7 +20,7 @@ test("successful HUD use captures the icon position before wallet rerender can h
   const useStart=games.indexOf('const isStoreUse=!!(button&&button.matches("[data-use-hp-pill]"))');
   const persisted=games.indexOf("if(!persistWalletState(result.state))return;",useStart);
   const healthRecorded=games.indexOf("window.NUHealth.recordMedicationUse",persisted);
-  const storeRefresh=games.indexOf('if(isStoreUse)renderShop("HP Cap. used.")',persisted);
+  const storeRefresh=games.indexOf('if(isStoreUse)renderShop()',persisted);
   assert.ok(useStart>=0&&persisted>useStart&&healthRecorded>persisted&&storeRefresh>healthRecorded);
 });
 
@@ -156,7 +156,7 @@ test("Generation 1.30 refreshes the Store count immediately after Store-side cap
   const useStart=games.indexOf('const isStoreUse=!!(button&&button.matches("[data-use-hp-pill]"))');
   const persisted=games.indexOf("if(!persistWalletState(result.state))return;",useStart);
   const healthRecorded=games.indexOf("window.NUHealth.recordMedicationUse",persisted);
-  const storeRefresh=games.indexOf('if(isStoreUse)renderShop("−1 HP Capsule · +"+result.restored+" HP restored.")',persisted);
+  const storeRefresh=games.indexOf('if(isStoreUse)renderShop()',persisted);
   assert.ok(useStart>=0&&persisted>useStart&&healthRecorded>persisted&&storeRefresh>healthRecorded);
   assert.match(games,/function renderShop\(feedback=""\)/);
   const result=wallet.useHpPill({hp:3,hpPills:3},{id:"store-refresh-test"});
@@ -192,4 +192,12 @@ test("successful resource actions announce the action without repeating values a
   assert.doesNotMatch(games,/announceTransaction\("[^"]*(?:\+1 XP|−1 CAPSULE|−10 MANA|\+10 MANA GRANT|−10 XP)[^"]*","success"\)/);
   assert.ok(games.includes('announceTransaction("PURCHASE FAILED · NOT ENOUGH XP","warning")'));
   assert.ok(games.includes('announceTransaction("MANA STORAGE FULL · UPGRADE OR SPEND A CAPSULE","warning")'));
+});
+
+test("store success feedback uses one live status channel instead of duplicate shop text and toast",()=>{
+  assert.ok(games.includes("if(isStoreUse)renderShop();"));
+  assert.doesNotMatch(games,/renderShop\("(?:Purchase complete|Arcane Shield charged|Capacity upgraded)[^"]*"\)/);
+  assert.ok(games.includes('announceTransaction("PURCHASE COMPLETE","success")'));
+  assert.ok(games.includes('announceTransaction("ARCANE SHIELD CHARGED","success")'));
+  assert.ok(games.includes('announceTransaction("CAPACITY UPGRADED","success")'));
 });
