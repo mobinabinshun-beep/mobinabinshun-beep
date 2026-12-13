@@ -157,6 +157,10 @@ async def run(base_url: str, output: Path) -> None:
             "separateConfirmClickedTarget": await page.evaluate("window.__qaClickCount > 0"),
             "simulatedPointerMoves": await page.evaluate("window.__qaPointerMoveCount || 0"),
         }
+        if phase2["simulatedPointerMoves"] < 1:
+            raise RuntimeError("Fresh gamepad movement did not dispatch simulated pointermove to the target")
+        if not phase2["separateConfirmClickedTarget"]:
+            raise RuntimeError("Separate gamepad A input did not deliver a simulated click")
         await page.close()
         await browser.close()
 
