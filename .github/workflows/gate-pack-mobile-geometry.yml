@@ -89,7 +89,13 @@ jobs:
           test "$EMERGENCY_SHA" = "$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
           test "$(git -C ../css-source show "$CSS_SHA:pack-hub/pack-gate.css" | sha256sum | cut -d' ' -f1)" = "$(sha256sum ../css-source/pack-hub/pack-gate.css | cut -d' ' -f1)"
           cp ../css-source/pack-hub/pack-gate.css pack-hub/pack-gate.css
-          cp ../main-source/nu-games.js nu-games.js
+          # This is a geometry test of the exact currently served Main runtime plus candidate Gate CSS.
+          # Refresh every allowlisted Main runtime file locally so Product/Main drift cannot mask layout QA.
+          while IFS= read -r file; do
+            [[ -n "$file" ]] || continue
+            mkdir -p "$(dirname "$file")"
+            cp "../main-source/$file" "$file"
+          done < .github/security/publication-guard/runtime-allowlist.txt
           MAIN_QA_RUN="$(jq -r '.main.machineQaRunId' dual-pack-manifest.json)"
           python scripts/build_dual_pack_site.py \
             --product-source . \
