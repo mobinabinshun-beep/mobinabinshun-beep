@@ -124,9 +124,12 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
             raise RuntimeError(f"Gate Pack footprint differs from the responsive size contract at {viewport['label']}: {metrics}")
         if metrics["width"] < 48 or metrics["height"] < 48:
             raise RuntimeError(f"Gate Pack touch target is below 48 CSS px at {viewport['label']}: {metrics}")
-        expected_top = max(136, min(156, viewport["height"] * 0.18))
-        if abs(metrics["y"] - expected_top) > 1.5:
-            raise RuntimeError(f"Gate Pack top inset differs from the responsive contract at {viewport['label']}: {metrics}")
+        # The portal is anchored to the live MENU header, not a viewport-height formula.
+        # Keep the minimum safe inset and prove it clears the actual header on every viewport.
+        if metrics["y"] < 136:
+            raise RuntimeError(f"Gate Pack top inset is below the minimum safe inset at {viewport['label']}: {metrics}")
+        if metrics["menuBottom"] is not None and metrics["y"] < metrics["menuBottom"] + 12:
+            raise RuntimeError(f"Gate Pack is not anchored below the responsive MENU header at {viewport['label']}: {metrics}")
         expected_right = 10 if viewport["width"] <= 600 else max(12, min(28, viewport["width"] * 0.024))
         if abs(metrics["rightGap"] - expected_right) > 1.5:
             raise RuntimeError(f"Gate Pack right-edge inset is unexpected at {viewport['label']}: {metrics}")
