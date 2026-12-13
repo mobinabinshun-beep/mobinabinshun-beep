@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "b4805fa61c2e19f88a4c310b75a79f7cd9b670de",
+    "packCommit": "4c8cfd6dd6c22a5803cbd8165039cf8242cf6213",
     "entry": "./main/index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 66,
@@ -18,7 +18,7 @@
       "Repository#99 (internal owner record)",
       "Emergency-Live-Pack#2"
     ],
-    "machineQaRunId": 49109391620
+    "machineQaRunId": 49113903853
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
