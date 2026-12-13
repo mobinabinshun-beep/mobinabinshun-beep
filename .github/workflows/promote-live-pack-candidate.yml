@@ -62,8 +62,9 @@ jobs:
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
           BASELINE=.github/workflows/capture-live-runtime-baseline.yml
-          grep -Fq "grep -v '^N.U-G.S-NAMING.md$'" "$BASELINE"
-          grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md$'" "$BASELINE"
+          grep -Fq 'publication_guard.py' "$BASELINE"
+          grep -Fq 'runtime-allowlist.txt' "$BASELINE"
+          grep -Fq 'expectedRuntimeFileCount' "$BASELINE"
           grep -Fq 'excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$BASELINE"
           grep -Fq 'Record verified baseline and readiness in Product automation log Issue 285' "$BASELINE"
@@ -94,7 +95,7 @@ jobs:
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
           grep -Fq 'Clone the private N.U Archive after public capture artifact' "$BASELINE"
           grep -Fq 'N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
-          grep -Fq 'urllib.parse import quote' "$BASELINE"
+          grep -Fq 'urllib.parse import quote' scripts/capture_dual_pack_baseline.py
           grep -Fq 'curl --globoff --silent --show-error --location' "$BASELINE"
           grep -Fq 'HTTP_FILE_STATUS' "$BASELINE"
           grep -Fq 'missing-public-paths.txt' "$BASELINE"
