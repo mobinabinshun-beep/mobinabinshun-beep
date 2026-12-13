@@ -31,7 +31,7 @@ async def assert_page_transition(scope, label: str) -> None:
         raise RuntimeError(f"{label} is missing the shared neon page transition assets")
     await scope.locator("#nu-page-transition.is-hidden").wait_for(timeout=15000)
 
-async def assert_gate_geometry_matrix(browser, base_url: str) -> list[dict]:
+async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool = False) -> list[dict]:
     """Measure the Home-only Gate Pack on narrow, standard, wide and landscape touch viewports."""
     matrix = [
         {"width": 320, "height": 568, "label": "narrow-portrait"},
@@ -48,10 +48,12 @@ async def assert_gate_geometry_matrix(browser, base_url: str) -> list[dict]:
             is_mobile=True, has_touch=True,
         )
         page = await context.new_page()
-        response = await page.goto(base_url.rstrip("/") + "/index.html", wait_until="domcontentloaded")
+        entry_path = "/main/index.html" if direct_main else "/index.html"
+        response = await page.goto(base_url.rstrip("/") + entry_path, wait_until="domcontentloaded")
         if not response or response.status != 200:
-            raise RuntimeError(f"Gate geometry {viewport['label']}: canonical entry did not return HTTP 200")
-        await page.wait_for_url("**/main/index.html")
+            raise RuntimeError(f"Gate geometry {viewport['label']}: Main Home did not return HTTP 200")
+        if not direct_main:
+            await page.wait_for_url("**/main/index.html")
         gate = page.locator("#nu-pack-gate")
         await gate.wait_for(state="visible", timeout=15000)
         if await page.locator("#intro").is_visible():
