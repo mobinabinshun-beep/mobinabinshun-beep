@@ -71,7 +71,7 @@ process.stdout.write(result.source);
         game = self.read("nu-games.js")
         profile = self.read("nu-player-ui.js")
         self.assertIn("xpWrap.hidden=xp<=0", game)
-        self.assertIn("xpWrap.setAttribute(\"aria-valuenow\",String(xp))", game)
+        self.assertIn('$("xp-fill").setAttribute("aria-valuenow",String(xp))', game)
         self.assertIn('$("xp-value").textContent=state.save.xp+" / 100"', game)
         self.assertIn('$("level-chip").textContent="LV "+state.save.level', game)
         self.assertIn('$("player-xp").parentElement.hidden=false', profile)
