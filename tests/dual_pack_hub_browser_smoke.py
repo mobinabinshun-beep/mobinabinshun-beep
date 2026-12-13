@@ -475,6 +475,10 @@ async def run(base_url: str, output: Path) -> None:
         mobile_response=await mobile_page.goto(base_url.rstrip("/")+"/index.html",wait_until="domcontentloaded")
         if not mobile_response or mobile_response.status!=200: raise RuntimeError("Mobile canonical entry did not return HTTP 200")
         await mobile_page.wait_for_url("**/main/index.html")
+        await mobile_page.locator("#nu-page-transition").wait_for(state="hidden",timeout=15000)
+        if await mobile_page.locator("#intro").is_visible():
+            await mobile_page.locator("#intro-close").click()
+        await mobile_page.locator("#intro").wait_for(state="hidden",timeout=5000)
         mobile_identity=mobile_page.locator("#nu-pack-identity")
         mobile_gate=mobile_page.locator("#nu-pack-gate")
         await mobile_identity.wait_for(state="attached",timeout=15000)
