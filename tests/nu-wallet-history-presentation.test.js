@@ -3,6 +3,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const ui=fs.readFileSync("nu-player-ui.js","utf8");
+const health=fs.readFileSync("nu-health.js","utf8");
 
 test("Wallet groups split asset rows into one concise operation without merging separate operations",()=>{
   assert.ok(ui.includes("function ledgerOperationKey(item)"));
@@ -25,4 +26,14 @@ test("Wave health history shows game, total damage and net HP without interactio
   assert.ok(ui.includes('title.textContent=gameName+": "+signed(damage)+" Damage · "+signed(hpDelta)+" HP"'));
   assert.ok(ui.includes('detail.textContent="Wave "+String(item.waveId||"").slice(-5)+" · "+when'));
   assert.ok(!ui.includes('String(item.successfulInteractions||0)+"/10 INTERACTIONS"'));
+});
+
+test("Health history shortens known capsule names only in the display layer",()=>{
+  assert.ok(ui.includes('function healthItemDisplayLabel(itemName)'));
+  assert.ok(ui.includes('"Golden HP Capsule":"HP Cap."'));
+  assert.ok(ui.includes('title.textContent=healthItemDisplayLabel(itemName)+" · "+effect'));
+  assert.ok(ui.includes('title.title=itemName'));
+  assert.ok(ui.includes('title.setAttribute("aria-label",itemName+" · "+effect)'));
+  assert.ok(health.includes('const itemName=text(event&&event.itemName,80);'));
+  assert.ok(health.includes('        itemName,'));
 });
