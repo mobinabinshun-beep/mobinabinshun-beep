@@ -242,6 +242,9 @@ function syncHpPillDock(){
  lastRenderedHp=next;lastPillDockVisible=shouldShow;
 }
 function renderWallet(){
+ const hp=Number(state.save.hp)||0,hpMeterVisible=hp>0,hpBar=$("hp-bar");
+ const pillAvailable=hp<10&&(state.save.hpPills>0||state.save.xp>=NUWallet.HP_PILL_COST);
+ if(hpBar&&(hpMeterVisible||pillAvailable))hpBar.hidden=false;
  syncHpPillDock();
  renderGameAssetProfile();
  const pill=$("hp-pill-use");
@@ -269,7 +272,6 @@ function renderWallet(){
  xpWrap.setAttribute("aria-valuetext",xp+" of 100 XP · Level "+state.save.level);
  $("mana-value").textContent=mana?mana+" / 10":"";
  $("level-chip").textContent="LV "+state.save.level;
- const hp=Number(state.save.hp)||0,hpMeterVisible=hp>0,hpBar=$("hp-bar");
  const hpLabel=hpBar&&hpBar.children[0],hpTrack=hpBar&&hpBar.querySelector(".hp-track"),hpValue=$("hp-value");
  if(hpLabel)hpLabel.hidden=!hpMeterVisible;
  if(hpTrack)hpTrack.hidden=!hpMeterVisible;
@@ -281,7 +283,6 @@ function renderWallet(){
  manaCapsules.hidden=visibleManaCapsules.length===0;
  manaCapsules.innerHTML=visibleManaCapsules.map(slot=>'<span class="mana-slot" title="Mana capsule '+slot.index+' · '+slot.amount+'/10"><i style="width:'+(slot.amount*10)+'%"></i></span>').join("");
  renderArcaneShield();
- const pillAvailable=hp<10&&(state.save.hpPills>0||state.save.xp>=NUWallet.HP_PILL_COST);
  const shieldPanel=$("arcane-shield-panel");
  const shieldChargeOnly=!!(hpBar&&!hpMeterVisible&&!pillAvailable&&shieldPanel&&!shieldPanel.hidden&&shieldPanel.classList.contains("charge-only"));
  if(hpBar){
