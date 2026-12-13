@@ -419,6 +419,9 @@ async def run(base_url: str, output: Path) -> None:
         await assert_page_transition(page,"Main Home after Studio")
         await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
 
+        # Measure the Gate Pack hit target across narrow, standard, wide and landscape touch layouts.
+        gate_geometry = await assert_gate_geometry_matrix(browser, base_url)
+
         # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile_page=await mobile_context.new_page()
@@ -446,7 +449,7 @@ async def run(base_url: str, output: Path) -> None:
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
             "emergencyMemory":"refresh-preserved / exit-cleared","mainMemory":"preserved",
-            "studioGateway":actions,"casinoGateway":casino_actions,"simPixelGateway":sim_actions,"launcherGateway":["profile","menu","home"],"svgExport":"PASS","pageErrors":errors
+            "studioGateway":actions,"casinoGateway":casino_actions,"simPixelGateway":sim_actions,"launcherGateway":["profile","menu","home"],"gateGeometry":gate_geometry,"svgExport":"PASS","pageErrors":errors
         },indent=2)+"\n",encoding="utf-8")
         await context.close(); await browser.close()
 
