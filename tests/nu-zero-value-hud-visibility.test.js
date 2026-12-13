@@ -70,6 +70,7 @@ function makeHarness(overrides = {}) {
   panel.queries['[role="progressbar"]'] = shieldTrack;
   panel.queries[".nu-arcane-shield-footer"] = footer;
   const manaCapsules = add("mana-capsules");
+  add("xp-value"); add("mana-value");
   const gameView = add("game-view");
   gameView.classList.contains = name => name === "active";
   const levelChip = add("level-chip");
