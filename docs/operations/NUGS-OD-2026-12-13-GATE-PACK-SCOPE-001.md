@@ -2,7 +2,7 @@
 
 - **Record ID:** NUGS-OD-2026-12-13-GATE-PACK-SCOPE-001
 - **Document ID:** NUGS-PROD-UI-GATE-PACK-001
-- **Version:** 1.0.2
+- **Version:** 1.0.3
 - **Date (UTC):** 2026-12-13
 - **Subject:** Gate Pack visibility, Gateway separation, candidate admission, traceability and archive policy
 - **Status:** CONTROLLING OWNER-DIRECTED CONTRACT; implementation tracked separately
@@ -77,15 +77,17 @@ At the 2026-12-13 review:
 - Live-Pack and Emergency-Live-Pack both contain the fixed-position `#nu-hex-gateway` navigation mount in their Home HTML files; that control is Gateway, not Gate Pack.
 - `nu-hex-gateway.css` showed Gateway during `nu-game-active` and `nu-gateway-utility-active` states, which is the in-pack Gateway scope.
 - Live-Pack `launcher.html` mounts the Gateway markup and scripts, and its body carries `nu-gateway-utility-active`. This is intentional and required: Launcher uses Gateway for return/navigation between sections. The Launcher-specific CSS visibility rule is also intentional. An initial remediation PR incorrectly removed these elements; that mistake was identified against the owner's clarification and reverted on the PR branch before merge. The correct scope fix must target Gate Pack on Home and must preserve Gateway on Launcher.
-- No Gate Pack implementation was found in the searched source files of Live-Pack, Emergency-Live-Pack or the Product repository. Therefore the currently valid behavior is **no Gate Pack UI**, because the inspected Emergency manifest is a manual demo candidate with promotion eligibility false and human QA/owner approval pending.
+- The actual Gate Pack source is Product's `pack-hub/pack-gate.js` and `pack-hub/pack-gate.css`; `scripts/build_dual_pack_site.py` copies these into the generated Pages artifact and injects the Gate Pack mount/script only into the Main and Emergency `index.html` Home pages when the Product-side `dual-pack-manifest.json` marks the candidate `ACTIVE_TEST_CANDIDATE`. It does not inject Gate Pack into `launcher.html`.
+- Gate Pack's runtime checks the generated registry for `ACTIVE_TEST_CANDIDATE`, matching candidate/current passports, machine-QA PASS and integrity PASS. It intentionally does not require Human QA to be complete before showing the portal: machine PASS hands the candidate to human testing, while `humanQaStatus=PENDING` remains visible as a separate state.
+- The Product-side `dual-pack-manifest.json` currently records Main SHA `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`, Emergency SHA `13d7e2fff4f72b3796c97733a92ba1659d4101f1`, candidate status `ACTIVE_TEST_CANDIDATE`, and `humanQaStatus=PENDING`. Exact machine evidence was independently checked: Main run `49006389448` succeeded for its exact SHA; Emergency machine-QA run `49006661123` and integrity run `49006661114` succeeded for the exact Emergency SHA. Therefore Gate Pack appearing on Main Home is expected under the current QA-preview contract; this is not evidence of an accidental Gateway mount.
+- The separate Emergency repository's `emergency-pack-manifest.json` says `MANUAL-DEMO-CANDIDATE` and `promotion.eligible=false`; that is its own candidate-workspace/publication state and must not be confused with the Product-side public QA candidate admission record. Emergency's own Pages deployment remains unauthorized.
+- The dual-pack browser smoke source explicitly checks that Gate Pack is absent on Launcher and Studio, while Launcher Gateway exists with Profile, List/Menu and Home. The build helper `remove_gateway_from_launcher` is defined but is not called by the current builder; do not activate it.
 
-### Immediate code change submitted
-- Repository: `mobinabinshun-beep/Live-Pack`
-- Branch: `fix/gate-pack-scope-and-launcher-gateway-2026-12-13`
-- Files: `launcher.html`, `nu-hex-gateway.css`
-- Initial incorrect change: removed Gateway DOM/scripts and the Launcher visibility rule (commits `2ebd073369d9525c00b1e1302e8fd75b538b8f42`, `87256678d3fa80e698e1bc5f44c01c9a58b2bce0`).
-- Correction on the same PR branch: restored `launcher.html` and `nu-hex-gateway.css` byte-for-byte from `main`, preserving the Gateway mount, scripts, body class and Launcher visibility rule (commits `b947b9c24f184547c2ed8fb8595cc88eab938158`, `fc34dd5fb6a3da2088796bcf635397338cde1740`).
-- Review state: branch change only; not merged or deployed. PR description and scope must be corrected before review.
+### Incorrect change and correction record
+- Live-Pack PR #10 was created from a mistaken interpretation and attempted to remove Gateway from Launcher.
+- The branch was restored to match current `Live-Pack/main` exactly; compare result: `ahead_by=4`, `behind_by=0`, `files=[]` (no net diff).
+- PR #10 is closed, unmerged and undeployed: https://github.com/mobinabinshun-beep/Live-Pack/pull/10
+- The erroneous commits and corrective restore commits are preserved below as historical trace only. No runtime change from PR #10 was deployed.
 
 ## 5. Required regression tests before merge/release
 
@@ -117,12 +119,16 @@ Any proposed exception requires a new owner-directed, versioned record. Do not s
 | Controlling record | NUGS-OD-2026-12-13-GATE-PACK-SCOPE-001 |
 | Document ID | NUGS-PROD-UI-GATE-PACK-001 |
 | Prior owner clarification | docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md |
-| Emergency manifest | Emergency-Live-Pack/emergency-pack-manifest.json |
+| Product dual-pack manifest | dual-pack-manifest.json |
+| Gate Pack source | pack-hub/pack-gate.js; pack-hub/pack-gate.css |
+| Dual-pack builder and browser regression | scripts/build_dual_pack_site.py; tests/dual_pack_hub_browser_smoke.py |
+| Dual-pack publication workflow | .github/workflows/deploy-dual-live-pack-pages.yml |
+| Emergency workspace manifest (separate lifecycle) | Emergency-Live-Pack/emergency-pack-manifest.json |
 | Live runtime | mobinabinshun-beep/Live-Pack |
 | Remediation branch | fix/gate-pack-scope-and-launcher-gateway-2026-12-13 |
 | Initial mistaken commits | 2ebd073369d9525c00b1e1302e8fd75b538b8f42; 87256678d3fa80e698e1bc5f44c01c9a58b2bce0 |
 | Corrective restore commits | b947b9c24f184547c2ed8fb8595cc88eab938158; fc34dd5fb6a3da2088796bcf635397338cde1740 |
-| Current admission status observed | Not eligible; MANUAL-DEMO-CANDIDATE; promotion.eligible=false; human QA/owner approval pending |
+| Current Product QA admission status observed | ACTIVE_TEST_CANDIDATE; exact Main/Emergency SHAs and machine-QA/integrity runs PASS; HUMAN-QA-PENDING; QA-only, not production release |
 | Deployment status | NOT MERGED / NOT DEPLOYED / PUBLIC VERIFICATION PENDING |
 
 ## 8. Revision history
@@ -131,4 +137,5 @@ Any proposed exception requires a new owner-directed, versioned record. Do not s
 |---|---|---|---|
 | 1.0.0 | 2026-12-13 | Initial consolidation; incorrectly excluded Gateway from Launcher. | Superseded |
 | 1.0.1 | 2026-12-13 | Corrected Launcher contract: Gateway is required there; Gate Pack remains excluded. Recorded correction commits and regression expectations. | Superseded |
-| 1.0.2 | 2026-12-13 | Separated machine QA from human acceptance; defined machine PASS → HUMAN-PENDING queue, evidence requirements and non-closure rule. | Controlling; docs PR pending |
+| 1.0.2 | 2026-12-13 | Separated machine QA from human acceptance; defined machine PASS → HUMAN-PENDING queue, evidence requirements and non-closure rule. | Superseded |
+| 1.0.3 | 2026-12-13 | Corrected Gate Pack source/admission evidence; distinguished Product public QA candidate from Emergency workspace manifest; recorded exact machine runs and closed no-diff Launcher PR. | Controlling; docs PR pending |
