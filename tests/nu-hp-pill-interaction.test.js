@@ -167,7 +167,7 @@ test("Generation 1.30 refreshes the Store count immediately after Store-side cap
 
 test("Generation 1.30 HUD-side capsule use keeps the shared wallet count in sync",()=>{
   assert.match(games,/const count=pill\.querySelector\("#hp-pill-count"\);if\(count\)count\.textContent="×"\+state\.save\.hpPills/);
-  assert.match(games,/if\(anchor\)showHpPillInteraction\(anchor,result\.restored\)/);
+  assert.match(games,/if\(anchor\)showHpPillInteraction\(anchor\)/);
 });
 
 test("HP capsule success uses two concise floating deltas and a non-duplicating accessible status",()=>{
@@ -177,7 +177,7 @@ test("HP capsule success uses two concise floating deltas and a non-duplicating 
   assert.doesNotMatch(games,/HP CAPSULE USED · \+/);
   assert.doesNotMatch(games,/label\.textContent="\+"\+amount\+" HP"/);
   assert.doesNotMatch(games,/el\.className="hp-gain"/);
-  assert.ok(games.includes('if(isStoreUse)renderShop("HP Cap. used.")'));
+  assert.ok(games.includes('if(isStoreUse)renderShop()'));
 });
 
 test("successful resource actions announce the action without repeating values already shown by resource feedback",()=>{
