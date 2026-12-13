@@ -516,7 +516,7 @@ function renderShop(feedback=""){
   const result=NUWallet.buyHpPill(state.save);
   if(!result.ok){renderShop("Purchase unavailable: "+(result.reason==="INSUFFICIENT_XP"?"not enough XP.":"please try again."));announceTransaction("PURCHASE FAILED · NOT ENOUGH XP","warning");return;}
   if(!persistWalletState(result.state))return;
-  renderShop("Purchase complete.");
+  renderShop();
   showFloatingChange("−10 XP","loss");showFloatingChange("+1 Capsule","gain");
   announceTransaction("PURCHASE COMPLETE","success");
  }));
@@ -525,7 +525,7 @@ function renderShop(feedback=""){
   if(!result.ok){renderShop(result.reason==="INSUFFICIENT_MANA"?"A full 10-Mana container is required.":"Shield charging is unavailable while charge remains.");announceTransaction("ARCANE SHIELD CHARGE FAILED","warning");return;}
   if(!persistWalletState(result.state))return;
   animateManaContainerDrain();
-  renderShop("Arcane Shield charged.");
+  renderShop();
   announceTransaction("ARCANE SHIELD CHARGED","success");
  }));
  $("shop-items").querySelectorAll("[data-upgrade-mana-capacity]").forEach(b=>b.addEventListener("click",()=>{
