@@ -1,6 +1,13 @@
 name: Gate Pack mobile geometry browser QA
 
 on:
+  push:
+    branches:
+      - ci/gate-pack-public-browser-qa-2026-12-13
+    paths:
+      - "tests/dual_pack_hub_browser_smoke.py"
+      - "dual-pack-manifest.json"
+      - ".github/workflows/gate-pack-mobile-geometry.yml"
   pull_request:
     paths:
       - "tests/dual_pack_hub_browser_smoke.py"
