@@ -58,17 +58,20 @@ process.stdout.write(result.source);
         self.assertEqual(html.count('id="arcane-shield-panel"'), 1)
 
         game = self.read("nu-games.js")
-        self.assertIn('hpBar.classList.toggle("has-arcane-shield",active)', game)
-        self.assertIn("panel.hidden=!active", game)
+        self.assertIn('hpBar.classList.toggle("has-arcane-shield",visible)', game)
+        self.assertIn("panel.hidden=!visible", game)
+        self.assertIn('panel.classList.toggle("charge-only",chargeOnly)', game)
+        self.assertIn("button.hidden=!canCharge", game)
 
         css = self.read("nu-arcane-shield.css")
         self.assertIn("#game-view.active .hp-bar.has-arcane-shield .nu-arcane-shield", css)
         self.assertIn("@media(max-width:520px)", css)
 
-    def test_xp_hud_keeps_zero_progress_visible_after_level_up(self):
+    def test_xp_hud_hides_zero_progress_after_level_up(self):
         game = self.read("nu-games.js")
         profile = self.read("nu-player-ui.js")
-        self.assertIn('$("xp-fill").parentElement.hidden=false', game)
+        self.assertIn("xpWrap.hidden=xp<=0", game)
+        self.assertIn("xpWrap.setAttribute(\"aria-valuenow\",String(xp))", game)
         self.assertIn('$("xp-value").textContent=state.save.xp+" / 100"', game)
         self.assertIn('$("level-chip").textContent="LV "+state.save.level', game)
         self.assertIn('$("player-xp").parentElement.hidden=false', profile)
