@@ -524,7 +524,7 @@ function renderShop(feedback=""){
   const result=NUWallet.chargeArcaneShield(state.save,"store");
   if(!result.ok){renderShop(result.reason==="INSUFFICIENT_MANA"?"A full 10-Mana container is required.":"Shield charging is unavailable while charge remains.");announceTransaction("ARCANE SHIELD CHARGE FAILED","warning");return;}
   if(!persistWalletState(result.state))return;
-  animateManaContainerDrain();
+  showFloatingChange("−10 Mana","loss");showFloatingChange("+10 Defense","gain");
   renderShop();
   announceTransaction("ARCANE SHIELD CHARGED","success");
  }));
