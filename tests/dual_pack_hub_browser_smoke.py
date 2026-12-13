@@ -223,7 +223,12 @@ async def run(base_url: str, output: Path) -> None:
         await page.locator("#bag-view.active").wait_for(timeout=15000)
         if not await page.locator("#nu-pack-gate-mount").evaluate("(e)=>e.hidden && e.inert && e.getAttribute('aria-hidden')==='true'"):
             raise RuntimeError("Pack Gate must be fully hidden and inert outside the Home view")
-        await page.locator("#bag-back").click()
+        utility_gateway=page.locator("#nu-hex-gateway")
+        await utility_gateway.wait_for(state="visible",timeout=15000)
+        if await page.locator("#bag-back").is_visible(): raise RuntimeError("Utility pages must use the Gateway return path, not a duplicate Bag Back control")
+        await utility_gateway.locator(".nu-gateway-trigger").hover()
+        await utility_gateway.locator('[data-action="back"]').wait_for(state="visible",timeout=5000)
+        await utility_gateway.locator('[data-action="back"]').click()
         await page.locator("#home-view.active").wait_for(timeout=15000)
         await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
         await gate.hover()
