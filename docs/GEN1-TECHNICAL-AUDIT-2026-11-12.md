@@ -25,7 +25,7 @@ Governance distinction retained: R17 is source identity/provenance, R18 is intak
 - Bubble Hunt: successful interactions award XP.
 - Mana Collector: successful interactions award Mana; full storage blocks collection.
 - Chaos Attack: N-BI shot consumes 10 Mana and neutralizes one Chaos mass; surviving masses advance and breach the defense boundary.
-- Each selected core game round uses 10 successful interactions. Random launch selects only the three core games.
+- Bubble Hunt and Mana Collector use 10 successful interactions per round. Chaos Attack scales to available full 10-Mana capsules (1–9 targets; maximum capacity remains 9); it requires at least one full capsule. Random launch includes Chaos only when at least 10 Mana is available and otherwise selects from the remaining core games.
 - XP, level, Mana, HP, HP-pill inventory and related demo values use localStorage key `nu-world-save-v1`; this is browser-local, not cloud-synced.
 
 ### HP and store debugging
@@ -37,10 +37,12 @@ Governance distinction retained: R17 is source identity/provenance, R18 is intak
 - Store purchase spends 10 XP and adds one pill; the store only lists the item when affordable. Purchase success/failure and use feedback are shown through the transaction toast.
 
 ### Graphics
-- Existing graphics are modular: capability budget, exact-image background loader, independent dynamic Canvas overlay, game render adapter, and runtime orchestrator.
+- Existing graphics remain modular: capability budget, exact-image background loader, independent dynamic Canvas overlay, game render adapter, and runtime orchestrator.
 - Four quality tiers are allocated from device capability; low-tier profiles reduce overlay budgets and parallax rather than modifying the source artwork.
-- Canonical image path expected by runtime: `assets/nu-celestial-city.png`.
-- Verified that this PNG is currently absent from the public repository (404). `assets/README.md` records a private archive blob and exact upload target. Until the original PNG is uploaded, the background engine correctly falls back to the existing procedural pixel-world layer.
+- The current Main Live-Pack canonical visual base is `assets/nu-world-background.svg`. The Product candidate carries the same exact bytes, pinned by Git blob SHA-1 `e2d6e7cd48f32a45b6fd80e7d613f5805b2c79ad` and SHA-256 `af78c5174d5ed65e8a00bfcd9c091c091545294e1306b028da9843e8190a767b`.
+- The legacy PNG remains historical source/archive material and is no longer the active background-engine target. The current background engine uses the SVG; the procedural pixel-world renderer remains a separate fallback path.
+- The candidate publication allowlist now includes the exact active SVG asset; the dual-pack manifest pins 66 runtime files.
+- Profile-photo upload controls and human-report export/download functions from the newer Main tree are not imported into the Product candidate because the Product privacy regression contracts prohibit them pending separate review.
 - Offline support is not guaranteed; saves are localStorage only; no server accounts/cloud sync are present.
 - The adaptive/network sampling module remains unchanged. The network sampler is a small same-origin HTTP probe, not ICMP or a comprehensive throughput test.
 

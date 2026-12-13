@@ -52,27 +52,25 @@ jobs:
         run: git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack
 
 
-      - name: Capture or bootstrap the exact 65-file runtime baseline
+      - name: Capture or bootstrap the exact allowlisted Main runtime baseline
         id: capture
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |2
+        run: |
           set -euo pipefail
           ROOT="snapshot"
-          mkdir -p "$ROOT/site" "$ROOT/headers" "$ROOT/browser"
-          git -C livepack ls-tree -r --name-only HEAD \
-            | grep -v '^\.github/' \
-            | grep -v '^N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md$' \
-            | grep -v '^N.U-G.S-NAMING.md$' \
-            | grep -v '^PRODUCT-NAMING-AUTHORITY.md$' \
-            | sort > /tmp/runtime-paths.txt
-          COUNT="$(wc -l < /tmp/runtime-paths.txt | tr -d ' ')"
-          test "$COUNT" = "65"
-          cp /tmp/runtime-paths.txt "$ROOT/source-paths.txt"
-          : > "$ROOT/missing-public-paths.txt"
-          : > "$ROOT/missing-local-references.txt"
-          HTTP_STATUS="$(curl --silent --show-error --location --output /tmp/public-root.html --write-out '%{http_code}' --max-time 20 "$PUBLIC_URL/" || true)"
+          mkdir -p "$ROOT/site" "$ROOT/source-runtime" "$ROOT/headers" "$ROOT/browser"
+          python .github/security/publication-guard/publication_guard.py \
+            --source livepack \
+            --destination "$ROOT/source-runtime" \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+            --report "$ROOT/publication-guard-baseline-report.json"
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          SOURCE_COUNT="$(find "$ROOT/source-runtime" -type f | wc -l | tr -d ' ')"
+          test "$SOURCE_COUNT" = "$EXPECTED_MAIN_FILE_COUNT"
+          find "$ROOT/source-runtime" -type f -printf '%P\\n' | sort > "$ROOT/source-paths.txt"
+          HTTP_STATUS="$(curl --globoff --silent --show-error --location --output /tmp/public-root.html --write-out '%{http_code}' --max-time 20 "$PUBLIC_URL/" || true)"
           if [[ "$HTTP_STATUS" == "404" ]]; then
             DEPLOYMENT_COUNT="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/deployments?environment=github-pages&per_page=1" --jq 'length')"
             if [[ "$DEPLOYMENT_COUNT" != "0" ]]; then
@@ -91,27 +89,26 @@ jobs:
                 fi
               fi
             fi
-            python .github/security/publication-guard/publication_guard.py \
-              --source livepack \
-              --destination "$ROOT/site" \
-              --allowlist .github/security/publication-guard/runtime-allowlist.txt \
-              --report "$ROOT/publication-guard-bootstrap-report.json"
+            cp -a "$ROOT/source-runtime/." "$ROOT/site/"
             cp "$ROOT/site/index.html" "$ROOT/served-root.html"
-            printf '%s\n' "HTTP 404: no prior public deployment. Snapshot below is the exact canonical Live-Pack source, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
+            printf '%s\\n' "HTTP 404: no prior public deployment. Snapshot below is the exact 66-file allowlisted Main runtime, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
             BASELINE_KIND="BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT"
             SERVED_SOURCE_COMMIT="$(node -p "require('./livepack/build-info.json').sourceCommit")"
             node -e "const x=require('./livepack/build-info.json');if(!x.sourceCommit)process.exit(1);console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
             BROWSER_EVIDENCE="NOT_RUN_NO_EXISTING_PUBLIC_DEPLOYMENT"
             SERVED_COUNT="$(find "$ROOT/site" -type f | wc -l | tr -d ' ')"
             MISSING_COUNT=0
+            HASH_MISMATCH_COUNT=0
             UNRESOLVED_COUNT=0
-            echo "BOOTSTRAP: no public deployment exists; exact 65-file Live-Pack source archived as the pre-publication baseline."
+            echo "BOOTSTRAP: no public deployment exists; exact allowlisted Main runtime archived as the pre-publication baseline."
           elif [[ "$HTTP_STATUS" == "200" ]]; then
+            rm -rf "$ROOT/site"
+            mkdir -p "$ROOT/site"
             SUMMARY="$(python scripts/capture_dual_pack_baseline.py --base-url "$PUBLIC_URL" --output "$ROOT")"
             BASELINE_KIND="$(jq -r '.baseline_kind' <<<"$SUMMARY")"
             BROWSER_EVIDENCE="$(jq -r '.browser_evidence' <<<"$SUMMARY")"
             SERVED_COUNT="$(jq -r '.runtime_file_count' <<<"$SUMMARY")"
-            COUNT="$(jq -r '.source_file_count' <<<"$SUMMARY")"
+            SOURCE_COUNT="$(jq -r '.source_file_count' <<<"$SUMMARY")"
             MISSING_COUNT="$(jq -r '.missing_file_count' <<<"$SUMMARY")"
             HASH_MISMATCH_COUNT="$(jq -r '.hash_mismatch_count' <<<"$SUMMARY")"
             UNRESOLVED_COUNT="$(jq -r '.unresolved_reference_count' <<<"$SUMMARY")"
@@ -124,13 +121,13 @@ jobs:
           echo "baseline_kind=$BASELINE_KIND" >> "$GITHUB_OUTPUT"
           echo "browser_evidence=$BROWSER_EVIDENCE" >> "$GITHUB_OUTPUT"
           echo "runtime_file_count=$SERVED_COUNT" >> "$GITHUB_OUTPUT"
-          echo "source_file_count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "source_file_count=$SOURCE_COUNT" >> "$GITHUB_OUTPUT"
           echo "missing_file_count=$MISSING_COUNT" >> "$GITHUB_OUTPUT"
           echo "hash_mismatch_count=${HASH_MISMATCH_COUNT:-0}" >> "$GITHUB_OUTPUT"
           echo "unresolved_reference_count=$UNRESOLVED_COUNT" >> "$GITHUB_OUTPUT"
           echo "baseline_source_commit=$SERVED_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           echo "Baseline kind: $BASELINE_KIND" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "Captured $SERVED_COUNT served files; $MISSING_COUNT of $COUNT source paths returned HTTP 404; unresolved local references: $UNRESOLVED_COUNT." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Captured $SERVED_COUNT served files; $MISSING_COUNT of $SOURCE_COUNT source paths returned HTTP 404; unresolved local references: $UNRESOLVED_COUNT." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real browser views of homepage, Studio and Issue Mentor demo
         if: startsWith(steps.capture.outputs.baseline_kind, 'SERVED_')
         run: |

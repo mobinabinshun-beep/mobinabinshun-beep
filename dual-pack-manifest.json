@@ -7,10 +7,10 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "c064e0cf286c9533ee48a54cc0140b7dffd361bc",
+    "packCommit": "b4805fa61c2e19f88a4c310b75a79f7cd9b670de",
     "entry": "./main/index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
-    "expectedRuntimeFileCount": 65,
+    "expectedRuntimeFileCount": 66,
     "humanQaStatus": "PENDING",
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
@@ -18,7 +18,7 @@
       "Repository#99 (internal owner record)",
       "Emergency-Live-Pack#2"
     ],
-    "machineQaRunId": 49082345750
+    "machineQaRunId": 49109391620
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
@@ -69,6 +69,9 @@
       "reducedMotion": "STATIC_COMPLETE_FRAME"
     },
     "interactionDuringLoading": "BLOCKED_UNTIL_READY",
-    "pageRuntimePolicy": "ONE_ACTIVE_RUNTIME_FULL_PAGE_RELOAD"
+    "pageRuntimePolicy": "ONE_ACTIVE_RUNTIME_FULL_PAGE_RELOAD",
+    "packGateRequiresCalibrationDismissal": true,
+    "packGateBeforeDismissal": "HIDDEN_NO_LAYOUT_NO_POINTER",
+    "packGateAfterDismissal": "HOME_ONLY"
   }
 }

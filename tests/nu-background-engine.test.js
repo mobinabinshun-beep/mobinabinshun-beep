@@ -12,22 +12,22 @@ const css = read("nu-world.css");
 const engine = read("nu-background-engine.js");
 const runtime = read("nu-graphics-runtime.js");
 
-test("public runtime targets the documented PNG and validates it if transferred", () => {
-  assert.match(engine, /const ASSET="\.\/assets\/nu-celestial-city\.png"/);
-  const assetPath = path.join(root, "assets/nu-celestial-city.png");
-  if (fs.existsSync(assetPath)) {
-    const bytes = fs.readFileSync(assetPath);
-    assert.ok(bytes.length > 0, "canonical PNG must not be empty");
-    const gitBlobSha = crypto.createHash("sha1")
-      .update(Buffer.from("blob " + bytes.length + "\0"))
-      .update(bytes)
-      .digest("hex");
-    assert.equal(gitBlobSha, "d73afd484ef8b459c908c1942ee0f47d27f93aa5");
-  }
+test("public runtime targets the documented SVG and validates its exact source bytes", () => {
+  assert.match(engine, /const ASSET="\.\/assets\/nu-world-background\.svg"/);
+  const assetPath = path.join(root, "assets/nu-world-background.svg");
+  assert.ok(fs.existsSync(assetPath), "canonical SVG must be present in the candidate");
+  const bytes = fs.readFileSync(assetPath);
+  assert.ok(bytes.length > 0, "canonical SVG must not be empty");
+  const gitBlobSha = crypto.createHash("sha1")
+    .update(Buffer.from("blob " + bytes.length + "\0"))
+    .update(bytes)
+    .digest("hex");
+  assert.equal(gitBlobSha, "e2d6e7cd48f32a45b6fd80e7d613f5805b2c79ad");
+  assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"), "af78c5174d5ed65e8a00bfcd9c091c091545294e1306b028da9843e8190a767b");
 });
 test("demo page loads the image-first engine and the engine points to the local public asset", () => {
   assert.match(html, /<script src="\.\/nu-background-engine\.js(?:\?[^"]*)?"><\/script>/);
-  assert.match(engine, /const ASSET="\.\/assets\/nu-celestial-city\.png"/);
+  assert.match(engine, /const ASSET="\.\/assets\/nu-world-background\.svg"/);
   assert.match(engine, /img\.onload=/);
   assert.match(engine, /nu-image-scene-active/);
   assert.match(engine, /img\.onerror=/);

@@ -132,9 +132,9 @@
   },
   "graphicsRuntime": {
     "version": "0.3-preview",
-    "visualBase": "archived-owner-supplied-png",
-    "assetPath": "assets/nu-celestial-city.png",
-    "assetBlobSha": "d73afd484ef8b459c908c1942ee0f47d27f93aa5",
+    "visualBase": "Live-Pack Main canonical SVG background",
+    "assetPath": "assets/nu-world-background.svg",
+    "assetBlobSha": "e2d6e7cd48f32a45b6fd80e7d613f5805b2c79ad",
     "preserveSourcePixels": true,
     "tiers": [
       "economy",
@@ -154,14 +154,14 @@
       "camera parallax",
       "foreground game/UI"
     ],
-    "fallback": "restore Generation 1 procedural renderer when source image fails",
+    "fallback": "neutral image fallback with the Generation 1 procedural renderer retained as a separate fallback layer",
     "nativeAndroid": false,
     "nativeIOS": false,
     "offlineLauncher": false,
     "onlineAuthoritativeServices": false,
-    "archiveSource": "NU-INGEST-ARCHIVE/ASSETS/NU-Celestial-City/Original reference image file for Niroo Universe (N.U).png",
-    "publicAssetStatus": "PRESENT_IN_SOURCE_AND_CANDIDATE; SHA-256 VERIFIED",
-    "assetSha256": "901b19a90892ecc7e5185891a7d1a1e822299188043d2220650c2bd7e176ea52"
+    "archiveSource": "Canonical SVG asset pinned from Live-Pack Main; exact source commit recorded in dual-pack-manifest.json",
+    "publicAssetStatus": "PRESENT_IN_PRODUCT_SOURCE_AND_CANDIDATE; Git blob SHA-1 and SHA-256 VERIFIED",
+    "assetSha256": "af78c5174d5ed65e8a00bfcd9c091c091545294e1306b028da9843e8190a767b"
   },
   "libraryTools": [
     {

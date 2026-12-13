@@ -138,6 +138,34 @@ class StableBuildInfoTests(unittest.TestCase):
             self.assertTrue(result["has_changes"])
             self.assertEqual(result["runtime_changes"], ["assets/new-sprite.svg"])
 
+    def test_live_only_nonruntime_trees_do_not_block_allowlisted_sync(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            product = root / "product"
+            live = root / "live"
+            product.mkdir()
+            live.mkdir()
+            allowlist = product / ".github" / "security" / "publication-guard" / "runtime-allowlist.txt"
+            allowlist.parent.mkdir(parents=True)
+            allowlist.write_text("index.html\nbuild-info.json\n", encoding="utf-8")
+            (product / "index.html").write_text("<main>same</main>", encoding="utf-8")
+            (live / "index.html").write_text("<main>same</main>", encoding="utf-8")
+            (product / "build-info.json").write_text('{"packageVersion":"1"}', encoding="utf-8")
+            (live / "build-info.json").write_text('{"packageVersion":"1"}', encoding="utf-8")
+            for folder, name in (("archive", "old.md"), ("docs", "old.md"), ("tests", "old.test.js")):
+                target = live / folder
+                target.mkdir()
+                (target / name).write_text("non-runtime evidence", encoding="utf-8")
+            for repo in (product, live):
+                subprocess.run(["git", "init", "-q", str(repo)], check=True)
+                subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "user.name", "NUGS QA"], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "user.email", "qa@nugs.invalid"], check=True)
+                subprocess.run(["git", "-C", str(repo), "commit", "-qm", "fixture"], check=True)
+            result = MODULE.classify(product, live)
+            self.assertFalse(result["has_changes"])
+            self.assertEqual(result["runtime_changes"], [])
+
     def test_removing_a_live_runtime_asset_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

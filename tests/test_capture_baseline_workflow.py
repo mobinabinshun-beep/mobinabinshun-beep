@@ -33,7 +33,7 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
     def test_public_404s_and_hash_mismatches_are_preserved_as_gaps(self):
         workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
         script = (ROOT / "scripts/capture_dual_pack_baseline.py").read_text(encoding="utf-8")
-        self.assertIn("run: |2", workflow)
+        self.assertRegex(workflow, r"(?m)^\\s+run: \\|2?$")
         self.assertIn("missing-public-paths.txt", script)
         self.assertIn("404-responses", script)
         self.assertIn("hash-mismatches.txt", script)

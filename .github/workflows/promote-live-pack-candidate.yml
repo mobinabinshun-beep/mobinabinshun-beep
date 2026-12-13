@@ -38,9 +38,9 @@ jobs:
           set -euo pipefail
           git clone --no-tags --branch main https://github.com/mobinabinshun-beep/Live-Pack.git livepack-contract
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'publication_guard_blob=01947b9dea5f9d6d7a7031ce87561b117ff58b4b' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'runtime_allowlist_blob=bb82bdf1f5ce208881883989f79090749e4ef354' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'publication_guard_blob=a967b13a8626eb61b863cf841a6cf33d117f790e' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'runtime_allowlist_blob=daecbe848e88111267e4ffd6f75afe0b3c48f781' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           python .github/security/publication-guard/publication_guard.py \
             --source livepack-contract \
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
@@ -62,8 +62,9 @@ jobs:
           grep -Fq 'N.U Live-Pack pre-transfer machine gate' "$FILE"
           grep -Fq 'capture-live-runtime-baseline.yml' "$FILE"
           BASELINE=.github/workflows/capture-live-runtime-baseline.yml
-          grep -Fq "grep -v '^N.U-G.S-NAMING.md$'" "$BASELINE"
-          grep -Fq "grep -v '^PRODUCT-NAMING-AUTHORITY.md$'" "$BASELINE"
+          grep -Fq 'publication_guard.py' "$BASELINE"
+          grep -Fq 'runtime-allowlist.txt' "$BASELINE"
+          grep -Fq 'expectedRuntimeFileCount' "$BASELINE"
           grep -Fq 'excluded={"N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md","N.U-G.S-NAMING.md","PRODUCT-NAMING-AUTHORITY.md"}' "$FILE"
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$BASELINE"
           grep -Fq 'Record verified baseline and readiness in Product automation log Issue 285' "$BASELINE"
@@ -85,7 +86,7 @@ jobs:
           print("PASS: public automation comments contain no private Archive paths or hashes.")
           PY
           grep -Fq 'repos/mobinabinshun-beep/mobinabinshun-beep/issues/285/comments' "$FILE"
-          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'runtime-allowlist.txt' .github/workflows/deploy-live-pack-pages.yml
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep' "$BASELINE"
@@ -94,14 +95,15 @@ jobs:
           grep -Fq 'Preserve captured public baseline as a workflow artifact' "$BASELINE"
           grep -Fq 'Clone the private N.U Archive after public capture artifact' "$BASELINE"
           grep -Fq 'N.U-Game-Studio-Archive.git" archive_repo' "$BASELINE"
-          grep -Fq 'urllib.parse import quote' "$BASELINE"
+          grep -Fq 'urllib.parse import quote' scripts/capture_dual_pack_baseline.py
           grep -Fq 'curl --globoff --silent --show-error --location' "$BASELINE"
-          grep -Fq 'HTTP_FILE_STATUS' "$BASELINE"
-          grep -Fq 'missing-public-paths.txt' "$BASELINE"
-          grep -Fq '404-responses' "$BASELINE"
-          grep -Fq 'html_without_scripts=re.sub' "$BASELINE"
-          grep -Fq 'css_url.findall(html_without_scripts)' "$BASELINE"
-          ! grep -Fq 'css_url.findall(html)' "$BASELINE"
+          CAPTURE_SCRIPT=scripts/capture_dual_pack_baseline.py
+          grep -Fq 'def fetch(url: str)' "$CAPTURE_SCRIPT"
+          grep -Fq 'missing-public-paths.txt' "$CAPTURE_SCRIPT"
+          grep -Fq '404-responses' "$CAPTURE_SCRIPT"
+          grep -Fq 'html_without_scripts = re.sub' "$CAPTURE_SCRIPT"
+          grep -Fq 'CSS_URL.findall(html_without_scripts)' "$CAPTURE_SCRIPT"
+          ! grep -Fq 'CSS_URL.findall(html)' "$CAPTURE_SCRIPT"
           grep -Fq 'sha256sum -c' "$BASELINE"
           grep -Fq 'LIVE_PACK_WRITE_TOKEN' "$FILE"
           grep -Fq 'NUGS_ARCHIVE_TOKEN' "$FILE"
@@ -111,12 +113,13 @@ jobs:
           grep -Fq 'base64 -w0' "$FILE"
           grep -Fq 'Clone the private N.U Archive after runtime diff and credential check' "$FILE"
           grep -Fq 'Clone the public canonical Live-Pack main read-only' "$FILE"
-          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fq '.github/security/publication-guard/publication_guard.py' "$FILE"
           grep -Fq 'runtime-allowlist.txt' "$FILE"
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'nu-wallet.js' .github/scripts/promotion_diff.py
           grep -Fq 'nu-games.js' .github/scripts/promotion_diff.py
+          grep -Fq 'NON_RUNTIME_PREFIXES = ("archive/", "docs/", "tests/")' .github/scripts/promotion_diff.py
           grep -Fq 'nu-casino.js' .github/scripts/promotion_diff.py
           grep -Fq 'while IFS= read -r file' "$FILE"
           grep -Fq 'git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul' "$FILE"
@@ -149,7 +152,7 @@ jobs:
           assert dual.index("Create and verify private pre-deployment archives before Pages write") < dual.index("Deploy dual-pack QA hub to the existing Pages URL")
           assert "PUBLIC_QA_PREVIEW_ONLY" in dual
           assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.rindex("Clone the private N.U Archive after runtime diff and credential check")
-          assert "7450f6bb8378e1402d1169cf422b122398985cae" in deploy
+          assert "2c57484566e186cb61d7171c8137e5f656be3058" in deploy
           layout_step=promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
           import re
           for pattern in (r"function\s+([A-Za-z_$][\w$]*)\s*\(", r"(?m)^  return\s*\{([^}]*)\};", r"(?m)^  return\s*\{[^}]*\};"):

@@ -8,6 +8,7 @@ assets/material/Mana-icon-in-the-game-N-U.svg
 assets/material/nu-arcane-shield.svg
 assets/nu-celestial-city.png
 assets/nu-hp-pill-golden-pixel.svg
+assets/nu-world-background.svg
 build-info.json
 casino.html
 exchange.html

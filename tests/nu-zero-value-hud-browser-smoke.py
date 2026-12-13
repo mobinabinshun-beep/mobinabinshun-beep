@@ -20,7 +20,7 @@ def seed_script(save: dict) -> str:
     )
 
 
-async def open_chaos(browser, base_url: str, viewport: dict, mobile: bool, save: dict):
+async def open_chaos(browser, base_url: str, viewport: dict, mobile: bool, save: dict, game_id: str = "chaos"):
     context = await browser.new_context(
         viewport=viewport,
         is_mobile=mobile,
@@ -41,7 +41,7 @@ async def open_chaos(browser, base_url: str, viewport: dict, mobile: bool, save:
         await page.locator("#intro-close").click()
     await page.locator("#menu-open").wait_for(state="visible", timeout=20000)
     await page.locator("#menu-open").click()
-    await page.locator("#menu-chaos").click()
+    await page.locator(f"#menu-{game_id}").click()
     await page.locator("#game-view.active").wait_for(state="visible", timeout=20000)
     await page.wait_for_timeout(120)
     return context, page, errors
@@ -72,12 +72,10 @@ def save_state(**overrides) -> dict:
 async def assert_zero_meters(browser, base_url: str, viewport: dict, mobile: bool):
     context, page, errors = await open_chaos(
         browser, base_url, viewport, mobile,
-        save_state(hp=0, hpPills=0, xp=0, mana=0, manaCapsules=2, arcaneShieldCharge=0, arcaneShieldLevel=1),
+        save_state(hp=0, hpPills=0, xp=0, mana=10, manaCapsules=2, arcaneShieldCharge=0, arcaneShieldLevel=1),
     )
     assert await page.locator("#level-chip").is_visible(), "Level chip must remain visible at zero XP"
     assert await page.locator("#xp-fill").evaluate("(el) => el.parentElement.hidden"), "Zero XP bar must be hidden"
-    assert await page.locator("#mana-fill").evaluate("(el) => el.parentElement.hidden"), "Zero Mana bar must be hidden"
-    assert await page.locator("#mana-capsules").evaluate("(el) => el.hidden"), "Empty Mana capsules must be hidden"
     assert await page.locator("#hp-bar").evaluate("(el) => el.hidden"), "Zero HP meter must be hidden"
     assert await page.locator("#arcane-shield-panel").evaluate("(el) => el.hidden"), "Unavailable zero Shield panel must be hidden"
     assert not errors, "Browser runtime errors: " + "; ".join(errors)
@@ -85,10 +83,24 @@ async def assert_zero_meters(browser, base_url: str, viewport: dict, mobile: boo
 
 
 
+async def assert_zero_mana_hud(browser, base_url: str, viewport: dict, mobile: bool):
+    # Mana Collector remains launchable at zero Mana; this isolates the zero-value Mana HUD contract
+    # without weakening Chaos Attack's full-capsule launch requirement.
+    context, page, errors = await open_chaos(
+        browser, base_url, viewport, mobile,
+        save_state(hp=5, hpPills=0, xp=0, mana=0, manaCapsules=2, arcaneShieldCharge=0, arcaneShieldLevel=1),
+        game_id="mana",
+    )
+    assert await page.locator("#mana-fill").evaluate("(el) => el.parentElement.hidden"), "Zero Mana bar must be hidden"
+    assert await page.locator("#mana-capsules").evaluate("(el) => el.hidden"), "Empty Mana capsules must be hidden"
+    assert not errors, "Browser runtime errors: " + "; ".join(errors)
+    await context.close()
+
+
 async def assert_hp_pill_only(browser, base_url: str, viewport: dict, mobile: bool):
     context, page, errors = await open_chaos(
         browser, base_url, viewport, mobile,
-        save_state(hp=0, hpPills=1, xp=0, mana=0, manaCapsules=1, arcaneShieldCharge=0, arcaneShieldLevel=1),
+        save_state(hp=0, hpPills=1, xp=0, mana=10, manaCapsules=1, arcaneShieldCharge=0, arcaneShieldLevel=1),
     )
     button = page.locator("#hp-pill-use")
     await button.wait_for(state="visible", timeout=2500)
@@ -149,6 +161,7 @@ async def run(base_url: str):
             ({"width": 390, "height": 844}, True, "mobile"),
         ]:
             await assert_zero_meters(browser, base_url, viewport, mobile)
+            await assert_zero_mana_hud(browser, base_url, viewport, mobile)
             await assert_hp_pill_only(browser, base_url, viewport, mobile)
             await assert_positive_restore(browser, base_url, viewport, mobile)
             await assert_charge_only(browser, base_url, viewport, mobile)

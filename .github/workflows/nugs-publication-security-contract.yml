@@ -88,8 +88,8 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'source_commit=7450f6bb8378e1402d1169cf422b122398985cae' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "01947b9dea5f9d6d7a7031ce87561b117ff58b4b"
+          grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "a967b13a8626eb61b863cf841a6cf33d117f790e"
           python - <<'PY'
           import json
           from pathlib import Path, PurePosixPath

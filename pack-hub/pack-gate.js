@@ -2,23 +2,37 @@
   "use strict";
   const mount = document.getElementById("nu-pack-gate-mount");
   const home = document.getElementById("home-view");
+  const calibrationNotice = document.getElementById("intro");
+  const topbar = document.querySelector(".topbar");
   if (!mount || !home) return;
   const syncHomeVisibility = () => {
     const activeViews = Array.from(document.querySelectorAll(".view.active"));
+    const calibrationDismissed = !calibrationNotice ||
+      calibrationNotice.hidden ||
+      calibrationNotice.classList.contains("hidden") ||
+      getComputedStyle(calibrationNotice).display === "none" ||
+      getComputedStyle(calibrationNotice).visibility === "hidden";
     const onHome = activeViews.length === 1 &&
       activeViews[0] === home &&
       home.classList.contains("active") &&
-      !document.body.classList.contains("article-mode");
+      !document.body.classList.contains("article-mode") &&
+      calibrationDismissed;
+    if (onHome && topbar) {
+      const topbarBottom = topbar.getBoundingClientRect().bottom;
+      mount.style.top = `${Math.ceil(Math.max(136, topbarBottom + 12))}px`;
+    }
     mount.hidden = !onHome;
     mount.inert = !onHome;
     mount.setAttribute("aria-hidden", String(!onHome));
     if (!onHome) mount.classList.remove("nu-pack-identity-revealed");
   };
   const visibilityObserver = new MutationObserver(syncHomeVisibility);
-  [document.body, ...document.querySelectorAll(".view")].forEach(element => {
-    visibilityObserver.observe(element, { attributes: true, attributeFilter: ["class"] });
+  [document.body, ...document.querySelectorAll(".view"), calibrationNotice].filter(Boolean).forEach(element => {
+    const attributeFilter = element === calibrationNotice ? ["class", "hidden", "style"] : ["class"];
+    visibilityObserver.observe(element, { attributes: true, attributeFilter });
   });
   syncHomeVisibility();
+  window.addEventListener("resize", syncHomeVisibility, { passive: true });
   const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;
   const SESSION_KEY = "nu.emergency.session.v1";
   let ttlMs = 24 * 60 * 60 * 1000, lastWrite = 0, holdTimer = 0, dialog = null;

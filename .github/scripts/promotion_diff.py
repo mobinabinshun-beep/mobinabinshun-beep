@@ -26,6 +26,7 @@ RUNTIME_ALLOWLIST = {
     "nu-casino.js",
     "issue-mentor-demo.html",
     "demos/issue-mentor/issue-mentor-demo.js",
+    "assets/nu-world-background.svg",
 }
 METADATA_ALLOWLIST = {"build-info.json"}
 EXCLUDED = {
@@ -33,6 +34,11 @@ EXCLUDED = {
     "N.U-G.S-NAMING.md",
     "PRODUCT-NAMING-AUTHORITY.md",
 }
+NON_RUNTIME_PREFIXES = ("archive/", "docs/", "tests/")
+
+
+def is_non_runtime_path(path: str) -> bool:
+    return path.startswith(".github/") or path.startswith(NON_RUNTIME_PREFIXES) or path in EXCLUDED
 VOLATILE_BUILD_INFO_KEYS = {
     "sourceCommit",
     "machineQaStatus",
@@ -115,7 +121,7 @@ def classify(source_root: Path, live_root: Path):
     allowed = runtime_paths | METADATA_ALLOWLIST
 
     for path in live:
-        if path.startswith(".github/") or path in EXCLUDED:
+        if is_non_runtime_path(path):
             continue
         if path not in source:
             raise SystemExit(
@@ -129,7 +135,7 @@ def classify(source_root: Path, live_root: Path):
     unexpected = []
 
     for path, live_sha in live.items():
-        if path.startswith(".github/") or path in EXCLUDED or path not in source:
+        if is_non_runtime_path(path) or path not in source:
             continue
         if source[path] == live_sha:
             continue

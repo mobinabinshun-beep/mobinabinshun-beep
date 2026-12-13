@@ -7,11 +7,23 @@ on:
     paths:
       - "tests/dual_pack_hub_browser_smoke.py"
       - "tests/gate_pack_mobile_geometry.py"
+      - "pack-hub/pack-gate.js"
+      - "dual-pack-manifest.json"
+      - "scripts/build_dual_pack_site.py"
+      - "nu-games.js"
+      - "tests/nu-keyboard-gameplay.test.js"
+      - "docs/GEN1-TECHNICAL-AUDIT-2026-11-12.md"
       - ".github/workflows/gate-pack-mobile-geometry.yml"
   pull_request:
     paths:
       - "tests/dual_pack_hub_browser_smoke.py"
       - "tests/gate_pack_mobile_geometry.py"
+      - "pack-hub/pack-gate.js"
+      - "dual-pack-manifest.json"
+      - "scripts/build_dual_pack_site.py"
+      - "nu-games.js"
+      - "tests/nu-keyboard-gameplay.test.js"
+      - "docs/GEN1-TECHNICAL-AUDIT-2026-11-12.md"
       - "pack-hub/pack-gate.css"
       - ".github/workflows/gate-pack-mobile-geometry.yml"
   workflow_dispatch:
@@ -32,31 +44,31 @@ jobs:
       - name: Check out geometry-test candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || '473d8e3a9fb02926c2d3fdc7e910b248ed285466' }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: test-source
       - name: Check out exact served Product source baseline
         uses: actions/checkout@v4
         with:
-          ref: a7907230726b942313d9cab780bdd46d569677f0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: product-source
           fetch-depth: 0
       - name: Check out candidate Gate Pack CSS
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || '9bbc585d34bd6ecaef7fb3ae07fdb460128533bd' }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: css-source
       - name: Check out exact Main Live-Pack source
         uses: actions/checkout@v4
         with:
           repository: mobinabinshun-beep/Live-Pack
-          ref: 5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5
+          ref: main
           path: main-source
           fetch-depth: 0
       - name: Check out exact Emergency Live-Pack source
         uses: actions/checkout@v4
         with:
           repository: mobinabinshun-beep/Emergency-Live-Pack
-          ref: 13d7e2fff4f72b3796c97733a92ba1659d4101f1
+          ref: main
           path: emergency-source
           fetch-depth: 0
       - name: Set up Python
@@ -71,11 +83,19 @@ jobs:
           MAIN_SHA="$(git -C ../main-source rev-parse HEAD)"
           EMERGENCY_SHA="$(git -C ../emergency-source rev-parse HEAD)"
           CSS_SHA="$(git -C ../css-source rev-parse HEAD)"
-          test "$PRODUCT_SHA" = "a7907230726b942313d9cab780bdd46d569677f0"
+          EXPECTED_PRODUCT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$PRODUCT_SHA" = "$EXPECTED_PRODUCT_SHA"
           test "$MAIN_SHA" = "$(jq -r '.main.packCommit' dual-pack-manifest.json)"
           test "$EMERGENCY_SHA" = "$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
           test "$(git -C ../css-source show "$CSS_SHA:pack-hub/pack-gate.css" | sha256sum | cut -d' ' -f1)" = "$(sha256sum ../css-source/pack-hub/pack-gate.css | cut -d' ' -f1)"
           cp ../css-source/pack-hub/pack-gate.css pack-hub/pack-gate.css
+          # This is a geometry test of the exact currently served Main runtime plus candidate Gate CSS.
+          # Refresh every allowlisted Main runtime file locally so Product/Main drift cannot mask layout QA.
+          while IFS= read -r file; do
+            [[ -n "$file" ]] || continue
+            mkdir -p "$(dirname "$file")"
+            cp "../main-source/$file" "$file"
+          done < .github/security/publication-guard/runtime-allowlist.txt
           MAIN_QA_RUN="$(jq -r '.main.machineQaRunId' dual-pack-manifest.json)"
           python scripts/build_dual_pack_site.py \
             --product-source . \
@@ -106,11 +126,17 @@ jobs:
             --base-url http://127.0.0.1:8765 \
             --output-dir artifacts/gate-pack-mobile-geometry \
             --manifest-path product-source/dual-pack-manifest.json
+          python test-source/tests/dual_pack_hub_browser_smoke.py \
+            --base-url http://127.0.0.1:8765 \
+            --output-dir artifacts/dual-pack-smoke \
+            --skip-core-games
       - name: Preserve exact-candidate geometry evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gate-pack-mobile-geometry-${{ github.run_id }}
-          path: artifacts/gate-pack-mobile-geometry
+          path: |
+            artifacts/gate-pack-mobile-geometry
+            artifacts/dual-pack-smoke
           if-no-files-found: warn
           retention-days: 30
