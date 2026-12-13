@@ -611,3 +611,8 @@ The official native product name is **N.U-G.S (Andreas)**. This repository follo
 ## Current owner-directed product contracts
 
 - [Gateway, Gate Pack, dual production lines and NUGS creation loop](./docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md) — owner clarification dated 2026-12-11.
+
+
+## NUGS controlled documentation and records
+
+The current controlled-document index is [NUGS Documentation Registry](docs/registry/README.md). Gate Pack placement, candidate admission, Gateway separation, implementation evidence and archive rules are governed by [NUGS-OD-2026-12-13-GATE-PACK-SCOPE-001](docs/operations/NUGS-OD-2026-12-13-GATE-PACK-SCOPE-001.md). Historical records are retained under [docs/archive](docs/archive/2026/NUGS-ARCHIVE-INDEX-2026-001.md); do not treat archived records as current authority.
