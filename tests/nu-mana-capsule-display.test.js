@@ -9,9 +9,11 @@ test("a full Mana capsule stays full instead of wrapping to zero",()=>{
  assert.doesNotMatch(games,/mana=state\.save\.mana%10/);
 });
 
-test("empty Mana containers remain visible and refillable",()=>{
- assert.match(games,/\$\("mana-fill"\)\.parentElement\.hidden=false/);
- assert.match(games,/\$\("mana-capsules"\)\.hidden=state\.save\.manaCapsules<1/);
+test("zero-value Mana bars and empty capsules are hidden until positive",()=>{
+ assert.match(games,/manaWrap\.hidden=mana<=0/);
+ assert.match(games,/filter\(slot=>slot\.amount>0\)/);
+ assert.match(games,/manaCapsules\.hidden=visibleManaCapsules\.length===0/);
+ assert.match(games,/manaCapsules\.innerHTML=visibleManaCapsules\.map/);
 });
 
 test("the drain animation follows a successful, persisted N-BI shot",()=>{
