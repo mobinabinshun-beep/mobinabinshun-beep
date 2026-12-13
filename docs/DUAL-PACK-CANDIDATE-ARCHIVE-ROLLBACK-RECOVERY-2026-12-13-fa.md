@@ -16,6 +16,17 @@ No new production branch is created. The existing Product PR and the existing Li
 - Emergency runtime remains pinned by the same manifest; its source is `13d7e2fff4f72b3796c97733a92ba1659d4101f1`.
 - Manifest pins and machine-run identifiers must be read from the exact candidate commit; never substitute a moving branch name for the recorded SHA during QA.
 
+## Merge boundary and privacy exclusions
+
+The current Main Live-Pack has newer runtime changes than the Product source. The candidate merges the reviewed, compatible parts rather than copying the whole Main tree blindly:
+
+- Preserved from current Main: the canonical `assets/nu-world-background.svg` and its verified hashes, the corresponding background engine, compatible engine/graphics-core/graphics-analysis updates, and Main's existing game audio cues.
+- Retained from Product: the privacy-approved Home, player UI, Studio page, Studio runtime, world stylesheet and graphics fallback contracts.
+- Explicitly not imported from the current Main source: profile/photo file-upload controls and human-report export/download functions. Product regression contracts prohibit these until separately reviewed and approved.
+- The candidate Main promotion will reconcile the Live-Pack runtime to this reviewed Product/Main combination. This is a deliberate policy boundary, not an accidental loss of files. The pre-promotion archive and backup ref are mandatory because the current Main tree contains additional, unapproved behavior.
+
+The active background asset is pinned by both Git blob SHA-1 and SHA-256 in `NU-GENERATION-1-MANIFEST.json`; the dual-pack manifest pins the exact Main source commit. The candidate inventory is 66 exact allowlisted runtime files after the active SVG is included.
+
 ## Required archive checkpoints
 
 1. **Pre-change public baseline:** preserve the existing Pages capture artifact and its workflow run record before any Pages write.
