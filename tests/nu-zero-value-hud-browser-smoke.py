@@ -29,7 +29,13 @@ async def open_chaos(browser, base_url: str, viewport: dict, mobile: bool, save:
     page = await context.new_page()
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    await page.add_init_script(seed_script(save))
+    # Chaos Attack now correctly requires one complete 10-Mana capsule to launch.
+    # For zero-Mana HUD cases, seed one capsule, launch, then spend it with a real N-BI action.
+    drain_mana_after_launch = save.get("mana", 0) == 0
+    launch_save = dict(save)
+    if drain_mana_after_launch:
+        launch_save["mana"] = 10
+    await page.add_init_script(seed_script(launch_save))
     response = await page.goto(
         urljoin(base_url.rstrip("/") + "/", "index.html"),
         wait_until="domcontentloaded",
@@ -43,6 +49,12 @@ async def open_chaos(browser, base_url: str, viewport: dict, mobile: bool, save:
     await page.locator("#menu-open").click()
     await page.locator("#menu-chaos").click()
     await page.locator("#game-view.active").wait_for(state="visible", timeout=20000)
+    if drain_mana_after_launch:
+        await page.locator("#game-canvas").press("Enter")
+        await page.wait_for_function(
+            "() => JSON.parse(localStorage.getItem('nu-world-save-v1') || '{}').mana === 0",
+            timeout=10000,
+        )
     await page.wait_for_timeout(120)
     return context, page, errors
 
