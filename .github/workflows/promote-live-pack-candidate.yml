@@ -119,6 +119,7 @@ jobs:
           grep -Fq 'nu-studio-layout.js' "$FILE"
           grep -Fq 'nu-wallet.js' .github/scripts/promotion_diff.py
           grep -Fq 'nu-games.js' .github/scripts/promotion_diff.py
+          grep -Fq 'NON_RUNTIME_PREFIXES = ("archive/", "docs/", "tests/")' .github/scripts/promotion_diff.py
           grep -Fq 'nu-casino.js' .github/scripts/promotion_diff.py
           grep -Fq 'while IFS= read -r file' "$FILE"
           grep -Fq 'git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul' "$FILE"
