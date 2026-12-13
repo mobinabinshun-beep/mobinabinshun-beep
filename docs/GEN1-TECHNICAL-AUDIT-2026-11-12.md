@@ -25,7 +25,7 @@ Governance distinction retained: R17 is source identity/provenance, R18 is intak
 - Bubble Hunt: successful interactions award XP.
 - Mana Collector: successful interactions award Mana; full storage blocks collection.
 - Chaos Attack: N-BI shot consumes 10 Mana and neutralizes one Chaos mass; surviving masses advance and breach the defense boundary.
-- Each selected core game round uses 10 successful interactions. Random launch selects only the three core games.
+- Bubble Hunt and Mana Collector use 10 successful interactions per round. Chaos Attack scales to available full 10-Mana capsules (1–9 targets; maximum capacity remains 9); it requires at least one full capsule. Random launch includes Chaos only when at least 10 Mana is available and otherwise selects from the remaining core games.
 - XP, level, Mana, HP, HP-pill inventory and related demo values use localStorage key `nu-world-save-v1`; this is browser-local, not cloud-synced.
 
 ### HP and store debugging

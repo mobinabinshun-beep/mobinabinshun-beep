@@ -149,6 +149,39 @@ async def assert_gate_after_calibration_confirmation(browser, base_url: str) -> 
     await context.close()
 
 
+async def assert_core_games_playable(browser, base_url: str) -> None:
+    async def play(game_id: str, title: str, interactions: int, save_script: str | None = None) -> None:
+        context = await browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        if save_script:
+            await context.add_init_script(save_script)
+        page = await context.new_page()
+        response = await page.goto(base_url.rstrip("/") + "/main/index.html", wait_until="domcontentloaded")
+        if not response or response.status != 200:
+            raise RuntimeError(f"{title}: Main Home did not return HTTP 200")
+        await reveal_gate_after_intro_dismissal(page, "close")
+        await page.locator("#menu-open").click()
+        await page.locator(f"#menu-{game_id}").click()
+        await page.locator("#game-view.active").wait_for(state="visible", timeout=15000)
+        if (await page.locator("#game-title").inner_text()).strip() != title:
+            raise RuntimeError(f"{title}: wrong game title after launch")
+        mount = page.locator("#nu-pack-gate-mount")
+        await mount.wait_for(state="hidden", timeout=15000)
+        state = await mount.evaluate("(el) => ({hidden:el.hidden,inert:el.inert,ariaHidden:el.getAttribute('aria-hidden'),display:getComputedStyle(el).display,rect:el.getBoundingClientRect().width})")
+        if not (state["hidden"] and state["inert"] and state["ariaHidden"] == "true" and state["display"] == "none" and state["rect"] == 0):
+            raise RuntimeError(f"{title}: Gate Pack remained interactive or visible inside the game")
+        canvas = page.locator("#game-canvas")
+        for _ in range(interactions):
+            await canvas.press("ArrowRight")
+            await canvas.press("Enter")
+        await page.wait_for_function("() => document.querySelector('#game-info')?.textContent === 'Round complete.'", timeout=20000)
+        await context.close()
+
+    await play("bubble", "Bubble Hunt", 10)
+    await play("mana", "Mana Collector", 10)
+    await play("chaos", "Chaos Attack", 9,
+               "localStorage.setItem('nu-world-save-v1', JSON.stringify({mana:90,manaCapsules:9,hp:10,arcaneShieldLevel:1}));")
+
+
 async def run(base_url: str, output: Path) -> None:
     errors=[]
     async with async_playwright() as p:
@@ -477,6 +510,7 @@ async def run(base_url: str, output: Path) -> None:
         # Measure the Gate Pack hit target across narrow, standard, wide and landscape touch layouts.
         gate_geometry = await assert_gate_geometry_matrix(browser, base_url)
         await assert_gate_after_calibration_confirmation(browser, base_url)
+        await assert_core_games_playable(browser, base_url)
 
         # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
