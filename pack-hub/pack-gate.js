@@ -3,6 +3,7 @@
   const mount = document.getElementById("nu-pack-gate-mount");
   const home = document.getElementById("home-view");
   const calibrationNotice = document.getElementById("intro");
+  const topbar = document.querySelector(".topbar");
   if (!mount || !home) return;
   const syncHomeVisibility = () => {
     const activeViews = Array.from(document.querySelectorAll(".view.active"));
@@ -16,6 +17,10 @@
       home.classList.contains("active") &&
       !document.body.classList.contains("article-mode") &&
       calibrationDismissed;
+    if (onHome && topbar) {
+      const topbarBottom = topbar.getBoundingClientRect().bottom;
+      mount.style.top = `${Math.ceil(Math.max(136, topbarBottom + 12))}px`;
+    }
     mount.hidden = !onHome;
     mount.inert = !onHome;
     mount.setAttribute("aria-hidden", String(!onHome));
@@ -27,6 +32,7 @@
     visibilityObserver.observe(element, { attributes: true, attributeFilter });
   });
   syncHomeVisibility();
+  window.addEventListener("resize", syncHomeVisibility, { passive: true });
   const emergencyPath = window.location.pathname.indexOf("/emergency/") !== -1;
   const SESSION_KEY = "nu.emergency.session.v1";
   let ttlMs = 24 * 60 * 60 * 1000, lastWrite = 0, holdTimer = 0, dialog = null;
