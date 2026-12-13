@@ -111,3 +111,5 @@ A test file or a successful static check is not the same as browser QA or owner 
 - [Operational checklist & machine verification](operations/PIXEL-ART-STUDIO-2D-OPERATIONAL-CHECKLIST.md) — version identity, baseline comparison, machine-test matrix, historical regression gates, runtime/device QA and deferred scope.
 - [Canonical detailed requirements and archive checklist](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-11-21/PIXEL-ART-STUDIO-2D-TOOLS-UNIFIED-CHECKLIST-fa.md) — requirements source of truth in the private archive.
 - [Deferred work / resume point](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-11-21/DEFERRED-WORK-PIXEL-ART-STUDIO-2D-TOOLS-fa.md) — owner scope, locks and restart instructions.
+
+- [Dual-Pack Candidate Archive, Rollback and Recovery Runbook (2026-12-13)](DUAL-PACK-CANDIDATE-ARCHIVE-ROLLBACK-RECOVERY-2026-12-13-fa.md)
