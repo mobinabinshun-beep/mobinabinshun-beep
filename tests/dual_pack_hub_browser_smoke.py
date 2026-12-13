@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Browser acceptance for Main-default entry and conditional Gate Pack transitions."""
+# The dedicated read-only geometry workflow is now active on the default branch.
 from __future__ import annotations
 import argparse, asyncio, json, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -30,6 +31,109 @@ async def assert_page_transition(scope, label: str) -> None:
     if await script.count() != 1 or await stylesheet.count() != 1:
         raise RuntimeError(f"{label} is missing the shared neon page transition assets")
     await scope.locator("#nu-page-transition.is-hidden").wait_for(timeout=15000)
+
+async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool = False) -> list[dict]:
+    """Measure the Home-only Gate Pack on narrow, standard, wide and landscape touch viewports."""
+    matrix = [
+        {"width": 320, "height": 568, "label": "narrow-portrait"},
+        {"width": 360, "height": 800, "label": "small-portrait"},
+        {"width": 390, "height": 844, "label": "standard-portrait"},
+        {"width": 430, "height": 932, "label": "large-portrait"},
+        {"width": 667, "height": 375, "label": "compact-landscape"},
+        {"width": 844, "height": 390, "label": "wide-landscape"},
+    ]
+    measurements = []
+    for viewport in matrix:
+        context = await browser.new_context(
+            viewport={"width": viewport["width"], "height": viewport["height"]},
+            is_mobile=True, has_touch=True,
+        )
+        page = await context.new_page()
+        entry_path = "/main/index.html" if direct_main else "/index.html"
+        response = await page.goto(base_url.rstrip("/") + entry_path, wait_until="domcontentloaded")
+        if not response or response.status != 200:
+            raise RuntimeError(f"Gate geometry {viewport['label']}: Main Home did not return HTTP 200")
+        if not direct_main:
+            await page.wait_for_url("**/main/index.html")
+        gate = page.locator("#nu-pack-gate")
+        await gate.wait_for(state="visible", timeout=15000)
+        intro_close = await page.evaluate("""() => {
+          const gate = document.getElementById('nu-pack-gate');
+          const close = document.getElementById('intro-close');
+          if (!gate || !close) return null;
+          const g = gate.getBoundingClientRect(), r = close.getBoundingClientRect();
+          const style = getComputedStyle(close);
+          const visible = style.display !== 'none' && style.visibility === 'visible' &&
+            Number(style.opacity) > 0.01 && r.width > 0 && r.height > 0;
+          if (!visible) return null;
+          const overlaps = g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top;
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          const closeReceivesPointer = top === close || close.contains(top);
+          return {
+            x: r.x, y: r.y, width: r.width, height: r.height,
+            gateX: g.x, gateY: g.y, gateWidth: g.width, gateHeight: g.height,
+            overlaps, intercepted: overlaps && !closeReceivesPointer,
+            topElement: top?.id || top?.className || top?.tagName || null
+          };
+        }""")
+        if intro_close and intro_close["intercepted"]:
+            raise RuntimeError(f"Gate Pack intercepts pointer input intended for the interactive intro-close control at {viewport['label']}: {intro_close}")
+        if await page.locator("#intro").is_visible():
+            await page.locator("#intro-close").evaluate("(el) => el.click()")
+        metrics = await gate.evaluate("""(gate) => {
+          const rect = gate.getBoundingClientRect();
+          const style = getComputedStyle(gate);
+          const mount = document.getElementById('nu-pack-gate-mount');
+          const mountRect = mount.getBoundingClientRect();
+          const menu = document.getElementById('menu-open');
+          const menuRect = menu?.getBoundingClientRect();
+          const visible = (el) => {
+            const s = getComputedStyle(el), r = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility === 'visible' &&
+              Number(s.opacity) > 0.01 && r.width > 0 && r.height > 0 &&
+              !el.disabled && !el.closest('[hidden],[inert]');
+          };
+          const targets = [...document.querySelectorAll(
+            'button,a[href],input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])'
+          )].filter(el => el !== gate && !gate.contains(el) && visible(el));
+          const overlaps = targets.filter(el => {
+            const r = el.getBoundingClientRect();
+            return rect.left < r.right && rect.right > r.left &&
+              rect.top < r.bottom && rect.bottom > r.top;
+          }).map(el => el.id ? '#' + el.id : el.tagName.toLowerCase() +
+            (el.className && typeof el.className === 'string' ? '.' + el.className.trim().replace(/\\s+/g,'.') : ''));
+          return {
+            x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+            rightGap: innerWidth - rect.right, bottomGap: innerHeight - rect.bottom,
+            mountWidth: mountRect.width, display: style.display,
+            menuBottom: menuRect ? menuRect.bottom : null,
+            overlaps
+          };
+        }""")
+        if metrics["x"] < 0 or metrics["y"] < 0 or metrics["x"] + metrics["width"] > viewport["width"] or metrics["y"] + metrics["height"] > viewport["height"]:
+            raise RuntimeError(f"Gate Pack escapes viewport at {viewport['label']}: {metrics}")
+        expected_size = 64 if viewport["width"] <= 600 else 76
+        if metrics["width"] != expected_size or metrics["height"] != expected_size:
+            raise RuntimeError(f"Gate Pack footprint differs from the responsive size contract at {viewport['label']}: {metrics}")
+        if metrics["width"] < 48 or metrics["height"] < 48:
+            raise RuntimeError(f"Gate Pack touch target is below 48 CSS px at {viewport['label']}: {metrics}")
+        if viewport["width"] <= 600:
+            expected_top = max(88, min(96, viewport["height"] * 0.10))
+        else:
+            expected_top = max(88, min(118, viewport["height"] * 0.11))
+        if abs(metrics["y"] - expected_top) > 1.5:
+            raise RuntimeError(f"Gate Pack top inset differs from the responsive contract at {viewport['label']}: {metrics}")
+        expected_right = 10 if viewport["width"] <= 600 else max(12, min(28, viewport["width"] * 0.024))
+        if abs(metrics["rightGap"] - expected_right) > 1.5:
+            raise RuntimeError(f"Gate Pack right-edge inset is unexpected at {viewport['label']}: {metrics}")
+        if metrics["menuBottom"] is not None and metrics["y"] <= metrics["menuBottom"] + 6:
+            raise RuntimeError(f"Gate Pack overlaps or crowds Home MENU at {viewport['label']}: {metrics}")
+        if metrics["overlaps"]:
+            raise RuntimeError(f"Gate Pack overlaps interactive touch targets at {viewport['label']}: {metrics}")
+        measurements.append({"viewport": viewport, **metrics})
+        await context.close()
+    return measurements
+
 
 async def run(base_url: str, output: Path) -> None:
     errors=[]
@@ -348,6 +452,9 @@ async def run(base_url: str, output: Path) -> None:
         await assert_page_transition(page,"Main Home after Studio")
         await page.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
 
+        # Measure the Gate Pack hit target across narrow, standard, wide and landscape touch layouts.
+        gate_geometry = await assert_gate_geometry_matrix(browser, base_url)
+
         # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile_page=await mobile_context.new_page()
@@ -375,7 +482,7 @@ async def run(base_url: str, output: Path) -> None:
         (output/"dual-pack-browser-smoke.json").write_text(json.dumps({
             "status":"PASS","canonicalEntry":"Main default","gatePack":"conditional two-way transition",
             "emergencyMemory":"refresh-preserved / exit-cleared","mainMemory":"preserved",
-            "studioGateway":actions,"casinoGateway":casino_actions,"simPixelGateway":sim_actions,"launcherGateway":["profile","menu","home"],"svgExport":"PASS","pageErrors":errors
+            "studioGateway":actions,"casinoGateway":casino_actions,"simPixelGateway":sim_actions,"launcherGateway":["profile","menu","home"],"gateGeometry":gate_geometry,"svgExport":"PASS","pageErrors":errors
         },indent=2)+"\n",encoding="utf-8")
         await context.close(); await browser.close()
 
