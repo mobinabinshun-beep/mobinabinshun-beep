@@ -150,7 +150,7 @@ async def run(base_url: str, output: Path) -> None:
 
         # Main Launcher: prove the active runtime identity is resolved from the generated pack registry/passport.
         await page.goto(base_url.rstrip("/")+"/main/launcher.html",wait_until="domcontentloaded")
-        await assert_page_transition(page,"Main Launcher")
+        # Launcher intentionally has no page-transition overlay; its Gateway is tested separately.
         if await page.locator("#nu-pack-gate-mount").count():
             raise RuntimeError("Pack Gate must not be mounted on the Launcher page")
         await page.locator("#tab-identities").wait_for(state="visible")
@@ -346,7 +346,7 @@ async def run(base_url: str, output: Path) -> None:
         await emergency_frame.locator("#nu-hex-gateway").wait_for(timeout=30000)
         if await emergency_frame.locator("#nu-pack-gate-mount").count():
             raise RuntimeError("Emergency Pack Gate must not be mounted on the Launcher page")
-        await assert_page_transition(emergency_frame,"Emergency Launcher")
+        # Emergency Launcher intentionally has no page-transition overlay; its Gateway is tested separately.
         emergency_launcher_gateway=emergency_frame.locator("#nu-hex-gateway")
         await assert_runtime_identity(emergency_frame,"EMERGENCY TEST PACK · RUNNING",emergency_pack_sha,"Emergency")
         if await emergency_launcher_gateway.evaluate("(e)=>getComputedStyle(e).display")=="none":
