@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 TOOL_VERSION = "1.0.0"
 CONTROL_DIRS = {".git", ".github"}
 PROTECTED_DIRS = {
-    "operations", "operation", "docs", "documentation", "archive", "archives",
+    "operations", "operation", "docs", "documentation", "archive", "archives", "tests",
     "reports", "report", "secrets", "secret", "private", "internal",
     "governance", "admin", "management", "quarantine", "backups", "backup",
 }
