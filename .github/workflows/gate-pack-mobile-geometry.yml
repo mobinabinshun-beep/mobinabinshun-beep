@@ -1,0 +1,49 @@
+name: Gate Pack mobile geometry browser QA
+
+on:
+  pull_request:
+    paths:
+      - "tests/dual_pack_hub_browser_smoke.py"
+      - "dual-pack-manifest.json"
+      - ".github/workflows/gate-pack-mobile-geometry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-pack-mobile-geometry-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  public-browser-qa:
+    name: Read-only public dual-pack browser and mobile geometry smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out exact test candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run read-only public dual-pack browser smoke and six-viewport Gate Pack geometry matrix
+        run: |
+          python tests/dual_pack_hub_browser_smoke.py \
+            --base-url https://mobinabinshun-beep.github.io/mobinabinshun-beep \
+            --output-dir artifacts/gate-pack-mobile-geometry
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-pack-mobile-geometry-${{ github.run_id }}
+          path: artifacts/gate-pack-mobile-geometry
+          if-no-files-found: warn
+          retention-days: 30
