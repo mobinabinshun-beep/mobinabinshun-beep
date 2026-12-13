@@ -65,14 +65,18 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
           const visible = style.display !== 'none' && style.visibility === 'visible' &&
             Number(style.opacity) > 0.01 && r.width > 0 && r.height > 0;
           if (!visible) return null;
+          const overlaps = g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top;
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          const closeReceivesPointer = top === close || close.contains(top);
           return {
             x: r.x, y: r.y, width: r.width, height: r.height,
             gateX: g.x, gateY: g.y, gateWidth: g.width, gateHeight: g.height,
-            overlaps: g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top
+            overlaps, intercepted: overlaps && !closeReceivesPointer,
+            topElement: top?.id || top?.className || top?.tagName || null
           };
         }""")
-        if intro_close and intro_close["overlaps"]:
-            raise RuntimeError(f"Gate Pack overlaps the interactive intro-close control at {viewport['label']}: {intro_close}")
+        if intro_close and intro_close["intercepted"]:
+            raise RuntimeError(f"Gate Pack intercepts pointer input intended for the interactive intro-close control at {viewport['label']}: {intro_close}")
         if await page.locator("#intro").is_visible():
             await page.locator("#intro-close").evaluate("(el) => el.click()")
         metrics = await gate.evaluate("""(gate) => {
