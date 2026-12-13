@@ -70,7 +70,7 @@ jobs:
           SOURCE_COUNT="$(find "$ROOT/source-runtime" -type f | wc -l | tr -d ' ')"
           test "$SOURCE_COUNT" = "$EXPECTED_MAIN_FILE_COUNT"
           find "$ROOT/source-runtime" -type f -printf '%P\\n' | sort > "$ROOT/source-paths.txt"
-          HTTP_STATUS="$(curl --silent --show-error --location --output /tmp/public-root.html --write-out '%{http_code}' --max-time 20 "$PUBLIC_URL/" || true)"
+          HTTP_STATUS="$(curl --globoff --silent --show-error --location --output /tmp/public-root.html --write-out '%{http_code}' --max-time 20 "$PUBLIC_URL/" || true)"
           if [[ "$HTTP_STATUS" == "404" ]]; then
             DEPLOYMENT_COUNT="$(gh api "repos/mobinabinshun-beep/mobinabinshun-beep/deployments?environment=github-pages&per_page=1" --jq 'length')"
             if [[ "$DEPLOYMENT_COUNT" != "0" ]]; then
