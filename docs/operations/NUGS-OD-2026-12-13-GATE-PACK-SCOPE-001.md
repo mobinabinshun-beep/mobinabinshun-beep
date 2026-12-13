@@ -2,7 +2,7 @@
 
 - **Record ID:** NUGS-OD-2026-12-13-GATE-PACK-SCOPE-001
 - **Document ID:** NUGS-PROD-UI-GATE-PACK-001
-- **Version:** 1.0.1
+- **Version:** 1.0.2
 - **Date (UTC):** 2026-12-13
 - **Subject:** Gate Pack visibility, Gateway separation, candidate admission, traceability and archive policy
 - **Status:** CONTROLLING OWNER-DIRECTED CONTRACT; implementation tracked separately
@@ -35,16 +35,40 @@ Launcher is an out-of-pack setup/utility surface. It is not a Gateway destinatio
 
 ## 3. Candidate admission gate
 
-A candidate is eligible only when all required checks are recorded against the exact candidate identity and commit:
+A candidate moves through two separate quality gates. The implementation and automation workflow owns machine verification; human acceptance is the next stage and must not be used as a substitute for machine verification.
 
-- manifest and source commit identity verified;
-- integrity/checksum checks passed;
-- compatibility and required machine-QA gates passed;
-- human QA completed as required by the active NUGS process;
-- explicit owner/product admission recorded;
-- candidate status changed to the active tester-candidate state by the authorized process.
+**Before entering the human test queue (machine gate):**
+- manifest and source commit identity are verified against the exact candidate SHA;
+- integrity/checksum and compatibility checks pass;
+- static analysis, syntax/build, automated unit/integration checks and relevant regression/browser smoke checks pass;
+- machine-QA results and evidence are recorded against that exact SHA;
+- no unresolved machine blocker or known critical regression remains;
+- the candidate is explicitly marked as an active tester candidate by the authorized candidate workflow.
 
-A candidate marked MANUAL-DEMO-CANDIDATE, PENDING, NOT-APPROVED, UNVERIFIED or promotion.eligible=false is not eligible. No UI implementation may infer admission from repository presence.
+**After machine PASS:**
+- set separate statuses: MACHINE-PASSED and HUMAN-PENDING;
+- enqueue the exact candidate SHA for human testing with its change summary, acceptance checklist, known limitations and report links;
+- keep original reports open and linked; do not mark them fixed/closed merely because a patch or CI run exists;
+- human testers validate the actual candidate and record HUMAN-APPROVED or HUMAN-REJECTED with evidence;
+- production promotion remains a separate controlled step and requires the applicable owner authorization.
+
+Human QA completion is not a prerequisite for entering the human test queue. It is the next gate after machine PASS. Machine PASS is evidence only for checks actually executed; it is not human acceptance or production approval.
+
+A candidate marked MANUAL-DEMO-CANDIDATE, PENDING, NOT-APPROVED, UNVERIFIED or promotion.eligible=false is not an active tester candidate. No UI implementation may infer admission from repository presence.
+
+## 3A. Mandatory machine-QA-to-human-queue workflow
+
+1. Preserve each incoming human report verbatim and assign a stable report ID; link duplicate/similar reports without deleting their individual sources.
+2. Reproduce against the exact public/candidate URL and SHA where possible. If reproduction data is missing, inspect the source and build a safe, scoped automated reproduction; record remaining environment limitations explicitly.
+3. Map expected behavior to the controlling product contract and report history. Determine whether the defect is implementation, documentation, configuration, deployment, or environment.
+4. Create a scoped patch with an allow-list and protected deny-list. Preserve a verified recovery point and keep the diff reviewable.
+5. Run machine QA against the exact resulting SHA: syntax/static checks, build, targeted tests, cross-module regression, accessibility/viewport checks where relevant, and browser/runtime smoke checks where supported.
+6. Record PASS/FAIL per check, tool/command, timestamp, tested SHA, artifacts and limitations. A green CI badge alone is not sufficient evidence.
+7. On complete PASS, update the linked report to MACHINE-PASSED / HUMAN-PENDING and enqueue that exact SHA for human testing. If any required check fails, keep it MACHINE-FAILED, repair it and rerun the affected suite.
+8. Human testing records its own result and evidence. A failed human retest reopens the defect and links a new correction cycle; it does not erase the machine result or prior history.
+9. Only after human acceptance and required owner authorization may the change proceed to production promotion. Deployment verification is another distinct state.
+
+No report is closed by code submission, PR creation, machine PASS, or deployment alone. Closure requires the project's explicit acceptance criteria and traceable evidence.
 
 ## 4. Runtime implementation finding and immediate correction
 
@@ -106,4 +130,5 @@ Any proposed exception requires a new owner-directed, versioned record. Do not s
 | Version | Date | Change | Status |
 |---|---|---|---|
 | 1.0.0 | 2026-12-13 | Initial consolidation; incorrectly excluded Gateway from Launcher. | Superseded |
-| 1.0.1 | 2026-12-13 | Corrected Launcher contract: Gateway is required there; Gate Pack remains excluded. Recorded correction commits and regression expectations. | Controlling; implementation PR pending |
+| 1.0.1 | 2026-12-13 | Corrected Launcher contract: Gateway is required there; Gate Pack remains excluded. Recorded correction commits and regression expectations. | Superseded |
+| 1.0.2 | 2026-12-13 | Separated machine QA from human acceptance; defined machine PASS → HUMAN-PENDING queue, evidence requirements and non-closure rule. | Controlling; docs PR pending |
