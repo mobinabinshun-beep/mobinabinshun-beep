@@ -33,5 +33,5 @@ test("Gateway owns duplicate back navigation in mounted utility views",()=>{
 });
 test("Gateway navigation destinations remain distinct and game rules remain intact",()=>{
  assert.match(gateway,/back:goHome/);assert.match(gateway,/menu:.*menu-open/);assert.match(gateway,/profile:.*menu-profile/);
- assert.match(games,/function interact\(e\)\{if\(!state\.active\|\|state\.paused\|\|state\.turn>=10\)return/);
+ assert.match(games,/function interact\(e\)\{if\(!state\.active\|\|state\.paused\|\|state\.turn>=state\.roundLimit\)return/);
 });

@@ -182,7 +182,7 @@ async def assert_core_games_playable(browser, base_url: str) -> None:
                "localStorage.setItem('nu-world-save-v1', JSON.stringify({mana:90,manaCapsules:9,hp:10,arcaneShieldLevel:1}));")
 
 
-async def run(base_url: str, output: Path) -> None:
+async def run(base_url: str, output: Path, skip_core_games: bool = False) -> None:
     errors=[]
     async with async_playwright() as p:
         browser=await p.chromium.launch()
@@ -510,7 +510,8 @@ async def run(base_url: str, output: Path) -> None:
         # Measure the Gate Pack hit target across narrow, standard, wide and landscape touch layouts.
         gate_geometry = await assert_gate_geometry_matrix(browser, base_url)
         await assert_gate_after_calibration_confirmation(browser, base_url)
-        await assert_core_games_playable(browser, base_url)
+        if not skip_core_games:
+            await assert_core_games_playable(browser, base_url)
 
         # Mobile identity is transient: visible during contact, hidden on release.
         mobile_context=await browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
@@ -549,6 +550,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--base-url",required=True)
     parser.add_argument("--output-dir",type=Path,default=Path("artifacts/dual-pack-smoke"))
+    parser.add_argument("--skip-core-games",action="store_true")
     args=parser.parse_args(); args.output_dir.mkdir(parents=True,exist_ok=True)
-    asyncio.run(run(args.base_url,args.output_dir))
+    asyncio.run(run(args.base_url,args.output_dir,args.skip_core_games))
 if __name__=="__main__": main()

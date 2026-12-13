@@ -80,7 +80,8 @@ test("Painting leads the game list and Random Game selects only the three core p
  assert.ok(html.indexOf("./pixel-art-studio.html")<html.indexOf('id="menu-random"'));
  assert.ok(html.indexOf('id="menu-random"')<html.indexOf('id="menu-bubble"'));
  assert.match(games,/function chooseGame\(id\)/);
- assert.match(games,/id\|\|games\[Math\.floor\(Math\.random\(\)\*games\.length\)\]\.id/);
+ assert.match(games,/const availableGames=games\.filter\(game=>game\.id!=="chaos"\|\|state\.save\.mana>=10\)/);
+ assert.match(games,/const selectedGame=id\|\|availableGames\[Math\.floor\(Math\.random\(\)\*availableGames\.length\)\]\.id/);
  assert.match(games,/data-random-game/);
  assert.doesNotMatch(html,/id="start-random"/);
 });

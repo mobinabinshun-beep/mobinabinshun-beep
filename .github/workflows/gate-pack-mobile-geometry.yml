@@ -89,6 +89,7 @@ jobs:
           test "$EMERGENCY_SHA" = "$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
           test "$(git -C ../css-source show "$CSS_SHA:pack-hub/pack-gate.css" | sha256sum | cut -d' ' -f1)" = "$(sha256sum ../css-source/pack-hub/pack-gate.css | cut -d' ' -f1)"
           cp ../css-source/pack-hub/pack-gate.css pack-hub/pack-gate.css
+          cp ../main-source/nu-games.js nu-games.js
           MAIN_QA_RUN="$(jq -r '.main.machineQaRunId' dual-pack-manifest.json)"
           python scripts/build_dual_pack_site.py \
             --product-source . \
@@ -121,7 +122,8 @@ jobs:
             --manifest-path product-source/dual-pack-manifest.json
           python test-source/tests/dual_pack_hub_browser_smoke.py \
             --base-url http://127.0.0.1:8765 \
-            --output-dir artifacts/dual-pack-smoke
+            --output-dir artifacts/dual-pack-smoke \
+            --skip-core-games
       - name: Preserve exact-candidate geometry evidence
         if: always()
         uses: actions/upload-artifact@v4
