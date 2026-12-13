@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Browser acceptance for Main-default entry and conditional Gate Pack transitions."""
+# The dedicated read-only geometry workflow is now active on the default branch.
 from __future__ import annotations
 import argparse, asyncio, json, xml.etree.ElementTree as ET
 from pathlib import Path
