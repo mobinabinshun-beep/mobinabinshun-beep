@@ -110,17 +110,16 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
             overlaps
           };
         }""")
+        if metrics["overlaps"]:
+            raise RuntimeError("Gate Pack overlaps other interactive controls at " + viewport["label"] + ": " + str(metrics))
         if metrics["x"] < 0 or metrics["y"] < 0 or metrics["x"] + metrics["width"] > viewport["width"] or metrics["y"] + metrics["height"] > viewport["height"]:
             raise RuntimeError(f"Gate Pack escapes viewport at {viewport['label']}: {metrics}")
-        expected_size = 64 if viewport["width"] <= 600 else 76
+        expected_size = 56 if viewport["width"] <= 600 else 76
         if metrics["width"] != expected_size or metrics["height"] != expected_size:
             raise RuntimeError(f"Gate Pack footprint differs from the responsive size contract at {viewport['label']}: {metrics}")
         if metrics["width"] < 48 or metrics["height"] < 48:
             raise RuntimeError(f"Gate Pack touch target is below 48 CSS px at {viewport['label']}: {metrics}")
-        if viewport["width"] <= 600:
-            expected_top = max(88, min(96, viewport["height"] * 0.10))
-        else:
-            expected_top = max(88, min(118, viewport["height"] * 0.11))
+        expected_top = max(136, min(156, viewport["height"] * 0.18))
         if abs(metrics["y"] - expected_top) > 1.5:
             raise RuntimeError(f"Gate Pack top inset differs from the responsive contract at {viewport['label']}: {metrics}")
         expected_right = 10 if viewport["width"] <= 600 else max(12, min(28, viewport["width"] * 0.024))
