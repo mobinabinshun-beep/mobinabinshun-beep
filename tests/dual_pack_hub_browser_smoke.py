@@ -117,7 +117,7 @@ async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool 
         if metrics["width"] < 48 or metrics["height"] < 48:
             raise RuntimeError(f"Gate Pack touch target is below 48 CSS px at {viewport['label']}: {metrics}")
         if viewport["width"] <= 600:
-            expected_top = max(82, min(96, viewport["height"] * 0.10))
+            expected_top = max(88, min(96, viewport["height"] * 0.10))
         else:
             expected_top = max(88, min(118, viewport["height"] * 0.11))
         if abs(metrics["y"] - expected_top) > 1.5:
