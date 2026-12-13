@@ -277,7 +277,7 @@ function renderWallet(){
  $("hp-fill").style.width=(hp*10)+"%";
  if(hpBar)hpBar.classList.toggle("hp-meter-empty",!hpMeterVisible);
  const manaCapsules=$("mana-capsules");
- const visibleManaCapsules=Array.from({length:Math.max(0,Number(state.save.manaCapsules)||0)},(_,i)=>({index:i+1,amount:Math.max(0,Math.min(10,Number(state.save.mana)||0)-i*10)})).filter(slot=>slot.amount>0);
+ const visibleManaCapsules=Array.from({length:Math.max(0,Number(state.save.manaCapsules)||0)},(_,i)=>({index:i+1,amount:Math.max(0,Math.min(10,(Number(state.save.mana)||0)-i*10))})).filter(slot=>slot.amount>0);
  manaCapsules.hidden=visibleManaCapsules.length===0;
  manaCapsules.innerHTML=visibleManaCapsules.map(slot=>'<span class="mana-slot" title="Mana capsule '+slot.index+' · '+slot.amount+'/10"><i style="width:'+(slot.amount*10)+'%"></i></span>').join("");
  renderArcaneShield();
