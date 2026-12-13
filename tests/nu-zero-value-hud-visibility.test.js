@@ -123,7 +123,7 @@ test("positive XP, Mana, HP and Shield meters return with only positive Mana cap
   assert.equal(h.manaCapsules.hidden, false);
   assert.match(h.manaCapsules.innerHTML, /10\/10/);
   assert.match(h.manaCapsules.innerHTML, /5\/10/);
-  assert.doesNotMatch(h.manaCapsules.innerHTML, /0\/10/);
+  assert.doesNotMatch(h.manaCapsules.innerHTML, /Mana capsule \\d+ · 0\\/10/);
   assert.equal(h.hpBar.hidden, false);
   assert.equal(h.hpLabel.hidden, false);
   assert.equal(h.hpTrack.hidden, false);
