@@ -61,7 +61,7 @@ test("HP HUD shows a zero-count capsule only when purchase is affordable and kee
 
 
 test("successful HP capsule use emits a radial interaction burst anchored to the HUD icon",()=>{
-  assert.match(games,/function showHpPillInteraction\(anchor,amount\)\{[\s\S]*?hp-pill-interaction-burst/);
+  assert.match(games,/function showHpPillInteraction\(anchor\)\{[\s\S]*?hp-pill-interaction-burst/);
   assert.match(games,/hp-pill-burst-ring/);
   assert.match(games,/for\(let i=0;i<8;i\+\+\)/);
   assert.match(games,/hp-pill-burst-particle/);
