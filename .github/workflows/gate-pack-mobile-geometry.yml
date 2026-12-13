@@ -32,7 +32,7 @@ jobs:
       - name: Check out geometry-test candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || '78364b9ada98270eb45687c80a3041eabedbc58e' }}
+          ref: ${{ github.event.pull_request.number == 331 && github.event.pull_request.head.sha || '473d8e3a9fb02926c2d3fdc7e910b248ed285466' }}
           path: test-source
       - name: Check out exact served Product source baseline
         uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
       - name: Check out candidate Gate Pack CSS
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || '52ae51b96234c261facd036a68945d3e8d606d8d' }}
+          ref: ${{ github.event.pull_request.number == 333 && github.event.pull_request.head.sha || '9bbc585d34bd6ecaef7fb3ae07fdb460128533bd' }}
           path: css-source
       - name: Check out exact Main Live-Pack source
         uses: actions/checkout@v4
