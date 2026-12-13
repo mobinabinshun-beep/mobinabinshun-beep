@@ -20,12 +20,12 @@ test("successful HUD use captures the icon position before wallet rerender can h
   const useStart=games.indexOf('const isStoreUse=!!(button&&button.matches("[data-use-hp-pill]"))');
   const persisted=games.indexOf("if(!persistWalletState(result.state))return;",useStart);
   const healthRecorded=games.indexOf("window.NUHealth.recordMedicationUse",persisted);
-  const storeRefresh=games.indexOf('if(isStoreUse)renderShop("−1 HP Capsule · +"+result.restored+" HP restored.")',persisted);
+  const storeRefresh=games.indexOf('if(isStoreUse)renderShop("HP Cap. used.")',persisted);
   assert.ok(useStart>=0&&persisted>useStart&&healthRecorded>persisted&&storeRefresh>healthRecorded);
 });
 
 test("HP pill interaction pop uses viewport coordinates and cannot be clipped by game-stage overflow",()=>{
-  assert.match(games,/function showHpPillInteraction\(anchor,amount\)/);
+  assert.match(games,/function showHpPillInteraction\(anchor\)/);
   assert.match(games,/el\.style\.left=\(anchor\.left\+anchor\.width\/2\)\+"px"/);
   assert.match(games,/document\.body\.appendChild\(el\)/);
   assert.match(css,/#game-view\.active \.hp-bar\{pointer-events:auto!important/);
@@ -65,8 +65,8 @@ test("successful HP capsule use emits a radial interaction burst anchored to the
   assert.match(games,/hp-pill-burst-ring/);
   assert.match(games,/for\(let i=0;i<8;i\+\+\)/);
   assert.match(games,/hp-pill-burst-particle/);
-  assert.match(games,/hp-pill-burst-label/);
-  assert.match(games,/showHpPillInteraction\(anchor,result\.restored\)/);
+  assert.doesNotMatch(games,/hp-pill-burst-label/);
+  assert.match(games,/showHpPillInteraction\(anchor\)/);
   assert.match(css,/@keyframes nu-hp-burst-ring/);
   assert.match(css,/@keyframes nu-hp-burst-particle/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.hp-pill-interaction-burst/);
@@ -168,4 +168,28 @@ test("Generation 1.30 refreshes the Store count immediately after Store-side cap
 test("Generation 1.30 HUD-side capsule use keeps the shared wallet count in sync",()=>{
   assert.match(games,/const count=pill\.querySelector\("#hp-pill-count"\);if\(count\)count\.textContent="×"\+state\.save\.hpPills/);
   assert.match(games,/if\(anchor\)showHpPillInteraction\(anchor,result\.restored\)/);
+});
+
+test("HP capsule success uses two concise floating deltas and a non-duplicating accessible status",()=>{
+  assert.match(games,/showFloatingChange\("\+"\+result\.restored\+" HP","hp"\)/);
+  assert.match(games,/showFloatingChange\("−1 Capsule","loss"\)/);
+  assert.ok(games.includes('announceTransaction("HP CAPSULE USED","success")'));
+  assert.doesNotMatch(games,/HP CAPSULE USED · \+/);
+  assert.doesNotMatch(games,/label\.textContent="\+"\+amount\+" HP"/);
+  assert.doesNotMatch(games,/el\.className="hp-gain"/);
+  assert.ok(games.includes('if(isStoreUse)renderShop("HP Cap. used.")'));
+});
+
+test("successful resource actions announce the action without repeating values already shown by resource feedback",()=>{
+  for(const message of [
+    'announceTransaction("BUBBLE HUNT · XP COLLECTED","success")',
+    'announceTransaction("MANA COLLECTED","success")',
+    'announceTransaction("N-BI FIRED","success")',
+    'announceTransaction("PURCHASE COMPLETE","success")',
+    'announceTransaction("ARCANE SHIELD CHARGED","success")',
+    'announceTransaction("CAPACITY UPGRADED","success")'
+  ]) assert.ok(games.includes(message),message);
+  assert.doesNotMatch(games,/announceTransaction\("[^"]*(?:\+1 XP|−1 CAPSULE|−10 MANA|\+10 MANA GRANT|−10 XP)[^"]*","success"\)/);
+  assert.ok(games.includes('announceTransaction("PURCHASE FAILED · NOT ENOUGH XP","warning")'));
+  assert.ok(games.includes('announceTransaction("MANA STORAGE FULL · UPGRADE OR SPEND A CAPSULE","warning")'));
 });
