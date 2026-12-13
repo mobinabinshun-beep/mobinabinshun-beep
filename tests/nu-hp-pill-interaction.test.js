@@ -199,5 +199,6 @@ test("store success feedback uses one live status channel instead of duplicate s
   assert.doesNotMatch(games,/renderShop\("(?:Purchase complete|Arcane Shield charged|Capacity upgraded)[^"]*"\)/);
   assert.ok(games.includes('announceTransaction("PURCHASE COMPLETE","success")'));
   assert.ok(games.includes('announceTransaction("ARCANE SHIELD CHARGED","success")'));
+  assert.ok(games.includes('showFloatingChange("−10 Mana","loss");showFloatingChange("+10 Defense","gain")'));
   assert.ok(games.includes('announceTransaction("CAPACITY UPGRADED","success")'));
 });
