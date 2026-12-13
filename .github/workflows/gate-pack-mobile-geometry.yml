@@ -24,16 +24,21 @@ concurrency:
 
 jobs:
   candidate-browser-qa:
-    name: Build exact pinned packs and run read-only Chromium geometry smoke
+    name: Build served baseline and run read-only Chromium geometry smoke
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out exact Product test candidate
+      - name: Check out the test candidate containing the new geometry matrix
         uses: actions/checkout@v4
         with:
-          # On this harness branch, exercise the current geometry-test branch.
-          # On a real PR, always test that PR's exact head.
           ref: ${{ github.event.pull_request.head.sha || 'b9b0f7432fbb46c8e9f52e2184480e09452a29a6' }}
+          path: test-source
+      - name: Check out exact served Product source baseline
+        uses: actions/checkout@v4
+        with:
+          ref: a7907230726b942313d9cab780bdd46d569677f0
+          path: product-source
+          fetch-depth: 0
       - name: Check out exact Main Live-Pack source
         uses: actions/checkout@v4
         with:
@@ -55,19 +60,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify pinned pack SHAs and build local QA site
+      - name: Verify exact served baseline and pinned packs, then build local QA site
+        working-directory: product-source
         run: |
           set -euo pipefail
           PRODUCT_SHA="$(git rev-parse HEAD)"
-          MAIN_SHA="$(git -C main-source rev-parse HEAD)"
-          EMERGENCY_SHA="$(git -C emergency-source rev-parse HEAD)"
+          MAIN_SHA="$(git -C ../main-source rev-parse HEAD)"
+          EMERGENCY_SHA="$(git -C ../emergency-source rev-parse HEAD)"
+          test "$PRODUCT_SHA" = "a7907230726b942313d9cab780bdd46d569677f0"
           test "$MAIN_SHA" = "$(jq -r '.main.packCommit' dual-pack-manifest.json)"
           test "$EMERGENCY_SHA" = "$(jq -r '.emergency.packCommit' dual-pack-manifest.json)"
           MAIN_QA_RUN="$(jq -r '.main.machineQaRunId' dual-pack-manifest.json)"
           python scripts/build_dual_pack_site.py \
             --product-source . \
-            --main-source main-source \
-            --emergency-source emergency-source \
+            --main-source ../main-source \
+            --emergency-source ../emergency-source \
             --output site \
             --product-source-sha "$PRODUCT_SHA" \
             --main-pack-sha "$MAIN_SHA" \
@@ -81,18 +88,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Run local exact-candidate browser smoke and six-viewport Gate Pack geometry matrix
+      - name: Run read-only browser smoke against the exact served baseline build
         run: |
           set -euo pipefail
-          python -m http.server 8765 --bind 127.0.0.1 --directory site > /tmp/nugs-gate-pack-qa.log 2>&1 &
+          python -m http.server 8765 --bind 127.0.0.1 --directory product-source/site > /tmp/nugs-gate-pack-qa.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
             sleep 1
           done
-          python tests/dual_pack_hub_browser_smoke.py \
+          python test-source/tests/dual_pack_hub_browser_smoke.py \
             --base-url http://127.0.0.1:8765 \
             --output-dir artifacts/gate-pack-mobile-geometry
-      - name: Preserve exact-candidate browser evidence
+      - name: Preserve exact-baseline browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
