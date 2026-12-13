@@ -295,6 +295,8 @@ async def run(base_url: str, output: Path) -> None:
         if await emergency_identity.get_attribute("role")!="status" or await emergency_identity.get_attribute("aria-live")!="polite": raise RuntimeError("Emergency pack identity is not announced accessibly")
         if await emergency_identity.evaluate("(e)=>getComputedStyle(e).visibility")!="hidden":
             raise RuntimeError("Emergency pack identity must be hidden in the default state")
+        if await frame.locator("#intro").is_visible():
+            await frame.locator("#intro-close").click()
         await frame.locator("#nu-pack-gate").hover()
         await page.wait_for_function("() => { const f=document.querySelector('#game'); const e=f?.contentDocument?.getElementById('nu-pack-identity'); return e && getComputedStyle(e).visibility==='visible'; }")
         await page.mouse.move(0,0)
