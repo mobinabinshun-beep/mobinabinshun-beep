@@ -370,6 +370,9 @@ async def run(base_url: str, output: Path) -> None:
         await emergency_frame.locator("#menu.open").wait_for(timeout=15000)
         await page.locator("#game").evaluate("(el)=>{el.src='./index.html'}")
         await emergency_frame.locator("#nu-pack-gate").wait_for(timeout=30000)
+        await emergency_frame.locator("#nu-page-transition").wait_for(state="hidden",timeout=15000)
+        if await emergency_frame.locator("#intro").is_visible():
+            await emergency_frame.locator("#intro-close").click()
         emergency_gate=emergency_frame.locator("#nu-pack-gate")
         if (await emergency_gate.inner_text()).strip():
             raise RuntimeError("Emergency Gate Pack portal must not display visible words or options")
