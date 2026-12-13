@@ -30,7 +30,9 @@ async def assert_page_transition(scope, label: str) -> None:
     stylesheet = scope.locator('link[rel="stylesheet"][href*="nu-page-transition.css"]')
     if await script.count() != 1 or await stylesheet.count() != 1:
         raise RuntimeError(f"{label} is missing the shared neon page transition assets")
-    await scope.locator("#nu-page-transition.is-hidden").wait_for(timeout=15000)
+    transition = scope.locator("#nu-page-transition")
+    await transition.wait_for(state="attached")
+    await transition.wait_for(state="hidden", timeout=15000)
 
 async def assert_gate_geometry_matrix(browser, base_url: str, direct_main: bool = False) -> list[dict]:
     """Measure the Home-only Gate Pack on narrow, standard, wide and landscape touch viewports."""
