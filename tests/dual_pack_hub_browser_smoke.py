@@ -229,7 +229,7 @@ async def run(base_url: str, output: Path) -> None:
         await page.wait_for_timeout(650)
         await bag_gateway.locator('[data-action="back"]').click()
         await page.locator("#home-view.active").wait_for(timeout=15000)
-        if await frame.locator("#intro").is_visible():
+        if await page.locator("#intro").is_visible():
             await frame.locator("#intro-close").click()
         await frame.locator("#nu-pack-gate").wait_for(state="visible",timeout=15000)
         if await frame.locator("#intro").is_visible(): raise RuntimeError("Pack-frame Home intro overlay must be dismissed before the Gate Pack interaction smoke")
