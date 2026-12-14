@@ -24,7 +24,7 @@ class ReportAgentWorkflowContractTests(unittest.TestCase):
         self.assertIn('git push origin "refs/tags/$TAG"', workflow)
         self.assertIn('git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"', workflow)
         self.assertIn("Dispatch and verify exact default-branch pre-transfer gate", workflow)
-        self.assertIn("Wait for Main-to-Live promotion and dual-pack QA verification", workflow)
+        self.assertIn("Wait for Main-to-Live promotion and single-pack deployment verification", workflow)
         self.assertNotIn("pull-requests: write", workflow)
         self.assertNotIn("git switch -c", workflow)
         self.assertNotIn("git push --set-upstream", workflow)
@@ -34,18 +34,18 @@ class ReportAgentWorkflowContractTests(unittest.TestCase):
     def test_owner_context_and_exact_gateway_contract_are_loaded_for_each_report(self):
         agent = (ROOT / "scripts/report_agent.py").read_text(encoding="utf-8")
         self.assertIn("OWNER_CONTEXT_PATHS", agent)
-        self.assertIn("OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP", agent)
+        self.assertIn("NUGS-SINGLE-LIVE-PACK-POLICY-fa.md", agent)
         self.assertIn("NUGS-CREATOR-ACCESSIBILITY-AND-TOOLCHAIN-OWNER-BRIEF", agent)
         self.assertIn("Profile", agent)
         self.assertIn("List/Menu", agent)
-        self.assertIn("Gate Pack", agent)
+        self.assertNotIn("Gate Pack", agent)
         self.assertIn("Gateway is never displayed on Home", agent)
         self.assertIn("never creates branches", agent.lower())
 
     def test_model_patch_guard_excludes_workflow_and_release_controls(self):
         agent = (ROOT / "scripts/report_agent.py").read_text(encoding="utf-8")
         self.assertIn('if path.startswith(".github/")', agent)
-        self.assertIn('"dual-pack-manifest.json"', agent)
+        self.assertIn('"single-live-pack-manifest.json"', agent)
         self.assertIn('not path.startswith("tests/")', agent)
         self.assertIn('plan.get("risk") == "medium" and not args.check_only', agent)
 
