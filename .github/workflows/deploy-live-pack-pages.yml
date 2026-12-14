@@ -99,6 +99,27 @@ jobs:
           if missing: raise SystemExit("Missing runtime files: "+", ".join(missing))
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
+      - name: Stamp exact Main Live-Pack build identity into the published artifact
+        env:
+          LIVE_PACK_COMMIT: ${{ env.LIVE_PACK_COMMIT }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('node:fs');
+          const file='publish/build-info.json';
+          const info=JSON.parse(fs.readFileSync(file,'utf8'));
+          const sha=process.env.LIVE_PACK_COMMIT;
+          if(!/^[0-9a-f]{40}$/.test(sha||'')) throw new Error('Exact Main Live-Pack commit is unavailable');
+          info.buildId=sha;
+          info.packSha=sha;
+          info.packCommit=sha;
+          info.runtimeRepository='mobinabinshun-beep/Live-Pack';
+          info.runtimeRef='main';
+          info.runtimeCommit=sha;
+          info.deploymentMode='SINGLE_CANONICAL_LIVE_PACK';
+          fs.writeFileSync(file,JSON.stringify(info,null,2)+'\n');
+          console.log('Published identity pinned to Main Live-Pack '+sha);
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload only the canonical Live-Pack runtime
@@ -126,5 +147,5 @@ jobs:
             "https://mobinabinshun-beep.github.io/mobinabinshun-beep") ;;
             *) echo "Unexpected Pages target: $PAGE_URL" >&2; exit 1 ;;
           esac
-          node -e "const x=require('/tmp/live-pack-build-info.json');if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1);if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA)process.exit(1)"
+          node -e "const x=require('/tmp/live-pack-build-info.json'),sha=process.env.LIVE_PACK_COMMIT;if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1);if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA||x.buildId!==sha||x.packSha!==sha||x.packCommit!==sha||x.runtimeCommit!==sha)process.exit(1)"
           echo "DEPLOYMENT-VERIFIED: $PAGE_URL sourceCommit=$(node -p "require('/tmp/live-pack-build-info.json').sourceCommit")"
