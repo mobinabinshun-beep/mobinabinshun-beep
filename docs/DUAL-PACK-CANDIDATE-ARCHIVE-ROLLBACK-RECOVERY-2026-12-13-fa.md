@@ -159,3 +159,10 @@ A checkpoint is not complete until both the archive and its read-back verificati
 - QA PR `qa/fix-keyboard-smoke-sequencing-2026-12-14` changes the smoke to send Enter once per interaction and documents why. No game runtime or wallet/economy behavior is changed.
 - Retry path after this PR merges: exact-source pre-transfer gate -> baseline capture -> promotion no-op -> dual-pack build + full browser smoke -> private pre-deployment archive/read-back -> Pages deploy -> served Main/Emergency identity read-back -> private post-deployment archive/read-back.
 - Human QA remains PENDING. No Pages deployment occurred in run `49182815435`.
+
+
+### Retry checkpoint after canceled default-branch gate
+
+- Product merge commit `61c051136e5ae3d521f21c66fc362628073edb7f` contains the corrected Enter-only keyboard smoke sequence. PR-head pre-transfer gate run `49183311027` passed all three jobs, including runtime regression, desktop/mobile browser smoke and six-viewport dual-pack/game smoke. Geometry run `49183311025` also passed.
+- The first default-branch push pre-transfer run `49183702297` was canceled before any job started; the independent baseline capture run `49183702315` completed. No promotion or Pages write was triggered by that canceled gate.
+- This QA follow-up exists only to obtain a fresh default-branch exact-source gate event; it does not change runtime behavior. The subsequent promotion must still be a runtime no-op, and the dual-pack workflow must pass full browser smoke and pre/post archive read-back before Pages is changed.
