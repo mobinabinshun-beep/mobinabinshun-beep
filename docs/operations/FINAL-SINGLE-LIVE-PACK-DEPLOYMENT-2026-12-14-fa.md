@@ -4,9 +4,7 @@
 
 ## نتیجهٔ انتشار
 
-<PRIVATE_NOTE>
 این گزارش مرجع نهایی وضعیت انتشار است. فقط Main Live-Pack فعال و عمومی است.
-</PRIVATE_NOTE>
 
 - مخزن مرجع Runtime: `mobinabinshun-beep/Live-Pack`
 - شاخه: `main`
