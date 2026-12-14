@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   retired:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Explain the single-source-of-truth policy
