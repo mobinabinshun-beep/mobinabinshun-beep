@@ -51,8 +51,8 @@ jobs:
           grep -Fq 'world>.sky{position:absolute;z-index:var(--nu-layer-world-atmosphere,1)!important' nu-world.css
           grep -Fq 'nu-pixel-world.js' index.html
           grep -Fq 'nu-background-engine.js' index.html
-          grep -Fq 'visualOverlays:status.loaded?"image-first":"procedural-fallback"' nu-graphics-runtime.js
-          grep -Fq 'NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(true)' nu-graphics-runtime.js
+          grep -Fq 'visualOverlays:"svg-only"' nu-graphics-runtime.js
+          grep -Fq 'NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(false)' nu-graphics-runtime.js
           test -s archive/visual-layers/nu-pixel-world.js
           test -s archive/visual-layers/nu-dynamic-layers.js
       - name: Check runtime JavaScript syntax
