@@ -199,3 +199,28 @@
 
 ### Machine QA جدید روی Main و درخواست انتشار canonical
 Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push validation موفق `49216947218` و foundation tests موفق `49216947258` دارد. این به‌روزرسانی سیاست، انتشار تک‌پکی را دوباره فعال می‌کند تا همین SHA به تنها URL رسمی منتقل و read-back شود.
+
+
+## اصل لازم‌الاجرای مسیر واحد و تست انسانی روی لینک — 2026-12-14
+
+این الحاقیه از این لحظه بر همهٔ رویه‌های قبلیِ متعارض اولویت دارد:
+
+1. **ایجاد کلون/فورک/مخزن جایگزین یا شاخهٔ موازی برای توسعه یا انتشار ممنوع است.** ادامهٔ کار فقط روی `Live-Pack@main` و مسیر رسمی موجود انجام می‌شود. هیچ runtime یا URL عمومی دوم ساخته نمی‌شود.
+2. Checkout موقت و read-only که فقط داخل GitHub Actions رسمی برای ساخت/اعتبارسنجی لازم است، مخزن توسعه یا runtime موازی محسوب نمی‌شود و نباید به‌صورت پایدار نگهداری شود.
+3. **تست انسانی فقط روی build دقیقِ منتشرشده و قابل تعامل در URL canonical انجام می‌شود.** تست محلی، CI سبز، اسکرین‌شات یا PR جای تست روی لینک را نمی‌گیرد.
+4. هر درخواست تست انسانی باید به URL دقیق، Pack SHA/Build ID سرو‌شده و commit دقیق Live-Pack متصل باشد. تا پیش از موفقیت انتشار و read-back هویت، وضعیت «منتظر لینک قابل تجربه» است.
+5. Human QA و Owner Product Approval مستقل می‌مانند. انتشار این نسخه صرفاً QA preview است و به معنی production approval نیست.
+6. هیچ شاخهٔ تازه‌ای ساخته نشود. شاخه‌ها و PRهای تاریخیِ موجود فقط پس از ثبت شواهد و حفظ قابلیت بازیابی پارک/بسته می‌شوند؛ حذف یا بازنویسی کورکورانه ممنوع است.
+
+### نامزد فعلی برای QA روی لینک
+
+- Live-Pack Main SHA: `984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a`.
+- Version: `0.5.9-gen1-owner-experience-qa`.
+- Same-SHA push validation: PASS — run [49371149307](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149307).
+- Same-SHA foundation tests + Playwright browser smoke: PASS — run [49371149233](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149233).
+- Exact delta archived and read-back verified 8/8 in `N.U-Game-Studio-Archive`.
+- Human QA: PENDING until the canonical URL below serves this exact Pack SHA and is interactable.
+- Owner Product Approval: PENDING.
+- The following push is intended to trigger only the existing single-pack QA deployment workflow; it does not authorize production release.
+
+**تنها لینک تستر:** https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
