@@ -7,10 +7,10 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "4d1b7efa987039129e1361893f1618b605af7a36",
+    "packCommit": "02916de4e45f9b43cf1d16e65073888ba2e4ff59",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
-    "expectedRuntimeFileCount": 66,
+    "expectedRuntimeFileCount": 67,
     "humanQaStatus": "PENDING",
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
