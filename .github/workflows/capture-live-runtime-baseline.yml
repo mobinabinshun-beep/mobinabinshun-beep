@@ -66,7 +66,7 @@ jobs:
             --destination "$ROOT/source-runtime" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$ROOT/publication-guard-baseline-report.json"
-          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
           SOURCE_COUNT="$(find "$ROOT/source-runtime" -type f | wc -l | tr -d ' ')"
           test "$SOURCE_COUNT" = "$EXPECTED_MAIN_FILE_COUNT"
           find "$ROOT/source-runtime" -type f -printf '%P\\n' | sort > "$ROOT/source-paths.txt"
@@ -91,7 +91,7 @@ jobs:
             fi
             cp -a "$ROOT/source-runtime/." "$ROOT/site/"
             cp "$ROOT/site/index.html" "$ROOT/served-root.html"
-            printf '%s\\n' "HTTP 404: no prior public deployment. Snapshot below is the exact 66-file allowlisted Main runtime, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
+            printf '%s\\n' "HTTP 404: no prior public deployment. Snapshot below is the exact 67-file allowlisted Main runtime, not a served-site capture." > "$ROOT/headers/BOOTSTRAP-NO-PRIOR-DEPLOYMENT.txt"
             BASELINE_KIND="BOOTSTRAP_NO_EXISTING_PUBLIC_DEPLOYMENT"
             SERVED_SOURCE_COMMIT="$(node -p "require('./livepack/build-info.json').sourceCommit")"
             node -e "const x=require('./livepack/build-info.json');if(!x.sourceCommit)process.exit(1);console.log(JSON.stringify({sourceCommit:x.sourceCommit,status:x.status,humanQa:x.humanQa,ownerProductApproval:x.ownerProductApproval},null,2))" > "$ROOT/build-identity.json"
@@ -104,7 +104,7 @@ jobs:
           elif [[ "$HTTP_STATUS" == "200" ]]; then
             rm -rf "$ROOT/site"
             mkdir -p "$ROOT/site"
-            SUMMARY="$(python scripts/capture_dual_pack_baseline.py --base-url "$PUBLIC_URL" --output "$ROOT")"
+            SUMMARY="$(python scripts/capture_single_live_pack_baseline.py --base-url "$PUBLIC_URL" --output "$ROOT" --source-runtime "$ROOT/source-runtime")"
             BASELINE_KIND="$(jq -r '.baseline_kind' <<<"$SUMMARY")"
             BROWSER_EVIDENCE="$(jq -r '.browser_evidence' <<<"$SUMMARY")"
             SERVED_COUNT="$(jq -r '.runtime_file_count' <<<"$SUMMARY")"
@@ -155,7 +155,7 @@ jobs:
                   await page.wait_for_timeout(1500)
                   await page.screenshot(path="snapshot/browser/homepage.png",full_page=True)
                   home_title=await page.title()
-                  response=await page.goto(base+"/main/pixel-art-studio.html",wait_until="domcontentloaded",timeout=60000)
+                  response=await page.goto(base+"/pixel-art-studio.html",wait_until="domcontentloaded",timeout=60000)
                   if not response or response.status != 200:
                       raise RuntimeError("Pixel Art Studio did not return HTTP 200")
                   await page.wait_for_timeout(2000)
@@ -167,13 +167,13 @@ jobs:
                   requests.clear()
                   errors.clear()
                   missing_paths=set(Path("snapshot/missing-public-paths.txt").read_text(encoding="utf-8").splitlines())
-                  response=await page.goto(base+"/main/issue-mentor-demo.html",wait_until="domcontentloaded",timeout=60000)
+                  response=await page.goto(base+"/issue-mentor-demo.html",wait_until="domcontentloaded",timeout=60000)
                   issue_mentor_status=response.status if response else 0
                   category=None
                   priority=None
                   external=[]
                   issue_mentor_test="SKIPPED_404_OR_MISSING_ASSET"
-                  issue_mentor_assets_missing=any(path in missing_paths for path in ("main/issue-mentor-demo.html","main/demos/issue-mentor/issue-mentor-demo.js"))
+                  issue_mentor_assets_missing=any(path in missing_paths for path in ("issue-mentor-demo.html","demos/issue-mentor/issue-mentor-demo.js"))
                   if issue_mentor_status == 200 and not issue_mentor_assets_missing:
                       await page.fill("#title","گزارش آزمون مرورگر")
                       await page.fill("#body","دکمه کار نمی‌کند")
