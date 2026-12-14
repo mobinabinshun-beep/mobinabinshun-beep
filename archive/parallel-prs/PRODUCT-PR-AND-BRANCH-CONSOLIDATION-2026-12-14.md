@@ -16,8 +16,8 @@
 ## Retirement action
 
 - The current default-branch tree is retained as the only active Product/publication-hub tree.
-- Every unique branch tip is preserved in the parent graph of a single consolidation commit; all branch refs are then parked at that same commit. This preserves the old histories without leaving divergent branch tips.
-- All open PRs listed below are closed, not merged. Their source commits remain in the archived parent graph and the PR records remain available for audit.
+- The 551 branch refs are retained as historical/backup pointers because this repository also contains independent N.U project history; they are not public runtime candidates and are not deployed. The only active runtime remains Live-Pack Main. The Live-Pack and Emergency repositories themselves have their refs consolidated to one tip each.
+- All open PRs listed below are closed, not merged. Their source commits and PR records remain available for audit. The 551 historical branch refs remain parked and must not be used to create another pack or runtime.
 - No old PR branch is an active release candidate. Only the verified subset already incorporated into Live-Pack Main is part of the public runtime.
 - The selective Emergency migration is recorded in Live-Pack's `archive/emergency-l2/EMERGENCY-MIGRATION-ARCHIVE-2026-12-14.md`; the public Main is `9ae24819a0b7352f38c0527bf17eee272039adf0`, version `0.5.8-gen1-random-mini-games`, machine QA PASS.
 
