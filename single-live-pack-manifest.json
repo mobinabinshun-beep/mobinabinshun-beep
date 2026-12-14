@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "02916de4e45f9b43cf1d16e65073888ba2e4ff59",
+    "packCommit": "4d1b7efa987039129e1361893f1618b605af7a36",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 67,
@@ -18,7 +18,16 @@
       49184439797,
       49184439814,
       49184540626
-    ]
+    ],
+    "packageVersion": "0.5.7-gen1-issue-mentor-demo",
+    "buildId": "4d1b7efa987039129e1361893f1618b605af7a36",
+    "packSha": "4d1b7efa987039129e1361893f1618b605af7a36",
+    "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
+    "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_VERIFIED",
+    "deploymentRunId": 49185870152,
+    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49185870152",
+    "ownerProductApproval": "PENDING",
+    "machineQaStatus": "SOURCE-GATES-PASS"
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
@@ -26,11 +35,25 @@
     "candidateStatus": "PARKED_EMPTY_WORKTREE",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "All refs point to one empty .nojekyll-only tree; full history is preserved in the archive commit graph. No public route or runtime."
+    "note": "No Emergency runtime is published by the canonical Product workflow. The repository has an empty .nojekyll-only tree and all refs share one commit. GitHub Pages repository setting still reports enabled and could not be disabled with the available GitHub operations; stale historical Pages content must not be assumed deleted.",
+    "pagesSettingStatus": "ENABLED_UNVERIFIED",
+    "workingTreeFileCount": 1,
+    "onlyWorkingTreeFile": ".nojekyll",
+    "branchRefCount": 10,
+    "uniqueBranchTipCount": 1,
+    "openPullRequestCount": 0
   },
   "publicNavigation": {
     "packGateVisibility": "DISABLED",
     "emergencyRoute": "NOT_PUBLISHED",
     "runtimePolicy": "ONE_ACTIVE_MAIN_RUNTIME"
+  },
+  "publicDeployment": {
+    "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
+    "mode": "SINGLE_CANONICAL_LIVE_PACK",
+    "deploymentRunId": 49185870152,
+    "identityVerified": true,
+    "packSha": "4d1b7efa987039129e1361893f1618b605af7a36",
+    "buildId": "4d1b7efa987039129e1361893f1618b605af7a36"
   }
 }
