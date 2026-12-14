@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "9ae24819a0b7352f38c0527bf17eee272039adf0",
+    "packCommit": "4095908b708bdf7b65be6f28cb5f7d0646858d71",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 67,
@@ -15,28 +15,28 @@
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
     "machineQaRunIds": [
-      49186613025,
-      49186613061
+      49191913251,
+      49191913183
     ],
     "packageVersion": "0.5.8-gen1-random-mini-games",
-    "buildId": "9ae24819a0b7352f38c0527bf17eee272039adf0",
-    "packSha": "9ae24819a0b7352f38c0527bf17eee272039adf0",
+    "buildId": "4095908b708bdf7b65be6f28cb5f7d0646858d71",
+    "packSha": "4095908b708bdf7b65be6f28cb5f7d0646858d71",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
     "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_VERIFIED",
-    "deploymentRunId": 49188031378,
-    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49188031378",
+    "deploymentRunId": 49192002832,
+    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49192002832",
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
     "branchRefCount": 31,
     "uniqueBranchTipCount": 1,
     "openPullRequestCount": 0,
-    "machineQaCommit": "9ae24819a0b7352f38c0527bf17eee272039adf0",
+    "machineQaCommit": "4095908b708bdf7b65be6f28cb5f7d0646858d71",
     "machineQaRunUrls": [
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613025",
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613061"
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49191913251",
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49191913183"
     ],
-    "pagesSettingStatus": "ENABLED_UNVERIFIED",
-    "note": "The only verified canonical public demo deployment is the Product Pages root URL. The Live-Pack repository still reports has_pages=true; the available GitHub integration cannot disable repository Pages settings or verify whether the legacy /Live-Pack/ Pages URL serves content. If it is active, it is sourced from the same consolidated Main commit, not a divergent pack."
+    "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
+    "note": "Canonical GitHub Pages root was deployed and verified by read-back of the public index.html and build-info.json. Legacy /main/ route now redirects to this canonical root. The retired dual-pack workflow is disabled. A historical Live-Pack Pages flag may remain enabled at the repository level; it is not the public tester URL and must not be used as a separate tester entry."
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
@@ -61,10 +61,10 @@
   "publicDeployment": {
     "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
     "mode": "SINGLE_CANONICAL_LIVE_PACK",
-    "deploymentRunId": 49188031378,
+    "deploymentRunId": 49192002832,
     "identityVerified": true,
-    "packSha": "9ae24819a0b7352f38c0527bf17eee272039adf0",
-    "buildId": "9ae24819a0b7352f38c0527bf17eee272039adf0",
+    "packSha": "4095908b708bdf7b65be6f28cb5f7d0646858d71",
+    "buildId": "4095908b708bdf7b65be6f28cb5f7d0646858d71",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c"
   },
   "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
