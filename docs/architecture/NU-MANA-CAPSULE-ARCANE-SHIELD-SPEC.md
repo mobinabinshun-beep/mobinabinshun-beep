@@ -98,3 +98,16 @@ Test on the public demo candidate on desktop and mobile/touch:
 - reduced-motion/accessibility and narrow mobile viewport.
 
 A green CI run is not human acceptance. Do not publish/deploy the candidate until automated checks pass, a reviewer inspects the diff, and the human demo checklist is completed.
+
+## 10.1 Owner directive — 10-interaction Chaos challenge (2026-12-14)
+The owner has confirmed that Chaos Attack is a 10-successful-interaction challenge. Every round must present ten target opportunities; target count must not be reduced to the currently affordable number of shots. The player is expected to manage assets and progressively improve the N-BI cannon, Mana-container capacity, and Arcane Shield.
+
+**Unresolved economy gate — do not silently implement a guess:** the current level-1 cannon rule costs 10 Mana per successful shot, so ten shots require 100 Mana. The current capsule-level ceiling is nine containers / 90 Mana. The existing source also derives Chaos target count from min(9, floor(mana / 10)), which contradicts the owner's ten-interaction challenge. A valid completion path must be specified for the tenth interaction and the 100-vs-90 gap. Candidate mechanisms include a documented cannon-upgrade cost curve, a documented in-wave Mana recovery mechanic, or an explicitly designed shield/target-resolution rule; none may be assumed without owner-approved values and acceptance tests. Until resolved, keep the 10-interaction product requirement recorded but mark the implementation economy-blocked. Do not claim a playable, completable 10-interaction build.
+
+Cannon level, capsule capacity, and shield level remain separate upgrade tracks. Any Store UI must expose only upgrades that are actually available and affordable, and the wallet remains authoritative. Every cost/reward must be atomic, idempotent, and reflected once in the ledger. A failed shot does not count as a successful interaction or award XP.
+
+## 10.2 Delivery and human-test gate
+A CI pass is not human acceptance. Human QA may begin only after a public, accessible URL is supplied for the exact deployed build; the game loads, controls work, and the deployment is traceable to a commit SHA. If no such URL/build exists, status is NOT-HUMAN-TESTABLE or DEPLOYMENT-BLOCKED. Record URL, commit, deployment/artifact identity, browser/device, scenarios, and human results. Never ask a tester to validate an unavailable or non-playable build.
+
+## 10.3 Repository workflow constraint
+For this product, do not create a clone, fork, parallel repository, or new parallel branch. Continue on the canonical repository and its existing primary branch. If branch protection or permissions prevent a safe direct update, stop and report the blocker; do not create a parallel branch to bypass it. Existing historical branches are not to be deleted or merged without owner direction.
