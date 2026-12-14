@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUARD_PATH = ROOT / ".github/security/publication-guard/publication_guard.py"
 ALLOWLIST = ROOT / ".github/security/publication-guard/runtime-allowlist.txt"
-MANIFEST = ROOT / "dual-pack-manifest.json"
+MANIFEST = ROOT / "single-live-pack-manifest.json"
 SPEC = importlib.util.spec_from_file_location("nugs_publication_guard", GUARD_PATH)
 GUARD = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GUARD)
