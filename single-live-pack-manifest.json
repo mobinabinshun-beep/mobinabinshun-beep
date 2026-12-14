@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "NUGS-SINGLE-LIVE-PACK/1.0",
+  "registryId": "NUGS-SINGLE-LIVE-PACK-2026-12-14",
+  "runtimePolicy": "SINGLE_CANONICAL_LIVE_PACK_ONLY",
+  "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+  "canonicalTesterUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
+  "main": {
+    "repository": "mobinabinshun-beep/Live-Pack",
+    "ref": "main",
+    "packCommit": "4d1b7efa987039129e1361893f1618b605af7a36",
+    "entry": "./index.html",
+    "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
+    "expectedRuntimeFileCount": 66,
+    "humanQaStatus": "PENDING",
+    "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
+    "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+    "machineQaRunIds": [
+      49184439797,
+      49184439814,
+      49184540626
+    ]
+  },
+  "emergency": {
+    "repository": "mobinabinshun-beep/Emergency-Live-Pack",
+    "archivedCommit": "9e42ba8c946a632c91dfcb73968348b73d8cc9bb",
+    "candidateStatus": "PARKED_EMPTY_WORKTREE",
+    "deploymentMode": "DISABLED",
+    "humanQaStatus": "PENDING",
+    "note": "All refs point to one empty .nojekyll-only tree; full history is preserved in the archive commit graph. No public route or runtime."
+  },
+  "publicNavigation": {
+    "packGateVisibility": "DISABLED",
+    "emergencyRoute": "NOT_PUBLISHED",
+    "runtimePolicy": "ONE_ACTIVE_MAIN_RUNTIME"
+  }
+}
