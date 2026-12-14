@@ -44,13 +44,14 @@
     "candidateStatus": "PARKED_EMPTY_WORKTREE",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "Emergency repository working tree is truly empty. All 10 refs point to the same empty-tree commit; complete pre-retirement histories remain reachable through its parent graph. No Emergency runtime is published by the canonical Product workflow. The repository still reports has_pages=true and the available GitHub integration cannot disable Pages settings or verify removal of stale Pages content.",
+    "note": "Emergency runtime is empty and not published by the canonical Product workflow. All refs share one empty-tree commit and no PRs remain. Repository archived=false and GitHub Pages has_pages=true remain admin settings that the available GitHub operations could not change; stale historical Pages content must not be assumed deleted.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
-    "workingTreeFileCount": 0,
-    "onlyWorkingTreeFile": null,
+    "workingTreeFileCount": 1,
+    "onlyWorkingTreeFile": ".nojekyll",
     "branchRefCount": 10,
     "uniqueBranchTipCount": 1,
-    "openPullRequestCount": 0
+    "openPullRequestCount": 0,
+    "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE"
   },
   "publicNavigation": {
     "packGateVisibility": "DISABLED",
