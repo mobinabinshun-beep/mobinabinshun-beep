@@ -16,3 +16,12 @@
 Live-Pack main = `4de7f2147d39d3eb273fa84c319baf1e6bb56d6c`.
 Runtime identity گزارش‌شده از سوی مالک = `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`؛ عدم تطابق باید با build واقعی و انتشار تک‌پکی رفع شود.
 Emergency main = `13d7e2fff4f72b3796c97733a92ba1659d4101f1`؛ 83 فایل، 10 branch refs، چهار PR باز؛ Human QA و Owner approval هر دو PENDING.
+
+## اجرای انتشار تک‌پکی
+
+- workflow انتشار دوپکی بازنشسته و بدون مجوز Pages است.
+- workflow `.github/workflows/deploy-live-pack-pages.yml` تنها مسیر انتشار عمومی است.
+- به‌روزرسانی این سند، اجرای یک‌بارهٔ workflow تک‌پکی را فعال می‌کند تا Main فعلی به ریشهٔ URL عمومی منتقل شود.
+- workflow ابتدا SHA دقیق `Live-Pack@main` را pin می‌کند، Publication Guard و dependency checks را اجرا می‌کند، سپس در artifact عمومی `buildId`، `packSha` و `packCommit` را از همان SHA واقعی تولید می‌کند.
+- مسیر عمومی فقط فایل‌های مجاز Live-Pack را در ریشه منتشر می‌کند؛ هیچ `/main/`، `/emergency/`، Gate یا Pack Switcher ساخته نمی‌شود.
+- پس از deploy، workflow خود صفحه و `build-info.json` سرو‌شده را می‌خواند و برابری Build ID و Pack SHA را با commit واقعی بررسی می‌کند.
