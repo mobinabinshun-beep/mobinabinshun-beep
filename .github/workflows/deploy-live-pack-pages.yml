@@ -99,15 +99,25 @@ jobs:
           if missing: raise SystemExit("Missing runtime files: "+", ".join(missing))
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
-      - name: Stamp exact Main Live-Pack build identity into the published artifact
+      - name: Stamp exact Main Live-Pack identity and same-commit Machine QA evidence
         run: |
           set -euo pipefail
+          QA_RUNS="$(curl --fail --silent --show-error -H 'Accept: application/vnd.github+json' -H 'User-Agent: NUGS-Live-Pack-Deploy' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/runs?head_sha=$LIVE_PACK_COMMIT&per_page=100")"
+          PUSH_QA_RUN_ID="$(printf '%s' "$QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select(.name=="Live-Pack push validation" and .head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
+          FOUNDATION_QA_RUN_ID="$(printf '%s' "$QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select(.name=="N.U foundation tests" and .head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
+          test -n "$PUSH_QA_RUN_ID"
+          test -n "$FOUNDATION_QA_RUN_ID"
+          echo "PUSH_QA_RUN_ID=$PUSH_QA_RUN_ID" >> "$GITHUB_ENV"
+          echo "FOUNDATION_QA_RUN_ID=$FOUNDATION_QA_RUN_ID" >> "$GITHUB_ENV"
           node <<'NODE'
           const fs=require('node:fs');
           const file='publish/build-info.json';
           const info=JSON.parse(fs.readFileSync(file,'utf8'));
           const sha=process.env.LIVE_PACK_COMMIT;
+          const push=Number(process.env.PUSH_QA_RUN_ID);
+          const foundation=Number(process.env.FOUNDATION_QA_RUN_ID);
           if(!/^[0-9a-f]{40}$/.test(sha||'')) throw new Error('Exact Main Live-Pack commit is unavailable');
+          if(!Number.isInteger(push)||!Number.isInteger(foundation)) throw new Error('Same-commit Machine QA evidence is incomplete');
           info.buildId=sha;
           info.packSha=sha;
           info.packCommit=sha;
@@ -115,8 +125,11 @@ jobs:
           info.runtimeRef='main';
           info.runtimeCommit=sha;
           info.deploymentMode='SINGLE_CANONICAL_LIVE_PACK';
+          info.runtimeMachineQa={status:'PASS',commit:sha,runIds:[push,foundation],runUrls:[`https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/${push}`,`https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/${foundation}`]};
+          info.machineQaCommit=sha;
+          info.machineQaRunIds=[...new Set([...(Array.isArray(info.machineQaRunIds)?info.machineQaRunIds:[]),push,foundation])];
           fs.writeFileSync(file,JSON.stringify(info,null,2)+'\n');
-          console.log('Published identity pinned to Main Live-Pack '+sha);
+          console.log('Published identity and same-commit Machine QA PASS pinned to Main Live-Pack '+sha+'; runs '+push+', '+foundation);
           NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -145,5 +158,5 @@ jobs:
             "https://mobinabinshun-beep.github.io/mobinabinshun-beep") ;;
             *) echo "Unexpected Pages target: $PAGE_URL" >&2; exit 1 ;;
           esac
-          node -e "const x=require('/tmp/live-pack-build-info.json'),sha=process.env.LIVE_PACK_COMMIT;if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1);if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA||x.buildId!==sha||x.packSha!==sha||x.packCommit!==sha||x.runtimeCommit!==sha)process.exit(1)"
+          node -e "const x=require('/tmp/live-pack-build-info.json'),sha=process.env.LIVE_PACK_COMMIT;if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1);if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA||x.buildId!==sha||x.packSha!==sha||x.packCommit!==sha||x.runtimeCommit!==sha||x.runtimeMachineQa?.status!=='PASS'||x.runtimeMachineQa?.commit!==sha||!Array.isArray(x.runtimeMachineQa?.runIds)||x.runtimeMachineQa.runIds.length!==2||x.runtimeMachineQa.runIds.some(id=>!x.machineQaRunIds.includes(id)))process.exit(1)"
           echo "DEPLOYMENT-VERIFIED: $PAGE_URL sourceCommit=$(node -p "require('/tmp/live-pack-build-info.json').sourceCommit")"
