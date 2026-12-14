@@ -44,10 +44,10 @@
     "candidateStatus": "PARKED_EMPTY_WORKTREE",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "Emergency runtime is empty and not published by the canonical Product workflow. All refs share one empty-tree commit and no PRs remain. Repository archived=false and GitHub Pages has_pages=true remain admin settings that the available GitHub operations could not change; stale historical Pages content must not be assumed deleted.",
+    "note": "Emergency repository main is an empty Git tree (zero tracked files). All 10 refs share the same empty-tree commit; no PRs remain. Repository archived=false and GitHub Pages has_pages=true remain admin settings that the available GitHub operations could not change; stale historical Pages content must not be assumed deleted.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
-    "workingTreeFileCount": 1,
-    "onlyWorkingTreeFile": ".nojekyll",
+    "workingTreeFileCount": 0,
+    "onlyWorkingTreeFile": null,
     "branchRefCount": 10,
     "uniqueBranchTipCount": 1,
     "openPullRequestCount": 0,
@@ -66,5 +66,7 @@
     "packSha": "9ae24819a0b7352f38c0527bf17eee272039adf0",
     "buildId": "9ae24819a0b7352f38c0527bf17eee272039adf0",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c"
-  }
+  },
+  "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
+  "baselineArchiveRunId": 49187316838
 }
