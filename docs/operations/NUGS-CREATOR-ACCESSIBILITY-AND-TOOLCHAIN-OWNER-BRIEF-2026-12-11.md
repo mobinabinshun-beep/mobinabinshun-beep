@@ -1,3 +1,15 @@
+# SUPERSEDED OWNER POLICY — 2026-12-14
+
+> This document is retained only as historical context. Any earlier instructions about a public Gate Pack, dual-pack production, Pack Switcher, Emergency candidate selection, a second Pages route, or parallel runtime are superseded and must not be executed.
+>
+> Current authority: `NUGS-SINGLE-LIVE-PACK-POLICY-fa.md` and `AGENTS.md`.
+>
+> Only `mobinabinshun-beep/Live-Pack@main` is an active runtime and the only public demo. Emergency is a temporary inactive slot with an empty working tree. Do not develop, deploy, link, expose, or select it. No third pack, no parallel branch, and no new PR.
+>
+> Human QA may be requested only after the public runtime identity matches the exact Main artifact that passed Machine QA. Machine QA is not Human QA.
+
+---
+
 # NUGS — Owner Brief: Accessible Creation and Native Creative Production
 
 **Status:** Owner-provided product requirements and long-term capability roadmap  
