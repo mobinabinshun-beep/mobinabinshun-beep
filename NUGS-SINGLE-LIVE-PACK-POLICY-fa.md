@@ -19,7 +19,7 @@
 - Machine QA همان commit: PASS در run `49186206422`؛ push validation نیز PASS در run `49186206416`.
 - Human QA و Owner Product Approval همچنان PENDING هستند؛ این انتشار فقط QA demo است، نه Production.
 - Runtime عمومیِ قبلی هنوز روی commit `4d1b7efa987039129e1361893f1618b605af7a36` ثبت شده بود؛ انتشار دقیق commit جدید باید با همین تغییر سند انجام شود و سپس `build-info.json` سرو‌شده دوباره خوانده شود.
-- Emergency main اکنون commit آرشیوی `9e42ba8c946a632c91dfcb73968348b73d8cc9bb` است: فقط `.nojekyll` در working tree، ده ref همگی روی یک SHA، صفر PR باز. تنظیم Pages هنوز `ENABLED_UNVERIFIED` است؛ ابزار فعلی امکان خاموش‌کردن تنظیم Repository/Pages را نداد، پس حذف قطعی URL قدیمی ادعا نمی‌شود.
+- Emergency main اکنون commit آرشیوی `9e42ba8c946a632c91dfcb73968348b73d8cc9bb` است: درخت Git کاملاً خالی (صفر فایل)، ده ref همگی روی یک SHA، صفر PR باز. تنظیم Pages هنوز `ENABLED_UNVERIFIED` است؛ ابزار فعلی امکان خاموش‌کردن تنظیم Repository/Pages را نداد، پس حذف قطعی URL قدیمی ادعا نمی‌شود.
 - از تجربه‌های منحصربه‌فرد Emergency، چهار mini-game مستقل (F1، Tank، Blocks، Pong) به Live-Pack منتقل شدند؛ امتیازها فقط در localStorage با کلید مستقل ذخیره می‌شوند و به Wallet مشترک دست نمی‌زنند. سایر فایل‌های Emergency که صرفاً wrapper/QA/اسکریپت اضطراری بودند به آرشیو سپرده شدند و به Runtime اضافه نشدند.
 
 ## اجرای انتشار تک‌پکی
@@ -58,3 +58,7 @@
 
 
 - انتشار تک‌پکی در run `49187703202` با نتیجهٔ SUCCESS انجام شد؛ همان workflow، URL عمومی و `build-info.json` سرو‌شده را خواند و Build ID/Pack SHA را با commit دقیق Main برابر تأیید کرد. Human QA و Owner Product Approval همچنان PENDING هستند.
+
+- 2026-12-14 final cleanup: Emergency main is now an empty Git tree at `39cc114fb774ebf7c1c550bfbdd791cb41876047`; all 10 refs share that SHA. Live-Pack has 31 refs, all on its single Main SHA, and zero open PRs.
+
+- Baseline snapshot was captured as a GitHub Actions artifact in run `49187316838` (67 source paths, 0 missing paths); the private Archive push could not complete because `NUGS_ARCHIVE_TOKEN` is not configured. This is recorded as a remaining archive credential dependency, not as a successful private-archive write.
