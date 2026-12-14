@@ -32,3 +32,13 @@
 - پس از deploy، workflow خود صفحه و `build-info.json` سرو‌شده را می‌خواند و برابری Build ID و Pack SHA را با commit واقعی بررسی می‌کند.
 
 - 2026-12-14 follow-up: single-pack workflow contract tests were migrated away from the retired dual-pack builder; the old dual browser gate is disabled. The public deployment will run again after this policy update and must report the exact Main SHA in its published identity.
+
+## Release candidate to publish — 2026-12-14
+
+- Canonical Live-Pack Main: `9ae24819a0b7352f38c0527bf17eee272039adf0`.
+- Runtime version: `0.5.8-gen1-random-mini-games`; runtime allowlist: 67 files.
+- Machine QA on the exact Main tree: PASS, run `49186613061`; push validation: PASS, run `49186613025`.
+- Selectively migrated from Emergency: `random-games.html` with four independent mini-games (F1, Tank, Blocks, Pong), local-only scores and no shared Wallet writes. Home links to it; the inline game script is covered by the foundation/browser tests.
+- All 31 Live-Pack branch refs now point to the same Main SHA; no divergent branch tree remains. Open PR count is zero.
+- Emergency repository working tree is empty at `39cc114fb774ebf7c1c550bfbdd791cb41876047`; all 10 refs point to that same empty-tree commit; open PR count is zero. Its GitHub Pages setting remains ENABLED_UNVERIFIED because the available GitHub operations cannot disable repository Pages settings.
+- This policy update triggers the single canonical Pages deployment. The published artifact must stamp `buildId`, `packSha` and `packCommit` from the exact Live-Pack Main SHA and verify them from the served `build-info.json`.
