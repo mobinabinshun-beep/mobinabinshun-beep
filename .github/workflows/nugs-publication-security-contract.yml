@@ -12,7 +12,7 @@ on:
       - ".github/workflows/deploy-dual-live-pack-pages.yml"
       - ".github/workflows/live-pack-pretransfer-machine-gate.yml"
       - "pack-hub/**"
-      - "dual-pack-manifest.json"
+      - "single-live-pack-manifest.json"
       - "scripts/build_dual_pack_site.py"
       - "tests/test_build_dual_pack_site.py"
       - "tests/test_human_qa_regressions.py"
@@ -37,7 +37,7 @@ on:
       - "tests/dual_pack_hub_browser_smoke.py"
       - "scripts/build_dual_pack_site.py"
       - "pack-hub/**"
-      - "dual-pack-manifest.json"
+      - "single-live-pack-manifest.json"
       - ".github/workflows/promote-live-pack-candidate.yml"
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
@@ -78,7 +78,7 @@ jobs:
       - name: Test promotion diff classification
         run: python -m unittest discover -s tests -p 'test_*.py'
 
-      - name: Test dual-pack site builder and fail-closed manifests
+      - name: Test single Live-Pack release contract and fail-closed manifests
         run: node --test tests/*.test.js
 
       - name: Run issue mentor demo regression tests
@@ -98,14 +98,14 @@ jobs:
               for line in Path(".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.lstrip().startswith("#")
           ]
-          manifest = json.loads(Path("dual-pack-manifest.json").read_text(encoding="utf-8"))
+          manifest = json.loads(Path("single-live-pack-manifest.json").read_text(encoding="utf-8"))
           expected = int(manifest["main"]["expectedRuntimeFileCount"])
           assert len(paths) == len(set(paths)) == expected
           assert "build-info.json" in paths
           for item in paths:
               path = PurePosixPath(item)
               assert not path.is_absolute() and ".." not in path.parts and path.parts
-          print("PASS: owner-reviewed runtime allowlist is unique, path-safe and count-pinned by the dual-pack manifest.")
+          print("PASS: owner-reviewed runtime allowlist is unique, path-safe and count-pinned by the single Live-Pack manifest.")
           PY
 
       - name: Run guard against canonical Live-Pack source without publishing
@@ -117,7 +117,7 @@ jobs:
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' dual-pack-manifest.json)"
+          EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
 
       - name: Verify fail-closed ordering and public-safe audit comments
@@ -138,7 +138,7 @@ jobs:
           assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
 
           baseline_comment = baseline[baseline.rindex("      - name: Record verified baseline and readiness in Product automation log Issue 285"):]
-          promotion_comment = promotion[promotion.rindex("      - name: Record exact dual-pack QA handoff in Product automation log Issue 285"):]
+          promotion_comment = promotion[promotion.rindex("      - name: Record exact single-pack QA handoff in Product automation log Issue 285"):]
           for item in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
               assert item not in baseline_comment, "Private Archive metadata leaked into baseline comment"
           for item in ("PRE_ARCHIVE", "POST_ARCHIVE", "BACKUP_REF", "product_backup_ref", "archive_path", "archive_sha256"):
