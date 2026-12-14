@@ -46,3 +46,6 @@
 - Identity presentation refinement: the deploy workflow now queries the Live-Pack Actions API for successful `Live-Pack push validation` and `N.U foundation tests` runs whose `head_sha` exactly equals the deployed Main commit. It stamps those run IDs and `runtimeMachineQa.status=PASS` into the public `build-info.json`, then verifies the same commit and run IDs from the served artifact.
 
 - The same-commit QA selector uses the current workflow title prefix `Live-Pack push validation` plus exact `head_sha`; it also requires `N.U foundation tests` success for that same SHA. This correction is included in the next canonical deployment.
+
+
+- 2026-12-14 follow-up: Emergency-origin mini-games are now part of Main Live-Pack (`random-games.html`), with local-only score storage and no shared Wallet writes. The public allowlist and manifest contain 67 files. Exact deployment is being re-run against Main commit `9ae24819a0b7352f38c0527bf17eee272039adf0`; Human QA remains PENDING.
