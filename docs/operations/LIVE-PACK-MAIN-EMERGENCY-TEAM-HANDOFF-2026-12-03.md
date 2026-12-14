@@ -1,3 +1,13 @@
+# HISTORICAL RUNBOOK — SUPERSEDED 2026-12-14
+
+> This file is retained as historical evidence only. None of its earlier operational instructions about separate Main/Emergency live packs, dual-pack selection, independent Emergency deployment, parallel branches, or manual Emergency development remain active.
+>
+> Current authority: `NUGS-SINGLE-LIVE-PACK-POLICY-fa.md` and `AGENTS.md`. Only `Live-Pack@main` is active and publicly deployed. Emergency has been emptied to a single non-runtime marker tree; all refs are consolidated. Do not restart or link the historical Emergency runtime. No Gate Pack, Pack Switcher, third pack, or parallel PR is permitted.
+>
+> The old URLs, commits, workflows and screenshots below are provenance records, not current deployment instructions.
+
+---
+
 # Live-Pack Main / Emergency — Team Handoff & Recovery Runbook
 **Last updated:** 2026-12-03 (Europe/Tehran)  
 **Status:** Source changes committed; deployment to canonical tester URL is NOT yet verified. Do not announce a successful release until the served build identity is checked.
