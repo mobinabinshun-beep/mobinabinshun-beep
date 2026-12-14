@@ -32,7 +32,7 @@ class ReportAgentGuardTests(unittest.TestCase):
         self.assertIn("nu-wallet.js", selected)
 
     def test_owner_context_includes_current_contract_and_accessibility_brief(self):
-        self.assertIn("docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md", AGENT.OWNER_CONTEXT_PATHS)
+        self.assertIn("NUGS-SINGLE-LIVE-PACK-POLICY-fa.md", AGENT.OWNER_CONTEXT_PATHS)
         self.assertIn("docs/operations/NUGS-CREATOR-ACCESSIBILITY-AND-TOOLCHAIN-OWNER-BRIEF-2026-12-11.md", AGENT.OWNER_CONTEXT_PATHS)
 
     def test_persian_gateway_and_accessibility_reports_select_relevant_runtime(self):
@@ -49,7 +49,7 @@ class ReportAgentGuardTests(unittest.TestCase):
         self.assertEqual(AGENT.validate_patch_paths(test_patch, set()), ["tests/test_new.py"])
 
     def test_rejects_protected_or_traversal_paths(self):
-        for path in (".github/workflows/deploy.yml", "dual-pack-manifest.json", "../index.html", r"tests\evil.py"):
+        for path in (".github/workflows/deploy.yml", "single-live-pack-manifest.json", "../index.html", r"tests\evil.py"):
             patch = f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-a\n+b\n"
             with self.subTest(path=path):
                 with self.assertRaises(ValueError):
