@@ -622,3 +622,14 @@ The official native product name is **N.U-G.S (Andreas)**. This repository follo
 ## Current owner-directed product contracts
 
 - [Gateway, Gate Pack, dual production lines and NUGS creation loop](./docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md) — owner clarification dated 2026-12-11.
+
+
+## وضعیت یگانهٔ Runtime و مقصد تست — 2026-12-14
+
+- تنها Runtime: `mobinabinshun-beep/Live-Pack@main` — SHA `4a35259ac536d2b2646dde4365da4ef1e65e8429`.
+- تنها لینک عمومی/تستر: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Machine QA روی همان SHA: [49216947218](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49216947218) و [49216947258](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49216947258) — PASS.
+- انتشار تک‌پکی و read-back: [49217033409](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49217033409) — SUCCESS.
+- انتشار دوپکی و promotion کاندید موازی غیرفعال/بازنشسته‌اند. شاخه‌های تاریخی صرفاً آرشیو و پارک هستند و مقصد انتشار نیستند.
+- دامنه کوتاه و آیکن N.U فقط ایده آینده‌اند؛ تا تصمیم مالک هیچ خرید، DNS، تغییر URL یا تغییر Runtime انجام نمی‌شود.
+- Human QA و Owner Product Approval: PENDING.
