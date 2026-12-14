@@ -144,3 +144,12 @@ For this product, do not create a clone, fork, parallel repository, or new paral
 - Foundation tests + Playwright browser smoke: [run 49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS؛ شامل ۱۰ تعامل موفق Chaos.
 - Exact-pack push validation: [run 49384599305](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305) — PASS.
 - این شواهد Machine QA هستند؛ Human QA فقط پس از انتشار و read-back همان SHA از URL عمومی مجاز است.
+
+
+## 10.5 انتشار عمومی و مرز پذیرش انسانی — 2026-12-14
+
+- URL عمومی canonical: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Build ID / Pack SHA / Runtime Commit سرو‌شده: `f5b263011075160d8cea87978641d31a83971ff2`.
+- Deployment/read-back: [49384891146](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146) — SUCCESS.
+- Same-SHA browser + foundation: [49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS.
+- وضعیت: `PUBLIC-LINK-AVAILABLE / HUMAN-QA-PENDING / OWNER-APPROVAL-PENDING`. تست انسانی اکنون روی همین لینک و همین SHA قابل انجام است؛ هیچ نتیجهٔ انسانی به‌جای مالک ثبت نشده است.
