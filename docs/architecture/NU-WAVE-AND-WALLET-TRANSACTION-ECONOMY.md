@@ -51,8 +51,8 @@ A Wave can therefore produce more than one aggregate row if it affects more than
 
 - Each core round has a maximum of 10 successful target interactions.
 - Missed/unsuccessful interactions do not advance the successful-interaction count and do not earn rewards.
-- The Chaos Attack N-BI cost in the current prototype is **10 Mana per successful shot**. This is an outgoing cost, not a negative interaction. Any future upgrade-based cost reduction must be represented by an explicit economy rule/configuration; do not silently assume it is already active.
-- For a Wave with (n) successful Chaos shots, the current prototype economics are +(3n) XP and -(10n) Mana, represented as separate incoming and outgoing aggregates.
+- At **N-BI cannon upgrade level 0**, a successful shot costs **10 Mana**. The owner-confirmed upgrade curve is defined in Section 11: each purchased level reduces the per-shot cost by exactly 1 Mana, down to a minimum of 1 Mana. The cost is therefore `max(1, 10 - upgradeLevel)`; do not treat the base-level price as universal after an upgrade.
+- For a Wave with (n) successful Chaos shots, the incoming reward is +(3n) XP and the outgoing Mana cost is `-(n × currentNbiShotCost)`, recorded as separate aggregates.
 
 ## 3. The wallet has two transaction directions / models
 
@@ -120,7 +120,9 @@ The wallet is the authoritative cross-game ledger. A game-scoped asset profile i
 | Bubble Hunt: 10 successful hunts | Yes; +1 HP under current prototype rule | +10 XP | — |
 | Mana Collector: 7 successful collections, then exit | No | +7 Mana | — |
 | Chaos Attack: 4 successful shots, then exit | No | +12 XP | -40 Mana |
-| Chaos Attack: 10 successful shots | Yes; +1 HP under current prototype rule | +30 XP | -100 Mana |
+| Chaos Attack: 10 successful shots at N-BI upgrade 0 | Yes; +1 HP under current prototype rule | +30 XP | -100 Mana |
+| Chaos Attack: 10 successful shots at N-BI upgrade 1 | Yes; +1 HP under current prototype rule | +30 XP | -90 Mana |
+| Chaos Attack: 10 successful shots at N-BI upgrade 2 | Yes; +1 HP under current prototype rule | +30 XP | -80 Mana |
 | Enter a game and exit without a successful interaction | No | No row | No row |
 | Buy one Golden HP Capsule | Not a game Wave | Capsule inventory credit if tracked | -10 XP |
 
@@ -168,3 +170,55 @@ This extension preserves Sections 1–9 and the dual Wave meanings above. The de
 - Shield spend is a separate outgoing Mana transaction category from N-BI shot cost. Failed actions create no spend.
 - Remaining Chaos masses must resolve their damage when the player leaves the visible game surface; target resolution and wallet settlement must be idempotent.
 - Historical Wave settlement, +3 XP per successful N-BI neutralization, +1 HP for a completed 10-success HP Wave, and all existing wallet aggregation rules remain intact.
+
+
+## 11. Owner-confirmed upgrade progression and Chaos 10-target economy (2026-12-14)
+
+This section incorporates the detailed owner-confirmed contract in [NU-MANA-CAPSULE-ARCANE-SHIELD-SPEC.md](NU-MANA-CAPSULE-ARCANE-SHIELD-SPEC.md), especially its upgrade/progression sections. It supersedes the earlier base-level-only N-BI cost wording and any reading of the 10-shot / -100 Mana example as applying to every cannon level.
+
+### 11.1 Ten successful interactions
+
+- Every Chaos Attack Wave has exactly **10 target opportunities**.
+- A Wave completes its HP-economy mission only after **10 successful N-BI neutralizations**.
+- Misses, blocked shots, insufficient-Mana attempts and failed persistence do not count as successful interactions and earn no XP.
+- Every successful N-BI neutralization earns **+3 XP**.
+
+### 11.2 N-BI cannon progression
+
+- Wallet field `upgrade` is the cannon's purchased upgrade level, from **0 through 9**.
+- Each upgrade step costs **10 N Credits** and reduces the cost of each successful N-BI shot by **1 Mana**.
+- Current shot cost is `max(1, 10 - upgrade)` Mana.
+- At level 0, ten shots cost 100 Mana; at level 1, they cost 90; at level 2, they cost 80; at level 9, they cost 10.
+- Cannon upgrades are Store operations outside an active Wave, recorded as outgoing N Credit transactions with idempotency.
+
+### 11.3 Mana capacity and credit progression
+
+- Mana capacity is **1–9 permanent refillable containers**, each holding 10 Mana; maximum capacity is 90 Mana.
+- Each capacity upgrade costs **1 X Credit**, adds one permanent container and grants its initial **+10 Mana**. Spending Mana empties the balance; it does not destroy a container.
+- Each 10th Player Level grants **1 X Credit**.
+- The player may explicitly convert **100 X Credits into 1 N Credit**, one-way only. Conversion is not automatic and is recorded as separate outgoing/incoming credit transactions.
+- Mana Collector grants **+1 Mana** per successful collection, subject to the capacity ceiling.
+
+### 11.4 Arcane Shield progression and current implementation boundary
+
+- One full Shield charge costs **10 Mana** and immediately activates **10 defense units**.
+- Each incoming Chaos hit consumes one defense unit; any remaining charge carries into the next Wave. No automatic refill or top-up is allowed.
+- Shield Level 1 is charged through Store. Shield Level 2 unlocks one manual in-game charge per gameplay Wave. Each successful activation consumes the same 10 Mana; it is mutually exclusive with using that Mana for N-BI shots.
+- The canonical Shield specification and historical QA issue #204 do **not** define a purchase price or purchase method for Shield Level 2. The inspected Live-Pack runtime contains the Level-2 state gate and charge action, but no Shield-Level upgrade purchase function or Store CTA. Therefore Level-2 acquisition remains unavailable/UNKNOWN; do not invent a cost, infer one from N-BI pricing, or mutate the save to bypass the gate.
+- No Shield tiers beyond Level 2 or additional defensive effects are specified.
+
+### 11.5 Feasibility examples under the 90-Mana capacity
+
+- **N-BI level 1 upgrade:** 10 shots × 9 Mana = 90 Mana; this completes the ten-success mission with nine full containers.
+- **N-BI level 2 upgrade + Shield Level 2:** 10 shots × 8 Mana = 80 Mana, plus one 10-Mana Shield charge = 90 Mana. This demonstrates the shared-resource choice; it does not define how Shield Level 2 is purchased.
+- At cannon level 0, the player cannot complete ten shots from a 90-Mana balance. Progression through the already-defined cannon upgrade and Mana-capacity systems is the intended economy path; do not reduce target opportunities to hide the shortfall.
+
+### 11.6 Verified runtime evidence — 2026-12-14
+
+- Canonical runtime: `mobinabinshun-beep/Live-Pack@main`.
+- Exact deployed Pack SHA / Build ID / Runtime Commit: `f5b263011075160d8cea87978641d31a83971ff2`.
+- Same-SHA foundation tests and Playwright browser smoke: [run 49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS; includes 10 Chaos target opportunities and ten successful browser interactions with one N-BI upgrade.
+- Same-SHA pack push validation: [run 49384599305](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305) — PASS.
+- Canonical public deployment and build-identity read-back: [run 49384891146](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146) — SUCCESS. The deployment log confirms the exact public URL and stamps Build ID, Pack SHA, packCommit and runtimeCommit to the SHA above.
+- Public human-test URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Human QA and Owner Product Approval remain separate and PENDING. This is a QA preview, not production release.
