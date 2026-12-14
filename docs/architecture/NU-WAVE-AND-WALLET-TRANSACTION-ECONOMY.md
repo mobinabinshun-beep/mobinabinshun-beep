@@ -222,3 +222,20 @@ This section incorporates the detailed owner-confirmed contract in [NU-MANA-CAPS
 - Canonical public deployment and build-identity read-back: [run 49384891146](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146) — SUCCESS. The deployment log confirms the exact public URL and stamps Build ID, Pack SHA, packCommit and runtimeCommit to the SHA above.
 - Public human-test URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
 - Human QA and Owner Product Approval remain separate and PENDING. This is a QA preview, not production release.
+
+
+## 12. Owner clarification — cross-game asset economy (2026-12-15)
+
+This section adds the cross-game economy rules and supersedes Section 11 only for the latest owner-defined progression order and named N-BI levels; Wave identity, reward aggregation, positive/negative ledger directions, idempotency and the ten-success Chaos requirement remain separate and unchanged.
+
+- Automatic Generation 1 rewards: each successful Bubble Hunt bubble = +1 XP; each successful Chaos/N-BI neutralization = +3 XP; each successful Mana collection = +1 Mana.
+- Every 100 XP is automatically consumed into one Level and the XP accumulator resets to zero without going negative.
+- The latest progression path is Level → N Credit → X Credit; X Credit is the highest-value token/credit. Credits can be converted/reversed at the player's choice. Exact thresholds and reverse rates were not restated and must not be guessed.
+- The earlier rule every 10 Player Levels → 1 X Credit and manual 100 X → 1 N Credit is now historical where it conflicts with the latest order; it is not the active progression reference.
+- N-BI has nine named levels: Level 1 = 10 Mana per shot through Level 9 = 2 Mana per shot. The earlier implementation's extra 1-Mana endpoint is outside this named-level curve.
+- Eligible assets may move between Segane and SIM PIXEL through explicit mappings; local Save, world time and game-specific progression remain independent.
+- Pixel Art Studio XP is an outbound source for other games; incoming game assets do not become Studio-specific XP.
+- Brick challenge games use their own run score; 10 score = one Rank/Level/Star = 1 X Credit by the owner's exchange rule, with difficulty thresholds allowed to vary by game.
+- Canonical detailed reference: [NU-UNIVERSE-CROSS-GAME-ASSET-ECONOMY-MASTER-REFERENCE-fa.md](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-15/NU-UNIVERSE-CROSS-GAME-ASSET-ECONOMY-MASTER-REFERENCE-fa.md).
+
+The runtime audit in that reference records the current mismatches. This section does not claim that cross-game transfer, reversible X/N conversion, Brick-game payout or the new cannon cap are already implemented.
