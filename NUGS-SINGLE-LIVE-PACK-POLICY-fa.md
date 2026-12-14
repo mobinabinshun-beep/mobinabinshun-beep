@@ -230,3 +230,20 @@ Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push va
 
 
 - 2026-12-14 publication confirmation: the single canonical Pages deployment completed successfully in [run 49371829625](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49371829625). The exact public URL is https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html. Served Build ID, Pack SHA and Runtime Commit were read back and matched `984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a`; same-SHA Machine QA runs were `49371149307` and `49371149233`. The link is now ready for Human QA; Human QA and Owner Product Approval remain PENDING.
+
+
+## انتشار نامزد Chaos ده‌تعامل — 2026-12-14
+
+این الحاقیه فقط workflow رسمی انتشار تک‌پکی را برای Main فعلی فعال می‌کند؛ runtime یا URL دوم ایجاد نمی‌شود.
+
+- Canonical source: `mobinabinshun-beep/Live-Pack@main`.
+- Exact candidate SHA: `f5b263011075160d8cea87978641d31a83971ff2`.
+- Same-SHA foundation tests + Playwright browser smoke: [49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS؛ سناریوی مرورگر ۱۰ شلیک موفق Chaos را با ۹ کپسول و یک پلهٔ ارتقای توپ اجرا می‌کند.
+- Same-SHA pack validation: [49384599305](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305) — PASS.
+- Pre-change recovery ref موجود و بدون تغییر: `backup/pre-owner-work-2026-12-14-ff70c546` → `984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a`.
+- Runtime changes are on the existing `main` only. No clone, fork, parallel repository or new branch was created.
+- این به‌روزرسانی policy، deploy رسمی را روی URL canonical موجود trigger می‌کند. پس از پایان workflow باید Build ID، Pack SHA، Runtime Commit و URL سرو‌شده read-back شوند.
+- Human QA: PENDING تا read-back عمومی SHA دقیق. CI PASS به‌تنهایی تست انسانی یا Owner Product Approval نیست.
+- Shield Level 2 purchase price remains unresolved in the reviewed canonical records; this deploy does not invent or expose a purchase price for that tier.
+
+**تنها URL تستر پس از تأیید انتشار:** https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
