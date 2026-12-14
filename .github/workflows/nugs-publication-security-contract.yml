@@ -10,7 +10,6 @@ on:
       - ".github/workflows/capture-live-runtime-baseline.yml"
       - ".github/workflows/deploy-live-pack-pages.yml"
       - ".github/workflows/deploy-dual-live-pack-pages.yml"
-      - ".github/workflows/live-pack-pretransfer-machine-gate.yml"
       - "pack-hub/**"
       - "single-live-pack-manifest.json"
       - "scripts/build_dual_pack_site.py"
@@ -120,36 +119,26 @@ jobs:
           EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
 
-      - name: Verify fail-closed ordering and public-safe audit comments
+      - name: Verify canonical-only deployment and read-only Maya reporter
         run: |
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
           promotion = Path(".github/workflows/promote-live-pack-candidate.yml").read_text()
-          baseline = Path(".github/workflows/capture-live-runtime-baseline.yml").read_text()
           deploy = Path(".github/workflows/deploy-live-pack-pages.yml").read_text()
-          assert '      - "tests/**"' in baseline, "Test-only source changes must trigger exact-SHA baseline capture"
-
-          assert promotion.rindex("Check write credentials only when a real runtime promotion is required") < promotion.rindex("Configure authenticated Live-Pack remote for this run")
-          assert promotion.rindex("Configure authenticated Live-Pack remote for this run") < promotion.index('git -C livepack push origin "$LIVE_PACK_PRE_SHA:refs/heads/$BACKUP_REF"')
-          assert promotion.rindex("publication_guard.py") < promotion.rindex("git -C livepack add --pathspec-from-file=/tmp/live-pack-pathspecs.nul --pathspec-file-nul") < promotion.rindex("git -C livepack push origin HEAD:main")
+          maya = Path(".github/workflows/nugs-human-report-agent.yml").read_text()
+          assert "workflow_dispatch:" in promotion
+          assert "workflow_run:" not in promotion
+          assert "This Product-to-Live promotion workflow is retired." in promotion
+          assert "Live-Pack@main" in promotion
+          assert "git push" not in promotion
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
+          assert "runtimeMachineQa" in deploy and "same-commit Machine QA evidence" in deploy
           assert "rsync -a" not in deploy
-          assert "repository: mobinabinshun-beep/N.U_G_S_Tools" not in promotion and ".nugs-tools" not in promotion
-
-          baseline_comment = baseline[baseline.rindex("      - name: Record verified baseline and readiness in Product automation log Issue 285"):]
-          promotion_comment = promotion[promotion.rindex("      - name: Record exact single-pack QA handoff in Product automation log Issue 285"):]
-          for item in ("ARCHIVE_PATH:", "ARCHIVE_SHA256:", "$ARCHIVE_PATH", "$ARCHIVE_SHA256"):
-              assert item not in baseline_comment, "Private Archive metadata leaked into baseline comment"
-          for item in ("PRE_ARCHIVE", "POST_ARCHIVE", "BACKUP_REF", "product_backup_ref", "archive_path", "archive_sha256"):
-              assert item not in promotion_comment, "Private Archive metadata leaked into promotion comment"
-          layout_step = promotion[promotion.rindex("      - name: Run destination-content Studio and full regression gates"):]
-          import re
-          for pattern in (r"function\s+([A-Za-z_$][\w$]*)\s*\(", r"(?m)^  return\s*\{([^}]*)\};", r"(?m)^  return\s*\{[^}]*\};"):
-              assert pattern in layout_step, "Destination layout validation regex missing or malformed"
-              re.compile(pattern)
-          sample = "function fit(){ return {scale:1}; }\n  return {fit,pixelAt};"
-          export_match = re.search(r"(?m)^  return\s*\{([^}]*)\};", sample)
-          assert export_match and export_match.group(1) == "fit,pixelAt"
-          print("PASS: strict allowlist, guarded writes, guarded Pages package, privacy-safe comments and valid destination regexes.")
+          assert "build-info.json" in maya and "runtimeMachineQa" in maya
+          assert "MAYA MACHINE QA PASS" in maya
+          assert "contents: read" in maya and "contents: write" not in maya
+          assert "live-pack-pretransfer-machine-gate.yml" not in maya
+          assert "promote-live-pack-candidate.yml" not in maya
+          print("PASS: one canonical Live-Pack deployment, exact same-commit Machine QA identity, retired promotion, read-only Maya reporter.")
           PY
