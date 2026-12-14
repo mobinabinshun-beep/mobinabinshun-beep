@@ -3,7 +3,7 @@
   "registryId": "NUGS-SINGLE-LIVE-PACK-2026-12-14",
   "runtimePolicy": "SINGLE_CANONICAL_LIVE_PACK_ONLY",
   "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
-  "canonicalTesterUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
+  "canonicalTesterUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
@@ -36,7 +36,10 @@
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933886"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Canonical Live-Pack Main commit a6f73ca91270a9624cda9d62593bdce71c543a7b passed same-SHA machine QA and was redeployed with exact identity read-back in run 49199791044. Full historical feature parity remains under audit; Human QA and owner approval remain pending."
+    "note": "Canonical Live-Pack Main commit a6f73ca91270a9624cda9d62593bdce71c543a7b passed same-SHA machine QA and was redeployed with exact identity read-back in run 49199791044. Full historical feature parity remains under audit; Human QA and owner approval remain pending.",
+    "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+    "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+    "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
@@ -59,7 +62,7 @@
     "runtimePolicy": "ONE_ACTIVE_MAIN_RUNTIME"
   },
   "publicDeployment": {
-    "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
+    "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "mode": "SINGLE_CANONICAL_LIVE_PACK",
     "deploymentRunId": 49199791044,
     "identityVerified": true,
@@ -79,5 +82,7 @@
     "archiveDocument": "archive/parallel-prs/PRODUCT-PR-AND-BRANCH-CONSOLIDATION-2026-12-14.md",
     "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_NOT_RELEASE_CANDIDATES",
     "note": "The Product repository hosts governance, publication workflows and multiple historical N.U project records; it is not a second runtime pack. All 82 open PRs were closed and recorded in the archive document. Historical branch refs remain as parked pointers; no runtime deployment is sourced from them."
-  }
+  },
+  "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+  "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
 }
