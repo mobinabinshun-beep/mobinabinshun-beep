@@ -336,7 +336,7 @@ jobs:
           echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for Main-to-Live promotion and dual-pack QA verification
+      - name: Wait for Main-to-Live promotion and single-pack deployment verification
         id: promotion
         if: steps.prepare.outputs.status == 'READY' && steps.duplicate.outputs.found == 'false' && steps.generate.outputs.decision == 'patch' && steps.generate.outputs.risk == 'low' && steps.generate.outputs.needs_owner == 'false' && steps.mode.outputs.dry_run == 'false'
         working-directory: product
@@ -385,7 +385,7 @@ jobs:
           files="\n".join("- "+x for x in plan["files_touched"])
           tests="\n".join("- "+x for x in plan["tests"])
           body=("<!-- NUGS_REPORT_ID:"+os.environ["REPORT_ID"]+" -->\n"
-                "## Human QA handoff — candidate deployed to the dual-pack QA hub\n\n"
+                "## Human QA handoff — candidate deployed to the canonical single Live-Pack QA demo\n\n"
                 "Source report: "+os.environ["REPORT_PATH"]+"\n"
                 "Product commit: "+os.environ["CANDIDATE_SHA"]+"\n"
                 "PRE-CHANGE recovery tag: "+os.environ["PRECHANGE_TAG"]+"\n"
