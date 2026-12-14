@@ -17,6 +17,8 @@ class SingleLivePackDeployEvidenceTests(unittest.TestCase):
         self.assertIn("packSha", workflow)
         self.assertIn("buildId", workflow)
         self.assertIn("runtimeCommit", workflow)
+        self.assertIn("runtimeMachineQa", workflow)
+        self.assertIn("same-commit Machine QA evidence", workflow)
 
     def test_promotion_dispatches_only_one_pack_and_waits_for_exact_source(self):
         workflow = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
