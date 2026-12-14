@@ -6,30 +6,30 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReportAgentWorkflowContractTests(unittest.TestCase):
-    def test_agent_workflow_is_scheduled_and_manual_not_pr_targeted(self):
+    def test_maya_reporter_is_read_only_scheduled_and_manual(self):
         workflow = (ROOT / ".github/workflows/nugs-human-report-agent.yml").read_text(encoding="utf-8")
         self.assertIn("schedule:", workflow)
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertNotIn("pull_request_target", workflow)
-        self.assertIn("NUGS_REPORTS_READ_TOKEN", workflow)
-        self.assertIn("OPENAI_API_KEY", workflow)
-
-    def test_agent_uses_existing_default_line_and_never_creates_branches_or_prs(self):
-        workflow = (ROOT / ".github/workflows/nugs-human-report-agent.yml").read_text(encoding="utf-8")
-        self.assertIn("contents: write", workflow)
-        self.assertIn("pull-requests: read", workflow)
-        self.assertIn("issues: write", workflow)
-        self.assertIn("actions: write", workflow)
-        self.assertIn("Create immutable PRE-CHANGE recovery tag on the existing default line", workflow)
-        self.assertIn('git push origin "refs/tags/$TAG"', workflow)
-        self.assertIn('git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"', workflow)
-        self.assertIn("Dispatch and verify exact default-branch pre-transfer gate", workflow)
-        self.assertIn("Wait for Main-to-Live promotion and single-pack deployment verification", workflow)
-        self.assertNotIn("pull-requests: write", workflow)
-        self.assertNotIn("git switch -c", workflow)
-        self.assertNotIn("git push --set-upstream", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("build-info.json", workflow)
+        self.assertIn("runtimeMachineQa", workflow)
+        self.assertIn("MAYA MACHINE QA PASS", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("NUGS_REPORTS_READ_TOKEN", workflow)
+        self.assertNotIn("OPENAI_API_KEY", workflow)
+        self.assertNotIn("live-pack-pretransfer-machine-gate.yml", workflow)
+        self.assertNotIn("promote-live-pack-candidate.yml", workflow)
+        self.assertNotIn("git push", workflow)
         self.assertNotIn("gh pr create", workflow)
-        self.assertNotIn("gh pr merge", workflow)
+
+    def test_maya_verifies_exact_identity_and_keeps_human_qa_pending(self):
+        workflow = (ROOT / ".github/workflows/nugs-human-report-agent.yml").read_text(encoding="utf-8")
+        self.assertIn("x.buildId!==sha", workflow)
+        self.assertIn("x.packCommit!==sha", workflow)
+        self.assertIn("x.runtimeCommit!==sha", workflow)
+        self.assertIn("qa.commit!==sha", workflow)
+        self.assertIn("x.humanQa!=='PENDING'", workflow)
+        self.assertIn("x.ownerProductApproval!=='PENDING'", workflow)
 
     def test_owner_context_and_exact_gateway_contract_are_loaded_for_each_report(self):
         agent = (ROOT / "scripts/report_agent.py").read_text(encoding="utf-8")
