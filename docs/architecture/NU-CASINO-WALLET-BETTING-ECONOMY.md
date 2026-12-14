@@ -70,3 +70,14 @@ A casino round is a standalone betting operation, **not a core-game Wave**. Each
 The public demo candidate uses the same browser-local `nu-world-save-v1` localStorage record as the N.U Wallet. Client-side round IDs and idempotency guards are test protections, not a tamper-resistant or production ledger. Cross-device sync, server authority, authenticated ownership, audit-grade persistence and any real-money feature are explicitly out of scope.
 
 Manual browser/device QA remains required. This document records the current candidate behavior; it does not certify deployment or human acceptance.
+
+
+## 7. Owner clarification — Casino uses the shared cross-game Wallet (2026-12-15)
+
+- Casino does not create a parallel casino-only wallet. It selects a spendable asset from the shared N.U Wallet and settles the wager/payout against that same asset.
+- Eligible spendable groups are progression, resources, currency and games; HP and consumable inventory are excluded. The player chooses the asset, base wager and game; the ladder multiplier is constrained by the selected balance.
+- `Casino Credits` is one separate Wallet asset in the games group (the current demo save seeds 100 units). It is spendable in Casino but is not the same asset as X Credit or N Credit. No conversion/transfer rate to X/N is defined.
+- XP, Mana, X Credits and N Credits can also be selected for Casino wagers when eligible and positive. Casino spendability is not evidence that two assets are Exchange-compatible.
+- Each Casino round is independent from a core-game Wave and records an OUTGOING wager and, when non-zero, an INCOMING payout with round ID and idempotency protection. Mana payout is capped by the available Mana-container capacity.
+- All balances and payouts remain local virtual game activity; no real-money deposits, withdrawals, cash prizes, cash-out or external financial account exists.
+- The current `Live-Pack/nu-wallet.js` `settleWalletBet` path converts a 100-XP threshold into Level and still awards X Credit on each 10-Level milestone. This is the legacy code path and must be reconciled with the latest owner-defined progression chain **Level → N Credit → X Credit** in the [cross-game economy master reference](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-15/NU-UNIVERSE-CROSS-GAME-ASSET-ECONOMY-MASTER-REFERENCE-fa.md). This addendum does not claim that runtime conversion has been updated.
