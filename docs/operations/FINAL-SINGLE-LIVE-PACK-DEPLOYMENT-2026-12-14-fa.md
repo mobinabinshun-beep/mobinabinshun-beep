@@ -62,3 +62,11 @@ Machine QA عمومی: **PASS**، با دو run هم‌SHA بالا. Human QA و
 - Owner Product Approval: PENDING.
 - خاموش‌سازی Repository Pages در Emergency: نیازمند دسترسی مدیریتی خارج از ابزار فعلی.
 - انتقال خصوصی baseline به مخزن Archive: artifact در run `49187316838` ثبت شد، اما push خصوصی به‌علت نبود `NUGS_ARCHIVE_TOKEN` انجام نشد. این مورد به‌عنوان وابستگی باز ثبت می‌شود، نه آرشیو خصوصی موفق.
+
+
+## کنترل نهایی refs و صف PR
+
+- Live-Pack: هر 31 ref، از جمله `main` و تمام refهای تاریخی/QA، اکنون دقیقاً به SHA منتشرشده `418aa15a602d36c212ab077795f15e4e5cc076a6` اشاره می‌کنند؛ هیچ شاخهٔ واگرا یا نسخهٔ کد موازی در مخزن Runtime باقی نمانده است.
+- Emergency: هر 10 ref به commit خالی `39cc114fb774ebf7c1c550bfbdd791cb41876047` اشاره می‌کنند.
+- تعداد PR باز در هر سه مخزن Live-Pack، Emergency-Live-Pack و Product: صفر.
+- شاخه‌های تاریخی Product، سابقهٔ منبع/اتوماسیون هستند و مقصد Runtime یا Pages نیستند؛ تنها workflow تک‌پکی بالا اجازهٔ انتشار دارد.
