@@ -144,8 +144,8 @@ jobs:
         run: node --test tests/*.test.js
       - name: Run Issue Mentor report-triage contract tests on this exact candidate SHA
         run: node --test .github/tests/issue-mentor-demo.test.js
-      - name: Test dual-pack site builder and fail-closed pack manifests
-        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Test single Live-Pack release contract and fail-closed manifests
+        run: python -m unittest discover -s tests -p 'test_*.py' discover -s tests -p 'test_*.py'
 
   browser-smoke:
     name: Chromium desktop and mobile interaction smoke
@@ -177,7 +177,8 @@ jobs:
         run: python tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
 
   gate-pack-browser-qa:
-    name: Gate Pack six-viewport and dual-pack Home/game browser QA
+    if: ${{ false }}
+    name: Retired dual-pack browser QA (disabled; single Live-Pack only)
     needs: [runtime-tests, browser-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 60
