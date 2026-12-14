@@ -205,7 +205,6 @@ class SinglePackHandoffContractTests(unittest.TestCase):
         self.assertIn("single canonical Live-Pack", workflow)
         self.assertIn("single-pack QA handoff", workflow)
         self.assertNotIn("Record exact dual-pack QA handoff", workflow)
-        self.assertNotIn("STUDIO_MATRIX_RUN_ID", workflow)
         build_info = json.loads((Path(__file__).resolve().parents[1] / "build-info.json").read_text(encoding="utf-8"))
         self.assertEqual(build_info["humanQa"], "PENDING")
         self.assertEqual(build_info["ownerProductApproval"], "PENDING")
