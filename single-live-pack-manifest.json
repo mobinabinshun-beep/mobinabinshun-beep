@@ -68,5 +68,16 @@
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c"
   },
   "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
-  "baselineArchiveRunId": 49187316838
+  "baselineArchiveRunId": 49187316838,
+  "productRepository": {
+    "role": "PUBLICATION_AND_GOVERNANCE_HUB_NOT_A_RUNTIME_PACK",
+    "defaultBranch": "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works",
+    "branchRefCount": 551,
+    "uniqueBranchTipCount": 488,
+    "openPullRequestCount": 0,
+    "archivedOpenPullRequestCount": 82,
+    "archiveDocument": "archive/parallel-prs/PRODUCT-PR-AND-BRANCH-CONSOLIDATION-2026-12-14.md",
+    "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_NOT_RELEASE_CANDIDATES",
+    "note": "The Product repository hosts governance, publication workflows and multiple historical N.U project records; it is not a second runtime pack. All 82 open PRs were closed and recorded in the archive document. Historical branch refs remain as parked pointers; no runtime deployment is sourced from them."
+  }
 }
