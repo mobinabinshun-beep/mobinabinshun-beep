@@ -1,0 +1,18 @@
+# سیاست واحد پک و دمو عمومی N.U
+
+**تصمیم مالک محصول — 2026-12-14**
+
+- تنها Runtime فعال و تنها مرجع کد: `mobinabinshun-beep/Live-Pack@main`.
+- تنها URL دمو عمومی: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`.
+- تنها جایگاه دوم مجاز: Emergency موقت و غیرفعال؛ تا آماده‌شدن مسیر واقعی Human QA هیچ توسعه، Pages، لینک عمومی، iframe یا Pack Switcher برای آن مجاز نیست.
+- هیچ dual-pack deployment یا نمایش دو نسخه در Home مجاز نیست.
+- قابلیت‌های موازی فقط پس از audit و تست مقصد، انتخابی به Main منتقل می‌شوند. snapshotهای قدیمی، namespaceهای اضطراری و کدهای متعارض نباید کورکورانه روی Main نوشته شوند.
+- شاخه‌ها و PRهای موازی باید با ثبت commit، تفاوت‌ها، شواهد QA و تصمیم پارک/آرشیو شوند؛ شاخهٔ توسعهٔ جدید نسازید.
+- انتشار عمومی باید با workflow تک‌پکی `deploy-live-pack-pages.yml` و pin کردن SHA دقیق Live-Pack انجام شود.
+- Machine QA، Human QA و Owner Product Approval مستقل‌اند. Human QA فقط وقتی درخواست می‌شود که شناسهٔ Runtime عمومی دقیقاً با artifact Main منتشرشده هم‌تراز باشد.
+- Build ID و Pack SHA فقط از artifact واقعی ساخته‌شده/منتشرشده استخراج می‌شوند؛ مقدار آن‌ها دستی و نمایشی تغییر نمی‌کند.
+
+## وضعیت در زمان ثبت
+Live-Pack main = `4de7f2147d39d3eb273fa84c319baf1e6bb56d6c`.
+Runtime identity گزارش‌شده از سوی مالک = `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`؛ عدم تطابق باید با build واقعی و انتشار تک‌پکی رفع شود.
+Emergency main = `13d7e2fff4f72b3796c97733a92ba1659d4101f1`؛ 83 فایل، 10 branch refs، چهار PR باز؛ Human QA و Owner approval هر دو PENDING.
