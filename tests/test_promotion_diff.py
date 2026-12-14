@@ -18,7 +18,7 @@ class PromotionBaselineHandoffContractTests(unittest.TestCase):
         baseline = workflow[workflow.index("Wait for the exact-source public runtime baseline archive"):workflow.index("Refresh Archive checkout after the public baseline snapshot")]
         self.assertIn("id: baseline", baseline)
         self.assertIn('echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"', baseline)
-        handoff = workflow[workflow.index("Record exact dual-pack QA handoff in Product automation log Issue 285"):]
+        handoff = workflow[workflow.index("Record exact single-pack QA handoff in Product automation log Issue 285"):]
         self.assertIn("steps.baseline.outputs.run_id", handoff)
         self.assertIn("NOT_REQUIRED_NO_RUNTIME_CHANGES", handoff)
         self.assertIn("- Served-runtime baseline capture run: $BASELINE_RUN_ID", handoff)
@@ -202,7 +202,7 @@ class StableBuildInfoTests(unittest.TestCase):
 class DualPackHandoffNoOpTests(unittest.TestCase):
     def test_optional_source_gate_ids_have_no_runtime_change_defaults(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-        handoff = workflow[workflow.index("Record exact dual-pack QA handoff in Product automation log Issue 285"):]
+        handoff = workflow[workflow.index("Record exact single-pack QA handoff in Product automation log Issue 285"):]
         for name in (
             "STUDIO_MATRIX_RUN_ID",
             "STUDIO_EXPORT_RUN_ID",
