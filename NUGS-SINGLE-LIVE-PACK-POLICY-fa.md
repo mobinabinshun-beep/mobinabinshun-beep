@@ -247,3 +247,15 @@ Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push va
 - Shield Level 2 purchase price remains unresolved in the reviewed canonical records; this deploy does not invent or expose a purchase price for that tier.
 
 **تنها URL تستر پس از تأیید انتشار:** https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+
+
+### تأیید انتشار و read-back عمومی — 2026-12-14
+
+- Deployment workflow: [49384891146](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146) — SUCCESS؛ مرحلهٔ Verify public canonical demo نیز SUCCESS.
+- Canonical URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Build ID / Pack SHA / Runtime Commit سرو‌شده: `f5b263011075160d8cea87978641d31a83971ff2`.
+- Same-SHA foundation + Playwright smoke: [49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS.
+- Same-SHA exact-pack validation: [49384599305](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305) — PASS.
+- Published artifact: `16804903326`; SHA-256 `4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819`.
+- Public build is now HUMAN-QA-READY. Human QA itself remains PENDING; Owner Product Approval remains PENDING.
+- Human test must record the exact URL above, Pack SHA above, device/OS/browser, viewport, input method, expected/actual and PASS/FAIL/BLOCKED. No other URL or branch is a test target.
