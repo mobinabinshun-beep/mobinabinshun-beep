@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "13bf4b0f28d64233423fea53303611ce196e2fb2",
+    "packCommit": "4a35259ac536d2b2646dde4365da4ef1e65e8429",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 67,
@@ -15,28 +15,28 @@
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
     "machineQaRunIds": [
-      49212031123,
-      49212031443
+      49216947218,
+      49216947258
     ],
     "packageVersion": "0.5.8-gen1-random-mini-games",
-    "buildId": "13bf4b0f28d64233423fea53303611ce196e2fb2",
-    "packSha": "13bf4b0f28d64233423fea53303611ce196e2fb2",
+    "buildId": "4a35259ac536d2b2646dde4365da4ef1e65e8429",
+    "packSha": "4a35259ac536d2b2646dde4365da4ef1e65e8429",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
     "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_VERIFIED",
-    "deploymentRunId": 49212286669,
-    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49212286669",
+    "deploymentRunId": 49217033409,
+    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49217033409",
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
     "branchRefCount": 31,
     "uniqueBranchTipCount": 1,
     "openPullRequestCount": 0,
-    "machineQaCommit": "13bf4b0f28d64233423fea53303611ce196e2fb2",
+    "machineQaCommit": "4a35259ac536d2b2646dde4365da4ef1e65e8429",
     "machineQaRunUrls": [
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49212031123",
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49212031443"
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49216947218",
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49216947258"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Canonical index.html-only URL policy deployed and read-back verified in run 49212286669. Runtime Main SHA 13bf4b0f28d64233423fea53303611ce196e2fb2 passed same-SHA Machine QA runs 49212031123 and 49212031443. Canonical and Open Graph URLs, sitemap, build-info, and absence of utm_source on public index are enforced. Human QA and owner approval remain pending.",
+    "note": "Current Live-Pack Main 4a35259ac536d2b2646dde4365da4ef1e65e8429 passed same-SHA push validation 49216947218 and foundation tests 49216947258. Product single-pack Pages deployment 49217033409 succeeded and read-back verified source identity. Human QA and owner approval remain pending.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
@@ -64,10 +64,10 @@
   "publicDeployment": {
     "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "mode": "SINGLE_CANONICAL_LIVE_PACK",
-    "deploymentRunId": 49212286669,
+    "deploymentRunId": 49217033409,
     "identityVerified": true,
-    "packSha": "13bf4b0f28d64233423fea53303611ce196e2fb2",
-    "buildId": "13bf4b0f28d64233423fea53303611ce196e2fb2",
+    "packSha": "4a35259ac536d2b2646dde4365da4ef1e65e8429",
+    "buildId": "4a35259ac536d2b2646dde4365da4ef1e65e8429",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c"
   },
   "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
