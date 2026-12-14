@@ -62,3 +62,21 @@
 - 2026-12-14 final cleanup: Emergency main is now an empty Git tree at `39cc114fb774ebf7c1c550bfbdd791cb41876047`; all 10 refs share that SHA. Live-Pack has 31 refs, all on its single Main SHA, and zero open PRs.
 
 - Baseline snapshot was captured as a GitHub Actions artifact in run `49187316838` (67 source paths, 0 missing paths); the private Archive push could not complete because `NUGS_ARCHIVE_TOKEN` is not configured. This is recorded as a remaining archive credential dependency, not as a successful private-archive write.
+
+
+## آخرین کاندید انتشار تک‌پکی — 2026-12-14
+
+این بخش وضعیت‌های قبلی این سند را برای انتشار جاری جایگزین می‌کند:
+
+- مرجع یگانهٔ Runtime: `mobinabinshun-beep/Live-Pack@main`.
+- SHA دقیق Main پس از نهایی‌سازی کد، شناسنامه و مستندات: `418aa15a602d36c212ab077795f15e4e5cc076a6`.
+- نسخهٔ Runtime: `0.5.8-gen1-random-mini-games`؛ allowlist عمومی: 67 فایل.
+- Machine QA روی همین SHA: PASS، run `49189195322`.
+- Live-Pack push validation روی همین SHA: PASS، run `49189195318`.
+- Launcher اکنون Current runtime را از `build-info.json` سرو‌شده می‌خواند و فقط در صورت برابری دقیق Build ID، Pack SHA، Pack Commit و Runtime Commit و وجود Machine QA موفق روی همان SHA، وضعیت RUNNING را نشان می‌دهد.
+- هر دو شناسه و پیوند اجرای Machine QA در کارت Runtime نمایش داده می‌شوند. Human QA و Owner Product Approval همچنان PENDING هستند.
+- هویت‌های کاندید موازی از فهرست جاری خارج و در `Live-Pack/archive/candidate-identities/2026-12-14.json` آرشیو شده‌اند. هیچ candidate runtime در Launcher قابل‌انتخاب نیست.
+- چهار mini-game منتقل‌شده از Emergency در Main باقی می‌مانند؛ امتیازها local-only هستند و Wallet مشترک را تغییر نمی‌دهند.
+- Emergency در commit خالی `39cc114fb774ebf7c1c550bfbdd791cb41876047` پارک است؛ هر 10 ref روی همان SHA و PR باز صفر است. Pages metadata آن هنوز ENABLED_UNVERIFIED است و خاموشی قطعی ادعا نمی‌شود.
+- dual-pack deployment و Product-to-Live promotion workflow بازنشسته‌اند؛ تنها workflow مجاز انتشار عمومی `.github/workflows/deploy-live-pack-pages.yml` است.
+- تغییر این سند انتشار واحد را فعال می‌کند. workflow باید SHA دقیق بالا را pin کند، فقط Main را منتشر کند و همان Build ID، Pack SHA، Machine QA PASS و run IDs را از `build-info.json` عمومی read-back و تأیید کند. نتیجهٔ نهایی انتشار در گزارش عملیات جداگانه ثبت می‌شود.
