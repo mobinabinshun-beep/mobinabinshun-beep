@@ -19,6 +19,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -101,10 +102,12 @@ jobs:
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
       - name: Stamp exact Main Live-Pack identity and same-commit Machine QA evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          PUSH_QA_RUNS="$(curl --fail --silent --show-error -H 'Accept: application/vnd.github+json' -H 'User-Agent: NUGS-Live-Pack-Deploy' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/workflows/continuous-pages-deploy.yml/runs?branch=main&event=push&per_page=100")"
-          FOUNDATION_QA_RUNS="$(curl --fail --silent --show-error -H 'Accept: application/vnd.github+json' -H 'User-Agent: NUGS-Live-Pack-Deploy' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/workflows/nu-foundation-tests.yml/runs?branch=main&event=push&per_page=100")"
+          PUSH_QA_RUNS="$(curl --fail --silent --show-error -H 'Accept: application/vnd.github+json' -H 'Authorization: Bearer '"$GH_TOKEN" -H 'User-Agent: NUGS-Live-Pack-Deploy' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/workflows/continuous-pages-deploy.yml/runs?branch=main&event=push&per_page=100")"
+          FOUNDATION_QA_RUNS="$(curl --fail --silent --show-error -H 'Accept: application/vnd.github+json' -H 'Authorization: Bearer '"$GH_TOKEN" -H 'User-Agent: NUGS-Live-Pack-Deploy' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/workflows/nu-foundation-tests.yml/runs?branch=main&event=push&per_page=100")"
           PUSH_QA_RUN_ID="$(printf '%s' "$PUSH_QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select(.head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
           FOUNDATION_QA_RUN_ID="$(printf '%s' "$FOUNDATION_QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select(.head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
           test -n "$PUSH_QA_RUN_ID"
