@@ -103,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           QA_RUNS="$(curl --fail --silent --show-error -H 'Accept: application/vnd.github+json' -H 'User-Agent: NUGS-Live-Pack-Deploy' "https://api.github.com/repos/mobinabinshun-beep/Live-Pack/actions/runs?head_sha=$LIVE_PACK_COMMIT&per_page=100")"
-          PUSH_QA_RUN_ID="$(printf '%s' "$QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select(.name | startswith("Live-Pack push validation") and .head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
+          PUSH_QA_RUN_ID="$(printf '%s' "$QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select((.name | startswith("Live-Pack push validation")) and .head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
           FOUNDATION_QA_RUN_ID="$(printf '%s' "$QA_RUNS" | jq -r --arg sha "$LIVE_PACK_COMMIT" '.workflow_runs | map(select(.name=="N.U foundation tests" and .head_sha==$sha and .status=="completed" and .conclusion=="success")) | sort_by(.created_at) | reverse | .[0].id // empty')"
           test -n "$PUSH_QA_RUN_ID"
           test -n "$FOUNDATION_QA_RUN_ID"
