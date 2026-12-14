@@ -3,7 +3,7 @@
 **تصمیم مالک محصول — 2026-12-14**
 
 - تنها Runtime فعال و تنها مرجع کد: `mobinabinshun-beep/Live-Pack@main`.
-- تنها URL دمو عمومی: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`.
+- تنها URL دمو عمومی: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html`.
 - تنها جایگاه دوم مجاز: Emergency موقت و غیرفعال؛ تا آماده‌شدن مسیر واقعی Human QA هیچ توسعه، Pages، لینک عمومی، iframe یا Pack Switcher برای آن مجاز نیست.
 - هیچ dual-pack deployment یا نمایش دو نسخه در Home مجاز نیست.
 - قابلیت‌های موازی فقط پس از audit و تست مقصد، انتخابی به Main منتقل می‌شوند. snapshotهای قدیمی، namespaceهای اضطراری و کدهای متعارض نباید کورکورانه روی Main نوشته شوند.
@@ -84,7 +84,7 @@
 
 ## اصلاح مسیر عمومی برای تسترها — 2026-12-14
 
-- مسیر یگانه‌ای که باید به تمام تیم و تسترها داده شود: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+- مسیر یگانه‌ای که باید به تمام تیم و تسترها داده شود: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
 - آدرس دارای پسوند `/main/` مسیر انتشار نیست و نباید به‌عنوان URL تستر استفاده شود.
 - برای جلوگیری از گیر افتادن کاربران روی صفحهٔ خطا، `Live-Pack/404.html` مسیر قدیمی `/mobinabinshun-beep/main/` را به ریشهٔ رسمی Pages هدایت می‌کند؛ سایر مسیرهای نامعتبر نیز پیوند مستقیم و مطلق به همان ریشه دارند.
 - اصلاح 404 در Live-Pack commit `4095908b708bdf7b65be6f28cb5f7d0646858d71` ثبت شد.
@@ -99,7 +99,7 @@
 - تغییرات: صفحهٔ 404 با نمایشگر قرمز هولوگرافیک و ECG؛ اعلان مرگ مشترک هنگام صفرشدن HP در بازی Chaos؛ توقف رندر پس‌زمینه؛ دکمهٔ HOME برای بارگذاری مجدد و کالیبراسیون.
 - Live-Pack push validation همان SHA: PASS، run `49194933877`.
 - N.U foundation tests همان SHA: PASS، run `49194933886`.
-- تنها مقصد انتشار: ریشهٔ Pages `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`. آدرس دارای `/main/` همچنان URL تست نیست؛ صفحهٔ 404 باید همان محتوای اعلان سیستمیک و راه بازگشت به HOME را نشان دهد.
+- تنها مقصد انتشار: ریشهٔ Pages `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html`. آدرس دارای `/main/` همچنان URL تست نیست؛ صفحهٔ 404 باید همان محتوای اعلان سیستمیک و راه بازگشت به HOME را نشان دهد.
 - هیچ runtime، شاخه یا لینک تست موازی ایجاد نشده است. منبع انتشار فقط `Live-Pack@main` است.
 - انتشار رسمی در run [49195055597](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49195055597) با نتیجهٔ SUCCESS انجام شد. Workflow همان URL ریشه، artifact عمومی و build-info سرو‌شده را read-back کرد و برابری Build ID، Pack SHA، Pack Commit و Runtime Commit با `a6f73ca91270a9624cda9d62593bdce71c543a7b` را تأیید کرد؛ Machine QA همان SHA در runهای [49194933877](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933877) و [49194933886](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933886) موفق بود. Human QA و Owner Approval همچنان PENDING هستند.
 
@@ -112,7 +112,7 @@
 
 ### مقصد غیرقابل‌ابهام
 - **تنها خروجی قابل اجرا، نمایش و تست: `mobinabinshun-beep/Live-Pack@main`.**
-- **تنها URL کاربر/تستر: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`.**
+- **تنها URL کاربر/تستر: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html`.**
 - Product repository فقط مرکز اسناد، manifest، حاکمیت و workflow انتشار است؛ هرگز runtime دوم یا مقصد خروجی مستقل نیست.
 - Emergency فقط slot اضطراری موقت، parked و خالی است؛ نه نسخهٔ اصلی، نه محیط پیش‌فرض، نه مقصد خروجی اتوماسیون/Maya و نه لینک تست عادی.
 - هیچ branch، PR، artifact، Pages site، preview، iframe، downloadable pack یا demo URL موازی به‌عنوان خروجی محصول ساخته یا معرفی نشود. شاخه‌های تاریخی صرفاً pointer/archive هستند و مجوز اجرا یا انتشار نیستند.
@@ -137,3 +137,20 @@
 
 ### محدودیت مهم تطبیق محتوا
 موفقیت deployment فقط ثابت می‌کند همان commit از Live-Pack منتشر شده است؛ ثابت نمی‌کند تمام درخواست‌ها و همهٔ گزارش‌های تاریخی به‌طور کامل پیاده‌سازی شده‌اند. برخی فایل‌های کد در Product hub با Live-Pack Main متفاوت‌اند و Product hub منبع runtime نیست. هر feature باید با requirement و evidence خودش audit و در صورت تأیید به Main منتقل شود. هیچ فایل متفاوتی را بدون بررسی diff، تست و provenance جایگزین نکنید.
+
+
+## اصلاح نهایی URL عمومی تست و Canonical — 2026-12-14
+
+**تنها نشانی مجاز برای معرفی، لینک‌دادن، مستندات، تست انسانی، گزارش‌ها، خروجی Maya و Automation:**
+
+`https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html`
+
+- فقط همین URL دقیق را در READMEها، گزارش‌ها، manifestها، issueها، پیام‌های تیم، رابط سایت و خروجی‌های عامل‌ها منتشر کنید.
+- نشانی ریشه با اسلش پایانی (`.../mobinabinshun-beep/`) نشانی canonical تستر نیست و نباید به‌عنوان لینک عمومی معرفی شود.
+- هر URL دارای query tracking، از جمله `?utm_source=chatgpt.com`، لینک رسمی N.U نیست و نباید در اسناد یا رابط کاربری درج شود.
+- در `index.html`، مقدار `rel=canonical` و `og:url` باید دقیقاً به URL بالا اشاره کنند.
+- `sitemap.xml` فقط URL بالا را فهرست می‌کند.
+- `build-info.json` باید `canonicalUrl` و `testerUrl` را برابر همین URL و `urlPolicy` را برابر `EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY` ثبت کند.
+- workflow انتشار باید این سه مقدار و identity عمومی را قبل از انتشار و در read-back پس از انتشار بررسی کند؛ هر اختلاف باید باعث fail شدن انتشار شود.
+- URL پایه‌ای که GitHub Pages در خروجی داخلی deployment برمی‌گرداند صرفاً جزئیات فنی hosting است؛ آن را به کاربران یا تسترها ندهید.
+- هیچ URL دیگری به‌عنوان مقصد تست یا نسخهٔ جایگزین ایجاد نشود.
