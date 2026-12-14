@@ -1,7 +1,6 @@
 from pathlib import Path
 import unittest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -18,27 +17,28 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
             self.assertGreaterEqual(command_indent, len(lines[run_index]) - len(lines[run_index].lstrip()) + 2)
             self.assertEqual(end_indent, command_indent)
 
-    def test_served_baseline_uses_dual_pack_site_manifest_and_exact_pack_passports(self):
+    def test_served_baseline_uses_single_pack_allowlist_and_root_routes(self):
         workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
-        script = (ROOT / "scripts/capture_dual_pack_baseline.py").read_text(encoding="utf-8")
-        self.assertIn("scripts/capture_dual_pack_baseline.py", workflow)
-        self.assertIn("startsWith(steps.capture.outputs.baseline_kind, 'SERVED_')", workflow)
-        self.assertIn("main/pixel-art-studio.html", workflow)
-        self.assertIn("dual-pack-site-manifest.json", script)
-        self.assertIn("main/pack-passport.json", script)
-        self.assertIn("emergency/pack-passport.json", script)
-        self.assertIn("packCommit", script)
-        self.assertNotIn("snapshot/site/build-info.json", workflow)
+        script = (ROOT / "scripts/capture_single_live_pack_baseline.py").read_text(encoding="utf-8")
+        self.assertIn("scripts/capture_single_live_pack_baseline.py", workflow)
+        self.assertIn("--source-runtime", workflow)
+        self.assertIn("single-live-pack-manifest.json", workflow)
+        self.assertIn("base+\"/pixel-art-studio.html\"", workflow)
+        self.assertIn("base+\"/issue-mentor-demo.html\"", workflow)
+        self.assertIn("SERVED_SINGLE_LIVE_PACK_RUNTIME", script)
+        self.assertIn("runtimeRepository", script)
+        self.assertIn("random-games.html", script)
+        self.assertNotIn("dual-pack-site-manifest.json", script)
+        self.assertNotIn("emergency/pack-passport.json", script)
 
     def test_public_404s_and_hash_mismatches_are_preserved_as_gaps(self):
         workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
-        script = (ROOT / "scripts/capture_dual_pack_baseline.py").read_text(encoding="utf-8")
-        self.assertRegex(workflow, r"(?m)^\\s+run: \\|2?$")
+        script = (ROOT / "scripts/capture_single_live_pack_baseline.py").read_text(encoding="utf-8")
         self.assertIn("missing-public-paths.txt", script)
         self.assertIn("404-responses", script)
         self.assertIn("hash-mismatches.txt", script)
         self.assertIn("missing-local-references.txt", script)
-        self.assertIn("SERVED_DUAL_PACK_RUNTIME_WITH_GAPS", script)
+        self.assertIn("SERVED_SINGLE_LIVE_PACK_RUNTIME_WITH_GAPS", script)
         self.assertIn("HASH_MISMATCH_COUNT: ${{ steps.capture.outputs.hash_mismatch_count }}", workflow)
         self.assertIn("issueMentorDemoTest", workflow)
         self.assertIn("SKIPPED_404_OR_MISSING_ASSET", workflow)
