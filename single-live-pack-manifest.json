@@ -19,12 +19,12 @@
       49186613061
     ],
     "packageVersion": "0.5.8-gen1-random-mini-games",
-    "buildId": null,
-    "packSha": null,
+    "buildId": "9ae24819a0b7352f38c0527bf17eee272039adf0",
+    "packSha": "9ae24819a0b7352f38c0527bf17eee272039adf0",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
-    "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_AND_MACHINE_QA_VERIFIED",
-    "deploymentRunId": null,
-    "deploymentRunUrl": null,
+    "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_VERIFIED",
+    "deploymentRunId": 49187703202,
+    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49187703202",
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
     "branchRefCount": 31,
@@ -60,26 +60,10 @@
   "publicDeployment": {
     "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
     "mode": "SINGLE_CANONICAL_LIVE_PACK",
-    "deploymentRunId": 49187692060,
-    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49187692060",
+    "deploymentRunId": 49187703202,
     "identityVerified": true,
     "packSha": "9ae24819a0b7352f38c0527bf17eee272039adf0",
     "buildId": "9ae24819a0b7352f38c0527bf17eee272039adf0",
-    "packageVersion": "0.5.8-gen1-random-mini-games",
-    "runtimeMachineQa": {
-      "status": "PASS",
-      "commit": "9ae24819a0b7352f38c0527bf17eee272039adf0",
-      "runIds": [
-        49186613025,
-        49186613061
-      ],
-      "runUrls": [
-        "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613025",
-        "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613061"
-      ]
-    },
-    "previousDeploymentRunId": 49187172572,
-    "previousPackSha": "9ae24819a0b7352f38c0527bf17eee272039adf0",
-    "targetStatus": "DEPLOYED_QA_ONLY_IDENTITY_AND_MACHINE_QA_VERIFIED"
+    "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c"
   }
 }
