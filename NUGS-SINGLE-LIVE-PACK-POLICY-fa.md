@@ -44,3 +44,5 @@
 - This policy update triggers the single canonical Pages deployment. The published artifact must stamp `buildId`, `packSha` and `packCommit` from the exact Live-Pack Main SHA and verify them from the served `build-info.json`.
 
 - Identity presentation refinement: the deploy workflow now queries the Live-Pack Actions API for successful `Live-Pack push validation` and `N.U foundation tests` runs whose `head_sha` exactly equals the deployed Main commit. It stamps those run IDs and `runtimeMachineQa.status=PASS` into the public `build-info.json`, then verifies the same commit and run IDs from the served artifact.
+
+- The same-commit QA selector uses the current workflow title prefix `Live-Pack push validation` plus exact `head_sha`; it also requires `N.U foundation tests` success for that same SHA. This correction is included in the next canonical deployment.
