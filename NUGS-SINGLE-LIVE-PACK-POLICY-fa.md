@@ -102,3 +102,5 @@
 - تنها مقصد انتشار: ریشهٔ Pages `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`. آدرس دارای `/main/` همچنان URL تست نیست؛ صفحهٔ 404 باید همان محتوای اعلان سیستمیک و راه بازگشت به HOME را نشان دهد.
 - هیچ runtime، شاخه یا لینک تست موازی ایجاد نشده است. منبع انتشار فقط `Live-Pack@main` است.
 - انتشار رسمی در run [49195055597](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49195055597) با نتیجهٔ SUCCESS انجام شد. Workflow همان URL ریشه، artifact عمومی و build-info سرو‌شده را read-back کرد و برابری Build ID، Pack SHA، Pack Commit و Runtime Commit با `a6f73ca91270a9624cda9d62593bdce71c543a7b` را تأیید کرد؛ Machine QA همان SHA در runهای [49194933877](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933877) و [49194933886](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933886) موفق بود. Human QA و Owner Approval همچنان PENDING هستند.
+
+- Deployment verification hardening: workflow now additionally requests the legacy `/main/` route and requires HTTP 404 plus the exact SYSTEM EXCEPTION · 404 / Oh, dying / You died. HP: 0 content, so the former tester link cannot silently display a stale joke page.
