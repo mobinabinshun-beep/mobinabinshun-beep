@@ -1,48 +1,38 @@
 from pathlib import Path
 import unittest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class DualPackDeployEvidenceTests(unittest.TestCase):
-    def test_product_gate_uses_public_api_and_exact_evidence(self):
+class SingleLivePackDeploymentPolicyTests(unittest.TestCase):
+    def test_dual_pack_pages_workflow_is_permanently_retired(self):
         workflow = (ROOT / ".github/workflows/deploy-dual-live-pack-pages.yml").read_text(encoding="utf-8")
-        function = workflow.split("check_product_run() {", 1)[1].split("\n          }", 1)[0]
-        self.assertIn("https://api.github.com/repos/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$run_id", function)
-        self.assertIn("curl --fail --silent --show-error", function)
-        self.assertNotIn("gh api", function)
-        self.assertIn("actual_sha", function)
-        self.assertIn("actual_conclusion", function)
-        self.assertIn("actual_name", function)
-        self.assertIn('test "$actual_sha" = "$expected_sha"', function)
-        self.assertIn('test "$actual_conclusion" = "success"', function)
-        self.assertIn('test "$actual_name" = "$expected_name"', function)
+        self.assertIn("Retired dual-pack Pages deployment (disabled)", workflow)
+        self.assertIn("if: ${{ false }}", workflow)
+        self.assertNotIn("actions/deploy-pages@", workflow)
 
+    def test_only_main_live_pack_is_published(self):
+        workflow = (ROOT / ".github/workflows/deploy-live-pack-pages.yml").read_text(encoding="utf-8")
+        self.assertIn("mobinabinshun-beep/Live-Pack.git", workflow)
+        self.assertIn("SINGLE_CANONICAL_LIVE_PACK", workflow)
+        self.assertIn("expectedRuntimeFileCount", (ROOT / "single-live-pack-manifest.json").read_text(encoding="utf-8"))
+        self.assertNotIn("Emergency-Live-Pack", workflow)
+        self.assertNotIn("pack-registry.json", workflow)
 
-    def test_exact_run_evidence_reads_use_authenticated_github_api(self):
-        workflow = (ROOT / ".github/workflows/deploy-dual-live-pack-pages.yml").read_text(encoding="utf-8")
-        step = workflow.split("Validate exact source identities and successful QA evidence", 1)[1].split("Validate Main publication allowlist", 1)[0]
-        self.assertGreaterEqual(step.count('Authorization: Bearer $GH_TOKEN'), 3)
-        self.assertIn('GH_TOKEN: ${{ github.token }}', workflow)
+    def test_public_policy_exposes_one_demo_url_and_no_emergency_route(self):
+        policy = (ROOT / "NUGS-SINGLE-LIVE-PACK-POLICY-fa.md").read_text(encoding="utf-8")
+        self.assertIn("https://mobinabinshun-beep.github.io/mobinabinshun-beep/", policy)
+        self.assertIn("تنها Runtime فعال", policy)
+        self.assertIn("Emergency", policy)
+        self.assertNotIn("/emergency/", policy)
+        self.assertNotIn("Pack Switcher", policy)
 
-    def test_promotion_redeploys_when_public_hub_or_registry_is_missing_or_stale(self):
-        promotion = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-        step = promotion.split("Detect whether the dual-pack tester hub must be redeployed", 1)[1].split("Check write credentials only when a real runtime promotion is required", 1)[0]
-        self.assertIn("pack-registry.json", step)
-        self.assertIn(".packs.main.packCommit", step)
-        self.assertIn(".packs.emergency.packCommit", step)
-        self.assertIn("N.U Studio — Dual Live-Pack Test Hub", step)
-        self.assertIn("tests/test_dual_pack_deploy_evidence.py", step)
-        self.assertIn("HUB_IDENTITY_MATCH", step)
-        self.assertIn('echo "deploy=true"', step)
-
-    def test_promotion_wait_queries_dispatch_run_with_jq_after_gh_api_fetch(self):
-        promotion = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-        step = promotion.split("Wait for dual-pack Pages deployment and served pack identities", 1)[1].split("Record exact dual-pack QA handoff", 1)[0]
-        self.assertIn('DEPLOY_RUNS_JSON="$(gh api ', step)
-        self.assertIn('printf \'%s\' "$DEPLOY_RUNS_JSON" | jq -r --arg source "$SOURCE_SHA"', step)
-        self.assertNotIn("--jq --arg source", step)
+    def test_promotion_is_single_pack_and_does_not_reference_emergency_identity(self):
+        workflow = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
+        self.assertIn("single canonical Live-Pack", workflow)
+        self.assertIn("single-pack QA handoff", workflow)
+        self.assertNotIn(".packs.emergency.packCommit", workflow)
+        self.assertNotIn("Emergency-Live-Pack", workflow)
 
     def test_issue_mentor_contract_accepts_valid_no_diff_canonical_state(self):
         contract = (ROOT / ".github/workflows/issue-mentor-publication-contract.yml").read_text(encoding="utf-8")
@@ -51,6 +41,7 @@ class DualPackDeployEvidenceTests(unittest.TestCase):
         self.assertIn("grep -Eq '^runtime_change_count=[0-9]+$'", step)
         self.assertIn("grep -Eq '^stable_metadata_change=(true|false)$'", step)
         self.assertNotIn("grep -Fq 'has_changes=true'", step)
+
 
 if __name__ == "__main__":
     unittest.main()
