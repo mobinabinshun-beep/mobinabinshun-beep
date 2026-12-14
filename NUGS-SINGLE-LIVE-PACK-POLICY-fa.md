@@ -80,3 +80,15 @@
 - Emergency در commit خالی `39cc114fb774ebf7c1c550bfbdd791cb41876047` پارک است؛ هر 10 ref روی همان SHA و PR باز صفر است. Pages metadata آن هنوز ENABLED_UNVERIFIED است و خاموشی قطعی ادعا نمی‌شود.
 - dual-pack deployment و Product-to-Live promotion workflow بازنشسته‌اند؛ تنها workflow مجاز انتشار عمومی `.github/workflows/deploy-live-pack-pages.yml` است.
 - تغییر این سند انتشار واحد را فعال می‌کند. workflow باید SHA دقیق بالا را pin کند، فقط Main را منتشر کند و همان Build ID، Pack SHA، Machine QA PASS و run IDs را از `build-info.json` عمومی read-back و تأیید کند. نتیجهٔ نهایی انتشار در گزارش عملیات جداگانه ثبت می‌شود.
+
+
+## اصلاح مسیر عمومی برای تسترها — 2026-12-14
+
+- مسیر یگانه‌ای که باید به تمام تیم و تسترها داده شود: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+- آدرس دارای پسوند `/main/` مسیر انتشار نیست و نباید به‌عنوان URL تستر استفاده شود.
+- برای جلوگیری از گیر افتادن کاربران روی صفحهٔ خطا، `Live-Pack/404.html` مسیر قدیمی `/mobinabinshun-beep/main/` را به ریشهٔ رسمی Pages هدایت می‌کند؛ سایر مسیرهای نامعتبر نیز پیوند مستقیم و مطلق به همان ریشه دارند.
+- اصلاح 404 در Live-Pack commit `4095908b708bdf7b65be6f28cb5f7d0646858d71` ثبت شد.
+- Machine QA / foundation tests همان commit: PASS، run `49191913251`.
+- Live-Pack push validation همان commit: PASS، run `49191913183`.
+- صفحهٔ اصلی Product repository نقش درگاه انتشار را دارد؛ سورس Runtime همچنان فقط `Live-Pack@main` است. هیچ شاخه یا مخزن Runtime موازی ساخته نشده است.
+- این به‌روزرسانی سند، انتشار واحد را فعال می‌کند. پس از اتمام، شناسهٔ Build و Pack SHA باید از `build-info.json` عمومی با SHA دقیق commit فوق read-back و تطبیق داده شوند. Human QA و Owner Approval همچنان مستقل و PENDING می‌مانند.
