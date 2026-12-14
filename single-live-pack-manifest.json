@@ -34,7 +34,9 @@
     "machineQaRunUrls": [
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613025",
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613061"
-    ]
+    ],
+    "pagesSettingStatus": "ENABLED_UNVERIFIED",
+    "note": "The only verified canonical public demo deployment is the Product Pages root URL. The Live-Pack repository still reports has_pages=true; the available GitHub integration cannot disable repository Pages settings or verify whether the legacy /Live-Pack/ Pages URL serves content. If it is active, it is sourced from the same consolidated Main commit, not a divergent pack."
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
@@ -42,7 +44,7 @@
     "candidateStatus": "PARKED_EMPTY_WORKTREE",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "Emergency repository working tree is now truly empty. All 10 refs point to this same empty-tree commit, and the complete pre-retirement histories remain reachable through its parent commit graph. No Emergency runtime is published by the canonical Product workflow. GitHub Pages repository setting still reports enabled and could not be disabled with the available GitHub operations; stale historical Pages content must not be assumed deleted.",
+    "note": "Emergency repository working tree is truly empty. All 10 refs point to the same empty-tree commit; complete pre-retirement histories remain reachable through its parent graph. No Emergency runtime is published by the canonical Product workflow. The repository still reports has_pages=true and the available GitHub integration cannot disable Pages settings or verify removal of stale Pages content.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
     "workingTreeFileCount": 0,
     "onlyWorkingTreeFile": null,
