@@ -12,10 +12,15 @@
 - Machine QA، Human QA و Owner Product Approval مستقل‌اند. Human QA فقط وقتی درخواست می‌شود که شناسهٔ Runtime عمومی دقیقاً با artifact Main منتشرشده هم‌تراز باشد.
 - Build ID و Pack SHA فقط از artifact واقعی ساخته‌شده/منتشرشده استخراج می‌شوند؛ مقدار آن‌ها دستی و نمایشی تغییر نمی‌کند.
 
-## وضعیت در زمان ثبت
-Live-Pack main = `4de7f2147d39d3eb273fa84c319baf1e6bb56d6c`.
-Runtime identity گزارش‌شده از سوی مالک = `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`؛ عدم تطابق باید با build واقعی و انتشار تک‌پکی رفع شود.
-Emergency main = `13d7e2fff4f72b3796c97733a92ba1659d4101f1`؛ 83 فایل، 10 branch refs، چهار PR باز؛ Human QA و Owner approval هر دو PENDING.
+## وضعیت جاری — 2026-12-14
+
+- تنها Runtime اجرایی: `mobinabinshun-beep/Live-Pack@main` با commit دقیق `02916de4e45f9b43cf1d16e65073888ba2e4ff59`.
+- نسخهٔ پک: `0.5.8-gen1-random-mini-games`؛ تعداد فایل‌های runtime مجاز برای انتشار: 67.
+- Machine QA همان commit: PASS در run `49186206422`؛ push validation نیز PASS در run `49186206416`.
+- Human QA و Owner Product Approval همچنان PENDING هستند؛ این انتشار فقط QA demo است، نه Production.
+- Runtime عمومیِ قبلی هنوز روی commit `4d1b7efa987039129e1361893f1618b605af7a36` ثبت شده بود؛ انتشار دقیق commit جدید باید با همین تغییر سند انجام شود و سپس `build-info.json` سرو‌شده دوباره خوانده شود.
+- Emergency main اکنون commit آرشیوی `9e42ba8c946a632c91dfcb73968348b73d8cc9bb` است: فقط `.nojekyll` در working tree، ده ref همگی روی یک SHA، صفر PR باز. تنظیم Pages هنوز `ENABLED_UNVERIFIED` است؛ ابزار فعلی امکان خاموش‌کردن تنظیم Repository/Pages را نداد، پس حذف قطعی URL قدیمی ادعا نمی‌شود.
+- از تجربه‌های منحصربه‌فرد Emergency، چهار mini-game مستقل (F1، Tank، Blocks، Pong) به Live-Pack منتقل شدند؛ امتیازها فقط در localStorage با کلید مستقل ذخیره می‌شوند و به Wallet مشترک دست نمی‌زنند. سایر فایل‌های Emergency که صرفاً wrapper/QA/اسکریپت اضطراری بودند به آرشیو سپرده شدند و به Runtime اضافه نشدند.
 
 ## اجرای انتشار تک‌پکی
 
