@@ -1,21 +1,24 @@
 # N.U — Niroo Universe
 
-**Public information hub and N.U Interactive World — Generation 1 prototype**
+**Official public demo entry point and N.U project hub**
 
-The root GitHub Pages site contains an experimental browser-first game hub.
+<https://mobinabinshun-beep.github.io/mobinabinshun-beep/>
 
+**OPEN THE LIVE DEMO:** <https://mobinabinshun-beep.github.io/mobinabinshun-beep/>
 
+This repository is the public Pages delivery host and governance hub. The interactive demo is published from the single canonical runtime source below.
 
-> **Current repository role — public delivery host, not canonical runtime storage**
+> **Single-runtime publication contract**
 >
-> - The public demo address is `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`.
-> - This repository owns the public Pages destination and the gated promotion/deployment automation. It is not the authoritative live runtime pack.
-> - `mobinabinshun-beep/Live-Pack` on `main` is the single canonical live runtime source. Its push workflow validates only; it does not create a competing Pages deployment.
-> - `.github/workflows/deploy-live-pack-pages.yml` publishes only the exact, SHA-pinned and publication-guard-validated runtime fetched from `Live-Pack`. The public URL is therefore a delivery surface for Live-Pack content, not content maintained independently in this repository.
-> - `Emergency-Live-Pack` is a temporary Line-2 candidate workspace. It is not selectable from the public demo, is not a public runtime source, and must never be deployed directly. Its no-deploy guard remains enabled.
-> - An Emergency candidate may be considered for the single Live-Pack slot only after candidate audit, explicit approval, Line-3 automation, destination regression checks and rollback readiness. Machine QA alone is not promotion approval.
+> - The one tester URL is `https://mobinabinshun-beep.github.io/mobinabinshun-beep/` (the repository's GitHub Pages root).
+> - Do not append `/main/`, `/Live-Pack/`, or any branch name to the tester URL. Legacy `/main/` links are redirected by the Live-Pack 404 handler to the canonical root.
+> - `mobinabinshun-beep/Live-Pack@main` is the only active runtime source. This repository publishes that exact SHA-pinned pack; it does not maintain a second runtime copy.
+> - `.github/workflows/deploy-live-pack-pages.yml` is the only authorized public deployment workflow. The retired dual-pack workflow is disabled.
+> - `Emergency-Live-Pack` is parked with an empty working tree and is not an active runtime, candidate UI, or public deployment source.
+> - Keep the repository count and runtime slots fixed: one Main Live-Pack plus one temporary, inactive Emergency slot only. Never create parallel runtime packs or tester URLs.
+> - Human QA and owner approval remain independent from Machine QA. A green CI run does not mean human acceptance or production approval.
 >
-> The following Generation 1 implementation notes are retained as historical Product-candidate/source records. They do not override the canonical runtime currently held in `Live-Pack` or the public deployment workflow above.
+> Historical Generation 1 notes below are archival context. For current executable behavior, use the public demo and the exact identity shown by its served `build-info.json`.
 
 ## Generation 1 prototype files
 - `index.html` — game hub, library, publications and browser interface
