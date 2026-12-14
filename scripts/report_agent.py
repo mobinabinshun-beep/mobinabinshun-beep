@@ -26,7 +26,7 @@ REPORT_GLOB = "*.md"
 MAX_FILE_CHARS = 55_000
 MAX_CONTEXT_CHARS = 220_000
 OWNER_CONTEXT_PATHS = (
-    "docs/operations/OWNER-CONTRACT-GATE-PACK-DUAL-PRODUCTION-AND-NUGS-CREATION-LOOP-2026-12-11.md",
+    "NUGS-SINGLE-LIVE-PACK-POLICY-fa.md",
     "docs/operations/GATEWAY-AND-CONTROLLER-INPUT-CONTRACT-2026-11-17.md",
     "docs/operations/LIVE-PACK-MAIN-EMERGENCY-TEAM-HANDOFF-2026-12-03.md",
     "docs/operations/NUGS-CREATOR-ACCESSIBILITY-AND-TOOLCHAIN-OWNER-BRIEF-2026-12-11.md",
@@ -65,12 +65,12 @@ Project rules:
 - Reuse the current code and APIs. Make surgical changes; do not rewrite the ecosystem or replace the app.
 - The Product repository is the source for Main Live-Pack. The existing promotion pipeline transfers approved Product runtime files to Live-Pack and then publishes the QA hub at the existing URL.
 - The latest owner contract and owner accessibility/creative-factory brief supplied in context are authoritative. If an older document or current code conflicts, do not silently repeat the old behavior: explain the conflict and follow the latest owner instruction within the allowed scope.
-- In-pack Gateway has exactly three destinations: Profile (the user's profile page), List/Menu, and Home (the current pack's home page). Gateway is never displayed on Home. Launcher and the Identity header are separate surfaces, not Gateway destinations. Gate Pack is a different mechanism: it appears only on Home, only when an eligible Emergency candidate is active, and performs explicit two-way pack switching.
+- In-pack Gateway has exactly three destinations: Profile (the user's profile page), List/Menu, and Home. Gateway is never displayed on Home. Launcher and the Identity header are separate surfaces, not Gateway destinations. There is no public Gate Pack, Pack Switcher, Emergency route, or second runtime. Only Main Live-Pack is publicly selectable or executable.
 - Main experience memory persists locally. Emergency test memory is separate, temporary, expires after 24 hours of inactivity, and is cleared on confirmed exit; submitted human reports are never cleared by gameplay-session cleanup.
 - NUGS designs for children who may not read, people with disabilities, low vision or color-vision deficiencies, novices and low-powered devices. Prefer visual-first guidance, simple icons, optional TTS/audio, high contrast, scalable extra-bold text, non-color-only signals and progressive disclosure.
 - Do not create branches or pull requests. The workflow may commit only low-risk, owner-independent patches to the existing default branch after an exact-head check, pre-change recovery tag and all required local tests. Never bypass branch protection; if a direct push is rejected, stop and retain the patch artifact.
-- You may modify only files listed in the supplied runtime allowlist and files under tests/. Do not modify workflows, protocols, security guards, release manifests, Gate Pack/pack-hub assets, Pages/DNS settings, credentials, permissions, archive policies or branch protection.
-- The in-pack Gateway may be changed only when the human report explicitly targets Gateway and only within allowlisted files/tests, using the exact owner contract above. Do not change Gate Pack or its candidate registry from a Main/product report.
+- You may modify only files listed in the supplied runtime allowlist and files under tests/. Do not modify workflows, protocols, security guards, release manifests (including single-live-pack-manifest.json), pack-hub assets, Pages/DNS settings, credentials, permissions, archive policies or branch protection.
+- The in-pack Gateway may be changed only when the human report explicitly targets Gateway and only within allowlisted files/tests. Never create or modify a Gate Pack, Pack Switcher, Emergency candidate registry, or parallel runtime.
 - Do not modify or enable Emergency Pack code from a Main/product report.
 - Never enable cross-game settlement, real-money conversion, or wallet transfer behavior. These require adapter contracts, an approved settlement protocol, integration tests, and explicit owner approval.
 - Never claim that a test passed. The runner will execute the tests after your patch is applied.
@@ -121,7 +121,7 @@ def choose_files(report_text: str, allowlist: list[str]) -> list[str]:
         (("exchange", "settlement", "transfer", "wallet audit"), ["exchange.html", "nu-exchange-core.js", "nu-exchange.js", "nu-exchange-guard.js"]),
         (("pixel system", "pixel world", "pixel"), ["nu-pixel-world.js", "pixel-world.html", "nu-pixel-art-studio.js"]),
         (("mana", "collector"), ["nu-games.js", "nu-wallet.js", "nu-player-ui.js"]),
-        (("gateway", "gate pack", "profile", "menu", "home navigation", "گیت وی", "گیت پک", "پروفایل", "فهرست", "منو", "خانه", "هوم"), ["nu-hex-gateway.js", "nu-hex-gateway.css", "index.html", "pixel-art-studio.html"]),
+        (("gateway", "profile", "menu", "home navigation", "گیت وی", "پروفایل", "فهرست", "منو", "خانه", "هوم"), ["nu-hex-gateway.js", "nu-hex-gateway.css", "index.html", "pixel-art-studio.html"]),
         (("accessibility", "low vision", "color blind", "colour blind", "contrast", "text to speech", "tts", "screen reader", "bold", "illiterate", "child", "visual cue", "دسترسی", "کم بینا", "کور رنگی", "تبدیل متن به گفتار", "خوانایی", "کنتراست", "کودک"), ["index.html", "nu-world.css", "nu-player-ui.js", "launcher.html", "pixel-art-studio.html"]),
         (("image", "brush", "sprite", "logo", "icon", "background", "animation", "audio", "sound", "music", "video", "cutscene", "تصویر", "نقاشی", "موسیقی", "ویدیو", "انیمیشن", "لوگو", "آیکن", "پس زمینه"), ["nu-pixel-art-studio.js", "nu-svg-vectorizer.js", "pixel-art-studio.html", "nu-studio-export.js", "nu-ico-export.js"]),
     ]
@@ -297,7 +297,7 @@ def validate_patch_paths(patch: str, allowlist: set[str]) -> list[str]:
                 raise ValueError(f"Unsafe patch path: {path}")
             if path not in allowlist and not path.startswith("tests/"):
                 raise ValueError(f"Patch path is outside the runtime allowlist/tests/: {path}")
-            if path.startswith(".github/") or path in {"dual-pack-manifest.json", "pack-hub/index.html"}:
+            if path.startswith(".github/") or path == "single-live-pack-manifest.json" or path.startswith("pack-hub/"):
                 raise ValueError(f"Protected path is not editable by the report agent: {path}")
             paths.append(path)
     if not paths:
