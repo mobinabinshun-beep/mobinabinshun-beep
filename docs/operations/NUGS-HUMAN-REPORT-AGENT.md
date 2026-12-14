@@ -1,3 +1,13 @@
+# SUPERSEDED — READ-ONLY MAYA REPORTER ACTIVE 2026-12-14
+
+> This document's earlier instructions for automated Product-source patching, pre-transfer gating, Main-to-Live promotion, and low-risk code edits are retired. The old `scripts/report_agent.py` remains as historical source/test material only; the scheduled workflow no longer executes it and does not create commits, branches, or PRs.
+>
+> Active workflow: `.github/workflows/nugs-human-report-agent.yml`. It reads the canonical public `build-info.json`, verifies that `buildId`, `packSha`, `packCommit`, and `runtimeCommit` all match the same `Live-Pack@main` SHA, verifies same-commit `runtimeMachineQa.status=PASS` and the two exact Machine QA run IDs, and leaves Human QA and owner approval pending.
+>
+> Product-to-Live promotion and the Product-source pre-transfer gate are retired. The only public deployment is `.github/workflows/deploy-live-pack-pages.yml`, which publishes directly from `Live-Pack@main`.
+
+---
+
 # NUGS Human Report → QA Patch Agent
 
 ## Purpose
