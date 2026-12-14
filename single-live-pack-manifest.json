@@ -15,9 +15,8 @@
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
     "machineQaRunIds": [
-      49184439797,
-      49184439814,
-      49184540626
+      49186613025,
+      49186613061
     ],
     "packageVersion": "0.5.8-gen1-random-mini-games",
     "buildId": "9ae24819a0b7352f38c0527bf17eee272039adf0",
@@ -27,7 +26,15 @@
     "deploymentRunId": 49185870152,
     "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49185870152",
     "ownerProductApproval": "PENDING",
-    "machineQaStatus": "SOURCE-GATES-PASS"
+    "machineQaStatus": "PASS",
+    "branchRefCount": 31,
+    "uniqueBranchTipCount": 1,
+    "openPullRequestCount": 0,
+    "machineQaCommit": "9ae24819a0b7352f38c0527bf17eee272039adf0",
+    "machineQaRunUrls": [
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613025",
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613061"
+    ]
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
