@@ -70,3 +70,8 @@ Machine QA عمومی: **PASS**، با دو run هم‌SHA بالا. Human QA و
 - Emergency: هر 10 ref به commit خالی `39cc114fb774ebf7c1c550bfbdd791cb41876047` اشاره می‌کنند.
 - تعداد PR باز در هر سه مخزن Live-Pack، Emergency-Live-Pack و Product: صفر.
 - شاخه‌های تاریخی Product، سابقهٔ منبع/اتوماسیون هستند و مقصد Runtime یا Pages نیستند؛ تنها workflow تک‌پکی بالا اجازهٔ انتشار دارد.
+
+
+## مرزبندی نام‌های Package خارج از دو Runtime
+
+جست‌وجوی مخازن نام‌دار Pack، علاوه بر Live-Pack و Emergency-Live-Pack، دو مخزن `NU-Driver-General-Package` و `N.U-Driver-Private-Packaging` را نیز نشان داد. READMEهای آن‌ها صریحاً آن‌ها را چرخهٔ بسته‌بندی و توزیع **N.U Driver** معرفی می‌کنند، نه Runtime یا نسخهٔ جایگزین N.U Interactive World. این دو مخزن نه به Main Live-Pack متصل‌اند و نه مقصد Pages این دمو؛ برای جلوگیری از تخریب زیرسامانهٔ مستقل Driver در این عملیات دست‌نخورده باقی ماندند. اصل «دو جایگاه Runtime» در این گزارش فقط بر Main Live-Pack و Emergency-Live-Pack حاکم است.
