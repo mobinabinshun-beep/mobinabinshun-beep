@@ -38,7 +38,8 @@ class ReportAgentWorkflowContractTests(unittest.TestCase):
         self.assertIn("NUGS-CREATOR-ACCESSIBILITY-AND-TOOLCHAIN-OWNER-BRIEF", agent)
         self.assertIn("Profile", agent)
         self.assertIn("List/Menu", agent)
-        self.assertNotIn("Gate Pack", agent)
+        self.assertIn("There is no public Gate Pack", agent)
+        self.assertNotIn("appears only on Home", agent)
         self.assertIn("Gateway is never displayed on Home", agent)
         self.assertIn("never creates branches", agent.lower())
 
