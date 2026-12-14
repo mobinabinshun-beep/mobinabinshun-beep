@@ -111,3 +111,36 @@ A CI pass is not human acceptance. Human QA may begin only after a public, acces
 
 ## 10.3 Repository workflow constraint
 For this product, do not create a clone, fork, parallel repository, or new parallel branch. Continue on the canonical repository and its existing primary branch. If branch protection or permissions prevent a safe direct update, stop and report the blocker; do not create a parallel branch to bypass it. Existing historical branches are not to be deleted or merged without owner direction.
+
+## 10.4 اجرای قواعد پیشرفت Chaos و N-BI — 2026-12-14
+
+این بخش، وضعیت اجرایی بند 10.1 را پس از دستور مستقیم مالک در 2026-12-14 به‌روز می‌کند. مالک تأکید کرد داده‌های ارتقا قبلاً تعریف شده‌اند و باید عملیاتی شوند؛ بنابراین مقادیر بازیابی‌شده از رکورد تاریخی N-BI برای اجرای مسیر توپ به‌کار گرفته شدند.
+
+### قرارداد فعال N-BI
+- فیلد `upgrade` تعداد پله‌های خریداری‌شده است: ۰ تا ۹.
+- توپ پایه با `upgrade=0` هزینهٔ ۱۰ Mana برای هر شلیک دارد؛ هر پلهٔ ارتقا ۱ Mana از هزینه کم می‌کند: `shotCost = 10 - upgrade`.
+- پس از ۹ پله، هزینهٔ شلیک ۱ Mana است.
+- هزینهٔ خرید هر پلهٔ ارتقای N-BI برابر ۱۰ N Credit است؛ این قیمت فقط برای توپ است و به سپر تعمیم داده نمی‌شود.
+- هر شلیک موفق یک Chaos mass را خنثی و ۳ XP اعطا می‌کند. miss، شلیک مسدود یا ذخیره‌سازی ناموفق، تعامل موفق محسوب نمی‌شود و XP نمی‌دهد.
+
+### قرارداد فعال X/N و کپسول Mana
+- هر ۱۰ Player Level، یک X Credit اعطا می‌کند.
+- تبدیل ۱۰۰ X Credit به ۱ N Credit فقط با اقدام صریح بازیکن انجام می‌شود؛ تبدیل یک‌طرفه، اتمیک و idempotent است.
+- ارتقای ظرفیت Mana همچنان ۱ X Credit هزینه دارد، یک کپسول دائمی ۱۰-Mana اضافه می‌کند و ۱۰ Mana اولیه اعطا می‌کند؛ سقف ۹ کپسول / ۹۰ Mana بدون تغییر است.
+- قاعدهٔ تاریخی ۵۰ X برای یک Mana Capsule جدید/پرکردن کپسول به‌عنوان قیمت فعال استفاده نمی‌شود؛ تصمیم قدیمی آن مسیر را حل‌نشده گذاشته بود.
+
+### حل تعارض ۱۰ هدف و سقف ۹۰ Mana
+- هر Wave در Chaos دقیقاً ۱۰ فرصت هدف دارد؛ تعداد هدف‌ها دیگر بر اساس Mana موجود کوتاه نمی‌شود.
+- با یک پلهٔ ارتقای توپ، هزینهٔ هر شلیک ۹ Mana است؛ ۱۰ شلیک موفق دقیقاً ۹۰ Mana مصرف می‌کند و با ۹ کپسول ممکن است.
+- با دو پلهٔ ارتقای توپ، ۱۰ شلیک ۸۰ Mana مصرف می‌کند؛ در صورت داشتن Shield Level 2، بازیکن می‌تواند ۱۰ Mana دیگر برای یک شارژ سپر خرج کند. بنابراین ۱۰ شلیک + یک شارژ ۱۰ دفاعی در سقف ۹۰ Mana جا می‌شود.
+- شارژ سپر همچنان ۱۰ Mana برای ۱۰ واحد دفاع است، حداکثر یک بار در هر Wave و با انتقال شارژ باقی‌مانده طبق قرارداد فعلی.
+
+### مرز حل‌نشدهٔ سپر
+در اسناد canonical بررسی‌شده و Issue #204، قیمت و روش خرید Shield Level 2 ثبت نشده است. منطق شارژ درون Wave برای save دارای Level 2 موجود و تست‌پذیر است، اما مسیر خرید Level 2 تا بازیابی قیمت معتبر پنهان می‌ماند؛ هیچ قیمت توپ یا کپسول به سپر تعمیم داده نمی‌شود.
+
+### پیاده‌سازی و شواهد ماشینی
+- Canonical runtime: [Live-Pack](https://github.com/mobinabinshun-beep/Live-Pack), branch `main`.
+- Candidate SHA: `f5b263011075160d8cea87978641d31a83971ff2`.
+- Foundation tests + Playwright browser smoke: [run 49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS؛ شامل ۱۰ تعامل موفق Chaos.
+- Exact-pack push validation: [run 49384599305](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305) — PASS.
+- این شواهد Machine QA هستند؛ Human QA فقط پس از انتشار و read-back همان SHA از URL عمومی مجاز است.
