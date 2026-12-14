@@ -109,6 +109,7 @@ jobs:
           test -n "$FOUNDATION_QA_RUN_ID"
           echo "PUSH_QA_RUN_ID=$PUSH_QA_RUN_ID" >> "$GITHUB_ENV"
           echo "FOUNDATION_QA_RUN_ID=$FOUNDATION_QA_RUN_ID" >> "$GITHUB_ENV"
+          export PUSH_QA_RUN_ID FOUNDATION_QA_RUN_ID
           node <<'NODE'
           const fs=require('node:fs');
           const file='publish/build-info.json';
