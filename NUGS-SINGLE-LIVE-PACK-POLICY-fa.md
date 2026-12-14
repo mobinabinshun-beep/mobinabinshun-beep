@@ -51,3 +51,5 @@
 - 2026-12-14 follow-up: Emergency-origin mini-games are now part of Main Live-Pack (`random-games.html`), with local-only score storage and no shared Wallet writes. The public allowlist and manifest contain 67 files. Exact deployment is being re-run against Main commit `9ae24819a0b7352f38c0527bf17eee272039adf0`; Human QA remains PENDING.
 
 - QA selector predicate correction: the workflow-title prefix check is grouped before filtering the same-commit SHA and successful conclusion. The next deploy run is the final identity-stamping attempt.
+
+- The identity stamper now exports the two selected same-commit QA run IDs into its Node process before writing the public artifact. The next deploy run verifies these IDs in the served build-info.
