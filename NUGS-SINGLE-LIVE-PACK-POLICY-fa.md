@@ -219,7 +219,7 @@ Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push va
 - Same-SHA push validation: PASS — run [49371149307](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149307).
 - Same-SHA foundation tests + Playwright browser smoke: PASS — run [49371149233](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149233).
 - Exact delta archived and read-back verified 8/8 in `N.U-Game-Studio-Archive`.
-- Human QA: PENDING until the canonical URL below serves this exact Pack SHA and is interactable.
+- Human QA: PENDING — canonical URL now serves this exact Pack SHA and is interactable; human testing has not yet been performed.
 - Owner Product Approval: PENDING.
 - The following push is intended to trigger only the existing single-pack QA deployment workflow; it does not authorize production release.
 
@@ -227,3 +227,6 @@ Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push va
 
 
 - 2026-12-14 deployment retry note: same-commit Live-Pack Actions evidence lookup now sends an authenticated GitHub API request with the workflow's read-only Actions permission; the exact candidate SHA and QA run IDs remain unchanged. The single canonical Pages workflow is retriggered by this policy update. Human QA remains PENDING until public read-back verifies the exact Pack SHA.
+
+
+- 2026-12-14 publication confirmation: the single canonical Pages deployment completed successfully in [run 49371829625](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49371829625). The exact public URL is https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html. Served Build ID, Pack SHA and Runtime Commit were read back and matched `984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a`; same-SHA Machine QA runs were `49371149307` and `49371149233`. The link is now ready for Human QA; Human QA and Owner Product Approval remain PENDING.
