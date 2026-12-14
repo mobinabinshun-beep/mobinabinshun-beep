@@ -27,8 +27,8 @@
     "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49372079890",
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
-    "branchRefCount": 31,
-    "uniqueBranchTipCount": 1,
+    "branchRefCount": 33,
+    "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
     "machineQaCommit": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
     "machineQaRunUrls": [
@@ -36,10 +36,11 @@
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149233"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Live-Pack Main 984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a passed same-SHA push validation 49371149307 and foundation/browser smoke 49371149233. Latest single canonical Pages deployment 49372079890 succeeded; exact served build identity, Pack SHA and Machine QA evidence were read back and verified. Human QA and owner approval remain pending.",
+    "note": "Live-Pack Main 984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a passed same-SHA push validation 49371149307 and foundation/browser smoke 49371149233. Latest single canonical Pages deployment 49372079890 succeeded; exact served build identity, Pack SHA and Machine QA evidence were read back and verified. Human QA and owner approval remain pending. Live-Pack branch audit after cleanup: 33 refs, 2 historical tip SHAs; main and the two newly created refs point to the exact canonical Main SHA, while 30 older parked refs remain on their prior common historical SHA. No open PR and no alternate runtime is published.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
-    "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
+    "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
+    "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA"
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
