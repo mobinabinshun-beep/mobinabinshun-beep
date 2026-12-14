@@ -153,3 +153,32 @@ For this product, do not create a clone, fork, parallel repository, or new paral
 - Deployment/read-back: [49384891146](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146) — SUCCESS.
 - Same-SHA browser + foundation: [49384599187](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187) — PASS.
 - وضعیت: `PUBLIC-LINK-AVAILABLE / HUMAN-QA-PENDING / OWNER-APPROVAL-PENDING`. تست انسانی اکنون روی همین لینک و همین SHA قابل انجام است؛ هیچ نتیجهٔ انسانی به‌جای مالک ثبت نشده است.
+
+
+## 10.6 Owner clarification — cross-game progression and nine named N-BI levels (2026-12-15)
+
+This owner clarification supersedes Section 10.4 only where the previous zero-based cannon cap/cost curve and X/N progression order conflict with the latest direct owner explanation. Other unaffected Mana-container, Shield-charge, Chaos 10-target and transaction-safety rules remain in force.
+
+### N-BI named levels
+- The owner-defined visible progression has **nine named levels**: Level 1 costs 10 Mana per successful shot; Level 2 costs 9; continuing one Mana less per level; Level 9 costs 2 Mana.
+- The 1-Mana Level 10 endpoint in the earlier zero-based `upgrade=0..9` implementation is not part of this nine-level owner-defined curve.
+- The previously confirmed 10 N Credit per cannon upgrade remains the recorded purchase cost unless the owner supersedes it; it does not define any Shield price.
+
+### XP and credit progression
+- Each 100 XP accumulation converts automatically into one Player Level; consumed XP resets to zero and never becomes negative.
+- The latest owner-defined progression chain is **Level → N Credit → X Credit**.
+- X Credit is the highest-value credit/token in the N.U network. Credits are convertible/reversible so the player can choose how to hold and use them.
+- The historic rule in Section 10.4 (every 10 Levels → 1 X and 100 X → 1 N) conflicts with the latest order and is retained only as historical evidence, not as the active progression rule.
+- The exact Level→N and N→X thresholds and the reverse N↔X conversion rate were not numerically restated on 2026-12-15. Do not infer them from historical ratios, Cannon price or Mana-capacity price.
+
+### Cross-game scope
+- Rewards from successful play are automatic. Eligible assets may be transferred/converted between Segane and SIM PIXEL under explicit asset mappings; game-local XP/Level/Save/world time do not merge.
+- Pixel Art Studio can generate XP/asset value for other games; the reverse path into Studio-specific XP is not part of the owner-defined design.
+- The complete matrix, code audit and unresolved mappings are maintained in [the N.U cross-game economy master reference](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-15/NU-UNIVERSE-CROSS-GAME-ASSET-ECONOMY-MASTER-REFERENCE-fa.md).
+
+### Shield Level 2 interpretation boundary
+- The owner confirms one-click manual charging during a Run after the Shield Level 2 technical upgrade. The previous technical rule and current runtime limit successful activation to one per Wave. Whether the in-Run charge replaces the Store-prepared charge or is an additional second charge remains unresolved.
+- Shield Level 2 purchase price/method remains UNKNOWN; no price or Store CTA is invented.
+
+### Runtime status
+The current canonical runtime has not yet been changed to this latest credit order or nine named N-BI levels. This section records the owner specification; it is not an implementation or QA claim.
