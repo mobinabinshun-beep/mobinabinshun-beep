@@ -171,3 +171,14 @@
 - Archive the resulting state and record exact changed paths, commit, machine tests, deployment identity, human QA and owner decision separately.
 - This is a machine responsibility and a necessary prerequisite for MACHINE-PASS/MACHINE-APPROVED. It does not replace human QA or owner acceptance.
 - Never rely on model memory or chat history as the only durable record; do not archive secrets or unnecessary personal data.
+
+
+## Owner decision: one active Live-Pack only (2026-12-14)
+- The only active runtime and public demo source is `mobinabinshun-beep/Live-Pack@main`.
+- There are only two allowed pack slots: Main Live-Pack and a temporary, inactive Emergency slot. Emergency is not a second product release and must not be developed, linked, deployed, embedded, or exposed to testers while its human-QA route is unavailable.
+- The only public demo URL is `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`; it must load one Main runtime. Do not expose a dual-pack selector or a second Emergency path.
+- Port useful differences from old/candidate snapshots selectively after diff, namespace, migration, dependency and destination tests. Never overwrite newer Main code with an older Emergency snapshot wholesale.
+- Preserve source commits, diffs, machine evidence, human-QA state and decisions in the Main archive before parking/emptying candidate repositories. Preserve Git history; do not erase provenance.
+- No new parallel branches or PRs. Authorized implementation changes go directly to Main.
+- Request Human QA only after the public runtime identity matches the exact Main artifact that passed machine QA. Build ID and Pack SHA must come from the real built/published artifact, never hand-edited metadata.
+- Machine QA, Human QA and owner approval remain separate statuses. Machine PASS is not human acceptance.
