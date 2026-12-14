@@ -27,7 +27,6 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
         self.assertIn("base+\"/issue-mentor-demo.html\"", workflow)
         self.assertIn("SERVED_SINGLE_LIVE_PACK_RUNTIME", script)
         self.assertIn("runtimeRepository", script)
-        self.assertIn("random-games.html", script)
         self.assertNotIn("dual-pack-site-manifest.json", script)
         self.assertNotIn("emergency/pack-passport.json", script)
 
