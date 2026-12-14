@@ -55,3 +55,6 @@
 - The identity stamper now exports the two selected same-commit QA run IDs into its Node process before writing the public artifact. The next deploy run verifies these IDs in the served build-info.
 
 - 2026-12-14 release hardening: deployment QA evidence is now read from the exact Live-Pack workflow run lists (push validation and foundation tests separately), filtered by the pinned Main SHA; it does not depend on a truncated global Actions run list.
+
+
+- انتشار تک‌پکی در run `49187703202` با نتیجهٔ SUCCESS انجام شد؛ همان workflow، URL عمومی و `build-info.json` سرو‌شده را خواند و Build ID/Pack SHA را با commit دقیق Main برابر تأیید کرد. Human QA و Owner Product Approval همچنان PENDING هستند.
