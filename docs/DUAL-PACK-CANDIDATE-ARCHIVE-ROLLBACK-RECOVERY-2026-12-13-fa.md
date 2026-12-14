@@ -150,3 +150,12 @@ A checkpoint is not complete until both the archive and its read-back verificati
 - Product `nu-graphics-runtime.js` is synchronized byte-for-byte with the exact Live-Pack Main file. Manifest `main.packCommit` and `main.machineQaRunId` now pin the exact Main SHA/run. This removes the only runtime diff found by the prior promotion classifier.
 - Product QA PR `qa/sync-svg-only-main-pin-2026-12-14` must pass exact-source pre-transfer and six-viewport browser QA before merge. The next promotion should therefore be a runtime no-op and may dispatch the dual-pack hub only after exact identity checks pass.
 - No Pages deployment has yet succeeded. Pre-deployment archive, Pages write, served identity read-back and post-deployment archive remain required. Human QA remains PENDING.
+
+
+### Full dual-pack browser smoke correction
+
+- Product promotion run `49182779161` correctly detected no runtime diff after Product/Live-Pack SVG-only synchronization and dispatched dual-pack deployment run `49182815435`.
+- Dual-pack build succeeded, but the local real-browser smoke stopped before any pre-deployment Pages archive or Pages write. Bubble Hunt did not reach `Round complete.` because the test sent `ArrowRight` and `Enter` for every target. `chooseGame()` already focuses the canvas and initializes the first keyboard target; each successful Enter advances the target. The extra ArrowRight skipped every other target. This is a browser-test sequencing defect, not evidence of a game runtime failure.
+- QA PR `qa/fix-keyboard-smoke-sequencing-2026-12-14` changes the smoke to send Enter once per interaction and documents why. No game runtime or wallet/economy behavior is changed.
+- Retry path after this PR merges: exact-source pre-transfer gate -> baseline capture -> promotion no-op -> dual-pack build + full browser smoke -> private pre-deployment archive/read-back -> Pages deploy -> served Main/Emergency identity read-back -> private post-deployment archive/read-back.
+- Human QA remains PENDING. No Pages deployment occurred in run `49182815435`.

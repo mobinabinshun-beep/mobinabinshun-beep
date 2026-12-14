@@ -177,8 +177,10 @@ async def assert_core_games_playable(browser, base_url: str) -> None:
         if not (state["hidden"] and state["inert"] and state["ariaHidden"] == "true" and state["display"] == "none" and state["rect"] == 0):
             raise RuntimeError(f"{title}: Gate Pack remained interactive or visible inside the game")
         canvas = page.locator("#game-canvas")
+        # chooseGame() focuses the canvas and initializes keyboardTargetIndex
+        # to the first live target. Each successful Enter advances that index;
+        # adding ArrowRight here would skip every other target.
         for _ in range(interactions):
-            await canvas.press("ArrowRight")
             await canvas.press("Enter")
         await page.wait_for_function("() => document.querySelector('#game-info')?.textContent === 'Round complete.'", timeout=20000)
         await context.close()
