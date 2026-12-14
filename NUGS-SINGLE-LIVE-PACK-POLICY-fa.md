@@ -224,3 +224,6 @@ Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push va
 - The following push is intended to trigger only the existing single-pack QA deployment workflow; it does not authorize production release.
 
 **تنها لینک تستر:** https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+
+
+- 2026-12-14 deployment retry note: same-commit Live-Pack Actions evidence lookup now sends an authenticated GitHub API request with the workflow's read-only Actions permission; the exact candidate SHA and QA run IDs remain unchanged. The single canonical Pages workflow is retriggered by this policy update. Human QA remains PENDING until public read-back verifies the exact Pack SHA.
