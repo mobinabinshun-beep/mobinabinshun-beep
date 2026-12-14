@@ -158,3 +158,11 @@
 
 ### کنترل انتشار URL در CI
 از commit مربوط به این اصلاح، workflow رسمی علاوه بر مقدار `canonicalUrl` و `testerUrl` در `build-info.json`، مقدار `rel=canonical`، `og:url`، ورودی یگانهٔ `sitemap.xml` و نبود `utm_source=` در صفحهٔ اصلی منتشرشده را کنترل می‌کند. mismatch باعث توقف انتشار می‌شود.
+
+
+### هویت آخرین انتشار با URL دقیق
+- تنها URL تستر: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html`.
+- Live-Pack Main: `13bf4b0f28d64233423fea53303611ce196e2fb2`.
+- Machine QA همان SHA: push validation `49212031123` و foundation tests `49212031443` — PASS.
+- Pages deployment و read-back: `49212071332` — SUCCESS؛ مقدارهای canonicalUrl و testerUrl دقیقاً برابر URL بالا هستند.
+- مسیر پایهٔ Pages فقط مقصد فنی host است؛ لینک عمومی، canonical، OG و sitemap نیست.
