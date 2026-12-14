@@ -38,7 +38,7 @@ class PublicationGuardContractTests(unittest.TestCase):
         self.assertIn("assets/nu-world-background.svg", entries)
         self.assertEqual(len(entries), len(set(entries)))
         self.assertEqual(len(entries), manifest["main"]["expectedRuntimeFileCount"])
-        self.assertEqual(len(entries), 66)
+        self.assertEqual(len(entries), 67)
 
 
 if __name__ == "__main__":
