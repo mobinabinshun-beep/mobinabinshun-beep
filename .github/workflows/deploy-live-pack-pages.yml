@@ -156,6 +156,11 @@ jobs:
           done
           curl --fail --silent --show-error "$PAGE_URL" -o /tmp/live-pack-index.html
           grep -Fq 'pixel-art-studio.html' /tmp/live-pack-index.html
+          LEGACY_STATUS="$(curl --silent --show-error -o /tmp/live-pack-legacy-404.html -w '%{http_code}' "${PAGE_URL%/}/main/")"
+          test "$LEGACY_STATUS" = "404"
+          grep -Fq 'SYSTEM EXCEPTION · 404' /tmp/live-pack-legacy-404.html
+          grep -Fq 'Oh, dying' /tmp/live-pack-legacy-404.html
+          grep -Fq 'You died. HP: 0' /tmp/live-pack-legacy-404.html
           case "${PAGE_URL%/}" in
             "https://mobinabinshun-beep.github.io/mobinabinshun-beep") ;;
             *) echo "Unexpected Pages target: $PAGE_URL" >&2; exit 1 ;;
