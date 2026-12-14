@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
+    "packCommit": "f5b263011075160d8cea87978641d31a83971ff2",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 67,
@@ -15,28 +15,28 @@
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
     "machineQaRunIds": [
-      49371149307,
-      49371149233
+      49384599305,
+      49384599187
     ],
     "packageVersion": "0.5.9-gen1-owner-experience-qa",
-    "buildId": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
-    "packSha": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
+    "buildId": "f5b263011075160d8cea87978641d31a83971ff2",
+    "packSha": "f5b263011075160d8cea87978641d31a83971ff2",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
     "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_VERIFIED",
-    "deploymentRunId": 49372079890,
-    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49372079890",
+    "deploymentRunId": 49384891146,
+    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146",
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
     "branchRefCount": 33,
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
-    "machineQaCommit": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
+    "machineQaCommit": "f5b263011075160d8cea87978641d31a83971ff2",
     "machineQaRunUrls": [
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149307",
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49371149233"
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305",
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Live-Pack Main 984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a passed same-SHA push validation 49371149307 and foundation/browser smoke 49371149233. Latest single canonical Pages deployment 49372079890 succeeded; exact served build identity, Pack SHA and Machine QA evidence were read back and verified. Human QA and owner approval remain pending. Live-Pack branch audit after cleanup: 33 refs, 2 historical tip SHAs; main and the two newly created refs point to the exact canonical Main SHA, while 30 older parked refs remain on their prior common historical SHA. No open PR and no alternate runtime is published.",
+    "note": "Live-Pack Main f5b263011075160d8cea87978641d31a83971ff2 passed same-SHA foundation tests + Playwright browser smoke (49384599187) and push validation (49384599305). The canonical single-pack Pages deployment 49384891146 succeeded; workflow read-back verified the public URL and stamped Build ID, Pack SHA, packCommit and runtimeCommit to f5b263011075160d8cea87978641d31a83971ff2. Artifact 16804903326 SHA-256 4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819. Human QA and owner approval remain pending. The sourceCommit field retains the Product-side source provenance 7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
@@ -65,11 +65,14 @@
   "publicDeployment": {
     "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "mode": "SINGLE_CANONICAL_LIVE_PACK",
-    "deploymentRunId": 49372079890,
+    "deploymentRunId": 49384891146,
     "identityVerified": true,
-    "packSha": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
-    "buildId": "984fcd3180c4b6d0f0b9ace0d757dd5030d89a9a",
-    "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c"
+    "packSha": "f5b263011075160d8cea87978641d31a83971ff2",
+    "buildId": "f5b263011075160d8cea87978641d31a83971ff2",
+    "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
+    "runtimeCommit": "f5b263011075160d8cea87978641d31a83971ff2",
+    "artifactId": 16804903326,
+    "artifactSha256": "4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819"
   },
   "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
   "baselineArchiveRunId": 49187316838,
