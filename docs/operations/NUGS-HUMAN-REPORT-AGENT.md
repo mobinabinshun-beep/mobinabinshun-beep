@@ -8,8 +8,8 @@ The NUGS agent converts human tester reports into small, reproducible, testable 
 
 On every eligible report, the agent receives:
 - the current AGENTS.md;
-- the latest owner contract for Gate Pack, dual production and the NUGS creation loop;
-- the in-pack Gateway/controller contract and Main/Emergency handoff;
+- the latest single-Live-Pack owner policy and the NUGS creation loop;
+- the in-pack Gateway/controller contract; historical Main/Emergency handoff files are superseded;
 - the owner brief for accessibility, novice-first creation and the native creative production roadmap;
 - the relevant allowlisted Product source and regression tests;
 - the human report and any existing team triage record.
@@ -27,7 +27,7 @@ This is repository-grounded retrieval and feedback, not model-weight training or
 5. Sends clarification, medium/high-risk or owner-dependent work to a Product issue with the patch/analysis artifact. It does not create a candidate branch.
 6. For low-risk, owner-independent work only: checks that the Product default branch is still at the exact source SHA, creates an immutable PRE-CHANGE recovery tag, applies the patch, runs the complete local regression suite and pushes the resulting commit to the existing default branch.
 7. Verifies the exact candidate SHA through the existing pre-transfer machine gate.
-8. Waits for the existing Main-to-Live promotion workflow and dual-pack QA hub verification.
+8. Waits for the existing Main-to-Live promotion workflow and single-pack public deployment verification.
 9. Creates a human QA handoff issue containing the exact source commit, recovery tag, machine-gate run and promotion run. Human QA remains pending.
 
 No branch or pull request is created. The workflow never bypasses branch protection. If direct push is rejected by a repository protection rule, it stops; it does not fall back to creating a branch or PR. The patch artifact remains available for owner action.
@@ -39,12 +39,12 @@ No branch or pull request is created. The workflow never bypasses branch protect
 - **High:** wallet, settlement, permissions, security, publication controls or other protected areas; no automatic code write.
 - Ambiguous reports become clarification issues. If current behavior already matches the contract, the agent records expected behavior/no change.
 
-## Gateway and Gate Pack context
+## Gateway context — no public Pack Switcher
 
 - Gateway is in-pack navigation with exactly three destinations: Profile, List/Menu and Home. It never appears on Home. Launcher and the Identity header are separate surfaces.
-- Gate Pack is not Gateway. Gate Pack appears only on Home and only while an eligible Emergency candidate is active. It performs explicit, confirmed two-way switching between Main and Emergency. Its Home affordance is a text-free portal (no label, caption or option list); a successful hold opens the neutralized translucent notice with the direction-specific question and explicit confirm/decline actions. Gateway remains absent from Home and has exactly Profile, List/Menu and same-pack Home destinations in applicable in-pack views.
-- Main and Emergency memory are isolated. Main memory persists locally. Emergency test memory is temporary, expires after 24 hours of inactivity and is cleared on confirmed exit; submitted reports are not cleared.
-- A Main report may target allowlisted in-pack Gateway files, but it may not modify Gate Pack, Emergency or the candidate registry.
+- Gateway is separate from Home and has exactly Profile, List/Menu and same-pack Home destinations in applicable in-pack views. There is no public Gate Pack, Pack Switcher, Emergency route or second runtime.
+- Main experience memory persists locally. Emergency is inactive and has no public runtime or gameplay session; submitted reports are not cleared.
+- A Main report may target allowlisted in-pack Gateway files, but it may not create or modify any Pack Switcher, Emergency runtime or candidate registry.
 
 ## Accessibility and creator mission
 
@@ -77,7 +77,7 @@ The default model is gpt-6.2-astra. NUGS_CODE_MODEL may select another supported
 
 - Main/Product reports only; no Emergency Pack modifications.
 - No branch or PR creation.
-- No workflow, protocol, security-guard, release-manifest, Gate Pack, Pages/DNS, credential, permission, archive-policy or branch-protection edits by the report model.
+- No workflow, protocol, security-guard, single-live-pack manifest, Pack Switcher, Pages/DNS, credential, permission, archive-policy or branch-protection edits by the report model.
 - No cross-game settlement, real-money conversion or wallet-transfer enablement.
 - Machine QA, human QA and production Owner Acceptance are separate.
 - A QA deployment is not a production release.
