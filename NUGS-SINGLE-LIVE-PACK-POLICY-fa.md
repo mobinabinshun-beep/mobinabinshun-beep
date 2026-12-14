@@ -92,3 +92,13 @@
 - Live-Pack push validation همان commit: PASS، run `49191913183`.
 - صفحهٔ اصلی Product repository نقش درگاه انتشار را دارد؛ سورس Runtime همچنان فقط `Live-Pack@main` است. هیچ شاخه یا مخزن Runtime موازی ساخته نشده است.
 - این به‌روزرسانی سند، انتشار واحد را فعال می‌کند. پس از اتمام، شناسهٔ Build و Pack SHA باید از `build-info.json` عمومی با SHA دقیق commit فوق read-back و تطبیق داده شوند. Human QA و Owner Approval همچنان مستقل و PENDING می‌مانند.
+
+## اصلاح 404 و اعلان مرگ — انتقال به دمو عمومی واحد — 2026-12-14
+
+- Live-Pack Main commit: `a6f73ca91270a9624cda9d62593bdce71c543a7b`.
+- تغییرات: صفحهٔ 404 با نمایشگر قرمز هولوگرافیک و ECG؛ اعلان مرگ مشترک هنگام صفرشدن HP در بازی Chaos؛ توقف رندر پس‌زمینه؛ دکمهٔ HOME برای بارگذاری مجدد و کالیبراسیون.
+- Live-Pack push validation همان SHA: PASS، run `49194933877`.
+- N.U foundation tests همان SHA: PASS، run `49194933886`.
+- تنها مقصد انتشار: ریشهٔ Pages `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`. آدرس دارای `/main/` همچنان URL تست نیست؛ صفحهٔ 404 باید همان محتوای اعلان سیستمیک و راه بازگشت به HOME را نشان دهد.
+- هیچ runtime، شاخه یا لینک تست موازی ایجاد نشده است. منبع انتشار فقط `Live-Pack@main` است.
+- این به‌روزرسانی سند، workflow رسمی `.github/workflows/deploy-live-pack-pages.yml` را برای انتشار SHA بالا فعال می‌کند. پس از deploy، build-info عمومی باید read-back و با همین SHA تطبیق داده شود؛ Human QA و Owner Approval تا آزمون انسانی همچنان PENDING هستند.
