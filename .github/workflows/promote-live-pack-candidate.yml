@@ -945,11 +945,6 @@ jobs:
           BASELINE_RUN_ID: ${{ steps.baseline.outputs.run_id || 'NOT_REQUIRED_NO_RUNTIME_CHANGES' }}
         run: |
           set -euo pipefail
-          STUDIO_MATRIX_RUN_ID="${STUDIO_MATRIX_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
-          STUDIO_EXPORT_RUN_ID="${STUDIO_EXPORT_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
-          GATEWAY_RUN_ID="${GATEWAY_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
-          GRAPHICS_PREVIEW_RUN_ID="${GRAPHICS_PREVIEW_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
-          ARCANE_SHIELD_RUN_ID="${ARCANE_SHIELD_RUN_ID:-NOT_REQUIRED_NO_RUNTIME_CHANGES}"
           BODY="$(cat <<EOF
           ## Automated single Live-Pack promotion and QA handoff
 
@@ -958,11 +953,6 @@ jobs:
           - Main Live-Pack SHA: $LIVE_PACK_SHA
           - Pre-transfer machine gate: $GATE_RUN_ID ($GATE_RUN_URL)
           - Served-runtime baseline capture run: $BASELINE_RUN_ID
-          - Studio 3×3 matrix run: $STUDIO_MATRIX_RUN_ID
-          - Studio Export regression run: $STUDIO_EXPORT_RUN_ID
-          - Gateway regression run: $GATEWAY_RUN_ID
-          - Graphics Preview run: $GRAPHICS_PREVIEW_RUN_ID
-          - Arcane Shield/Mana run: $ARCANE_SHIELD_RUN_ID
           - Previous Live-Pack SHA: $PREVIOUS_LIVE_PACK_SHA
           - Single-pack deployment and exact served identity: PASS in run https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/$DEPLOY_RUN_ID
           - Emergency slot: parked, empty working tree, not published.
