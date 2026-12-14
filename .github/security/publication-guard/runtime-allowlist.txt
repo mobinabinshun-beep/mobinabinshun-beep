@@ -59,6 +59,7 @@ nu-svg-vectorizer.js
 nu-wallet.js
 nu-world.css
 pixel-art-studio.html
+random-games.html
 sim-pixel-demo.html
 sim-pixel-simulation-core.js
 sitemap.xml
