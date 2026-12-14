@@ -40,7 +40,7 @@ jobs:
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'publication_guard_blob=a967b13a8626eb61b863cf841a6cf33d117f790e' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'runtime_allowlist_blob=daecbe848e88111267e4ffd6f75afe0b3c48f781' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'runtime_allowlist_blob=d17e6cb7552bd2ac66a5a5dd3689384c72378536' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           python .github/security/publication-guard/publication_guard.py \
             --source livepack-contract \
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
