@@ -89,7 +89,7 @@ jobs:
           from pathlib import Path
           import re
           root=Path("publish")
-          pages=["index.html","launcher.html","pixel-art-studio.html","casino.html","exchange.html","sim-pixel-demo.html","404.html","issue-mentor-demo.html"]
+          pages=["index.html","launcher.html","pixel-art-studio.html","casino.html","exchange.html","sim-pixel-demo.html","404.html","issue-mentor-demo.html","random-games.html"]
           refs=[]
           for page in pages:
               html=(root/page).read_text(encoding="utf-8")
