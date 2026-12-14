@@ -20,14 +20,15 @@ class SingleLivePackDeployEvidenceTests(unittest.TestCase):
         self.assertIn("runtimeMachineQa", workflow)
         self.assertIn("same-commit Machine QA evidence", workflow)
 
-    def test_promotion_dispatches_only_one_pack_and_waits_for_exact_source(self):
+    def test_product_to_live_promotion_is_retired_and_cannot_create_a_second_source(self):
         workflow = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-        self.assertIn("deploy-live-pack-pages.yml/dispatches", workflow)
-        self.assertIn("expected_live_pack_sha", workflow)
-        self.assertIn("expected_source_sha", workflow)
-        self.assertIn("Wait for the single Live-Pack deployment and exact served identity", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("workflow_run:", workflow)
+        self.assertIn("This Product-to-Live promotion workflow is retired.", workflow)
+        self.assertIn("Live-Pack@main", workflow)
+        self.assertNotIn("git push", workflow)
+        self.assertNotIn("deploy-live-pack-pages.yml/dispatches", workflow)
         self.assertNotIn("deploy-dual-live-pack-pages.yml/dispatches", workflow)
-        self.assertNotIn("expected_emergency_pack_sha", workflow)
 
     def test_dual_deployment_is_disabled_and_emergency_is_parked(self):
         workflow = (ROOT / ".github/workflows/deploy-dual-live-pack-pages.yml").read_text(encoding="utf-8")
