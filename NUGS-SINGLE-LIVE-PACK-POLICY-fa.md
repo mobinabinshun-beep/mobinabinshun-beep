@@ -170,3 +170,28 @@
 
 ### آخرین read-back نهایی URL
 انتشار با کنترل‌های جدید workflow در [run 49212286669](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49212286669) موفق شد. CI مقدار canonical، og:url، sitemap، build-info و نبود `utm_source=` را در خروجی عمومی بررسی کرد. Main SHA همان `13bf4b0f28d64233423fea53303611ce196e2fb2` و QA همان SHA شامل runهای `49212031123` و `49212031443` است.
+
+
+## تثبیت انحصاری مسیر اجرا و توقف مسیرهای موازی — 2026-12-14
+
+### وضعیت قطعی
+- فقط `mobinabinshun-beep/Live-Pack@main` مرجع Runtime است.
+- فقط `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html` لینک عمومی/تستر است.
+- فقط workflow `.github/workflows/deploy-live-pack-pages.yml` در مخزن Product مجاز به انتشار Pages است.
+- workflow مخزن Live-Pack با نام `Live-Pack push validation` فقط تست و اعتبارسنجی انجام می‌دهد و حق انتشار Pages ندارد.
+- workflow دوپکی `deploy-dual-live-pack-pages.yml` بازنشسته و job آن با شرط غیرقابل‌اجرا مسدود است.
+- workflow ارتقای کاندید `promote-live-pack-candidate.yml` بازنشسته است و نباید هیچ snapshot یا runtime جایگزین بسازد.
+- هیچ مسیر `/main/`، `/emergency/`، Pack Switcher، iframe یا لینک عمومی جایگزین مجاز نیست.
+- شاخه‌های تاریخی/backup صرفاً سوابق پارک‌شده‌اند؛ منبع انتشار یا کاندید فعال محسوب نمی‌شوند. حذف کورکورانهٔ سوابق ممنوع است.
+- Emergency در حالت پارک‌شده و غیرفعال باقی می‌ماند؛ تنظیم Pages آن هنوز از طریق دسترسی فعلی قابل تأیید/خاموش‌سازی نبوده و نباید ادعای خاموشی تنظیمات مخزن شود.
+
+### کنترل‌های CI
+- اعتبارسنجی Live-Pack اکنون Canonical و Open Graph دقیق `index.html`، Sitemap تک‌ورودی و نبود `utm_source=` را بررسی می‌کند.
+- مقدار `build-info.json.promotion.deploymentTarget` نیز به URL دقیق `index.html` تثبیت شده است.
+- تغییرات Live-Pack پس از Machine QA همان SHA و سپس انتشار تک‌پکی Product اعمال می‌شوند؛ هیچ شاخهٔ موازی برای توسعهٔ قابلیت‌ها ایجاد نشود.
+- تست‌های CI و QA باقی می‌مانند؛ آن‌ها مسیر انتشار یا نسخهٔ Runtime جداگانه نیستند.
+
+### ایدهٔ آینده — فقط مستند، غیرفعال و بدون اجرا
+- امکان ثبت دامنهٔ کوتاه و خوانای اختصاصی N.U (برای نمونه دامنه‌ای با شناسهٔ N.U) بررسی شود؛ انتخاب/خرید دامنه، DNS، redirect یا تغییر لینک فعلی تا تصمیم و تأیید مالک انجام نمی‌شود.
+- طراحی آیکن/نشان N.U برای favicon، آیکن صفحهٔ اصلی موبایل و نمایش بهتر در مرورگرها و موتورهای جست‌وجو بررسی شود. این مورد فعلاً صرفاً پیشنهاد طراحی است؛ فایل یا قابلیت جدیدی به Runtime اضافه نشده است.
+- هر دامنهٔ کوتاه آینده فقط باید با redirect دائمی به همین URL canonical ختم شود؛ تا زمان تأیید رسمی، URL فعلی تغییرناپذیر و تنها مقصد تست است.
