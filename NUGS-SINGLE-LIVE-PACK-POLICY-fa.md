@@ -104,3 +104,36 @@
 - انتشار رسمی در run [49195055597](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49195055597) با نتیجهٔ SUCCESS انجام شد. Workflow همان URL ریشه، artifact عمومی و build-info سرو‌شده را read-back کرد و برابری Build ID، Pack SHA، Pack Commit و Runtime Commit با `a6f73ca91270a9624cda9d62593bdce71c543a7b` را تأیید کرد؛ Machine QA همان SHA در runهای [49194933877](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933877) و [49194933886](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49194933886) موفق بود. Human QA و Owner Approval همچنان PENDING هستند.
 
 - Deployment verification hardening: workflow now additionally requests the legacy `/main/` route and requires HTTP 404 plus the exact SYSTEM EXCEPTION · 404 / Oh, dying / You died. HP: 0 content, so the former tester link cannot silently display a stale joke page.
+
+
+## تثبیت قرارداد خروجی یگانه برای تیم، اتوماسیون و Maya — 2026-12-14
+
+این بخش الحاقیهٔ الزام‌آور عملیاتی است و وضعیت‌های تاریخی بالا را بازنویسی نمی‌کند.
+
+### مقصد غیرقابل‌ابهام
+- **تنها خروجی قابل اجرا، نمایش و تست: `mobinabinshun-beep/Live-Pack@main`.**
+- **تنها URL کاربر/تستر: `https://mobinabinshun-beep.github.io/mobinabinshun-beep/`.**
+- Product repository فقط مرکز اسناد، manifest، حاکمیت و workflow انتشار است؛ هرگز runtime دوم یا مقصد خروجی مستقل نیست.
+- Emergency فقط slot اضطراری موقت، parked و خالی است؛ نه نسخهٔ اصلی، نه محیط پیش‌فرض، نه مقصد خروجی اتوماسیون/Maya و نه لینک تست عادی.
+- هیچ branch، PR، artifact، Pages site، preview، iframe، downloadable pack یا demo URL موازی به‌عنوان خروجی محصول ساخته یا معرفی نشود. شاخه‌های تاریخی صرفاً pointer/archive هستند و مجوز اجرا یا انتشار نیستند.
+
+### قرارداد اجباری تمام عامل‌ها و اتوماسیون‌ها
+1. هر تغییر مجاز پس از بررسی scope، provenance و تست‌ها باید به‌صورت commit روی همان `Live-Pack@main` اعمال شود؛ شاخهٔ runtime موازی نسازید.
+2. خروجی Maya، agentها، اسکریپت‌ها، botها و scheduled automation فقط می‌توانند patch/commit پیشنهادی برای همان Main تولید کنند؛ هیچ خروجی‌ای را در مخزن/لینک دیگری به‌عنوان نسخهٔ قابل تجربه منتشر نکنند.
+3. هیچ خروجی‌ای تا زمانی که روی Main ادغام و همان SHA در Machine QA موفق نشده، «اعمال‌شده»، «زنده» یا «قابل تست» اعلام نشود.
+4. انتشار عمومی فقط از workflow یگانهٔ `.github/workflows/deploy-live-pack-pages.yml` در Product governance repo، با pin کردن SHA دقیق Live-Pack Main انجام شود.
+5. workflow باید SHA دقیق Main را بخواند، allowlist و dependency closure را بررسی کند، JS syntax و لینک فایل‌ها را آزمایش کند، شواهد push validation و foundation tests همان SHA را مطالبه کند، فقط همان Runtime را روی URL canonical منتشر کند و build-info عمومی را read-back کند.
+6. build identity باید در `build-info.json` عمومی، شامل `buildId`, `packSha`, `packCommit`, `runtimeCommit`, `runtimeRepository`, `runtimeRef` و شناسهٔ QA runهای همان SHA باشد. هر mismatch باید deployment را fail کند.
+7. Machine QA، Human QA و Owner Approval مستقل‌اند. Machine PASS به معنی Human PASS یا Production approval نیست.
+8. گزارش‌ها باید دقیقاً commit، run، URL، فایل‌های تغییرکرده، موارد ادغام‌شده، موارد رد/پارک‌شده و موارد باقی‌مانده را ثبت کنند. «مطابق همهٔ سوابق» تا زمان audit موردبه‌مورد ادعا نشود.
+9. برای هر تغییر feature، قبل/بعد، source ref، مقصد Main، تست مرتبط و public build identity در QA Ledger ثبت شود. تغییرات ناسازگار یا نامطمئن بدون overwrite کورکورانه پارک شوند.
+
+### وضعیت مرجع در زمان تثبیت
+- Live-Pack Main: `a6f73ca91270a9624cda9d62593bdce71c543a7b`.
+- Machine QA همان SHA: push validation run `49194933877` و foundation tests run `49194933886` — PASS.
+- انتشار عمومی: run `49195276103` — SUCCESS؛ مقصد همان URL canonical.
+- Emergency: درخت کاری خالی، commit `39cc114fb774ebf7c1c550bfbdd791cb41876047`؛ Pages setting همچنان `ENABLED_UNVERIFIED` است و خاموشی تنظیمات مدیریتی ادعا نمی‌شود.
+- Human QA و Owner Product Approval: PENDING.
+
+### محدودیت مهم تطبیق محتوا
+موفقیت deployment فقط ثابت می‌کند همان commit از Live-Pack منتشر شده است؛ ثابت نمی‌کند تمام درخواست‌ها و همهٔ گزارش‌های تاریخی به‌طور کامل پیاده‌سازی شده‌اند. برخی فایل‌های کد در Product hub با Live-Pack Main متفاوت‌اند و Product hub منبع runtime نیست. هر feature باید با requirement و evidence خودش audit و در صورت تأیید به Main منتقل شود. هیچ فایل متفاوتی را بدون بررسی diff، تست و provenance جایگزین نکنید.
