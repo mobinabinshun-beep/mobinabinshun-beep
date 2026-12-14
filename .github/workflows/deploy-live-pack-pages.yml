@@ -100,8 +100,6 @@ jobs:
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
       - name: Stamp exact Main Live-Pack build identity into the published artifact
-        env:
-          LIVE_PACK_COMMIT: ${{ env.LIVE_PACK_COMMIT }}
         run: |
           set -euo pipefail
           node <<'NODE'
