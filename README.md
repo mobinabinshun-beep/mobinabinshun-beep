@@ -2,15 +2,15 @@
 
 **Official public demo entry point and N.U project hub**
 
-<https://mobinabinshun-beep.github.io/mobinabinshun-beep/>
+<https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html>
 
-**OPEN THE LIVE DEMO:** <https://mobinabinshun-beep.github.io/mobinabinshun-beep/>
+**OPEN THE LIVE DEMO:** <https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html>
 
 This repository is the public Pages delivery host and governance hub. The interactive demo is published from the single canonical runtime source below.
 
 > **Single-runtime publication contract**
 >
-> - The one tester URL is `https://mobinabinshun-beep.github.io/mobinabinshun-beep/` (the repository's GitHub Pages root).
+> - The one tester URL is `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html` (the repository's GitHub Pages root).
 > - Do not append `/main/`, `/Live-Pack/`, or any branch name to the tester URL. Legacy `/main/` links are redirected by the Live-Pack 404 handler to the canonical root.
 > - `mobinabinshun-beep/Live-Pack@main` is the only active runtime source. This repository publishes that exact SHA-pinned pack; it does not maintain a second runtime copy.
 > - `.github/workflows/deploy-live-pack-pages.yml` is the only authorized public deployment workflow. The retired dual-pack workflow is disabled.
@@ -19,6 +19,14 @@ This repository is the public Pages delivery host and governance hub. The intera
 > - Human QA and owner approval remain independent from Machine QA. A green CI run does not mean human acceptance or production approval.
 >
 > Historical Generation 1 notes below are archival context. For current executable behavior, use the public demo and the exact identity shown by its served `build-info.json`.
+
+## تنها لینک رسمی سایت و تسترها — الزام‌آور
+
+**تنها لینک مجاز برای کاربران، تسترها، تیم، Maya و Automation:**
+
+https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+
+هر لینک ریشه با اسلش پایانی و هر variant دارای query tracking از جمله `?utm_source=chatgpt.com` غیررسمی است و نباید منتشر شود. Canonical، Open Graph، sitemap، manifest و build-info باید همین نشانی دقیق را ثبت کنند. مسیر پایهٔ GitHub Pages فقط جزئیات فنی hosting است، نه لینک تستر.
 
 ## Generation 1 prototype files
 - `index.html` — game hub, library, publications and browser interface
@@ -71,7 +79,7 @@ The public Pages site is the **experimental test lab**, not a production release
 - Publication cards link to original Medium sources; original text is not copied.
 
 ## Human test entry point
-Open the [public demo](https://mobinabinshun-beep.github.io/mobinabinshun-beep/) in a separate test-browser profile. Use [Issue #204 — Mana / N-BI / Arcane Shield human QA](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/204) to record build SHA, device, OS, browser, viewport, input method, expected/actual result and evidence. CI success is not human acceptance.
+Open the [public demo](https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html) in a separate test-browser profile. Use [Issue #204 — Mana / N-BI / Arcane Shield human QA](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/204) to record build SHA, device, OS, browser, viewport, input method, expected/actual result and evidence. CI success is not human acceptance.
 
 N.U — Niroo Universe
 
@@ -305,7 +313,7 @@ The repair was developed on feature/gen1-studio-viewport-input-repair-v2-2026-11
 
 ### Generation 1.14 status — public human-test handoff
 
-- Public Studio URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/pixel-art-studio.html
+- Public Studio URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.htmlpixel-art-studio.html
 - The Studio report form is available through the REPORT STUDIO TEST link or .github/ISSUE_TEMPLATE/studio-human-test.yml.
 - The merged repair uses versioned local script/style URLs to avoid stale static assets on subsequent loads. It does not clear browser caches or local player saves.
 - Owner browser/device acceptance is the next gate. Report the image class/dimensions, browser and general device class, selected import detail, palette, resampling and dithering settings, and steps to reproduce. Do not upload private or copyrighted source artwork.
@@ -331,7 +339,7 @@ Package version: `0.5.2-gen1-human-image-report`. The previously working Studio 
 - The Mana Collector now layers the source pixel-art glints around each interactive Mana target. Successful collection emits a short material-based particle burst.
 - The new `nu-materials.js` module loads the five local SVGs, preserves crisp pixel edges, and degrades safely if an asset cannot load. Bubble Hunt, Chaos Attack, wallet rules, XP/Mana values, and the adaptive runtime are unchanged.
 - Human acceptance is still required for desktop/mobile rendering, tap accuracy, scaling, reduced-motion expectations and visual clarity. Submit findings with the **Mana Material Human Test** issue form.
-- Public test URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+- Public test URL: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
 
 
 ## Generation 1.17 — Bubble Hunt circular targets (2026-11-13)
