@@ -81,6 +81,7 @@ jobs:
           test ! -e site/Operations
           test -s publish/assets/nu-celestial-city.png
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html' publish/index.html
+          grep -Fq '<meta property="og:url" content="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' publish/index.html
           grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html' publish/sitemap.xml
           node -e "const x=require('./publish/build-info.json');if(!x.sourceCommit||x.humanQa!=='PENDING'||x.ownerProductApproval!=='PENDING'||x.status!=='TEST CANDIDATE — NOT HUMAN-APPROVED'||x.machineQaStatus!=='SOURCE-GATES-PASS'||!x.promotion?.preTransferGateRunId||!x.promotion?.previousLivePackCommit||!Array.isArray(x.promotion?.sourceGateRunIds)||x.promotion.sourceGateRunIds.length!==6)process.exit(1)"
           node -e "const x=require('./publish/build-info.json');if(x.sourceCommit!==process.env.EXPECTED_SOURCE_SHA||x.canonicalUrl!=='https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html'||x.testerUrl!==x.canonicalUrl||x.urlPolicy!=='EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY')process.exit(1)"
@@ -156,6 +157,9 @@ jobs:
           done
           curl --fail --silent --show-error "$PAGE_URL" -o /tmp/live-pack-index.html
           grep -Fq 'pixel-art-studio.html' /tmp/live-pack-index.html
+          grep -Fq '<link rel="canonical" href="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' /tmp/live-pack-index.html
+          grep -Fq '<meta property="og:url" content="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' /tmp/live-pack-index.html
+          if grep -Fq 'utm_source=' /tmp/live-pack-index.html; then echo 'Tracking URL must not be published' >&2; exit 1; fi
           LEGACY_STATUS="$(curl --silent --show-error -o /tmp/live-pack-legacy-404.html -w '%{http_code}' "${PAGE_URL%/}/main/")"
           test "$LEGACY_STATUS" = "404"
           grep -Fq 'SYSTEM EXCEPTION · 404' /tmp/live-pack-legacy-404.html
