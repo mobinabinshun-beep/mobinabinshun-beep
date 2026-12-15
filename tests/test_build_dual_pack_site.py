@@ -36,9 +36,9 @@ class SingleLivePackContractTests(unittest.TestCase):
 
     def test_promotion_dispatches_only_the_single_main_deployment(self):
         promotion = PROMOTION.read_text(encoding="utf-8")
-        self.assertIn("deploy-live-pack-pages.yml/dispatches", promotion)
-        self.assertIn("expected_live_pack_sha", promotion)
-        self.assertIn("expected_source_sha", promotion)
+        self.assertIn("This Product-to-Live promotion workflow is retired.", promotion)
+        self.assertIn("if: ${{ false }}", promotion)
+        self.assertNotIn("deploy-live-pack-pages.yml/dispatches", promotion)
         self.assertNotIn("deploy-dual-live-pack-pages.yml/dispatches", promotion)
         self.assertNotIn("expected_emergency_pack_sha", promotion)
 
