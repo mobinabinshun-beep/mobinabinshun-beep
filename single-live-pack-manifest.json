@@ -48,7 +48,7 @@
     "candidateStatus": "ACTIVE_TEMPORARY_LINE2_WORKBENCH_NONPUBLISHING",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "Temporary Line-2 candidate workbench restored from the archived snapshot for owner-authorized testing. This is not a public runtime or release target. Deployment remains DISABLED; public navigation/Gate Pack remain disabled. Repository Pages metadata is ENABLED_UNVERIFIED and must not be used. Machine QA PASS on prior workbench SHA 701bfbcdd3079e2b0912000d0e0c038e7655f406 (run 49675163595); candidate integrity PASS on that prior SHA (run 49675163823). The manifest was refreshed against current canonical Main fb33e950d726a4f295a083db7e921c3a5352e998; the refreshed workbench SHA requires new exact-SHA validation. Human testers submit findings only; no Human Acceptance occurs in Emergency. Re-park only after Line-3 gates are open and Automation/Maya complete their handoffs; retain evidence.",
+    "note": "Temporary Line-2 candidate workbench restored from the archived snapshot for owner-authorized testing. This is not a public runtime or release target. Deployment remains DISABLED; public navigation/Gate Pack remain disabled. Repository Pages metadata is ENABLED_UNVERIFIED and must not be used. The candidate manifest is refreshed against current canonical Main fb33e950d726a4f295a083db7e921c3a5352e998; Emergency/Main tree comparison is recorded in emergency-pack-manifest.json. The final refreshed workbench SHA requires exact-SHA Machine QA and integrity validation. Human testers submit findings only; no Human Acceptance occurs in Emergency. Re-park only after Line-3 gates are open and Automation/Maya complete their handoffs; retain evidence.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
     "workingTreeFileCount": 83,
     "onlyWorkingTreeFile": null,
@@ -56,7 +56,7 @@
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
     "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE",
-    "workbenchCommit": "5069d99e1cf1e4efbe8fa5bdd242722c7d466469"
+    "workbenchCommit": "a6aa0a72bcdd8822627aabf90ff0ae7bec175fb8"
   },
   "publicNavigation": {
     "packGateVisibility": "DISABLED",
