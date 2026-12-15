@@ -104,7 +104,7 @@ jobs:
           elif [[ "$HTTP_STATUS" == "200" ]]; then
             rm -rf "$ROOT/site"
             mkdir -p "$ROOT/site"
-            SUMMARY="$(python scripts/capture_single_live_pack_baseline.py --base-url "$PUBLIC_URL" --output "$ROOT" --source-runtime "$ROOT/source-runtime")"
+            SUMMARY="$(python scripts/capture_single_live_pack_baseline.py --base-url "$PUBLIC_URL" --output "$ROOT" --source-runtime "$ROOT/source-runtime" --expected-runtime-commit "$(git -C livepack rev-parse HEAD)")"
             BASELINE_KIND="$(jq -r '.baseline_kind' <<<"$SUMMARY")"
             BROWSER_EVIDENCE="$(jq -r '.browser_evidence' <<<"$SUMMARY")"
             SERVED_COUNT="$(jq -r '.runtime_file_count' <<<"$SUMMARY")"
