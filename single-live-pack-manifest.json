@@ -45,17 +45,18 @@
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
     "archivedCommit": "39cc114fb774ebf7c1c550bfbdd791cb41876047",
-    "candidateStatus": "PARKED_EMPTY_WORKTREE",
+    "candidateStatus": "ACTIVE_TEMPORARY_LINE2_WORKBENCH_NONPUBLISHING",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "Emergency is a temporary parked slot only, not a runtime or output target. Empty Git tree; Pages setting remains enabled/unverified and must not be used. Do not claim Pages disabled until admin setting is verified off.",
+    "note": "Temporary Line-2 candidate workbench restored from the archived snapshot for owner-authorized testing. This is not a public runtime or release target. Deployment remains DISABLED; public navigation/Gate Pack remain disabled. Repository Pages metadata is ENABLED_UNVERIFIED and must not be used. Machine QA PASS on exact workbenchCommit is recorded in Emergency-Live-Pack run 49675163595; candidate integrity PASS in run 49675163823. Human testers submit findings only; no Human Acceptance occurs in Emergency. Re-park only after Line-3 gates are open and Automation/Maya complete their handoffs; retain evidence.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
-    "workingTreeFileCount": 0,
+    "workingTreeFileCount": 83,
     "onlyWorkingTreeFile": null,
     "branchRefCount": 10,
-    "uniqueBranchTipCount": 1,
+    "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
-    "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE"
+    "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE",
+    "workbenchCommit": "701bfbcdd3079e2b0912000d0e0c038e7655f406"
   },
   "publicNavigation": {
     "packGateVisibility": "DISABLED",
