@@ -11,7 +11,7 @@ PROMOTION = ROOT / ".github/workflows/promote-live-pack-candidate.yml"
 
 
 class SingleLivePackContractTests(unittest.TestCase):
-    def test_manifest_declares_exactly_one_public_runtime_and_a_parked_emergency_slot(self):
+    def test_manifest_declares_one_public_runtime_and_nonpublishing_emergency_workbench(self):
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         self.assertEqual(manifest["schemaVersion"], "NUGS-SINGLE-LIVE-PACK/1.0")
         self.assertEqual(manifest["runtimePolicy"], "SINGLE_CANONICAL_LIVE_PACK_ONLY")
@@ -20,7 +20,10 @@ class SingleLivePackContractTests(unittest.TestCase):
         self.assertRegex(manifest["main"]["packCommit"], r"^[0-9a-f]{40}$")
         self.assertEqual(manifest["publicNavigation"]["packGateVisibility"], "DISABLED")
         self.assertEqual(manifest["emergency"]["deploymentMode"], "DISABLED")
-        self.assertEqual(manifest["emergency"]["candidateStatus"], "PARKED_EMPTY_WORKTREE")
+        self.assertEqual(manifest["emergency"]["candidateStatus"], "ACTIVE_TEMPORARY_LINE2_WORKBENCH_NONPUBLISHING")
+        self.assertEqual(manifest["emergency"]["deploymentMode"], "DISABLED")
+        self.assertEqual(manifest["emergency"]["workingTreeFileCount"], 83)
+        self.assertEqual(manifest["publicNavigation"]["packGateVisibility"], "DISABLED")
 
     def test_only_single_live_pack_workflow_can_publish_pages(self):
         deploy = DEPLOY.read_text(encoding="utf-8")
