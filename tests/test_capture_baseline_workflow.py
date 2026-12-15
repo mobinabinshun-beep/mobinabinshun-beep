@@ -22,6 +22,7 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
         script = (ROOT / "scripts/capture_single_live_pack_baseline.py").read_text(encoding="utf-8")
         self.assertIn("scripts/capture_single_live_pack_baseline.py", workflow)
         self.assertIn("--source-runtime", workflow)
+        self.assertIn("--expected-runtime-commit", workflow)
         self.assertIn("single-live-pack-manifest.json", workflow)
         self.assertIn("base+\"/pixel-art-studio.html\"", workflow)
         self.assertIn("base+\"/issue-mentor-demo.html\"", workflow)
