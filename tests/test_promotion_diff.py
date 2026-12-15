@@ -12,16 +12,17 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
-class PromotionBaselineHandoffContractTests(unittest.TestCase):
-    def test_baseline_run_id_is_an_explicit_optional_step_output(self):
+class RetiredPromotionWorkflowContractTests(unittest.TestCase):
+    def test_product_to_live_promotion_is_retired_and_has_no_side_effects(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-        baseline = workflow[workflow.index("Wait for the exact-source public runtime baseline archive"):workflow.index("Refresh Archive checkout after the public baseline snapshot")]
-        self.assertIn("id: baseline", baseline)
-        self.assertIn('echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"', baseline)
-        handoff = workflow[workflow.index("Record exact single-pack QA handoff in Product automation log Issue 285"):]
-        self.assertIn("steps.baseline.outputs.run_id", handoff)
-        self.assertIn("NOT_REQUIRED_NO_RUNTIME_CHANGES", handoff)
-        self.assertIn("- Served-runtime baseline capture run: $BASELINE_RUN_ID", handoff)
+        self.assertIn("This Product-to-Live promotion workflow is retired.", workflow)
+        self.assertIn("Live-Pack@main", workflow)
+        self.assertIn("if: ${{ false }}", workflow)
+        self.assertNotIn("pages: write", workflow)
+        self.assertNotIn("git push", workflow)
+        self.assertNotIn("workflow_run:", workflow)
+        self.assertNotIn("actions/deploy-pages@", workflow)
+        self.assertNotIn("deploy-dual-live-pack-pages.yml/dispatches", workflow)
 
 
 class StableBuildInfoTests(unittest.TestCase):
@@ -202,9 +203,9 @@ class StableBuildInfoTests(unittest.TestCase):
 class SinglePackHandoffContractTests(unittest.TestCase):
     def test_promotion_handoff_is_single_pack_and_human_qa_stays_pending(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
-        self.assertIn("single canonical Live-Pack", workflow)
-        self.assertIn("single-pack QA handoff", workflow)
-        self.assertNotIn("Record exact dual-pack QA handoff", workflow)
+        self.assertIn("Product-to-Live promotion workflow is retired", workflow)
+        self.assertIn("Live-Pack@main", workflow)
+        self.assertNotIn("dual-pack", workflow.lower())
         build_info = json.loads((Path(__file__).resolve().parents[1] / "build-info.json").read_text(encoding="utf-8"))
         self.assertEqual(build_info["humanQa"], "PENDING")
         self.assertEqual(build_info["ownerProductApproval"], "PENDING")
