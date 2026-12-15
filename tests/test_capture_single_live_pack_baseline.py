@@ -58,5 +58,26 @@ class SingleLivePackBaselineCaptureTests(unittest.TestCase):
             self.assertEqual((output / "missing-public-paths.txt").read_text().strip(), "random-games.html")
 
 
+    def test_build_info_deployment_metadata_is_normalized_but_exact_identity_is_verified(self):
+        source_info = {"sourceCommit": "1" * 40, "packageVersion": "0.5.9", "humanQa": "PENDING"}
+        runtime_sha = "a" * 40
+        served_info = {
+            **source_info,
+            "buildId": runtime_sha, "packSha": runtime_sha, "packCommit": runtime_sha,
+            "runtimeCommit": runtime_sha, "runtimeRepository": "mobinabinshun-beep/Live-Pack",
+            "runtimeRef": "main", "deploymentMode": "SINGLE_CANONICAL_LIVE_PACK",
+            "runtimeMachineQa": {"status": "PASS", "commit": runtime_sha, "runIds": [1, 2],
+                                 "runUrls": ["https://example.test/1", "https://example.test/2"]},
+            "machineQaRunIds": [1, 2],
+        }
+        self.assertIsNone(CAPTURE.build_info_mismatch(
+            json.dumps(source_info).encode(), json.dumps(served_info).encode(), runtime_sha
+        ))
+        served_info["runtimeCommit"] = "b" * 40
+        self.assertIn("identity does not match", CAPTURE.build_info_mismatch(
+            json.dumps(source_info).encode(), json.dumps(served_info).encode(), runtime_sha
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()
