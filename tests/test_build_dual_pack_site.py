@@ -46,5 +46,18 @@ class SingleLivePackContractTests(unittest.TestCase):
         self.assertNotIn("expected_emergency_pack_sha", promotion)
 
 
+    def test_temporary_emergency_and_legacy_gate_code_are_excluded_from_public_runtime(self):
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        allowlist = (ROOT / ".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+        deploy = DEPLOY.read_text(encoding="utf-8")
+        self.assertEqual(manifest["emergency"]["deploymentMode"], "DISABLED")
+        self.assertEqual(manifest["publicNavigation"]["emergencyRoute"], "NOT_PUBLISHED")
+        self.assertEqual(manifest["publicNavigation"]["packGateVisibility"], "DISABLED")
+        self.assertFalse(any(path.startswith("pack-hub/") for path in allowlist))
+        self.assertNotIn("emergency-demo.html", allowlist)
+        self.assertNotIn("pack-hub", deploy)
+        self.assertIn("SINGLE_CANONICAL_LIVE_PACK", deploy)
+
+
 if __name__ == "__main__":
     unittest.main()
