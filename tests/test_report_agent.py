@@ -87,19 +87,19 @@ class ReportAgentGuardTests(unittest.TestCase):
                 self.assertEqual(AGENT.apply(Namespace(plan=str(plan), patch=str(diff), check_only=False)), 0)
                 runner.assert_not_called()
 
-    def test_report_agent_workflow_isolated_from_private_report_and_checkout_tokens(self):
+    def test_maya_reporter_is_read_only_and_does_not_checkout_private_reports(self):
         workflow = (ROOT / ".github/workflows/nugs-human-report-agent.yml").read_text(encoding="utf-8")
-        self.assertGreaterEqual(workflow.count("persist-credentials: false"), 2)
-        self.assertIn("Remove raw private report checkout before running model-generated code", workflow)
-        self.assertIn("vars.NUGS_REPORT_AGENT_ENABLED == 'true'", workflow)
-        self.assertIn("Require private reports read token", workflow)
-        self.assertIn("secrets.NUGS_REPORTS_READ_TOKEN", workflow)
+        self.assertIn("persist-credentials: false", workflow) if "actions/checkout" in workflow else self.assertNotIn("actions/checkout", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("schedule:", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("build-info.json", workflow)
+        self.assertIn("runtimeMachineQa", workflow)
+        self.assertIn("MAYA MACHINE QA PASS", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("NUGS_REPORTS_READ_TOKEN", workflow)
         self.assertNotIn("NUGS_ARCHIVE_TOKEN", workflow)
-        self.assertIn('rm -rf "$GITHUB_WORKSPACE/reports-source"', workflow)
-        self.assertIn('rm -f "$RUNNER_TEMP/nugs-report-input.json"', workflow)
-        self.assertIn('gh workflow run live-pack-pretransfer-machine-gate.yml --ref "$DEFAULT_BRANCH"', workflow)
-        self.assertIn('gh run watch "$RUN_ID" --exit-status', workflow)
-        self.assertNotIn("git switch -c", workflow)
+        self.assertNotIn("OPENAI_API_KEY", workflow)
         self.assertNotIn("gh pr create", workflow)
 
 
