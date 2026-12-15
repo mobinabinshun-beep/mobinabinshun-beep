@@ -2,6 +2,11 @@ name: Maya — canonical Live-Pack Machine QA reporter
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "Official-public-information-and-discovery-hub-for-N.U-(Niroo-Universe),-its-publishing-network,-projects,-publications-and-related-creative-works"
+    paths:
+      - ".github/workflows/nugs-human-report-agent.yml"
   schedule:
     - cron: "17 */6 * * *"
 
