@@ -259,3 +259,19 @@ Live-Pack Main SHA جاری `4a35259ac536d2b2646dde4365da4ef1e65e8429`، push va
 - Published artifact: `16804903326`; SHA-256 `4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819`.
 - Public build is now HUMAN-QA-READY. Human QA itself remains PENDING; Owner Product Approval remains PENDING.
 - Human test must record the exact URL above, Pack SHA above, device/OS/browser, viewport, input method, expected/actual and PASS/FAIL/BLOCKED. No other URL or branch is a test target.
+
+
+## الحاقیهٔ وضعیت عملیاتی Emergency — 2026-12-16
+
+این الحاقیه وضعیت فعلی را نسبت به snapshotهای تاریخی بالا ثبت می‌کند؛ تنها Runtime عمومی همچنان Live-Pack@main است.
+
+- به دستور مستقیم مالک، میزکار خط دو از snapshot آرشیوی بازیابی شده و در Emergency-Live-Pack@main روی commit `701bfbcdd3079e2b0912000d0e0c038e7655f406` قرار دارد.
+- این 83 فایل فقط میزکار موقت candidate برای ممیزی و Machine QA هستند؛ **Emergency Runtime عمومی، Pages مقصد انتشار یا مسیر قابل انتخاب کاربران نیست**.
+- Machine QA روی exact SHA موفق: run `49675163595`; Candidate Integrity موفق: run `49675163823`; no-deploy guard موفق: run `49675163626`.
+- Human tester فقط Finding/Report ثبت می‌کند؛ Human Acceptance در Emergency انجام نمی‌شود.
+- Emergency deployment همچنان DISABLED است؛ Gate Pack عمومی و مسیر Emergency در navigation خاموش باقی می‌مانند تا سازگارسازی و تطبیق با معماری تک‌Runtime به‌صورت QA-only تمام شود.
+- GitHub repository metadata هنوز Pages را enabled/unverified نشان می‌دهد؛ تا تأیید تنظیمات مدیریتی، هیچ deployment از Emergency مجاز نیست و خاموش‌بودن Pages ادعا نمی‌شود.
+- 9 شاخهٔ تاریخی روی commit خالی قبلی پارک‌اند و فقط main روی snapshot فعال است؛ 10 ref، دو tip یکتا و صفر PR باز.
+- پس از رفع موانع خط سه و تکمیل handoffهای Automation/Maya، میزکار تخلیه و به حالت Park بازمی‌گردد؛ manifest، provenance، test report و artifactها حفظ می‌شوند.
+
+مرجع اجرایی مالک: https://github.com/mobinabinshun-beep/Repository/issues/106
