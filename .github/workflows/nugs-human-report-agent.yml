@@ -68,3 +68,5 @@ jobs:
           console.log('- **Machine QA runs:** '+qa.runIds.map((id,i)=>'['+id+']('+qa.runUrls[i]+')').join(', '));
           console.log('- **Final Human Acceptance:** PENDING — required after private Driver packaging.');
           NODE
+
+# Read-only verification is intentionally triggered by workflow-source updates; it never writes to the runtime or requests Human Acceptance.
