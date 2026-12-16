@@ -46,5 +46,10 @@ class BaselineWorkflowHeredocTests(unittest.TestCase):
         self.assertIn("SKIPPED_404_OR_MISSING_ASSET", workflow)
 
 
+    def test_baseline_capture_is_serialized_to_prevent_archive_push_races(self):
+        workflow = (ROOT / ".github/workflows/capture-live-runtime-baseline.yml").read_text(encoding="utf-8")
+        self.assertIn("group: nu-public-runtime-baseline", workflow)
+        self.assertIn("cancel-in-progress: true", workflow)
+
 if __name__ == "__main__":
     unittest.main()
