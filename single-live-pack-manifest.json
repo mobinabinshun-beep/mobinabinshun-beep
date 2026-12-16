@@ -48,7 +48,7 @@
     "candidateStatus": "ACTIVE_TEMPORARY_LINE2_WORKBENCH_NONPUBLISHING",
     "deploymentMode": "DISABLED",
     "humanQaStatus": "PENDING",
-    "note": "Temporary Line-2 candidate workbench restored from the archived snapshot for owner-authorized testing. This is not a public runtime or release target. Deployment remains DISABLED; public navigation/Gate Pack remain disabled. Repository Pages metadata is ENABLED_UNVERIFIED and must not be used. The candidate manifest is refreshed against current canonical Main fb33e950d726a4f295a083db7e921c3a5352e998; Emergency/Main tree comparison is recorded in emergency-pack-manifest.json. The final refreshed workbench SHA requires exact-SHA Machine QA and integrity validation. Human testers submit findings only; no Human Acceptance occurs in Emergency. Re-park only after Line-3 gates are open and Automation/Maya complete their handoffs; retain evidence.",
+    "note": "Temporary Line-2 candidate workbench; exact-SHA QA/Integrity passed on prior manifest-refresh commit a6aa0a72bcdd8822627aabf90ff0ae7bec175fb8. README now explicitly states no public Emergency route or Gate Pack. Current README-only commit 57d050a64a4043880604a41eb8950e2fd9814da0 requires fresh exact-SHA validation. Deployment remains DISABLED; public navigation/Gate Pack remain disabled. Repository Pages metadata is ENABLED_UNVERIFIED and must not be used. Candidate manifest compares Emergency against canonical Main fb33e950d726a4f295a083db7e921c3a5352e998. Human testers submit findings only; no Human Acceptance occurs in Emergency.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
     "workingTreeFileCount": 83,
     "onlyWorkingTreeFile": null,
@@ -56,7 +56,7 @@
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
     "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE",
-    "workbenchCommit": "a6aa0a72bcdd8822627aabf90ff0ae7bec175fb8"
+    "workbenchCommit": "57d050a64a4043880604a41eb8950e2fd9814da0"
   },
   "publicNavigation": {
     "packGateVisibility": "DISABLED",
