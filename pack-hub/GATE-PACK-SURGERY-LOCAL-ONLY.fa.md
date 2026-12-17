@@ -36,6 +36,6 @@ python -m http.server 8000
 5. HUD
 6. Hex Gateway (navigation only)
 
-تمام ایزوله‌سازی‌ها در DOM همان صفحهٔ Emergency اعمال می‌شوند و با برداشتن تیک یا Reload بازمی‌گردند. Background/Dynamic freeze فقط در صورت وجود API مربوطه اعمال می‌شود. این نسخه هنوز جداسازی کامل dependency graph یا توقف قطعی تمام game loops را ادعا نمی‌کند؛ هر لایه باید با تست مستقل و گزارش مالک بازمهندسی شود.
+تمام ایزوله‌سازی‌ها در DOM همان صفحهٔ Emergency اعمال می‌شوند. هر لایه باید جداگانه تست شود؛ چند لایه را هم‌زمان خاموش نکنید مگر در آزمون مستقل. Sky/Horizon شامل پس‌زمینهٔ SVG کانونیکال (`#nu-background-image`) و عناصر قدیمی است. Pixel World/World Canvas فقط از نظر بصری پنهان می‌شوند و ممکن است loop رندر ادامه یابد. Dynamic Layers هم از نظر بصری پنهان و فقط از API مستقل خودش freeze می‌شود؛ وضعیت frozen اولیه ثبت و هنگام بازگردانی حفظ می‌شود. از `NUBackgroundEngine.setFrozen` برای جداسازی Sky استفاده نمی‌شود، چون آن API به‌طور ضمنی Dynamic Layers را هم freeze می‌کند. این نسخه جداسازی کامل dependency graph یا توقف قطعی تمام game loops را ادعا نمی‌کند.
 
 Gate Pack هیچ مسیر عمومی، Pages deployment، Live-Pack promotion یا تغییر در Player Save/Wallet انجام نمی‌دهد. Emergency wrapper همچنان باید manifest/hash checks را پاس کند.
