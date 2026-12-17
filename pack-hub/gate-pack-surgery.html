@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071018">
+<title>NUGS Gate Pack — Local Layer Surgery</title>
+<style>
+:root{color-scheme:dark;font:14px/1.7 system-ui,sans-serif;background:#071018;color:#eaf6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#173449,#071018 70%)}
+main{width:min(1440px,100%);margin:auto;padding:18px}
+header,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,3vw,34px);margin:0}p{color:#a9c0d0;margin:6px 0}
+.pill{border:1px solid #6d8da1;border-radius:99px;padding:5px 10px;color:#b9e8f7;font-size:11px}
+.notice{margin:14px 0;padding:12px 14px;border:1px solid #9a773c;border-radius:12px;background:#302412;color:#ffe0a2}
+.layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;margin-top:14px}
+aside,.preview{border:1px solid #31556a;border-radius:14px;background:#0b1c2a;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 10px}
+.layer{padding:10px 0;border-bottom:1px solid #284456}
+.layer:last-child{border:0}.layer label{display:flex;gap:9px;align-items:flex-start;font-weight:700}
+.layer input{margin-top:5px;accent-color:#65dcff}
+.layer small{display:block;color:#9bb6c7;margin:4px 26px 0 0;font-weight:400}
+button{border:1px solid #5b8ba5;background:#15394c;color:#eaf6ff;border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid #65dcff;outline-offset:2px}
+button.danger{border-color:#a56d5e;background:#47251f}
+#status{font-size:12px;color:#a7ffb2;min-height:24px}
+iframe{width:100%;height:min(78vh,900px);min-height:560px;border:1px solid #29495c;border-radius:10px;background:#071018}
+footer{color:#829daf;font-size:11px;margin:12px 2px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}iframe{height:70vh;min-height:480px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>N.U.G.S · GATE PACK</h1><p>کنسول جراحی لایه‌ای Emergency — محیط محلی، موقت و قابل بازگشت</p></div><span class="pill">GATE PACK ≠ HEX GATEWAY</span></header>
+<div id="guard" class="notice">در حال بررسی محیط محلی…</div>
+<div class="layout">
+<aside>
+<h2>ترتیب جداسازی لایه‌ها · از زیر به رو</h2>
+<p>هر گزینه را جداگانه فعال کن، تست روزانه را انجام بده و برای بازگشت، تیک آن را بردار. چند لایه را هم‌زمان می‌توانی ایزوله کنی.</p>
+<div class="layer"><label><input type="checkbox" data-layer="sky">۱. پس‌زمینهٔ پایه</label><small>Sky و Horizon؛ جداسازی بصری، بدون حذف فایل یا داده.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="renderers">۲. رندررهای پس‌زمینه</label><small>Pixel World و World Canvas؛ توقف/نمایش مجدد مسیرهای قابل‌کنترل.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="dynamic">۳. لایه‌های پویا</label><small>Dynamic Layers و افکت‌های وابسته؛ freeze در صورت وجود API.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="game-surface">۴. سطح ترسیم بازی</label><small>Canvas بازی فقط پنهان می‌شود؛ منطق بازی را متوقف نمی‌کند.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="hud">۵. HUD و وضعیت بازیکن</label><small>HP، XP، Mana، Capsule، Shield و Asset Profile.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="hex-gateway">۶. Hex Gateway</label><small>فقط ناوبری Hex؛ خود Gate Pack مستقل از آن است.</small></div>
+<div class="toolbar" style="margin-top:14px"><button id="restore">بازگردانی همهٔ لایه‌ها</button><button id="reload" class="danger">بارگذاری مجدد Emergency</button></div>
+<div id="status" role="status" aria-live="polite">در انتظار اتصال به Emergency…</div>
+<footer>این ابزار Save، Wallet، امتیاز، فایل‌ها، تنظیمات یا دادهٔ بازیکن را تغییر نمی‌دهد. کنترل‌های نمایشی ممکن است همهٔ وابستگی‌های کد را قطع نکنند؛ برای بازمهندسی واقعی باید هر مرحله جداگانه با تست و گزارش تأیید شود.</footer>
+</aside>
+<section class="preview"><div class="toolbar"><h2>Emergency Runtime Preview</h2><span class="pill">LOCAL QA ONLY</span></div><iframe id="emergency" title="Emergency runtime local preview" src="about:blank"></iframe></section>
+</div>
+</main>
+<script>
+(()=>{"use strict";
+const host=location.hostname;
+const local=host==="localhost"||host==="127.0.0.1"||host==="::1"||host.endsWith(".localhost");
+const guard=document.getElementById("guard"),status=document.getElementById("status"),outer=document.getElementById("emergency");
+if(!local){guard.textContent="دسترسی مسدود است: Gate Pack فقط روی localhost اجرا می‌شود. هیچ مسیر عمومی یا Pages برای آن فعال نیست.";guard.style.borderColor="#b45b5b";outer.remove();document.querySelectorAll("input,button").forEach(el=>el.disabled=true);return;}
+guard.textContent="محیط محلی تأیید شد. Gate Pack یک ابزار QA محلی است و از مسیر عمومی قابل فعال‌سازی نیست.";
+outer.src="../../Emergency-Live-Pack/emergency-demo.html";
+let gameDoc=null,gameWin=null,styleNode=null,wrapperObserver=null,innerObserver=null;
+const checks=[...document.querySelectorAll("[data-layer]")];
+const css=`
+.nu-gp-sky .sky,.nu-gp-sky .horizon{visibility:hidden!important}
+.nu-gp-renderers #pixel-world,.nu-gp-renderers #world-canvas{visibility:hidden!important}
+.nu-gp-dynamic #mana-drain-layer,.nu-gp-dynamic .nu-dynamic-layer,.nu-gp-dynamic [data-nu-dynamic-layer]{visibility:hidden!important}
+.nu-gp-game-surface #game-canvas,.nu-gp-game-surface #screen{visibility:hidden!important}
+.nu-gp-hud #hp-bar,.nu-gp-hud .bars,.nu-gp-hud #game-asset-profile{visibility:hidden!important}
+.nu-gp-hex-gateway #nu-hex-gateway,.nu-gp-hex-gateway .nu-gateway-scrim{visibility:hidden!important}
+`;
+function getRuntime(){try{return gameWin||null}catch(_){return null}}
+function call(name,...args){const w=getRuntime();try{const api=name==="background"?w.NUBackgroundEngine:name==="dynamic"?w.NUDynamicLayers:null;if(api&&typeof api.setFrozen==="function")api.setFrozen(...args);}catch(e){status.textContent="Runtime API warning: "+e.message;}}
+function apply(){
+ if(!gameDoc){status.textContent="Emergency runtime هنوز آماده یا قابل دسترسی نیست؛ ابتدا manifest/hash check باید موفق شود.";return;}
+ const root=gameDoc.documentElement;
+ const map={sky:"nu-gp-sky",renderers:"nu-gp-renderers",dynamic:"nu-gp-dynamic", "game-surface":"nu-gp-game-surface",hud:"nu-gp-hud","hex-gateway":"nu-gp-hex-gateway"};
+ checks.forEach(input=>root.classList.toggle(map[input.dataset.layer],input.checked));
+ const background=checks.find(x=>x.dataset.layer==="sky")?.checked||checks.find(x=>x.dataset.layer==="renderers")?.checked||false;
+ const dynamic=checks.find(x=>x.dataset.layer==="dynamic")?.checked||false;
+ call("background",background);call("dynamic",dynamic);
+ try{if(gameWin.NUPixelWorld&&typeof gameWin.NUPixelWorld.setEnabled==="function"){const s=gameWin.NUBackgroundEngine?.getStatus?.();gameWin.NUPixelWorld.setEnabled(!background&&!renderersHidden()&&!(s&&s.loaded));}}catch(_){}
+ status.textContent="لایه‌های انتخاب‌شده ایزوله شدند؛ برای بازگشت، تیک‌ها را بردار.";
+}
+function renderersHidden(){return !!checks.find(x=>x.dataset.layer==="renderers")?.checked;}
+function restore(){checks.forEach(x=>x.checked=false);apply();status.textContent="همهٔ لایه‌های قابل‌کنترل به وضعیت اولیه بازگشتند.";}
+function attachRuntime(){
+ try{
+  const wrap=outer.contentDocument,inner=wrap&&wrap.getElementById("game");
+  if(!inner)return;
+  const attach=()=>{try{gameDoc=inner.contentDocument;gameWin=inner.contentWindow;if(!gameDoc||!gameDoc.documentElement)return;if(!styleNode||styleNode.ownerDocument!==gameDoc){styleNode=gameDoc.createElement("style");styleNode.id="nu-gate-pack-surgery-style";styleNode.textContent=css;gameDoc.head.appendChild(styleNode);}status.textContent="Emergency Runtime متصل شد؛ ابتدا لایهٔ ۱ را ایزوله کن.";apply();}catch(e){status.textContent="اتصال لایه‌ها ناموفق: "+e.message;}};
+  inner.addEventListener("load",attach,{once:true});
+  if(inner.contentDocument&&inner.contentDocument.readyState==="complete")attach();
+  if(innerObserver)innerObserver.disconnect();
+  innerObserver=new MutationObserver(()=>{if(inner.getAttribute("src"))attach();});
+  innerObserver.observe(inner,{attributes:true,attributeFilter:["src"]});
+ }catch(e){status.textContent="دسترسی به Emergency ممکن نیست: "+e.message;}
+}
+outer.addEventListener("load",()=>{
+ try{const doc=outer.contentDocument;if(!doc)throw new Error("wrapper document unavailable");if(wrapperObserver)wrapperObserver.disconnect();wrapperObserver=new MutationObserver(attachRuntime);wrapperObserver.observe(doc.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});attachRuntime();}catch(e){status.textContent="Emergency wrapper load failed: "+e.message;}
+});
+checks.forEach(x=>x.addEventListener("change",apply));
+document.getElementById("restore").addEventListener("click",restore);
+document.getElementById("reload").addEventListener("click",()=>{restore();outer.src="../../Emergency-Live-Pack/emergency-demo.html?gatepack-reload="+Date.now();});
+})();
+</script>
+</body>
+</html>
