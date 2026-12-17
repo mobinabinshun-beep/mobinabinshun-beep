@@ -76,8 +76,8 @@ function apply(){
  const map={sky:"nu-gp-sky",renderers:"nu-gp-renderers",dynamic:"nu-gp-dynamic", "game-surface":"nu-gp-game-surface",hud:"nu-gp-hud","hex-gateway":"nu-gp-hex-gateway"};
  checks.forEach(input=>root.classList.toggle(map[input.dataset.layer],input.checked));
  const dynamic=checks.find(x=>x.dataset.layer==="dynamic")?.checked||false;
- if(dynamic)setDynamicFrozen(true);
- else if(dynamicInitialFrozen!==null)setDynamicFrozen(dynamicInitialFrozen);
+ if(dynamicInitialFrozen!==null)setDynamicFrozen(dynamic);
+ else if(dynamic)status.textContent="Dynamic Layers API state is not readable; safe isolation is unavailable, so no runtime state was changed.";
  status.textContent="لایه‌های انتخاب‌شده ایزوله شدند؛ برای بازگشت، تیک‌ها را بردار.";
 }
 function restore(){checks.forEach(x=>x.checked=false);apply();status.textContent="همهٔ لایه‌های قابل‌کنترل به وضعیت اولیه بازگشتند.";}
