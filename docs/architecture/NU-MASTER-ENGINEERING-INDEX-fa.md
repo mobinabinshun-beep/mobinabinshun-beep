@@ -28,6 +28,7 @@ N.U یک محیط اجرای مستقل و افزونه‌پذیر است. سی�
 
 - [مشخصات یکپارچه Generation 1 و Runtime](./NU-GEN1-UNIFIED-ENGINEERING-SPEC.md)
 - [قرارداد چرخه نصب، ارتقا، حذف و ذخیره‌سازی پک اول](./NU-PACK-1-USER-LIFECYCLE.md)
+- [قرارداد یکپارچه N.U Driver Pack 1 و GUARDIAN](./NU-DRIVER-PACK1-GUARDIAN-INTEGRATION-fa.md)
 - [مانیفست شناسه‌های رسمی پک Generation 1](../../native/NU-GEN1-PACK-MANIFEST.json)
 - [قرارداد مترجم‌های نسل، Pulse و سیاست منابع](../../native/NU-LAUNCHER-GEN1-TRANSLATOR-RESOURCE-ARCHITECTURE-fa.md)
 - [چک‌لیست پذیرش ماشینی و انسانی](../../native/NU-LAUNCHER-MACHINE-ACCEPTANCE-fa.md)
