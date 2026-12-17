@@ -36,16 +36,16 @@ footer{color:#829daf;font-size:11px;margin:12px 2px}
 <div class="layout">
 <aside>
 <h2>ترتیب جداسازی لایه‌ها · از زیر به رو</h2>
-<p>هر گزینه را جداگانه فعال کن، تست روزانه را انجام بده و برای بازگشت، تیک آن را بردار. چند لایه را هم‌زمان می‌توانی ایزوله کنی.</p>
+<p>هر لایه را جداگانه فعال کن، همان لایه را تست کن و سپس تیکش را بردار. چند لایه را هم‌زمان ایزوله نکن مگر در یک آزمون مستقل.</p>
 <div class="layer"><label><input type="checkbox" data-layer="sky">۱. پس‌زمینهٔ پایه</label><small>Sky و Horizon؛ جداسازی بصری، بدون حذف فایل یا داده.</small></div>
-<div class="layer"><label><input type="checkbox" data-layer="renderers">۲. رندررهای پس‌زمینه</label><small>Pixel World و World Canvas؛ توقف/نمایش مجدد مسیرهای قابل‌کنترل.</small></div>
-<div class="layer"><label><input type="checkbox" data-layer="dynamic">۳. لایه‌های پویا</label><small>Dynamic Layers و افکت‌های وابسته؛ freeze در صورت وجود API.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="renderers">۲. رندررهای پس‌زمینه</label><small>Pixel World و World Canvas؛ جداسازی بصری. ممکن است loop رندر در پس‌زمینه ادامه یابد.</small></div>
+<div class="layer"><label><input type="checkbox" data-layer="dynamic">۳. لایه‌های پویا</label><small>Dynamic Layers و افکت‌ها؛ جداسازی بصری و freeze مستقل با حفظ وضعیت اولیه، در صورت وجود API.</small></div>
 <div class="layer"><label><input type="checkbox" data-layer="game-surface">۴. سطح ترسیم بازی</label><small>Canvas بازی فقط پنهان می‌شود؛ منطق بازی را متوقف نمی‌کند.</small></div>
 <div class="layer"><label><input type="checkbox" data-layer="hud">۵. HUD و وضعیت بازیکن</label><small>HP، XP، Mana، Capsule، Shield و Asset Profile.</small></div>
 <div class="layer"><label><input type="checkbox" data-layer="hex-gateway">۶. Hex Gateway</label><small>فقط ناوبری Hex؛ خود Gate Pack مستقل از آن است.</small></div>
 <div class="toolbar" style="margin-top:14px"><button id="restore">بازگردانی همهٔ لایه‌ها</button><button id="reload" class="danger">بارگذاری مجدد Emergency</button></div>
 <div id="status" role="status" aria-live="polite">در انتظار اتصال به Emergency…</div>
-<footer>این ابزار Save، Wallet، امتیاز، فایل‌ها، تنظیمات یا دادهٔ بازیکن را تغییر نمی‌دهد. کنترل‌های نمایشی ممکن است همهٔ وابستگی‌های کد را قطع نکنند؛ برای بازمهندسی واقعی باید هر مرحله جداگانه با تست و گزارش تأیید شود.</footer>
+<footer>این ابزار Save، Wallet، امتیاز، فایل‌ها، تنظیمات یا دادهٔ بازیکن را تغییر نمی‌دهد. Sky و Renderer فقط از نظر بصری پنهان می‌شوند و ممکن است loop آن‌ها ادامه یابد؛ Dynamic Layers وضعیت freeze اولیه را هنگام بازگردانی حفظ می‌کند. این کنترل‌ها dependency graph را قطع نمی‌کنند؛ هر مرحله باید جداگانه با تست و گزارش بررسی شود.</footer>
 </aside>
 <section class="preview"><div class="toolbar"><h2>Emergency Runtime Preview</h2><span class="pill">LOCAL QA ONLY</span></div><iframe id="emergency" title="Emergency runtime local preview" src="about:blank"></iframe></section>
 </div>
@@ -58,36 +58,34 @@ const guard=document.getElementById("guard"),status=document.getElementById("sta
 if(!local){guard.textContent="دسترسی مسدود است: Gate Pack فقط روی localhost اجرا می‌شود. هیچ مسیر عمومی یا Pages برای آن فعال نیست.";guard.style.borderColor="#b45b5b";outer.remove();document.querySelectorAll("input,button").forEach(el=>el.disabled=true);return;}
 guard.textContent="محیط محلی تأیید شد. Gate Pack یک ابزار QA محلی است و از مسیر عمومی قابل فعال‌سازی نیست.";
 outer.src="../../Emergency-Live-Pack/emergency-demo.html";
-let gameDoc=null,gameWin=null,styleNode=null,wrapperObserver=null,innerObserver=null;
+let gameDoc=null,gameWin=null,styleNode=null,wrapperObserver=null,innerObserver=null,dynamicInitialFrozen=null;
 const checks=[...document.querySelectorAll("[data-layer]")];
 const css=`
-.nu-gp-sky .sky,.nu-gp-sky .horizon{visibility:hidden!important}
+.nu-gp-sky #nu-background-image,.nu-gp-sky .nu-world-background,.nu-gp-sky .sky,.nu-gp-sky .horizon{visibility:hidden!important}
 .nu-gp-renderers #pixel-world,.nu-gp-renderers #world-canvas{visibility:hidden!important}
-.nu-gp-dynamic #mana-drain-layer,.nu-gp-dynamic .nu-dynamic-layer,.nu-gp-dynamic [data-nu-dynamic-layer]{visibility:hidden!important}
+.nu-gp-dynamic #nu-dynamic-layers,.nu-gp-dynamic #mana-drain-layer,.nu-gp-dynamic .nu-dynamic-layer,.nu-gp-dynamic [data-nu-dynamic-layer]{visibility:hidden!important}
 .nu-gp-game-surface #game-canvas,.nu-gp-game-surface #screen{visibility:hidden!important}
 .nu-gp-hud #hp-bar,.nu-gp-hud .bars,.nu-gp-hud #game-asset-profile{visibility:hidden!important}
 .nu-gp-hex-gateway #nu-hex-gateway,.nu-gp-hex-gateway .nu-gateway-scrim{visibility:hidden!important}
 `;
 function getRuntime(){try{return gameWin||null}catch(_){return null}}
-function call(name,...args){const w=getRuntime();try{const api=name==="background"?w.NUBackgroundEngine:name==="dynamic"?w.NUDynamicLayers:null;if(api&&typeof api.setFrozen==="function")api.setFrozen(...args);}catch(e){status.textContent="Runtime API warning: "+e.message;}}
+function setDynamicFrozen(value){const w=getRuntime();try{const api=w&&w.NUDynamicLayers;if(api&&typeof api.setFrozen==="function")api.setFrozen(value);}catch(e){status.textContent="Dynamic Layers API warning: "+e.message;}}
 function apply(){
  if(!gameDoc){status.textContent="Emergency runtime هنوز آماده یا قابل دسترسی نیست؛ ابتدا manifest/hash check باید موفق شود.";return;}
  const root=gameDoc.documentElement;
  const map={sky:"nu-gp-sky",renderers:"nu-gp-renderers",dynamic:"nu-gp-dynamic", "game-surface":"nu-gp-game-surface",hud:"nu-gp-hud","hex-gateway":"nu-gp-hex-gateway"};
  checks.forEach(input=>root.classList.toggle(map[input.dataset.layer],input.checked));
- const background=checks.find(x=>x.dataset.layer==="sky")?.checked||checks.find(x=>x.dataset.layer==="renderers")?.checked||false;
  const dynamic=checks.find(x=>x.dataset.layer==="dynamic")?.checked||false;
- call("background",background);call("dynamic",dynamic);
- try{if(gameWin.NUPixelWorld&&typeof gameWin.NUPixelWorld.setEnabled==="function"){const s=gameWin.NUBackgroundEngine?.getStatus?.();gameWin.NUPixelWorld.setEnabled(!background&&!renderersHidden()&&!(s&&s.loaded));}}catch(_){}
+ if(dynamic)setDynamicFrozen(true);
+ else if(dynamicInitialFrozen!==null)setDynamicFrozen(dynamicInitialFrozen);
  status.textContent="لایه‌های انتخاب‌شده ایزوله شدند؛ برای بازگشت، تیک‌ها را بردار.";
 }
-function renderersHidden(){return !!checks.find(x=>x.dataset.layer==="renderers")?.checked;}
 function restore(){checks.forEach(x=>x.checked=false);apply();status.textContent="همهٔ لایه‌های قابل‌کنترل به وضعیت اولیه بازگشتند.";}
 function attachRuntime(){
  try{
   const wrap=outer.contentDocument,inner=wrap&&wrap.getElementById("game");
   if(!inner)return;
-  const attach=()=>{try{gameDoc=inner.contentDocument;gameWin=inner.contentWindow;if(!gameDoc||!gameDoc.documentElement)return;if(!styleNode||styleNode.ownerDocument!==gameDoc){styleNode=gameDoc.createElement("style");styleNode.id="nu-gate-pack-surgery-style";styleNode.textContent=css;gameDoc.head.appendChild(styleNode);}status.textContent="Emergency Runtime متصل شد؛ ابتدا لایهٔ ۱ را ایزوله کن.";apply();}catch(e){status.textContent="اتصال لایه‌ها ناموفق: "+e.message;}};
+  const attach=()=>{try{const nextDoc=inner.contentDocument;if(!nextDoc||!nextDoc.documentElement)return;const changed=nextDoc!==gameDoc;gameDoc=nextDoc;gameWin=inner.contentWindow;if(changed){dynamicInitialFrozen=null;try{const api=gameWin.NUDynamicLayers;const state=api&&typeof api.getState==="function"?api.getState():null;if(state&&typeof state.frozen==="boolean")dynamicInitialFrozen=state.frozen;}catch(_){dynamicInitialFrozen=null;}}if(!styleNode||styleNode.ownerDocument!==gameDoc){styleNode=gameDoc.createElement("style");styleNode.id="nu-gate-pack-surgery-style";styleNode.textContent=css;gameDoc.head.appendChild(styleNode);}status.textContent="Emergency Runtime متصل شد؛ ابتدا لایهٔ ۱ را ایزوله کن.";apply();}catch(e){status.textContent="اتصال لایه‌ها ناموفق: "+e.message;}};
   inner.addEventListener("load",attach,{once:true});
   if(inner.contentDocument&&inner.contentDocument.readyState==="complete")attach();
   if(innerObserver)innerObserver.disconnect();
