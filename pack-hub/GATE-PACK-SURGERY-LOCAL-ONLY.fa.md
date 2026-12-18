@@ -1,41 +1,38 @@
-# Gate Pack — Local Layer Surgery Adapter
+# کنسول جراحی محلی Emergency — بازنشسته و غیرفعال
 
-**Status:** QA-ONLY · LOCALHOST-ONLY · NOT PUBLIC · NOT THE HEX GATEWAY
+- **Status:** RETIRED / INACTIVE / DO NOT USE
+- **Date:** 2026-12-18
+- **Scope:** فقط کنسول محلی جداسازی بصری لایه‌ها و راهنمای اجرای localhost
+- **Archive:** `NUGS-EMERGENCY-WORKBENCH-RETIREMENT-2026-12-18`
+- **Archive commit:** `c739291e8a969b6e1096187286b92ae711f0350e`
+- **Archive path:** `03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-EMERGENCY-WORKBENCH-RETIREMENT-2026-12-18/`
+- **Related Product PR:** #368 — closed unmerged; exact head `0fd12240a58ce50a6e4cacdc3c136b8abd839ad8`
+- **Related Emergency PR:** #11 — closed unmerged; exact candidate `fafe94cd4d75322c5a0e0c58087209bd32cfdafc`
+- **Emergency parked commit:** `507102602b06c161fe3b4946ab7051afb4ea7e77`
 
-این نسخهٔ سازگارشده، ابزار جراحی لایه‌ای برای Emergency است. فایل تاریخی `pack-gate.js` حفظ شده و جایگزین نشده است؛ این ابزار مسیرهای بازنشستهٔ `/main/` و `/emergency/` را استفاده نمی‌کند.
+## تصمیم بازنشستگی
 
-## اجرای محلی
-دو مخزن را در یک پوشهٔ والد کنار هم clone کن:
+این ابزار فقط DOM لایه‌های یک Emergency runtime محلی را به‌صورت بصری ایزوله می‌کرد. این ابزار قرارداد Gate Pack برای تعویض پک نبود و نباید به‌عنوان مسیر ورود/خروج یا جابه‌جایی Main/Emergency معرفی می‌شد.
 
-```text
-workspace/
-  mobinabinshun-beep/
-    pack-hub/
-      gate-pack-surgery.html
-  Emergency-Live-Pack/
-    emergency-demo.html
-```
+فایل اجرایی به یک صفحهٔ اطلاع‌رسانی ثابت و بدون JavaScript، iframe، کنترل تعاملی یا اتصال به Emergency تبدیل شده است. این راهنما نیز صرفاً سابقهٔ بازنشستگی است؛ دستورهای clone و localhost آن دیگر معتبر نیستند.
 
-از پوشهٔ `workspace` یک static server اجرا کن:
+## مرزهای معماری که باید در سند مرجع جدید ثبت شوند
 
-```bash
-python -m http.server 8000
-```
+- Main مسیر نمایش ثابت پروژه است و URL آن تغییر نمی‌کند: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Emergency یک میزکار موقت QA/عملیات است، نه Runtime تولیدی کاربران و نه Runtime موازی دائمی.
+- فقط در چرخهٔ فعال Emergency، دو پک موقت QA وجود دارند؛ Gate Pack روی Home سطح کنترل‌شدهٔ ورود، خروج و جابه‌جایی است. این وضعیت با سیاست تک‌پک Main در حالت عادی تناقض ندارد.
+- Gate Pack با Hex Gateway یکی نیست. Gateway فقط ناوبری درون همان پک است.
+- Gate Pack صحیح هنوز در این تغییر پیاده‌سازی نشده است. ابتدا باید قرارداد مالک، lifecycle، مسیرها، state/storage isolation، failure/rollback و تست‌ها در Repository مستند و سپس از روی کدهای تاریخی ممیزی شود.
+- Emergency هرگز به‌عنوان Runtime تولیدی روی سیستم کاربران منتشر نمی‌شود.
+- هیچ‌یک از این بندها مجوز deployment، merge یا promotion نیست.
 
-سپس باز کن:
+## کدهای تاریخی حفظ‌شده
 
-`http://localhost:8000/mobinabinshun-beep/pack-hub/gate-pack-surgery.html`
+- `pack-hub/pack-gate.js` و `pack-hub/pack-gate.css` حذف یا تغییر نکرده‌اند؛ آن‌ها منبع تاریخی برای ممیزی و reuse هستند.
+- Product PR #368 و فایل‌های دقیق head آن در Archive حفظ شده‌اند.
+- Emergency main/candidate snapshot و QA evidence در همان Archive حفظ شده‌اند.
 
-اگر نام پوشهٔ Product را تغییر داده‌ای، مسیر URL را مطابق نام واقعی تنظیم کن. صفحه عمداً روی دامنهٔ عمومی اجرا نمی‌شود و در هر host غیرمحلی کنترل‌ها را می‌بندد.
+## مسیر ثابت نمایش
 
-## ترتیب لایه‌ها
-1. Sky/Horizon
-2. Pixel World/World Canvas
-3. Dynamic Layers
-4. Game Canvas (visual hide only; simulation is not stopped)
-5. HUD
-6. Hex Gateway (navigation only)
-
-تمام ایزوله‌سازی‌ها در DOM همان صفحهٔ Emergency اعمال می‌شوند و با برداشتن تیک یا Reload بازمی‌گردند. Background/Dynamic freeze فقط در صورت وجود API مربوطه اعمال می‌شود. این نسخه هنوز جداسازی کامل dependency graph یا توقف قطعی تمام game loops را ادعا نمی‌کند؛ هر لایه باید با تست مستقل و گزارش مالک بازمهندسی شود.
-
-Gate Pack هیچ مسیر عمومی، Pages deployment، Live-Pack promotion یا تغییر در Player Save/Wallet انجام نمی‌دهد. Emergency wrapper همچنان باید manifest/hash checks را پاس کند.
+تنها لینک ثابت و مرجع نمایش اصلی:
+https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
