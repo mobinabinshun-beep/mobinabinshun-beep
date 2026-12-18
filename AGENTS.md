@@ -182,3 +182,21 @@
 - No new parallel branches or PRs. Authorized implementation changes go directly to Main.
 - Request Human QA only after the public runtime identity matches the exact Main artifact that passed machine QA. Build ID and Pack SHA must come from the real built/published artifact, never hand-edited metadata.
 - Machine QA, Human QA and owner approval remain separate statuses. Machine PASS is not human acceptance.
+
+
+## Owner decision: temporary two-pack QA cycle and Gate Pack (2026-12-18)
+
+This owner decision supersedes only conflicting parts of the 2026-12-14 one-active-pack restriction and the 2026-12-17 local-only Gate Pack order. The canonical operating protocol is `REL-SINGLEPACK-001 v1.1.0` and the owner record is [NUGS-EMERGENCY-GATE-PACK-OWNER-AMENDMENT-2026-12-18](https://github.com/mobinabinshun-beep/Repository/blob/main/Operations/2026-12-18/NUGS-EMERGENCY-GATE-PACK-OWNER-AMENDMENT-2026-12-18-fa.md).
+
+- **Normal / Emergency inactive:** Main is the only canonical Live-Pack and only active runtime/deployment. Emergency is empty/PARKED. Gate Pack is hidden.
+- **Active Emergency QA cycle:** there are two temporary QA pack slots, Main and Emergency. These are selectable QA states, not two simultaneously running runtimes, not two canonical sources and not two deployments. Only the selected pack runtime is active.
+- **Gate Pack:** the only controlled entry/exit/switching surface; appears on Home only; requires press-and-hold followed by explicit confirmation. Cancel preserves the current pack. Refresh and ordinary in-pack navigation preserve the selected pack. Emergency-to-Main also requires explicit confirmation.
+- **Gateway:** remains intra-pack navigation only (Profile, List/Menu, Home); it is not Gate Pack and never switches packs.
+- **Emergency boundary:** temporary Line-2 QA candidate only; it must never be shipped or run as a production-user runtime. No independent Emergency Pages, second deployment, parallel canonical Live-Pack or Publication Guard bypass.
+- **Delivery:** the QA experience must use the single canonical Product Demo Hub deployment and exact pinned Emergency candidate SHA with passing integrity and Machine QA evidence. The retired dual-deployment workflow must not be re-enabled.
+- **Fixed tester entry:** `https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html` is permanent and must not be replaced by a separate Emergency URL.
+- **Lifecycle:** Gate Pack appears only while the authoritative Emergency candidate status is ACTIVE. When Emergency is retired, Gate Pack disappears and the Emergency workbench is emptied/PARKED; all reports and evidence remain archived.
+- **Current state (2026-12-18):** Emergency is empty/PARKED; the local-only layer-surgery console is retired/inert; the actual Gate Pack transition system is not yet implemented or active. Do not send testers to localhost or claim a public Emergency route exists.
+- **Next work:** read and audit historical `pack-hub/pack-gate.js`, CSS, registry/passports, old workflow and current single deployment path; document route/state/storage/error/rollback contracts; only then implement a reversible Gate Pack candidate and exact-SHA tests.
+
+The 2026-12-14 single-pack rule remains binding in normal/production state. This amendment does not authorize Emergency activation, merge, promotion, release, or independent deployment by itself.
