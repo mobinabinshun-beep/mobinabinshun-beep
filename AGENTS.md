@@ -200,3 +200,17 @@ This owner decision supersedes only conflicting parts of the 2026-12-14 one-acti
 - **Next work:** read and audit historical `pack-hub/pack-gate.js`, CSS, registry/passports, old workflow and current single deployment path; document route/state/storage/error/rollback contracts; only then implement a reversible Gate Pack candidate and exact-SHA tests.
 
 The 2026-12-14 single-pack rule remains binding in normal/production state. This amendment does not authorize Emergency activation, merge, promotion, release, or independent deployment by itself.
+
+
+## NUGS cross-repository protocol routing — 2026-12-18
+
+For work in the N.U Game Studio (NUGS) scope, also resolve the NUGS-specific source chain before interpreting or executing a request:
+
+- [NUGS Protocol Registry](https://github.com/mobinabinshun-beep/Repository-of-protocols-principles-norms-manifestos-and-rules-for-the-Game-N.U-Studio-project./blob/main/01-PROTOCOL-REGISTRY/README-fa.md) — authoritative protocol text and ACTIVE/DRAFT/PROPOSED status.
+- [NUGS Map](https://github.com/mobinabinshun-beep/NU-Game-Studio-s-representative-repository-NUGS.Map-) — repository roles and routing; it does not grant authority or copy canonical content.
+- [NUGS continuity / no-repeat operating rule](https://github.com/mobinabinshun-beep/N.U_G_S_Tools/blob/main/docs/PROJECT-CONTINUITY-AND-NO-REPEAT-PROTOCOL-fa.md) — applies within its stated L3 scope.
+- [N.U_G_S_Tools manifest](https://github.com/mobinabinshun-beep/N.U_G_S_Tools/blob/main/nugs_control/tool-manifest.json) — actual tool scope and default-deny policy.
+- [Repository owner decisions and operation records](https://github.com/mobinabinshun-beep/Repository).
+- [Documentation evidence and network audit](https://github.com/mobinabinshun-beep/Documentation).
+
+These are routing references, not duplicated policy. The applicable source document, owner decision, exact SHA and actual tool manifest govern. Do not infer implementation, permission, deployment, human acceptance or trained-model readiness from a link, design, candidate, or green CI alone.
