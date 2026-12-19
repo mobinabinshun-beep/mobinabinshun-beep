@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "f5b263011075160d8cea87978641d31a83971ff2",
+    "packCommit": "e162ecbe688a90a372ac874d5072d8065d4abef6",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 68,
@@ -15,34 +15,34 @@
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_WITH_TEMPORARY_QA_SLOT",
     "machineQaRunIds": [
-      49384599305,
-      49384599187
+      50537154634,
+      50537154492
     ],
     "packageVersion": "0.5.9-gen1-owner-experience-qa",
-    "buildId": "f5b263011075160d8cea87978641d31a83971ff2",
-    "packSha": "f5b263011075160d8cea87978641d31a83971ff2",
+    "buildId": "e162ecbe688a90a372ac874d5072d8065d4abef6",
+    "packSha": "e162ecbe688a90a372ac874d5072d8065d4abef6",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
-    "publicDeploymentStatus": "DEPLOYED_QA_ONLY_IDENTITY_VERIFIED",
-    "deploymentRunId": 49384891146,
-    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/49384891146",
+    "publicDeploymentStatus": "PENDING_DEPLOYMENT",
+    "deploymentRunId": null,
+    "deploymentRunUrl": null,
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
     "branchRefCount": 33,
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
-    "machineQaCommit": "f5b263011075160d8cea87978641d31a83971ff2",
+    "machineQaCommit": "e162ecbe688a90a372ac874d5072d8065d4abef6",
     "machineQaRunUrls": [
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599305",
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187"
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50537154634",
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50537154492"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Main remains the default canonical runtime at exact SHA f5b263011075160d8cea87978641d31a83971ff2. The Product deployment workflow will pin this SHA, verify the manifest-pinned same-SHA push/foundation QA runs, and publish one same-origin artifact with an isolated temporary Emergency QA slot. Human QA and owner approval remain pending. The pinned public Main slot uses a separate exact 67-file allowlist; the current Live-Pack main source retains its 68-file development/runtime allowlist.",
+    "note": "Main candidate e162ecbe688a90a372ac874d5072d8065d4abef6 passed exact-SHA foundation tests and push validation. The currently served baseline is separately recorded in observedLiveBaseline (runtimeCommit fb33e950…), while the previous manifest deployment record is preserved in previousManifestDeployment. Deploy only through this Product workflow; verify the live build identity before human QA. Human QA and owner approval remain pending.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
     "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA",
-    "pushQaRunId": 49384599305,
-    "foundationQaRunId": 49384599187,
+    "pushQaRunId": 50537154634,
+    "foundationQaRunId": 50537154492,
     "gatePackStatus": "PENDING_DEPLOYMENT",
     "publicPackRuntimeFileCount": 67,
     "publicPackAllowlistBlobSha": "2d1769a1c966ffaee77c03b625715d69ac9409f0"
@@ -185,5 +185,101 @@
     "mainDataPreservedOnEmergencyExit": true,
     "candidatePromotionEligible": false,
     "deploymentStatus": "PENDING_DEPLOYMENT"
+  },
+  "previousManifestDeployment": {
+    "recordedAt": "2026-12-19",
+    "mainPackCommit": "f5b263011075160d8cea87978641d31a83971ff2",
+    "mainMachineQaRunIds": [
+      49384599305,
+      49384599187
+    ],
+    "publicDeployment": {
+      "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+      "mode": "SINGLE_CANONICAL_LIVE_PACK_WITH_TEMPORARY_QA_SLOT",
+      "deploymentRunId": 49384891146,
+      "identityVerified": true,
+      "packSha": "f5b263011075160d8cea87978641d31a83971ff2",
+      "buildId": "f5b263011075160d8cea87978641d31a83971ff2",
+      "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
+      "runtimeCommit": "f5b263011075160d8cea87978641d31a83971ff2",
+      "artifactId": 16804903326,
+      "artifactSha256": "4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819",
+      "gatePackStatus": "PENDING_DEPLOYMENT",
+      "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
+      "lastAttempt": {
+        "runId": 50456900620,
+        "status": "BLOCKED_BEFORE_UPLOAD",
+        "reason": "Browser smoke surfaced TypeError while reading packCommit from the selected Main pack object. The next revision adds explicit registry/current-pack object validation and includes object keys in the diagnostic.",
+        "workflowFixCommit": "dbeefed4ab85e077bd6bc95bac23d1c2fd617367"
+      },
+      "attemptHistory": [
+        {
+          "runId": 50455462840,
+          "status": "BLOCKED_BEFORE_UPLOAD",
+          "reason": "The workflow-local Main QA run IDs were not exported into the identity-stamp process; no Pages artifact was uploaded and no public deployment was changed.",
+          "workflowFixCommit": "d000dfd4c9dbd1c14e297761078412626826afa5",
+          "retryTriggeredBy": "Owner-authorized Product manifest/policy update"
+        },
+        {
+          "runId": 50455561934,
+          "status": "BLOCKED_BEFORE_BUILD",
+          "reason": "Playwright 1.56 does not support the ubuntu-26.04 image selected by ubuntu-latest; no Pages artifact was uploaded and no public deployment was changed.",
+          "workflowFixCommit": "PENDING-UBUNTU-24.04-RUNNER-FIX"
+        },
+        {
+          "runId": 50455646291,
+          "status": "BLOCKED_BEFORE_UPLOAD",
+          "reason": "The deployment job ran the previous legacy contract-test revision, which still asserted the retired Gate Pack-disabled manifest. The test contract was updated to the owner-authorized same-origin QA-slot policy; no Pages artifact was uploaded and no public deployment was changed.",
+          "workflowFixCommit": "d6d9db019946b0044a0bbc8e3659799b827cd267"
+        },
+        {
+          "runId": 50455771459,
+          "status": "BLOCKED_BEFORE_UPLOAD",
+          "reason": "Browser smoke exposed Main identity validation reading a nonexistent top-level registry.packCommit instead of registry.main.packCommit; corrected in commit 0682e4267901373799f647e87f1dfcb156656a8b.",
+          "workflowFixCommit": "10c21441295d77ce91b099aed370055f749d2122"
+        },
+        {
+          "runId": 50456453294,
+          "status": "BLOCKED_BEFORE_UPLOAD",
+          "reason": "Local desktop browser smoke could not display Gate Pack because the Main identity check compared against the registry root; corrected to registry.main.packCommit and covered by a regression assertion.",
+          "workflowFixCommit": "0682e4267901373799f647e87f1dfcb156656a8b"
+        },
+        {
+          "runId": 50456721834,
+          "status": "BLOCKED_BEFORE_UPLOAD",
+          "reason": "Main identity comparison was corrected, but Gate Pack verification still failed before the Home control became visible. The verification catch now exposes the exact reason in browser console and mount data for the next run.",
+          "workflowFixCommit": "ab959148dd51677d85dfff74768fb8c7a807e9d3"
+        },
+        {
+          "runId": 50456900620,
+          "status": "BLOCKED_BEFORE_UPLOAD",
+          "reason": "Browser smoke surfaced TypeError while reading packCommit from the selected Main pack object. The next revision adds explicit registry/current-pack object validation and includes object keys in the diagnostic.",
+          "workflowFixCommit": "dbeefed4ab85e077bd6bc95bac23d1c2fd617367"
+        }
+      ]
+    },
+    "note": "Previous manifest deployment record retained for audit. The 2026-12-19 served-runtime baseline captured runtimeCommit fb33e950…, which did not match the previously recorded f5b263… identity."
+  },
+  "observedLiveBaseline": {
+    "snapshotId": "NU-PUBLIC-RUNTIME-BASELINE-2026-12-19-RUN-50458371420",
+    "captureRunId": 50458371420,
+    "captureRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/50458371420",
+    "capturedAt": "2026-12-19T07:11:09Z",
+    "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+    "runtimeRepository": "mobinabinshun-beep/Live-Pack",
+    "runtimeRef": "main",
+    "runtimeCommit": "fb33e950d726a4f295a083db7e921c3a5352e998",
+    "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
+    "archivePath": "03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-PUBLIC-DEMO-RUNTIME-BASELINE-2026-12-19/RUN-50458371420/served-runtime-baseline.tar.gz",
+    "archiveSha256": "22c47b4e0c659c087cf4f674929ad306c6254f0fb15112dc6a93da1d57993803",
+    "status": "CAPTURED_WITH_GAPS",
+    "runtimeFileCount": 67,
+    "sourceFileCount": 68,
+    "missingPublicPaths": [
+      "gameplay-loop.html"
+    ],
+    "hashMismatchCount": 6,
+    "unresolvedReferenceCount": 0,
+    "browserPageErrors": []
   }
 }
