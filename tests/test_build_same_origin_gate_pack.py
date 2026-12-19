@@ -186,6 +186,7 @@ class SameOriginGatePackTests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(registry["emergency"]["packCommit"], CANDIDATE_SHA)
         self.assertEqual(passport["candidateCommit"], CANDIDATE_SHA)
+        self.assertEqual(passport["packCommit"], CANDIDATE_SHA)
         self.assertIn('id="nu-pack-gate-mount"', main_html)
         self.assertIn("./pack-gate.js", main_html)
         self.assertIn('id="nu-pack-gate-mount"', emergency_html)

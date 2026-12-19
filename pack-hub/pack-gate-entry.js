@@ -17,7 +17,7 @@
     if(hash!==e.manifestSha256)throw Error("manifest digest mismatch");
     const m=JSON.parse(mt);
     if(m.candidateIdentityId!==e.candidateId||m.runtimeRefreshSourceCommit!==e.sourceRuntimeCommit||m.publicGatePackAllowed!==true||m.publicTesterRouteAllowed!==true||m.localOnlyGatePackAllowed!==false||m.deployment?.publicDeploymentAllowed!==false||m.deployment?.productCanonicalGatePack?.allowed!==true||m.candidateLifecycle?.promotionEligible!==false)throw Error("manifest policy mismatch");
-    const p=await json(new URL("emergency/pack-passport.json",root));if(p.candidateId!==e.candidateId||p.candidateCommit!==e.packCommit||p.manifestSha256!==hash)throw Error("passport mismatch");
+    const p=await json(new URL("emergency/pack-passport.json",root));if(p.candidateId!==e.candidateId||p.candidateCommit!==e.packCommit||p.packCommit!==e.packCommit||p.manifestSha256!==hash)throw Error("passport mismatch");
     const main=await json(new URL("build-info.json",root));if(main.packCommit!==reg.main?.packCommit||main.runtimeMachineQa?.status!=="PASS"||main.runtimeMachineQa?.commit!==reg.main.packCommit)throw Error("Main identity mismatch");
     document.documentElement.removeAttribute("data-nu-gate-pending");
     let last=0;const touch=()=>{const now=Date.now();if(now-last<15000)return;last=now;try{const cur=JSON.parse(localStorage.getItem(sessionKey)||"null");if(cur&&cur.candidateCommit===e.packCommit){cur.lastActivity=now;localStorage.setItem(sessionKey,JSON.stringify(cur));}}catch(_){}};

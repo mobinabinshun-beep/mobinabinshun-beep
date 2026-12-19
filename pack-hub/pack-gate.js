@@ -3,6 +3,7 @@
   const mount=document.getElementById("nu-pack-gate-mount");
   const home=document.getElementById("home-view");
   if(!mount||!home)return;
+  mount.classList.add("nu-pack-identity");
   const emergency=/\/emergency\//.test(location.pathname);
   const root=new URL(emergency?"../":"./",location.href);
   const mainUrl=new URL("index.html",root);
@@ -31,8 +32,11 @@
        manifest.deployment?.productCanonicalGatePack?.route!=="SAME_ORIGIN_PRODUCT_CANONICAL_HOME_ONLY"||
        manifest.candidateLifecycle?.promotionEligible!==false)throw Error("candidate policy mismatch");
     const p=await getJson(at("emergency/pack-passport.json"));
-    if(p.candidateId!==e.candidateId||p.candidateCommit!==e.packCommit||p.manifestSha256!==hash)throw Error("passport mismatch");
+    if(p.candidateId!==e.candidateId||p.candidateCommit!==e.packCommit||p.packCommit!==e.packCommit||p.manifestSha256!==hash)throw Error("passport mismatch");
     const b=await getJson(at("build-info.json"));
+    const currentPack=emergency?e:m;
+    const currentPassport=emergency?p:b;
+    if(!(currentPack.packCommit === currentPassport.packCommit))throw Error("current pack passport mismatch");
     if(b.packCommit!==m.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.packCommit)throw Error("Main identity mismatch");
     registry=r;verified=true;return r;
   }

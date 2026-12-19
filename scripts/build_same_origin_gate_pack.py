@@ -193,7 +193,7 @@ def build(args):
         "changeSummaryUrl":"emergency/qa/CANDIDATE-CHANGE-SUMMARY-fa.md","checklistUrl":"emergency/qa/MANUAL-QA-CHECKLIST-fa.md","reportUrl":e["reportUrl"]},
       "gatePack":{"status":"ACTIVE","homeOnly":True,"mainDefault":True,"singleDeployment":True,"noIframe":True,"oneRuntimeAtATime":True,"inactivityHours":24}}
     (out/"qa-pack-registry.json").write_text(json.dumps(registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    passport={"candidateId":e["candidateId"],"candidateVersion":e["candidateVersion"],"candidateCommit":e["packCommit"],
+    passport={"candidateId":e["candidateId"],"candidateVersion":e["candidateVersion"],"candidateCommit":e["packCommit"],"packCommit":e["packCommit"],
       "sourceRuntimeCommit":e["sourceRuntimeCommit"],"manifestSha256":manifest_sha,"verifiedRuntimeFiles":len(verified),
       "publishedRuntimeFiles":len(copied),"machineQaRunId":evidence["machineQa"]["runId"],"integrityRunId":evidence["integrity"]["runId"],
       "noDeployGuardRunId":evidence["noDeployGuard"]["runId"]}
