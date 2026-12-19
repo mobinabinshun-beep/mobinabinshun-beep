@@ -105,10 +105,10 @@
     "gatePackStatus": "PENDING_DEPLOYMENT",
     "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
     "lastAttempt": {
-      "runId": 50456721834,
+      "runId": 50456900620,
       "status": "BLOCKED_BEFORE_UPLOAD",
-      "reason": "Main identity comparison was corrected, but Gate Pack verification still failed before the Home control became visible. The verification catch now exposes the exact reason in browser console and mount data for the next run.",
-      "workflowFixCommit": "ab959148dd51677d85dfff74768fb8c7a807e9d3"
+      "reason": "Browser smoke surfaced TypeError while reading packCommit from the selected Main pack object. The next revision adds explicit registry/current-pack object validation and includes object keys in the diagnostic.",
+      "workflowFixCommit": "dbeefed4ab85e077bd6bc95bac23d1c2fd617367"
     },
     "attemptHistory": [
       {
@@ -147,6 +147,12 @@
         "status": "BLOCKED_BEFORE_UPLOAD",
         "reason": "Main identity comparison was corrected, but Gate Pack verification still failed before the Home control became visible. The verification catch now exposes the exact reason in browser console and mount data for the next run.",
         "workflowFixCommit": "ab959148dd51677d85dfff74768fb8c7a807e9d3"
+      },
+      {
+        "runId": 50456900620,
+        "status": "BLOCKED_BEFORE_UPLOAD",
+        "reason": "Browser smoke surfaced TypeError while reading packCommit from the selected Main pack object. The next revision adds explicit registry/current-pack object validation and includes object keys in the diagnostic.",
+        "workflowFixCommit": "dbeefed4ab85e077bd6bc95bac23d1c2fd617367"
       }
     ]
   },

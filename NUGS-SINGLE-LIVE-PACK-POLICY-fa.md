@@ -1,3 +1,9 @@
+### ثبت تلاش هفتم انتشار و تشخیص ساختار Registry — 2026-12-19
+
+- اجرای `50456900620` به Browser Smoke رسید؛ fetchهای Registry، Manifest، Passport و Build Info با HTTP 200 انجام شدند، اما Verify هنگام خواندن `packCommit` از pack object خطای TypeError داد.
+- اصلاح تشخیصی در `dbeefed4ab85e077bd6bc95bac23d1c2fd617367`: قبل از dereference، وجود Main/Emergency pack و Passport کنترل می‌شود و در خطا کلیدهای object در پیام ثبت می‌شوند.
+- این اجرا پیش از Upload متوقف شد؛ هیچ deployment عمومی انجام نشد.
+
 ### ثبت تلاش ششم انتشار و افزودن تشخیص خطای Verify — 2026-12-19
 
 - اجرای `50456721834` در Browser Smoke، پس از بارگذاری موفق Main، Registry، Manifest، Passport و Build Info، هنوز Gate Pack را visible نکرد؛ پیش از Upload متوقف شد.
