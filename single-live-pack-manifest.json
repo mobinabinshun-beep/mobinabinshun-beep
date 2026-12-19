@@ -105,12 +105,26 @@
     "gatePackStatus": "PENDING_DEPLOYMENT",
     "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
     "lastAttempt": {
-      "runId": 50455462840,
-      "status": "BLOCKED_BEFORE_UPLOAD",
-      "reason": "The workflow-local Main QA run IDs were not exported into the identity-stamp process; no Pages artifact was uploaded and no public deployment was changed.",
-      "workflowFixCommit": "d000dfd4c9dbd1c14e297761078412626826afa5",
-      "retryTriggeredBy": "Owner-authorized Product manifest/policy update"
-    }
+      "runId": 50455561934,
+      "status": "BLOCKED_BEFORE_BUILD",
+      "reason": "Playwright 1.56 does not support the ubuntu-26.04 image selected by ubuntu-latest; no Pages artifact was uploaded and no public deployment was changed.",
+      "workflowFixCommit": "PENDING-UBUNTU-24.04-RUNNER-FIX"
+    },
+    "attemptHistory": [
+      {
+        "runId": 50455462840,
+        "status": "BLOCKED_BEFORE_UPLOAD",
+        "reason": "The workflow-local Main QA run IDs were not exported into the identity-stamp process; no Pages artifact was uploaded and no public deployment was changed.",
+        "workflowFixCommit": "d000dfd4c9dbd1c14e297761078412626826afa5",
+        "retryTriggeredBy": "Owner-authorized Product manifest/policy update"
+      },
+      {
+        "runId": 50455561934,
+        "status": "BLOCKED_BEFORE_BUILD",
+        "reason": "Playwright 1.56 does not support the ubuntu-26.04 image selected by ubuntu-latest; no Pages artifact was uploaded and no public deployment was changed.",
+        "workflowFixCommit": "PENDING-UBUNTU-24.04-RUNNER-FIX"
+      }
+    ]
   },
   "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
   "baselineArchiveRunId": 49187316838,
