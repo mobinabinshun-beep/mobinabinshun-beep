@@ -1,63 +1,26 @@
-/* Stay below intro/menu/error overlays so their controls retain pointer priority. */
-#nu-pack-gate-mount{position:fixed;right:clamp(12px,2.4vw,28px);top:clamp(136px,18vh,156px);z-index:19;display:flex;flex-direction:row-reverse;align-items:center;gap:12px;pointer-events:none}
-.nu-pack-identity{width:min(420px,calc(100vw - 112px));max-width:min(420px,calc(100vw - 112px));padding:11px 14px;border:1px solid rgba(188,220,236,.4);border-radius:11px;background:rgba(7,18,29,.9);color:#eaf7ff;font:850 11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.045em;text-align:left;white-space:pre-line;text-shadow:0 0 10px rgba(114,223,255,.25);box-shadow:0 8px 26px rgba(0,0,0,.38);overflow-wrap:anywhere;backdrop-filter:blur(8px)}
-.nu-pack-gate{position:relative;display:grid;place-items:center;width:76px;height:76px;min-height:0;padding:0;border:1px solid rgba(255,211,142,.92);border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,207,129,.2) 0 18%,rgba(24,49,65,.96) 34%,rgba(8,18,29,.98) 72%);box-shadow:0 0 0 5px rgba(255,205,116,.08),0 0 0 12px rgba(255,205,116,.035),0 8px 30px rgba(0,0,0,.42),0 0 28px rgba(255,191,91,.25);cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;transition:box-shadow .18s ease,transform .18s ease}
-.nu-pack-gate::before,.nu-pack-gate::after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(255,211,142,.52);border-radius:50%;inset:8px}
-.nu-pack-gate::after{inset:17px;border-color:rgba(142,216,210,.48);transform:rotate(45deg) scaleX(.72)}
-.nu-pack-gate:hover{transform:scale(1.035);box-shadow:0 0 0 5px rgba(255,205,116,.12),0 0 0 13px rgba(255,205,116,.05),0 8px 34px rgba(0,0,0,.48),0 0 34px rgba(255,191,91,.34)}
-.nu-pack-gate:active{transform:scale(.97)}
-.nu-pack-gate:focus-visible{outline:3px solid #fff;outline-offset:6px}
-.nu-pack-gate-portal{position:relative;display:grid;place-items:center;width:42px;height:42px;border:2px solid #ffd28b;border-radius:50%;background:radial-gradient(circle,rgba(255,221,164,.9) 0 5%,rgba(255,194,106,.3) 18%,rgba(18,39,55,.8) 68%);box-shadow:0 0 12px rgba(255,205,116,.55),inset 0 0 12px rgba(255,205,116,.22)}
-.nu-pack-gate-portal::before,.nu-pack-gate-portal::after{content:"";position:absolute;inset:-6px;border:1px solid rgba(255,210,139,.72);border-radius:50%;transform:rotateX(58deg)}
-.nu-pack-gate-portal::after{inset:-10px;transform:rotateY(58deg)}
-.nu-pack-gate-portal-core{width:9px;height:9px;border-radius:50%;background:#fff1cf;box-shadow:0 0 9px 4px rgba(255,211,142,.8),0 0 24px 8px rgba(255,191,91,.42)}
-.nu-pack-gate-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(4,9,15,.84);backdrop-filter:grayscale(1) blur(8px);-webkit-backdrop-filter:grayscale(1) blur(8px)}
-.nu-pack-gate-dialog{width:min(520px,100%);padding:clamp(22px,4vw,34px);border:1px solid rgba(188,220,236,.4);border-radius:18px;background:rgba(13,25,36,.88);box-shadow:0 24px 80px rgba(0,0,0,.62);text-align:center;color:#eef7ff}
-.nu-pack-gate-eyebrow{font-size:10px;letter-spacing:.18em;color:#ffd28b;font-weight:900}.nu-pack-gate-dialog h2{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:16px 0}.nu-pack-gate-detail{color:#b6c8d6;font-size:13px}
-.nu-pack-gate-actions{display:grid;gap:10px;margin-top:24px}.nu-pack-gate-actions button{min-height:46px;border-radius:10px;border:1px solid #6b8394;background:#142b3c;color:#edf8ff;font-weight:800;cursor:pointer;padding:10px 16px}.nu-pack-gate-actions .nu-pack-gate-confirm{background:#e8c17d;border-color:#ffe0a6;color:#241a0d}
-@media(max-width:600px){#nu-pack-gate-mount{right:10px;top:clamp(136px,18vh,156px);gap:7px}.nu-pack-identity{width:calc(100vw - 94px);max-width:calc(100vw - 94px);padding:7px 8px;font-size:8px}.nu-pack-gate{width:56px;height:56px;box-shadow:0 0 0 3px rgba(255,205,116,.08),0 0 0 7px rgba(255,205,116,.035),0 6px 20px rgba(0,0,0,.42),0 0 18px rgba(255,191,91,.2)}.nu-pack-gate:hover{box-shadow:0 0 0 3px rgba(255,205,116,.12),0 0 0 8px rgba(255,205,116,.05),0 6px 22px rgba(0,0,0,.48),0 0 22px rgba(255,191,91,.28)}.nu-pack-gate-portal{width:30px;height:30px}.nu-pack-gate-portal::before{inset:-4px}.nu-pack-gate-portal::after{inset:-7px}}
-@media(prefers-reduced-motion:reduce){.nu-pack-gate,.nu-pack-gate-backdrop{transition:none!important}}
-
-/* Gate Pack identity: progressive disclosure, never a permanent visual label. */
-.nu-pack-identity{
-  position:absolute;
-  right:88px;
-  top:50%;
-  opacity:0;
-  visibility:hidden;
-  transform:translate(8px,-50%);
-  pointer-events:none;
-  transition:opacity .24s ease,transform .24s ease,visibility 0s linear .24s;
-}
-#nu-pack-gate-mount:has(.nu-pack-gate:focus-visible) .nu-pack-identity,
-#nu-pack-gate-mount.nu-pack-identity-revealed .nu-pack-identity{
-  opacity:1;
-  visibility:visible;
-  transform:translate(0,-50%);
-  transition-delay:0s;
-}
-@media(hover:hover) and (pointer:fine){
-  #nu-pack-gate-mount:hover .nu-pack-identity{
-    opacity:1;
-    visibility:visible;
-    transform:translate(0,-50%);
-    transition-delay:0s;
-  }
-}
-@media(max-width:600px){
-  #nu-pack-gate-mount .nu-pack-identity{right:63px}
-}
-@media(prefers-reduced-motion:reduce){
-  .nu-pack-identity{transition:none!important;transform:translate(0,-50%)}
-}
-
-.nu-pack-gate-current{margin:12px auto 4px;max-width:100%;padding:10px 12px;border:1px solid rgba(188,220,236,.38);border-radius:10px;background:rgba(7,18,29,.72);color:#eaf7ff;font:850 12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.025em;white-space:pre-line;overflow-wrap:anywhere;text-shadow:0 0 10px rgba(114,223,255,.2)}
-@media(max-width:600px){.nu-pack-gate-current{font-size:10px;padding:9px 10px}}
-
-/* Home-only visibility is fail-closed; hidden Gate mounts reserve no space and accept no input. */
-#nu-pack-gate-mount[hidden],
-#nu-pack-gate-mount[inert]{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
+#nu-pack-gate-mount{display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-inline-start:8px;position:relative;z-index:20}
+#nu-pack-gate-mount[hidden]{display:none!important}
+.nu-pack-gate-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;max-width:190px;padding:7px 10px;border:1px solid rgba(151,190,255,.55);border-radius:999px;background:linear-gradient(135deg,rgba(18,34,65,.96),rgba(29,58,98,.94));color:#f4f8ff;font:600 11px/1.1 system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.2);touch-action:pan-y;user-select:none}
+.nu-pack-gate-button:hover,.nu-pack-gate-button:focus-visible{border-color:#b9d8ff;outline:2px solid rgba(141,190,255,.45);outline-offset:2px}
+.nu-pack-gate-button.is-holding:after{content:"";position:absolute;inset:-3px;border:2px solid rgba(151,207,255,.95);border-radius:999px;animation:nu-gate-hold .55s linear forwards}
+.nu-pack-gate-mark{font-size:16px;line-height:1;color:#c5e1ff}
+.nu-pack-gate-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nu-pack-notice{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:rgba(15,35,62,.94);color:#eaf3ff;font:12px/1.4 system-ui,sans-serif}
+.nu-pack-dialog-backdrop{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(3,8,18,.76);backdrop-filter:blur(8px)}
+.nu-pack-dialog{width:min(440px,100%);max-height:min(82vh,720px);overflow:auto;padding:22px;border:1px solid rgba(162,198,255,.35);border-radius:18px;background:linear-gradient(160deg,#14243c,#091321);color:#f4f7fc;box-shadow:0 24px 80px rgba(0,0,0,.5);font:14px/1.55 system-ui,sans-serif}
+.nu-pack-dialog h2{margin:0 0 10px;font-size:19px;line-height:1.3}
+.nu-pack-dialog p{margin:0 0 12px;color:#d0d9e7}
+.nu-pack-details-toggle,.nu-pack-cancel{border:1px solid rgba(188,207,233,.3);background:rgba(255,255,255,.06);color:#eaf1fb}
+.nu-pack-details-toggle{margin:2px 0 12px;padding:7px 10px;border-radius:8px;font:600 12px system-ui,sans-serif}
+.nu-pack-details{display:grid;gap:6px;margin:0 0 16px;padding:12px;border-radius:10px;background:rgba(0,0,0,.2);overflow-wrap:anywhere}
+.nu-pack-details p{margin:0;font-size:11px;color:#d4deed}
+.nu-pack-details a{color:#a9d2ff;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.nu-pack-dialog-actions{display:flex;gap:10px;flex-wrap:wrap}
+.nu-pack-dialog-actions button{flex:1 1 130px;min-height:42px;padding:9px 12px;border-radius:10px;font:700 13px system-ui,sans-serif;cursor:pointer}
+.nu-pack-confirm{border:1px solid #8dbaff;background:linear-gradient(135deg,#2864a8,#1b477d);color:white}
+.nu-pack-cancel{color:#eaf1fb}
+.nu-pack-dialog button:disabled{opacity:.55;cursor:wait}
+.nu-pack-error{margin-top:12px!important;color:#ffd2d2!important}
+html[data-nu-gate-pending]{visibility:hidden!important}
+@keyframes nu-gate-hold{from{transform:scale(.94);opacity:.2}to{transform:scale(1.04);opacity:1}}
+@media(max-width:620px){#nu-pack-gate-mount{margin-inline-start:5px}.nu-pack-gate-button{min-height:34px;max-width:126px;padding:6px 8px;gap:4px;font-size:10px}.nu-pack-gate-mark{font-size:15px}.nu-pack-dialog{padding:18px}}
