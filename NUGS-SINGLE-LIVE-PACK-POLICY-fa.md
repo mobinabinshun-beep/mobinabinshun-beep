@@ -1,3 +1,9 @@
+### ثبت تلاش ششم انتشار و افزودن تشخیص خطای Verify — 2026-12-19
+
+- اجرای `50456721834` در Browser Smoke، پس از بارگذاری موفق Main، Registry، Manifest، Passport و Build Info، هنوز Gate Pack را visible نکرد؛ پیش از Upload متوقف شد.
+- مقایسهٔ Main به `registry.main.packCommit` اصلاح شده است؛ برای کشف شرط باقیمانده، commit `ab959148dd51677d85dfff74768fb8c7a807e9d3` خطای Verify را در Console و `data-error` کنترل ثبت می‌کند و Smoke آن را در صورت عدم نمایش چاپ می‌کند.
+- هیچ artifact یا deployment عمومی از این اجرا منتشر نشد.
+
 ### ثبت تلاش پنجم انتشار و اصلاح هویت Main در Gate Pack — 2026-12-19
 
 - اجرای `50456453294` از build و تولید artifact عبور کرد، اما Browser Smoke در Home نتوانست کنترل Gate Pack را ببیند؛ هیچ artifact آپلود و هیچ deployment عمومی انجام نشد.
