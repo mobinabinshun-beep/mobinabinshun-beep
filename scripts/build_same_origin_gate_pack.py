@@ -76,8 +76,13 @@ def validate_candidate(root, product_e):
     require(dm.get("playerDataCopied") is False and dm.get("crossDeviceSync") is False,"Player data copy/sync is prohibited")
     main_ns={str(v) for k,v in dm.items() if k.startswith("main") and "Namespace" in k and v}
     emergency_ns={str(v) for k,v in dm.items() if k.startswith("emergency") and "Namespace" in k and v}
+    for key,value in dm.items():
+        if isinstance(value,str) and key.endswith(("Key","Prefix")) and value.startswith(("nu-emergency-","nu_emergency_","nu.emergency.")):
+            emergency_ns.add(value)
     require(emergency_ns and not (main_ns & emergency_ns),"Emergency storage/cache namespaces missing or colliding")
-    require(all(x.startswith(("nu-emergency-","nu.emergency.")) for x in emergency_ns),"Emergency namespace not isolated")
+    require(all(x.startswith(("nu-emergency-","nu_emergency_","nu.emergency.")) for x in emergency_ns),"Emergency namespace not isolated")
+    require(dm.get("browserLocalOnly") is True and dm.get("serverAuthoritativeWallet") is False,
+            "Emergency player data must remain browser-local and non-authoritative")
     wf=root/".github"/"workflows"; require(wf.is_dir(),"Emergency workflow inventory missing")
     files=list(wf.glob("*.yml"))+list(wf.glob("*.yaml")); require(files,"Emergency no-deploy workflow missing")
     wftext="\n".join(x.read_text(encoding="utf-8") for x in files)
@@ -181,7 +186,7 @@ def build(args):
     verify_refs(eout,pages)
     dm=m.get("dataModel") or {};storage_keys=emergency_ns
     storage_prefixes=sorted(set(emergency_ns+["nu-emergency-","nu_emergency_","nu.emergency."]))
-    cache=[str(dm.get("emergencyExchangeCacheNamespace",""))];cache=[x for x in cache if x]
+    cache=sorted({str(v) for k,v in dm.items() if isinstance(v,str) and ("Cache" in k or k.endswith("Prefix")) and v.startswith(("nu-emergency-","nu_emergency_","nu.emergency."))})
     registry={"schema":"NUGS-QA-PACK-REGISTRY/1","status":"ACTIVE",
       "main":{"packCommit":main["packCommit"],"sourceCommit":main["sourceCommit"],"machineQaStatus":"PASS","runIds":main.get("machineQaRunIds",[])},
       "emergency":{"status":"ACTIVE","candidateId":e["candidateId"],"candidateVersion":e["candidateVersion"],"packCommit":e["packCommit"],

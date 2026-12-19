@@ -88,7 +88,8 @@ jobs:
             --destination publish \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          test "$(find publish -type f | wc -l | tr -d ' ')" = "67"
+          EXPECTED_RUNTIME_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
+          test "$(find publish -type f | wc -l | tr -d ' ')" = "$EXPECTED_RUNTIME_FILE_COUNT"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
           test "$(find publish -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
           test ! -e site/README.md

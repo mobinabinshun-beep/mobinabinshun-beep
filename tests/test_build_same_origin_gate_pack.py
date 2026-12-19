@@ -102,14 +102,22 @@ class SameOriginGatePackTests(unittest.TestCase):
                 },
             },
             "dataModel": {
-                "mainSaveNamespace": "nu-world-save-v1",
-                "emergencySaveNamespace": "nu-emergency-world-save-v1",
-                "mainSettingsNamespace": "nu-player-settings-v1",
-                "emergencySettingsNamespace": "nu-emergency-player-settings-v1",
-                "mainSessionNamespace": "nu-session-v1",
-                "emergencySessionNamespace": "nu-emergency-session-v1",
-                "mainExchangeCacheNamespace": "nu-exchange-offline-v1",
-                "emergencyExchangeCacheNamespace": "nu-emergency-exchange-offline-v1",
+                "saveKey": "nu-emergency-world-save-v1",
+                "settingsKey": "nu-emergency-settings-v1",
+                "shopGuideSeenKey": "nu-emergency-shop-guide-seen",
+                "healthKey": "nu-emergency-health-records-v1",
+                "launcherCalibrationKey": "nu-emergency-launcher-calibration-v1",
+                "launcherPreferencesKey": "nu-emergency-launcher-preferences-v1",
+                "motionLevelKey": "nu-emergency-motion-level-v1",
+                "randomGamesKey": "nu-emergency-random-games-v1",
+                "exchangeCacheKey": "nu_emergency_exchange_cache_v3",
+                "exchangePreferencesKey": "nu_emergency_exchange_chart_preferences_v1",
+                "exchangeCooldownKey": "nu_emergency_exchange_cooldown_until_v1",
+                "exchangeTransferLockKey": "nu_emergency_exchange_transfer_locked_v1",
+                "exchangeAnnotationsKey": "nu_emergency_exchange_chart_annotations_v1",
+                "serviceWorkerCachePrefix": "nu-emergency-exchange-offline-",
+                "browserLocalOnly": True,
+                "serverAuthoritativeWallet": False,
                 "playerDataCopied": False,
                 "crossDeviceSync": False,
             },
@@ -187,6 +195,8 @@ class SameOriginGatePackTests(unittest.TestCase):
         self.assertEqual(registry["emergency"]["packCommit"], CANDIDATE_SHA)
         self.assertEqual(passport["candidateCommit"], CANDIDATE_SHA)
         self.assertEqual(passport["packCommit"], CANDIDATE_SHA)
+        self.assertIn("nu_emergency_", " ".join(registry["emergency"]["storagePrefixes"]))
+        self.assertIn("nu-emergency-exchange-offline-", registry["emergency"]["cachePrefixes"])
         self.assertIn('id="nu-pack-gate-mount"', main_html)
         self.assertIn("./pack-gate.js", main_html)
         self.assertIn('id="nu-pack-gate-mount"', emergency_html)
