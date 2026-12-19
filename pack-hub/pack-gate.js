@@ -36,7 +36,10 @@
     const b=await getJson(at("build-info.json"));
     const currentPack=emergency?e:m.main;
     const currentPassport=emergency?p:b;
-    if(!(currentPack.packCommit === currentPassport.packCommit))throw Error("current pack passport mismatch");
+    if(!currentPack)throw Error("current pack object missing; registry keys="+Object.keys(m).join(",")+"; main keys="+Object.keys(m.main||{}).join(","));
+    if(!currentPassport)throw Error("current passport object missing; emergency="+emergency);
+    if(!currentPack.packCommit||!currentPassport.packCommit)throw Error("packCommit missing; pack keys="+Object.keys(currentPack).join(",")+"; passport keys="+Object.keys(currentPassport).join(","));
+    if(currentPack.packCommit!==currentPassport.packCommit)throw Error("current pack passport mismatch");
     if(b.packCommit!==m.main.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.main.packCommit)throw Error("Main identity mismatch");
     registry=r;verified=true;return r;
   }
