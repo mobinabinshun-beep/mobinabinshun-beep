@@ -81,14 +81,15 @@ jobs:
           grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'publication_guard_blob=a967b13a8626eb61b863cf841a6cf33d117f790e' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'runtime_allowlist_blob=d17e6cb7552bd2ac66a5a5dd3689384c72378536' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'public_runtime_allowlist_blob=2d1769a1c966ffaee77c03b625715d69ac9409f0' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git -C site rev-parse HEAD)" = "$LIVE_PACK_COMMIT"
           test "$(node -p "require('./site/build-info.json').sourceCommit || ''")" = "$EXPECTED_SOURCE_SHA"
           python .github/security/publication-guard/publication_guard.py \
             --source site \
             --destination publish \
-            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+            --allowlist .github/security/publication-guard/public-runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          EXPECTED_RUNTIME_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
+          EXPECTED_RUNTIME_FILE_COUNT="$(jq -r '.main.publicPackRuntimeFileCount' single-live-pack-manifest.json)"
           test "$(find publish -type f | wc -l | tr -d ' ')" = "$EXPECTED_RUNTIME_FILE_COUNT"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
           test "$(find publish -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"

@@ -89,6 +89,8 @@ jobs:
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "a967b13a8626eb61b863cf841a6cf33d117f790e"
+          grep -Fxq 'public_runtime_allowlist_blob=2d1769a1c966ffaee77c03b625715d69ac9409f0' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          test "$(git hash-object .github/security/publication-guard/public-runtime-allowlist.txt)" = "2d1769a1c966ffaee77c03b625715d69ac9409f0"
           python - <<'PY'
           import json
           from pathlib import Path, PurePosixPath
@@ -104,7 +106,15 @@ jobs:
           for item in paths:
               path = PurePosixPath(item)
               assert not path.is_absolute() and ".." not in path.parts and path.parts
-          print("PASS: owner-reviewed runtime allowlist is unique, path-safe and count-pinned by the single Live-Pack manifest.")
+          public_paths = [
+              line.strip()
+              for line in Path(".github/security/publication-guard/public-runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.lstrip().startswith("#")
+          ]
+          public_expected = int(manifest["main"]["publicPackRuntimeFileCount"])
+          assert len(public_paths) == len(set(public_paths)) == public_expected
+          assert "gameplay-loop.html" not in public_paths
+          print("PASS: source and pinned-public-slot allowlists are unique, path-safe and separately count-pinned.")
           PY
 
       - name: Run guard against canonical Live-Pack source without publishing

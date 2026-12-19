@@ -13,6 +13,8 @@ class SingleLivePackDeployEvidenceTests(unittest.TestCase):
         self.assertIn('git -C site fetch --depth 1 origin "$LIVE_PACK_COMMIT"', workflow)
         self.assertIn('test "$(git -C site rev-parse HEAD)" = "$LIVE_PACK_COMMIT"', workflow)
         self.assertIn("single-live-pack-manifest.json", workflow)
+        self.assertIn("public-runtime-allowlist.txt", workflow)
+        self.assertIn("publicPackRuntimeFileCount", workflow)
         self.assertIn("INPUT_LIVE_PACK_SHA", workflow)
         self.assertIn("EXPECTED_SOURCE_SHA", workflow)
         self.assertIn("EMERGENCY_PACK_COMMIT", workflow)

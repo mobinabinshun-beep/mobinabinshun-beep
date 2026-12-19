@@ -36,14 +36,16 @@
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Main remains the default canonical runtime at exact SHA f5b263011075160d8cea87978641d31a83971ff2. The Product deployment workflow will pin this SHA, verify the manifest-pinned same-SHA push/foundation QA runs, and publish one same-origin artifact with an isolated temporary Emergency QA slot. Human QA and owner approval remain pending.",
+    "note": "Main remains the default canonical runtime at exact SHA f5b263011075160d8cea87978641d31a83971ff2. The Product deployment workflow will pin this SHA, verify the manifest-pinned same-SHA push/foundation QA runs, and publish one same-origin artifact with an isolated temporary Emergency QA slot. Human QA and owner approval remain pending. The pinned public Main slot uses a separate exact 67-file allowlist; the current Live-Pack main source retains its 68-file development/runtime allowlist.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
     "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA",
     "pushQaRunId": 49384599305,
     "foundationQaRunId": 49384599187,
-    "gatePackStatus": "PENDING_DEPLOYMENT"
+    "gatePackStatus": "PENDING_DEPLOYMENT",
+    "publicPackRuntimeFileCount": 67,
+    "publicPackAllowlistBlobSha": "2d1769a1c966ffaee77c03b625715d69ac9409f0"
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
