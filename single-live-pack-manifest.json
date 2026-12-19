@@ -105,10 +105,10 @@
     "gatePackStatus": "PENDING_DEPLOYMENT",
     "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
     "lastAttempt": {
-      "runId": 50455561934,
-      "status": "BLOCKED_BEFORE_BUILD",
-      "reason": "Playwright 1.56 does not support the ubuntu-26.04 image selected by ubuntu-latest; no Pages artifact was uploaded and no public deployment was changed.",
-      "workflowFixCommit": "PENDING-UBUNTU-24.04-RUNNER-FIX"
+      "runId": 50455646291,
+      "status": "BLOCKED_BEFORE_UPLOAD",
+      "reason": "The deployment job ran the previous legacy contract-test revision, which still asserted the retired Gate Pack-disabled manifest. The test contract was updated to the owner-authorized same-origin QA-slot policy; no Pages artifact was uploaded and no public deployment was changed.",
+      "workflowFixCommit": "d6d9db019946b0044a0bbc8e3659799b827cd267"
     },
     "attemptHistory": [
       {
@@ -123,6 +123,12 @@
         "status": "BLOCKED_BEFORE_BUILD",
         "reason": "Playwright 1.56 does not support the ubuntu-26.04 image selected by ubuntu-latest; no Pages artifact was uploaded and no public deployment was changed.",
         "workflowFixCommit": "PENDING-UBUNTU-24.04-RUNNER-FIX"
+      },
+      {
+        "runId": 50455646291,
+        "status": "BLOCKED_BEFORE_UPLOAD",
+        "reason": "The deployment job ran the previous legacy contract-test revision, which still asserted the retired Gate Pack-disabled manifest. The test contract was updated to the owner-authorized same-origin QA-slot policy; no Pages artifact was uploaded and no public deployment was changed.",
+        "workflowFixCommit": "d6d9db019946b0044a0bbc8e3659799b827cd267"
       }
     ]
   },
