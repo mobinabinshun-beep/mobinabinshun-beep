@@ -34,7 +34,7 @@
     const p=await getJson(at("emergency/pack-passport.json"));
     if(p.candidateId!==e.candidateId||p.candidateCommit!==e.packCommit||p.packCommit!==e.packCommit||p.manifestSha256!==hash)throw Error("passport mismatch");
     const b=await getJson(at("build-info.json"));
-    const currentPack=emergency?e:m;
+    const currentPack=emergency?e:m.main;
     const currentPassport=emergency?p:b;
     if(!(currentPack.packCommit === currentPassport.packCommit))throw Error("current pack passport mismatch");
     if(b.packCommit!==m.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.packCommit)throw Error("Main identity mismatch");
