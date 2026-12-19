@@ -144,6 +144,8 @@ def main():
     if args.root:
         handler = partial(SimpleHTTPRequestHandler, directory=str(Path(args.root).resolve()))
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        server.daemon_threads = True
+        server.block_on_close = False
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         base_url = f"http://127.0.0.1:{server.server_port}"
