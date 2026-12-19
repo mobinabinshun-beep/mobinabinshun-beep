@@ -39,14 +39,20 @@ class SingleLivePackDeployEvidenceTests(unittest.TestCase):
         self.assertNotIn("deploy-live-pack-pages.yml/dispatches", workflow)
         self.assertNotIn("deploy-dual-live-pack-pages.yml/dispatches", workflow)
 
-    def test_dual_deployment_is_disabled_and_emergency_is_parked(self):
+    def test_dual_deployment_is_disabled_and_emergency_uses_product_gate_pack(self):
         workflow = (ROOT / ".github/workflows/deploy-dual-live-pack-pages.yml").read_text(encoding="utf-8")
         manifest = json.loads((ROOT / "single-live-pack-manifest.json").read_text(encoding="utf-8"))
         self.assertIn("Retired", workflow)
         self.assertNotIn("pages: write", workflow)
         self.assertNotIn("actions/deploy-pages@", workflow)
-        self.assertEqual(manifest["emergency"]["deploymentMode"], "DISABLED")
-        self.assertEqual(manifest["publicNavigation"]["emergencyRoute"], "NOT_PUBLISHED")
+        self.assertEqual(manifest["emergency"]["candidateStatus"], "ACTIVE")
+        self.assertEqual(manifest["emergency"]["deploymentMode"], "SAME_ORIGIN_PRODUCT_CANONICAL_GATE_PACK_ONLY")
+        self.assertFalse(manifest["emergency"]["publicDeploymentAllowed"])
+        self.assertFalse(manifest["emergency"]["standaloneEmergencyPagesAllowed"])
+        self.assertEqual(manifest["publicNavigation"]["packGateVisibility"], "ACTIVE_HOME_ONLY")
+        self.assertEqual(manifest["publicNavigation"]["emergencyRoute"], "GATE_PACK_ONLY")
+        self.assertTrue(manifest["gatePack"]["singleDeployment"])
+        self.assertTrue(manifest["gatePack"]["oneRuntimeAtATime"])
 
 
 if __name__ == "__main__":

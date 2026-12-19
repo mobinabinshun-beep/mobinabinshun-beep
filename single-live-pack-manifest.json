@@ -1,8 +1,8 @@
 {
   "schemaVersion": "NUGS-SINGLE-LIVE-PACK/1.0",
-  "registryId": "NUGS-SINGLE-LIVE-PACK-2026-12-14",
-  "runtimePolicy": "SINGLE_CANONICAL_LIVE_PACK_ONLY",
-  "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+  "registryId": "NUGS-SINGLE-LIVE-PACK-2026-12-19",
+  "runtimePolicy": "SINGLE_CANONICAL_LIVE_PACK_WITH_TEMPORARY_QA_SLOT",
+  "deploymentMode": "SINGLE_CANONICAL_PRODUCT_PAGES_WITH_GATE_PACK_QA_SLOT",
   "canonicalTesterUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
@@ -13,7 +13,7 @@
     "expectedRuntimeFileCount": 68,
     "humanQaStatus": "PENDING",
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
-    "deploymentMode": "PUBLIC_QA_PREVIEW_ONLY",
+    "deploymentMode": "PUBLIC_QA_PREVIEW_WITH_TEMPORARY_QA_SLOT",
     "machineQaRunIds": [
       49384599305,
       49384599187
@@ -36,19 +36,22 @@
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49384599187"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Live-Pack Main f5b263011075160d8cea87978641d31a83971ff2 passed same-SHA foundation tests + Playwright browser smoke (49384599187) and push validation (49384599305). The canonical single-pack Pages deployment 49384891146 succeeded; workflow read-back verified the public URL and stamped Build ID, Pack SHA, packCommit and runtimeCommit to f5b263011075160d8cea87978641d31a83971ff2. Artifact 16804903326 SHA-256 4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819. Human QA and owner approval remain pending. The sourceCommit field retains the Product-side source provenance 7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c.",
+    "note": "Main remains the default canonical runtime at exact SHA f5b263011075160d8cea87978641d31a83971ff2. The Product deployment workflow will pin this SHA, verify the manifest-pinned same-SHA push/foundation QA runs, and publish one same-origin artifact with an isolated temporary Emergency QA slot. Human QA and owner approval remain pending.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
-    "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA"
+    "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA",
+    "pushQaRunId": 49384599305,
+    "foundationQaRunId": 49384599187,
+    "gatePackStatus": "PENDING_DEPLOYMENT"
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",
     "archivedCommit": "39cc114fb774ebf7c1c550bfbdd791cb41876047",
-    "candidateStatus": "ACTIVE_TEMPORARY_LINE2_WORKBENCH_NONPUBLISHING",
-    "deploymentMode": "DISABLED",
+    "candidateStatus": "ACTIVE",
+    "deploymentMode": "SAME_ORIGIN_PRODUCT_CANONICAL_GATE_PACK_ONLY",
     "humanQaStatus": "PENDING",
-    "note": "Temporary Line-2 candidate workbench; exact-SHA Machine QA/Integrity PASS on prior commit a6aa0a72bcdd8822627aabf90ff0ae7bec175fb8. README-only head 57d050a64a4043880604a41eb8950e2fd9814da0 explicitly states no public Emergency route or Gate Pack and is undergoing fresh exact-SHA Machine QA. Deployment remains DISABLED; public navigation/Gate Pack remain disabled. Repository Pages metadata is ENABLED_UNVERIFIED and must not be used. Candidate manifest compares Emergency against canonical Main fb33e950d726a4f295a083db7e921c3a5352e998. Human testers submit findings only; no Human Acceptance occurs in Emergency.",
+    "note": "Exact candidate ca1d660f8e72aaa49d39a95c79b787b836624daa is refreshed from Live-Pack source 777b71e0a50a18082e8c01ee84f61e1d01f08a14. Machine QA, static integrity and No-Deploy all PASS on this exact SHA. Human QA and owner approval remain PENDING. This candidate is accessible only through the Product canonical same-origin Gate Pack after deployment; standalone Emergency Pages and direct route entry remain blocked. Emergency Pages setting is still ENABLED_UNVERIFIED and is not used.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
     "workingTreeFileCount": 83,
     "onlyWorkingTreeFile": null,
@@ -56,16 +59,39 @@
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
     "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE",
-    "workbenchCommit": "57d050a64a4043880604a41eb8950e2fd9814da0"
+    "workbenchCommit": "57d050a64a4043880604a41eb8950e2fd9814da0",
+    "ownerProductApproval": "PENDING",
+    "candidateId": "NUGS-EMERGENCY-L2-20261219-777B71E0",
+    "candidateVersion": "EMERGENCY-L2-CANDIDATE-2026-12-19.1",
+    "candidateBranch": "emergency/l2-candidate-2026-12-17",
+    "packCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
+    "sourceRuntimeCommit": "777b71e0a50a18082e8c01ee84f61e1d01f08a14",
+    "machineQaStatus": "PASS",
+    "machineQaRunId": 50453770045,
+    "machineQaRunUrl": "https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/50453770045",
+    "integrityStatus": "PASS",
+    "integrityRunId": 50453770018,
+    "integrityRunUrl": "https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/50453770018",
+    "noDeployGuardStatus": "PASS",
+    "noDeployGuardRunId": 50453770042,
+    "noDeployGuardRunUrl": "https://github.com/mobinabinshun-beep/Emergency-Live-Pack/actions/runs/50453770042",
+    "reportUrl": "https://github.com/mobinabinshun-beep/Manual-Testing-and-Reporting-Log/blob/main/reports/human/NUGS-EMERGENCY-L2-20261219-777B71E0-HUMAN-QA-fa.md",
+    "publicGatePackAllowed": true,
+    "publicTesterRouteAllowed": true,
+    "localOnlyGatePackAllowed": false,
+    "publicDeploymentAllowed": false,
+    "standaloneEmergencyPagesAllowed": false,
+    "directEmergencyUrlAllowed": false,
+    "promotionEligible": false
   },
   "publicNavigation": {
-    "packGateVisibility": "DISABLED",
-    "emergencyRoute": "NOT_PUBLISHED",
-    "runtimePolicy": "ONE_ACTIVE_MAIN_RUNTIME"
+    "packGateVisibility": "ACTIVE_HOME_ONLY",
+    "emergencyRoute": "GATE_PACK_ONLY",
+    "runtimePolicy": "ONE_ACTIVE_RUNTIME_AT_A_TIME"
   },
   "publicDeployment": {
     "url": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
-    "mode": "SINGLE_CANONICAL_LIVE_PACK",
+    "mode": "SINGLE_CANONICAL_LIVE_PACK_WITH_TEMPORARY_QA_SLOT",
     "deploymentRunId": 49384891146,
     "identityVerified": true,
     "packSha": "f5b263011075160d8cea87978641d31a83971ff2",
@@ -73,7 +99,9 @@
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
     "runtimeCommit": "f5b263011075160d8cea87978641d31a83971ff2",
     "artifactId": 16804903326,
-    "artifactSha256": "4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819"
+    "artifactSha256": "4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819",
+    "gatePackStatus": "PENDING_DEPLOYMENT",
+    "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa"
   },
   "baselineArchiveStatus": "WORKFLOW_ARTIFACT_CAPTURED_PRIVATE_ARCHIVE_PUSH_BLOCKED_MISSING_NUGS_ARCHIVE_TOKEN",
   "baselineArchiveRunId": 49187316838,
@@ -89,5 +117,20 @@
     "note": "The Product repository hosts governance, publication workflows and multiple historical N.U project records; it is not a second runtime pack. All 82 open PRs were closed and recorded in the archive document. Historical branch refs remain as parked pointers; no runtime deployment is sourced from them."
   },
   "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
-  "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
+  "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
+  "gatePack": {
+    "status": "ACTIVE",
+    "homeOnly": true,
+    "mainDefault": true,
+    "singleDeployment": true,
+    "noIframe": true,
+    "oneRuntimeAtATime": true,
+    "holdToSwitch": true,
+    "explicitConfirmRequired": true,
+    "inactivityHours": 24,
+    "emergencyDataClearOnConfirmedExit": true,
+    "mainDataPreservedOnEmergencyExit": true,
+    "candidatePromotionEligible": false,
+    "deploymentStatus": "PENDING_DEPLOYMENT"
+  }
 }

@@ -1,3 +1,19 @@
+## اصلاحیهٔ مالک — فعال‌سازی Gate Pack و چرخهٔ موقت Emergency (2026-12-19)
+
+این تصمیم، محدودیت‌های 2026-12-14 دربارهٔ «Emergency کاملاً پارک و Gate Pack خاموش» را فقط در محدودهٔ تست موقت جایگزین می‌کند؛ سایر مرزهای انتشار و مالکیت پابرجا هستند.
+
+- یک **Product GitHub Pages deployment** و یک URL ثابت باقی می‌ماند: https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html
+- Main پیش‌فرض است و روی SHA دقیق `f5b263011075160d8cea87978641d31a83971ff2` باقی می‌ماند.
+- Emergency Candidate موقت QA است: `NUGS-EMERGENCY-L2-20261219-777B71E0`، SHA `ca1d660f8e72aaa49d39a95c79b787b836624daa`، شاخهٔ `emergency/l2-candidate-2026-12-17`.
+- Gate Pack فقط در Home نمایش داده می‌شود. تعویض فقط با نگه‌داشتن کنترل و تأیید صریح انجام می‌شود. در هر لحظه فقط یک Runtime فعال است؛ iframe و Runtime موازی ممنوع‌اند.
+- ورود مستقیم به مسیر Emergency بدون نشست معتبر Gate Pack مسدود است. Emergency Pages مستقل، deployment دوم و URL مستقل Emergency مجاز نیستند.
+- داده‌ها، localStorage، CacheStorage و Service Workerهای Emergency از Main جدا هستند. خروج تأییدشده فقط state اضطراری را پاک می‌کند و دادهٔ Main را حفظ می‌کند. نشست Emergency پس از 24 ساعت بی‌فعالیتی منقضی می‌شود.
+- Machine QA، Static Integrity و No-Deploy برای SHA دقیق Candidate همگی PASS هستند؛ Human QA و Owner Product Approval همچنان PENDING هستند.
+- تستر فقط از URL canonical وارد می‌شود. گزارش انسانی: [NUGS Emergency L2 Human QA](https://github.com/mobinabinshun-beep/Manual-Testing-and-Reporting-Log/blob/main/reports/human/NUGS-EMERGENCY-L2-20261219-777B71E0-HUMAN-QA-fa.md).
+- پس از تست، هیچ Merge، Promotion، پاک‌سازی Candidate، خالی‌کردن مخزن یا خاموش‌کردن Gate Pack خودکار انجام نمی‌شود؛ هر مرحله فقط با دستور بعدی مالک اجرا می‌شود.
+- Emergency repository Pages setting هنوز `ENABLED_UNVERIFIED` است و عمداً برای انتشار استفاده نمی‌شود؛ workflow انتشار فقط در Product repository و روی همان canonical Pages deployment اجرا می‌شود.
+
+
 # سیاست واحد پک و دمو عمومی N.U
 
 **تصمیم مالک محصول — 2026-12-14**
