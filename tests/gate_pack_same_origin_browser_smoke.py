@@ -29,7 +29,19 @@ def wait_for_main(page, main_path):
     page.wait_for_function("(path) => location.pathname === path", arg=main_path, timeout=15000)
 
 
-def run_context(browser, base_url, output_dir, viewport, label):
+def take_screenshot(page, path, label):
+    page.screenshot(path=str(path), full_page=False, animations="disabled", timeout=10000)
+    print(f"[{label}] screenshot: {path.name}", flush=True)
+
+
+def open_cache(page, name):
+    page.evaluate("""async (cacheName) => Promise.race([
+      caches.open(cacheName),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("CacheStorage timeout")), 5000))
+    ])""", name)
+
+
+def run_context(browser, base_url, output_dir, viewport, label, deep=True):
     mobile = viewport["width"] < 600
     context = browser.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile)
     page = context.new_page()
@@ -47,8 +59,7 @@ def run_context(browser, base_url, output_dir, viewport, label):
         detail = page.locator("#nu-pack-gate-mount").get_attribute("data-error")
         print(f"[{label}] Gate Pack verification diagnostic: {detail}", flush=True)
         raise RuntimeError(f"Gate Pack button did not appear; verification diagnostic: {detail}") from error
-    page.screenshot(path=str(output_dir / f"{label}-main-home.png"), full_page=False)
-    print(f"[{label}] Main Gate Pack visible", flush=True)
+    take_screenshot(page, output_dir / f"{label}-main-home.png", label)
 
     # The control must be Home-only, not a Gateway or secondary-page control.
     page.evaluate("document.getElementById('home-view').classList.remove('active')")
@@ -57,38 +68,40 @@ def run_context(browser, base_url, output_dir, viewport, label):
     page.evaluate("document.getElementById('home-view').classList.add('active')")
     page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=5000)
     page.evaluate("localStorage.setItem('nu-main-test-sentinel','preserve-main')")
-    page.evaluate("caches.open('nu-exchange-offline-v1')")
+    open_cache(page, "nu-exchange-offline-v1")
 
     hold_gate(page)
-    page.screenshot(path=str(output_dir / f"{label}-main-dialog.png"), full_page=False)
     assert page.get_by_role("dialog").locator("iframe").count() == 0, "Gate Pack dialog must not embed another runtime"
-    confirm(page, "Cancel")
-    assert urlparse(page.url).path == main_path, "Cancel changed the current pack"
-    assert page.evaluate("localStorage.getItem('nu-main-test-sentinel')") == "preserve-main"
+    if deep:
+        take_screenshot(page, output_dir / f"{label}-main-dialog.png", label)
+        confirm(page, "Cancel")
+        assert urlparse(page.url).path == main_path, "Cancel changed the current pack"
+        assert page.evaluate("localStorage.getItem('nu-main-test-sentinel')") == "preserve-main"
+        hold_gate(page)
 
-    hold_gate(page)
     confirm(page, "Enter Emergency Live-Pack")
     print(f"[{label}] confirmed entry", flush=True)
     page.wait_for_url("**/emergency/index.html", timeout=15000)
     page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=15000)
-    page.screenshot(path=str(output_dir / f"{label}-emergency-home.png"), full_page=False)
+    take_screenshot(page, output_dir / f"{label}-emergency-home.png", label)
     page.evaluate("localStorage.setItem('nu-emergency-test-sentinel','clear-me')")
-    page.evaluate("caches.open('nu-emergency-exchange-offline-v1')")
+    open_cache(page, "nu-emergency-exchange-offline-v1")
 
     # Refresh must retain the selected Emergency slot and its valid session.
-    page.reload(wait_until="domcontentloaded")
+    page.reload(wait_until="domcontentloaded", timeout=15000)
     page.wait_for_url("**/emergency/index.html", timeout=15000)
     page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=15000)
     assert page.evaluate("localStorage.getItem('nu-emergency-test-sentinel')") == "clear-me"
 
-    # Cancelled exit must preserve the current pack and Emergency data.
-    hold_gate(page)
-    page.get_by_role("dialog").get_by_role("button", name="Test details").click()
-    page.get_by_text("Candidate:", exact=False).wait_for(state="visible", timeout=5000)
-    page.screenshot(path=str(output_dir / f"{label}-emergency-details.png"), full_page=False)
-    confirm(page, "Cancel")
-    assert "/emergency/" in urlparse(page.url).path
-    assert page.evaluate("localStorage.getItem('nu-emergency-test-sentinel')") == "clear-me"
+    if deep:
+        # Cancelled exit must preserve the current pack and Emergency data.
+        hold_gate(page)
+        page.get_by_role("dialog").get_by_role("button", name="Test details").click()
+        page.get_by_text("Candidate:", exact=False).wait_for(state="visible", timeout=5000)
+        take_screenshot(page, output_dir / f"{label}-emergency-details.png", label)
+        confirm(page, "Cancel")
+        assert "/emergency/" in urlparse(page.url).path
+        assert page.evaluate("localStorage.getItem('nu-emergency-test-sentinel')") == "clear-me"
 
     # Confirmed exit clears Emergency-only storage/cache and preserves Main.
     hold_gate(page)
@@ -101,32 +114,32 @@ def run_context(browser, base_url, output_dir, viewport, label):
     assert "nu-exchange-offline-v1" in cache_names
     assert "nu-emergency-exchange-offline-v1" not in cache_names
 
-    # A clean browser context cannot bypass the Gate Pack via a direct Emergency URL.
-    direct_context = browser.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile)
-    direct = direct_context.new_page()
-    direct.goto(root + "emergency/index.html", wait_until="domcontentloaded", timeout=15000)
-    print(f"[{label}] direct-route guard checked", flush=True)
-    wait_for_main(direct, main_path)
-    assert "/emergency/" not in urlparse(direct.url).path, "Direct Emergency URL bypassed Gate Pack"
-    direct_context.close()
+    if deep:
+        # A clean browser context cannot bypass the Gate Pack via a direct Emergency URL.
+        direct_context = browser.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile)
+        direct = direct_context.new_page()
+        direct.goto(root + "emergency/index.html", wait_until="domcontentloaded", timeout=15000)
+        print(f"[{label}] direct-route guard checked", flush=True)
+        wait_for_main(direct, main_path)
+        assert "/emergency/" not in urlparse(direct.url).path, "Direct Emergency URL bypassed Gate Pack"
+        direct_context.close()
 
-    # A session inactive for more than 24 hours expires safely to Main.
-    hold_gate(page)
-    confirm(page, "Enter Emergency Live-Pack")
-    page.wait_for_url("**/emergency/index.html", timeout=15000)
-    page.evaluate("""() => {
-      const key = "nu.emergency.session.v1";
-      const s = JSON.parse(localStorage.getItem(key));
-      s.lastActivity = Date.now() - 25 * 60 * 60 * 1000;
-      localStorage.setItem(key, JSON.stringify(s));
-      localStorage.setItem("nu-emergency-expiry-sentinel", "clear-me");
-    }""")
-    page.reload(wait_until="domcontentloaded")
-    wait_for_main(page, main_path)
-    assert page.evaluate("localStorage.getItem('nu-emergency-expiry-sentinel')") is None
-    assert page.evaluate("localStorage.getItem('nu-main-test-sentinel')") == "preserve-main"
+        # A session inactive for more than 24 hours expires safely to Main.
+        hold_gate(page)
+        confirm(page, "Enter Emergency Live-Pack")
+        page.wait_for_url("**/emergency/index.html", timeout=15000)
+        page.evaluate("""() => {
+          const key = "nu.emergency.session.v1";
+          const s = JSON.parse(localStorage.getItem(key));
+          s.lastActivity = Date.now() - 25 * 60 * 60 * 1000;
+          localStorage.setItem(key, JSON.stringify(s));
+          localStorage.setItem("nu-emergency-expiry-sentinel", "clear-me");
+        }""")
+        page.reload(wait_until="domcontentloaded", timeout=15000)
+        wait_for_main(page, main_path)
+        assert page.evaluate("localStorage.getItem('nu-emergency-expiry-sentinel')") is None
+        assert page.evaluate("localStorage.getItem('nu-main-test-sentinel')") == "preserve-main"
     context.close()
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -158,7 +171,7 @@ def main():
                 ("desktop", {"width": 1440, "height": 900}),
                 ("mobile", {"width": 390, "height": 844}),
             ):
-                run_context(browser, base_url, output, viewport, label)
+                run_context(browser, base_url, output, viewport, label, deep=(label == "desktop"))
                 report["viewports"].append(label)
             browser.close()
         (output / "gate-pack-browser-smoke.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -33,7 +33,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-gate-pack-v3
+  group: github-pages-gate-pack-v4
   cancel-in-progress: false
 
 jobs:
