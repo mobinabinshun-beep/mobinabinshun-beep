@@ -89,7 +89,7 @@
       if(notice&&!emergency){const p=document.createElement("p");p.className="nu-pack-notice";p.setAttribute("role","status");p.textContent=notice;mount.append(p);sessionStorage.removeItem("nu.emergency.returnNotice");}
       render();new MutationObserver(render).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});
       if(emergency)setInterval(async()=>{try{await verify();if(!validSession())throw Error("session expired");}catch(_){try{await clearEmergency();}catch(__){}sessionStorage.setItem("nu.emergency.returnNotice","Emergency candidate is no longer active. Main remains available.");location.replace(mainUrl.href);}},30000);
-    }catch(_){mount.hidden=true;if(emergency){try{await clearEmergency();}catch(__){}sessionStorage.setItem("nu.emergency.returnNotice","Emergency entry was blocked because candidate verification failed.");location.replace(mainUrl.href);}}
+    }catch(error){console.error("Gate Pack verification failed:",error);mount.dataset.error=String(error?.message||error);mount.hidden=true;if(emergency){try{await clearEmergency();}catch(__){}sessionStorage.setItem("nu.emergency.returnNotice","Emergency entry was blocked because candidate verification failed.");location.replace(mainUrl.href);}}
   }
   boot();
 })();

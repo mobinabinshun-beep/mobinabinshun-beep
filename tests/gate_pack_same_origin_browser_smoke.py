@@ -41,7 +41,12 @@ def run_context(browser, base_url, output_dir, viewport, label):
     page.on("console", lambda message: print(f"[{label}] CONSOLE-ERROR: {message.text}", flush=True) if message.type == "error" else None)
     print(f"[{label}] open Main", flush=True)
     page.goto(root + "index.html", wait_until="domcontentloaded", timeout=15000)
-    page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=15000)
+    try:
+        page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=15000)
+    except Exception as error:
+        detail = page.locator("#nu-pack-gate-mount").get_attribute("data-error")
+        print(f"[{label}] Gate Pack verification diagnostic: {detail}", flush=True)
+        raise RuntimeError(f"Gate Pack button did not appear; verification diagnostic: {detail}") from error
     page.screenshot(path=str(output_dir / f"{label}-main-home.png"), full_page=False)
     print(f"[{label}] Main Gate Pack visible", flush=True)
 
