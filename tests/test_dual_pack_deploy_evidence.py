@@ -9,16 +9,25 @@ ROOT = Path(__file__).resolve().parents[1]
 class SingleLivePackDeployEvidenceTests(unittest.TestCase):
     def test_deploy_workflow_pins_the_exact_main_commit_and_source_identity(self):
         workflow = (ROOT / ".github/workflows/deploy-live-pack-pages.yml").read_text(encoding="utf-8")
-        self.assertIn("git clone --depth 1 https://github.com/mobinabinshun-beep/Live-Pack.git site", workflow)
-        self.assertIn('test "$LIVE_PACK_COMMIT" = "$INPUT_LIVE_PACK_SHA"', workflow)
+        self.assertIn("git init site", workflow)
+        self.assertIn('git -C site fetch --depth 1 origin "$LIVE_PACK_COMMIT"', workflow)
+        self.assertIn('test "$(git -C site rev-parse HEAD)" = "$LIVE_PACK_COMMIT"', workflow)
+        self.assertIn("single-live-pack-manifest.json", workflow)
+        self.assertIn("INPUT_LIVE_PACK_SHA", workflow)
         self.assertIn("EXPECTED_SOURCE_SHA", workflow)
+        self.assertIn("EMERGENCY_PACK_COMMIT", workflow)
+        self.assertIn("Emergency-Live-Pack.git", workflow)
+        self.assertIn("fetch_emergency_qa_evidence.py", workflow)
+        self.assertIn("build_same_origin_gate_pack.py", workflow)
+        self.assertIn("gate_pack_same_origin_browser_smoke.py", workflow)
+        self.assertIn("Emergency main must remain runtime-empty", workflow)
         self.assertIn("publication_guard.py", workflow)
         self.assertIn("actions/deploy-pages@", workflow)
         self.assertIn("packSha", workflow)
         self.assertIn("buildId", workflow)
         self.assertIn("runtimeCommit", workflow)
         self.assertIn("runtimeMachineQa", workflow)
-        self.assertIn("same-commit Machine QA evidence", workflow)
+        self.assertIn("SINGLE_CANONICAL_LIVE_PACK_WITH_TEMPORARY_QA_SLOT", workflow)
 
     def test_product_to_live_promotion_is_retired_and_cannot_create_a_second_source(self):
         workflow = (ROOT / ".github/workflows/promote-live-pack-candidate.yml").read_text(encoding="utf-8")
