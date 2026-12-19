@@ -105,10 +105,10 @@
     "gatePackStatus": "PENDING_DEPLOYMENT",
     "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
     "lastAttempt": {
-      "runId": 50455646291,
-      "status": "BLOCKED_BEFORE_UPLOAD",
-      "reason": "The deployment job ran the previous legacy contract-test revision, which still asserted the retired Gate Pack-disabled manifest. The test contract was updated to the owner-authorized same-origin QA-slot policy; no Pages artifact was uploaded and no public deployment was changed.",
-      "workflowFixCommit": "d6d9db019946b0044a0bbc8e3659799b827cd267"
+      "runId": 50455771459,
+      "status": "STALLED_BEFORE_UPLOAD",
+      "reason": "The first browser-smoke attempt did not complete within the expected observation window; no artifact upload or Pages deployment step was reached. A Main registry identity comparison was corrected and the browser smoke now has bounded timeouts/stage logs.",
+      "workflowFixCommit": "10c21441295d77ce91b099aed370055f749d2122"
     },
     "attemptHistory": [
       {
@@ -129,6 +129,12 @@
         "status": "BLOCKED_BEFORE_UPLOAD",
         "reason": "The deployment job ran the previous legacy contract-test revision, which still asserted the retired Gate Pack-disabled manifest. The test contract was updated to the owner-authorized same-origin QA-slot policy; no Pages artifact was uploaded and no public deployment was changed.",
         "workflowFixCommit": "d6d9db019946b0044a0bbc8e3659799b827cd267"
+      },
+      {
+        "runId": 50455771459,
+        "status": "STALLED_BEFORE_UPLOAD",
+        "reason": "The first browser-smoke attempt did not complete within the expected observation window; no artifact upload or Pages deployment step was reached. A Main registry identity comparison was corrected and the browser smoke now has bounded timeouts/stage logs.",
+        "workflowFixCommit": "10c21441295d77ce91b099aed370055f749d2122"
       }
     ]
   },
