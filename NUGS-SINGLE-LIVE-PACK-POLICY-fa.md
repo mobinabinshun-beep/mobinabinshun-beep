@@ -1,3 +1,10 @@
+### ثبت تلاش پنجم انتشار و اصلاح هویت Main در Gate Pack — 2026-12-19
+
+- اجرای `50456453294` از build و تولید artifact عبور کرد، اما Browser Smoke در Home نتوانست کنترل Gate Pack را ببیند؛ هیچ artifact آپلود و هیچ deployment عمومی انجام نشد.
+- علت دقیق: کد Gate Pack، هویت Main را به `registry.packCommit` (فیلد وجودندارد) مقایسه می‌کرد، در حالی‌که هویت معتبر در `registry.main.packCommit` است.
+- اصلاح: commit `0682e4267901373799f647e87f1dfcb156656a8b` و regression assertion متناظر. Smoke اکنون خطاهای Console/Page را نیز در log ثبت می‌کند.
+- اجرای بعدی از ابتدا تمام گیت‌ها و تست مرورگر را تکرار می‌کند.
+
 ### ثبت تلاش چهارم انتشار و جداسازی صف Browser Smoke — 2026-12-19
 
 - اجرای `50455771459` پس از عبور از pinها، شواهد و نصب Chromium در مرحلهٔ Build/Browser Smoke باقی ماند؛ به Upload یا Deploy نرسید.
