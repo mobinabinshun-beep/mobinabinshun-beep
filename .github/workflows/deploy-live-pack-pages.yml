@@ -32,6 +32,7 @@ concurrency:
 jobs:
   deploy-live-pack:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

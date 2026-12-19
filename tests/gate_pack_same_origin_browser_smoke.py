@@ -13,11 +13,11 @@ from playwright.sync_api import sync_playwright
 
 def hold_gate(page):
     button = page.locator(".nu-pack-gate-button")
-    button.wait_for(state="visible", timeout=30000)
+    button.wait_for(state="visible", timeout=15000)
     button.evaluate("(el) => el.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, button:0, pointerType:'touch'}))")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(350)
     button.evaluate("(el) => el.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, button:0, pointerType:'touch'}))")
-    page.get_by_role("dialog").wait_for(state="visible", timeout=10000)
+    page.get_by_role("dialog").wait_for(state="visible", timeout=8000)
 
 
 def confirm(page, name):
@@ -35,9 +35,13 @@ def run_context(browser, base_url, output_dir, viewport, label):
     page = context.new_page()
     root = base_url.rstrip("/") + "/"
     main_path = urlparse(root).path.rstrip("/") + "/index.html"
-    page.goto(root + "index.html", wait_until="domcontentloaded")
+    page.set_default_timeout(12000)
+    page.set_default_navigation_timeout(15000)
+    print(f"[{label}] open Main")
+    page.goto(root + "index.html", wait_until="domcontentloaded", timeout=15000)
     page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=30000)
-    page.screenshot(path=str(output_dir / f"{label}-main-home.png"), full_page=True)
+    page.screenshot(path=str(output_dir / f"{label}-main-home.png"), full_page=False)
+    print(f"[{label}] Main Gate Pack visible")
 
     # The control must be Home-only, not a Gateway or secondary-page control.
     page.evaluate("document.getElementById('home-view').classList.remove('active')")
@@ -57,6 +61,7 @@ def run_context(browser, base_url, output_dir, viewport, label):
 
     hold_gate(page)
     confirm(page, "Enter Emergency Live-Pack")
+    print(f"[{label}] confirmed entry")
     page.wait_for_url("**/emergency/index.html", timeout=30000)
     page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=30000)
     page.screenshot(path=str(output_dir / f"{label}-emergency-home.png"), full_page=True)
@@ -81,6 +86,7 @@ def run_context(browser, base_url, output_dir, viewport, label):
     # Confirmed exit clears Emergency-only storage/cache and preserves Main.
     hold_gate(page)
     confirm(page, "Return to Live-Pack")
+    print(f"[{label}] confirmed exit")
     wait_for_main(page, main_path)
     assert page.evaluate("localStorage.getItem('nu-main-test-sentinel')") == "preserve-main"
     assert page.evaluate("localStorage.getItem('nu-emergency-test-sentinel')") is None
@@ -91,7 +97,8 @@ def run_context(browser, base_url, output_dir, viewport, label):
     # A clean browser context cannot bypass the Gate Pack via a direct Emergency URL.
     direct_context = browser.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile)
     direct = direct_context.new_page()
-    direct.goto(root + "emergency/index.html", wait_until="domcontentloaded")
+    direct.goto(root + "emergency/index.html", wait_until="domcontentloaded", timeout=15000)
+    print(f"[{label}] direct-route guard checked")
     wait_for_main(direct, main_path)
     assert "/emergency/" not in urlparse(direct.url).path, "Direct Emergency URL bypassed Gate Pack"
     direct_context.close()
