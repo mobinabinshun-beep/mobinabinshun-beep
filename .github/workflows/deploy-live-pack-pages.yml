@@ -117,7 +117,7 @@ jobs:
           print(f"Verified {len(refs)} local references across {len(pages)} pages")
           PY
 
-      - name: Stamp exact Main identity and verify its pinned Machine QA runs
+      - name: Stamp exact Main identity and verify same-commit Machine QA evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
