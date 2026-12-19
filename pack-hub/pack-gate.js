@@ -34,13 +34,13 @@
     const p=await getJson(at("emergency/pack-passport.json"));
     if(p.candidateId!==e.candidateId||p.candidateCommit!==e.packCommit||p.packCommit!==e.packCommit||p.manifestSha256!==hash)throw Error("passport mismatch");
     const b=await getJson(at("build-info.json"));
-    const currentPack=emergency?e:m.main;
+    const currentPack=emergency?e:m;
     const currentPassport=emergency?p:b;
     if(!currentPack)throw Error("current pack object missing; registry keys="+Object.keys(m).join(",")+"; main keys="+Object.keys(m.main||{}).join(","));
     if(!currentPassport)throw Error("current passport object missing; emergency="+emergency);
     if(!currentPack.packCommit||!currentPassport.packCommit)throw Error("packCommit missing; pack keys="+Object.keys(currentPack).join(",")+"; passport keys="+Object.keys(currentPassport).join(","));
-    if(currentPack.packCommit!==currentPassport.packCommit)throw Error("current pack passport mismatch");
-    if(b.packCommit!==m.main.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.main.packCommit)throw Error("Main identity mismatch");
+    if(!(currentPack.packCommit === currentPassport.packCommit))throw Error("current pack passport mismatch");
+    if(b.packCommit!==m.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.packCommit)throw Error("Main identity mismatch");
     registry=r;verified=true;return r;
   }
   const session=()=>{try{return JSON.parse(localStorage.getItem(sessionKey)||"null");}catch(_){return null;}};
