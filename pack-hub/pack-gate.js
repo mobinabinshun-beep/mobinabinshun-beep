@@ -37,7 +37,7 @@
     const currentPack=emergency?e:m.main;
     const currentPassport=emergency?p:b;
     if(!(currentPack.packCommit === currentPassport.packCommit))throw Error("current pack passport mismatch");
-    if(b.packCommit!==m.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.packCommit)throw Error("Main identity mismatch");
+    if(b.packCommit!==m.main.packCommit||b.runtimeMachineQa?.status!=="PASS"||b.runtimeMachineQa?.commit!==m.main.packCommit)throw Error("Main identity mismatch");
     registry=r;verified=true;return r;
   }
   const session=()=>{try{return JSON.parse(localStorage.getItem(sessionKey)||"null");}catch(_){return null;}};
