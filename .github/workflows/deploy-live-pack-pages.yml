@@ -8,6 +8,13 @@ on:
     paths:
       - "NUGS-SINGLE-LIVE-PACK-POLICY-fa.md"
       - "single-live-pack-manifest.json"
+      - "pack-hub/**"
+      - "scripts/build_same_origin_gate_pack.py"
+      - "scripts/fetch_emergency_qa_evidence.py"
+      - "tests/gate_pack_same_origin_browser_smoke.py"
+      - "tests/test_build_same_origin_gate_pack.py"
+      - "tests/nu-home-menu-and-gateway.test.js"
+      - ".github/workflows/deploy-live-pack-pages.yml"
   workflow_dispatch:
     inputs:
       expected_live_pack_sha:

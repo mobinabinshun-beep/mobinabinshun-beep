@@ -23,6 +23,9 @@ on:
       - "scripts/report_agent.py"
       - "tests/test_report_agent.py"
       - "tests/test_report_agent_workflow_contract.py"
+      - "scripts/build_same_origin_gate_pack.py"
+      - "scripts/fetch_emergency_qa_evidence.py"
+      - "tests/**"
       - "docs/operations/NUGS-HUMAN-REPORT-AGENT.md"
   push:
     branches:
@@ -35,6 +38,12 @@ on:
       - "tests/test_capture_baseline_workflow.py"
       - "tests/dual_pack_hub_browser_smoke.py"
       - "scripts/build_dual_pack_site.py"
+      - "scripts/build_same_origin_gate_pack.py"
+      - "scripts/fetch_emergency_qa_evidence.py"
+      - "tests/**"
+      - ".github/workflows/nugs-publication-security-contract.yml"
+      - ".github/workflows/deploy-live-pack-pages.yml"
+      - "NUGS-SINGLE-LIVE-PACK-POLICY-fa.md"
       - "pack-hub/**"
       - "single-live-pack-manifest.json"
       - ".github/workflows/promote-live-pack-candidate.yml"
