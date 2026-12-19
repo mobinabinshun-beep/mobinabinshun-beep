@@ -15,14 +15,14 @@ def hold_gate(page):
     button = page.locator(".nu-pack-gate-button")
     button.wait_for(state="visible", timeout=15000)
     button.evaluate("(el) => el.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, button:0, pointerType:'touch'}))")
-    page.wait_for_timeout(350)
+    page.wait_for_timeout(700)
     button.evaluate("(el) => el.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, button:0, pointerType:'touch'}))")
     page.get_by_role("dialog").wait_for(state="visible", timeout=8000)
 
 
 def confirm(page, name):
     page.get_by_role("dialog").get_by_role("button", name=name).click()
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(350)
 
 
 def wait_for_main(page, main_path):
