@@ -190,3 +190,30 @@ The emergency blank state is a safe neutral baseline, not the final background d
 - همگرایی refها انجام شد.
 - پروفایل واقعی پس‌زمینه، بهینه‌سازی SVG/CSS، تازه‌سازی کامل Emergency از Main فعلی، آرشیو کامل درخت Candidateها، انتشار read-back و Human QA هنوز باز هستند.
 - رنگ، اعداد، HUD، Wallet و قواعد بازی خارج از دامنه و دست‌نخورده می‌مانند.
+
+
+## 11. آرشیو کامل Candidateها و وضعیت انتشار — 2026-12-20
+
+### Full-tree archive
+- Archive commit: 2cce26efde39a6a4a0932148f556b11e5e222d0f.
+- Archive tree: e105416db926bcaddaf1186f7de471ce9fcd2b10.
+- Index: 03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-RUNTIME-CANDIDATE-CONSOLIDATION-2026-12-20/SNAPSHOT-INDEX.md.
+- Six exact source trees archived: Live-Pack 418aa15 (93 files), 984fcd3 (94), 777b71e (95), 0c3c185 (96); Emergency ca1d660 (89), and runtime-empty Emergency main 1d3c12b (3).
+- Read-back compared every archived path and blob SHA to each source tree: 470/470 matches; zero missing files and zero blob mismatches.
+- The automated Archive workflow run 50586503716 failed before runner start (no steps/logs). The complete snapshot was instead constructed directly from Git objects and independently read-back verified; the archive success does not depend on that workflow.
+
+### Runtime branch convergence
+- Live-Pack: 33/33 branch refs now point to 0c3c185…; one unique tip. Historical 418 and 984 tips were ancestors of Main, so fast-forwarding preserved their history.
+- Emergency: 11 refs now point to runtime-empty main 1d3c12…; one workbench candidate remains at ca1d660…; two intended tips total.
+- Emergency candidate is not a newer superset: its refresh source is 777b71e… and its tree differs from current Live-Pack Main (24 shared files changed, 20 Emergency-only, 27 Live-only). Do not merge the whole snapshot.
+
+### Maya training audit
+- Canonical Brain report: https://github.com/mobinabinshun-beep/NU-Brain-Repository-NUGS/blob/main/docs/MAYA-NUGS-TRAINING-READINESS-AUDIT-2026-12-20-fa.md.
+- Model profile is DESIGN_ONLY; no checkpoint/tokenizer; 25 curriculum domains all pending source/license review; 9 planned sources pending; 16 synthetic examples remain CANDIDATE.
+- Factory and Brain foundations are present but do not constitute model training or a trained runtime. Training is blocked until provenance/license/privacy/quality review, ingestion, corpus/splits, tokenizer and benchmark are complete.
+
+### Deployment attempts
+- Run 50579080778: 20-minute timeout in same-origin Gate Pack browser smoke after desktop Home screenshot; no upload or deploy.
+- Run 50586418956: unit test failed because test expected 83 Emergency files while actual manifest/tree count is 89; browser smoke did not execute; no upload or deploy.
+- The test assertion is updated to 89; the Home-only check now uses real navigation rather than in-place class mutation. The next run must prove both changes before any deployment claim.
+- Job timeout is 35 minutes; the predeploy and public browser smoke steps each have an 8-minute timeout. Guards and publication checks remain enabled.

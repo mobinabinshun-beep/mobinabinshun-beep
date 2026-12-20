@@ -1,6 +1,6 @@
 # چک‌لیست بازیابی عملیاتی و یکپارچه‌سازی Runtime — 2026-12-20
 
-**وضعیت:** ممیزی و همگرایی شاخه‌ها انجام شده؛ اصلاح واقعی بار رندر پس‌زمینه، آرشیو کامل Candidateها و انتشار هنوز باز است.
+**وضعیت:** همگرایی شاخه‌ها و آرشیو کامل Candidateها انجام شده؛ اصلاح واقعی بار رندر پس‌زمینه و انتشار هنوز باز است.
 
 ## 1. دستور مالک که مبنای اجراست
 
@@ -43,9 +43,9 @@
 - [ ] بازبینی file-by-file تمام 24 فایل مشترکِ متفاوت بین Main و Candidate Emergency.
 - [ ] تفکیک تغییرات مفید Candidate از تغییرات صرفاً namespace، metadata و snapshot قدیمی.
 - [ ] تازه‌سازی میزکار Emergency از Main جاری، با حفظ namespaceهای اضطراری و بدون کپی کورکورانهٔ کل Snapshot قدیمی.
-- [ ] ساخت snapshot کامل و قابل‌بازیابی از هر Candidate متمایز در آرشیو خصوصی؛ بکاپ 9 فایل تغییرکرده، آرشیو کامل درخت Candidate محسوب نمی‌شود.
-- [ ] ثبت manifest شامل SHA، tree SHA، فهرست فایل‌ها، blob SHA، اندازه، تست‌ها، provenance و تصمیم merge/park برای هر Candidate.
-- [ ] پس از read-back آرشیو، نگه‌داشتن فقط دو slot منطقی: Main Live-Pack و Emergency workbench؛ هیچ Candidate انتخاب‌پذیر/عمومی دیگری باقی نماند.
+- [x] ساخت snapshot کامل و قابل‌بازیابی از تمام tipهای متمایز در آرشیو خصوصی؛ Archive commit: 2cce26efde39a6a4a0932148f556b11e5e222d0f.
+- [x] ثبت manifest شامل SHA، tree SHA، فهرست مسیرها، blob SHA، اندازه و provenance در SNAPSHOT-INDEX.md؛ read-back هر 470 فایل: 0 missing و 0 blob mismatch.
+- [x] پس از read-back آرشیو، فقط دو slot منطقی نگه داشته شد: Main Live-Pack و Emergency workbench؛ refs تاریخی به Main همگرا شدند.
 
 ### P0 — انتشار و تست
 
@@ -58,8 +58,8 @@
 
 ### P1 — Maya و ابزارهای تیم
 
-- [ ] یافتن مرجع canonical پروژه/مخزن Maya و خواندن تمام قراردادها و برنامهٔ آموزشی آن.
-- [ ] ثبت وضعیت واقعی زیرساخت، قابلیت‌های اجراشده، قابلیت‌های ناقص، تست‌ها و وابستگی‌ها.
+- [x] یافتن مخازن canonical Maya و خواندن اسناد Brain/Tools/Core/Motor؛ گزارش کامل: https://github.com/mobinabinshun-beep/NU-Brain-Repository-NUGS/blob/main/docs/MAYA-NUGS-TRAINING-READINESS-AUDIT-2026-12-20-fa.md
+- [x] ثبت وضعیت واقعی زیرساخت، قابلیت‌های اجراشده، قابلیت‌های ناقص، تست‌ها و وابستگی‌ها در گزارش MAYA.NUGS.
 - [ ] تکمیل آموزش Maya فقط بر اساس اسناد و APIهای واقعی؛ بدون ساخت موازی یا سؤال تکراری از مالک.
 - [ ] اتصال Maya به چرخهٔ Emergency → مشاهده → اصلاح → تست → ثبت شواهد → انتقال کنترل‌شده به Live-Pack، پس از اثبات ایمنی.
 
@@ -105,3 +105,29 @@
 6. کار مستقل (profile، archive، docs، test repair) موازی پیش برود؛ سؤال فقط وقتی مجاز است که یک unknown واقعاً جلوی اقدام امن را بگیرد.
 7. Machine QA، Human QA و Owner Approval جدا بمانند.
 8. هیچ کار را «تمام‌شده» اعلام نکن تا artifact، URL، SHA، شواهد و checklist همان مرحله read-back شده باشند.
+
+
+## 8. نتیجهٔ آرشیو کامل Runtimeها و وضعیت Maya — 2026-12-20
+
+### آرشیو کامل Runtimeها
+- Archive commit: 2cce26efde39a6a4a0932148f556b11e5e222d0f
+- Archive tree: e105416db926bcaddaf1186f7de471ce9fcd2b10
+- Snapshot index: 03-PROJECT-ARCHIVES/NIROO-UNIVERSE/2026/NU-RUNTIME-CANDIDATE-CONSOLIDATION-2026-12-20/SNAPSHOT-INDEX.md
+- شش snapshot کامل با 470 فایل منبع آرشیو شد: Live-Pack 418/984/777/0c و Emergency ca1d/1d3.
+- read-back دقیق مسیر و blob SHA: 470/470 match؛ هیچ فایل مفقود یا blob mismatch وجود ندارد.
+- workflow اتوماتیک آرشیو run 50586503716 قبل از شروع runner شکست خورد؛ آرشیو نهایی از Git objectها به‌صورت مستقیم ساخته و read-back شد. وضعیت آرشیو به workflow شکست‌خورده متکی نیست.
+
+### Maya
+- مرجع canonical: NU-Brain-Repository-NUGS؛ گزارش کامل وضعیت: [MAYA-NUGS Training Readiness Audit](https://github.com/mobinabinshun-beep/NU-Brain-Repository-NUGS/blob/main/docs/MAYA-NUGS-TRAINING-READINESS-AUDIT-2026-12-20-fa.md).
+- Foundation و Factory محدود وجود دارند؛ مدل آموزش‌دیده وجود ندارد: profile=DESIGN_ONLY، checkpoint/tokenizer unavailable.
+- Curriculum: 25 حوزه؛ تمام 25 حوزه source/license review pending و training data NOT_INGESTED.
+- Source plan: 9 منبع pending review؛ corpus-candidates: 16 نمونه، همه CANDIDATE و هیچ‌کدام approved نیستند.
+- Tools PRهای MAYA #71/#73/#77/#79/#83 هنوز Candidate/Open هستند؛ هیچ‌کدام merge یا به‌عنوان مدل آموزش‌دیده پذیرفته نشده‌اند.
+- Training باید تا تکمیل source/license/privacy/quality review، corpus، split، tokenizer و benchmark قفل‌شده اجرا نشود.
+- آخرین Tools CIهای قابل مشاهده failure هستند و job log/steps برای runهای بررسی‌شده در دسترس نبود؛ بنابراین CI PASS ادعا نمی‌شود.
+
+### آخرین مانع انتشار
+- run 50579080778: timeout در Gate Pack browser smoke؛ هیچ upload/deploy انجام نشد.
+- run 50586418956: unit test به‌علت مقدار stale برابر 83 شکست خورد؛ مقدار واقعی و manifest برابر 89 است. browser smoke جدید در آن run اجرا نشد.
+- assertion به 89 اصلاح شده؛ run بعدی باید unit tests و سپس navigation-based browser smoke را واقعاً اجرا کند.
+- job timeout به 35 دقیقه و هر browser smoke step به 8 دقیقه محدود شد تا failure دقیق ثبت شود؛ هیچ گیتی حذف یا bypass نشده است.

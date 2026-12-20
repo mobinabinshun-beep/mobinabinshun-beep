@@ -41,7 +41,7 @@ concurrency:
 jobs:
   deploy-live-pack:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -207,6 +207,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Assemble and browser-test the same-origin Gate Pack artifact
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           python -m unittest discover -s tests -p 'test_*.py'
@@ -295,6 +296,7 @@ jobs:
           echo "PUBLIC-GATE-PACK-VERIFIED: $PAGE_URL Main=$LIVE_PACK_COMMIT Emergency=$EMERGENCY_PACK_COMMIT"
 
       - name: Run public desktop/mobile Gate Pack browser smoke
+        timeout-minutes: 8
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |

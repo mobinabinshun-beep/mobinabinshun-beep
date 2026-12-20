@@ -27,7 +27,7 @@ class SingleLivePackContractTests(unittest.TestCase):
         self.assertEqual(manifest["emergency"]["candidateStatus"], "ACTIVE")
         self.assertFalse(manifest["emergency"]["publicDeploymentAllowed"])
         self.assertFalse(manifest["emergency"]["standaloneEmergencyPagesAllowed"])
-        self.assertEqual(manifest["emergency"]["workingTreeFileCount"], 83)
+        self.assertEqual(manifest["emergency"]["workingTreeFileCount"], 89)
         self.assertEqual(manifest["publicNavigation"]["emergencyRoute"], "GATE_PACK_ONLY")
         self.assertTrue(manifest["gatePack"]["singleDeployment"])
         self.assertTrue(manifest["gatePack"]["oneRuntimeAtATime"])
