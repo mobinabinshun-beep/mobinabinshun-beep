@@ -33,6 +33,7 @@ These documents define durable system behavior or architecture. If a dated imple
 ## Operations and implementation records
 
 - [Launcher identity tab and public UI decluttering change record (2026-11-29)](operations/LAUNCHER-IDENTITY-TAB-CHANGE-RECORD-2026-11-29.md)
+- [Background emergency blank mode, temporary gameplay loop and visual re-engineering handoff (2026-12-20)](operations/NU-BACKGROUND-EMERGENCY-NEUTRALIZATION-AND-VISUAL-REENGINEERING-2026-12-20-fa.md)
 
 These explain how a particular change was made. They are dated evidence, not automatically current requirements.
 

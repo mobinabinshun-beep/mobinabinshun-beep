@@ -536,3 +536,14 @@ The workflow is `workflow_dispatch` only. Exact inputs for the latest candidate:
 - `main_machine_run_id`: `49008643054`
 
 The Product candidate manifest already pins Main validation run `49006389448`, Emergency Machine QA `49006661123` and Emergency Integrity `49006661114`. The workflow must complete its built-site browser smoke before Pages write. Do not mark deployed unless the workflow reports success and the served routes/identities are read back.
+
+
+## 11. Owner clarification — emergency blank background and temporary gameplay loop (2026-12-20)
+
+The owner clarified that the current background was meant to be cleared completely during an emergency visual pass, while the separate 30-second gameplay showcase loop runs temporarily as a visual reference. The reason is the owner's reported experience of a heavy/poorly composed background with display failures. The intent is to permit human visual testing and layer-by-layer re-engineering, modification or removal, so the eventual background becomes meaningful, professional, responsive and reliable.
+
+This clarification resolves the previously missing *emergency sequence*; it does not claim that the final background layer map or final artwork has been approved. The canonical SVG remains unchanged. The dated implementation and acceptance contract is [NU background emergency neutralization and visual re-engineering (2026-12-20)](NU-BACKGROUND-EMERGENCY-NEUTRALIZATION-AND-VISUAL-REENGINEERING-2026-12-20-fa.md).
+
+The reported rendering/performance problem is owner-observed; no device trace or frame-time measurement yet proves that SVG file size is its root cause. The current SVG source is 5,012 characters. The emergency blank mode therefore removes the entire ambient background rendering path from the Home world rather than deleting or rewriting the artwork. The loop is a separate, non-interactive QA preview and must not be mistaken for the final background or a playable game.
+
+Issue #237's future visual-feedback work remains separately deferred; this clarification does not close its XP progression/notification defects or authorize a broad HUD redesign.

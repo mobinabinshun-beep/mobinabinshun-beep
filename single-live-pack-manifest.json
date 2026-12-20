@@ -7,7 +7,7 @@
   "main": {
     "repository": "mobinabinshun-beep/Live-Pack",
     "ref": "main",
-    "packCommit": "e162ecbe688a90a372ac874d5072d8065d4abef6",
+    "packCommit": "0c3c18519b8807db52e06fb0c22f7246742ed081",
     "entry": "./index.html",
     "runtimeAllowlist": ".github/security/publication-guard/runtime-allowlist.txt",
     "expectedRuntimeFileCount": 68,
@@ -15,12 +15,12 @@
     "releaseStatus": "QA_ONLY_NOT_PRODUCTION",
     "deploymentMode": "PUBLIC_QA_PREVIEW_WITH_TEMPORARY_QA_SLOT",
     "machineQaRunIds": [
-      50537154634,
-      50537154492
+      50578649656,
+      50578649579
     ],
-    "packageVersion": "0.5.9-gen1-owner-experience-qa",
-    "buildId": "e162ecbe688a90a372ac874d5072d8065d4abef6",
-    "packSha": "e162ecbe688a90a372ac874d5072d8065d4abef6",
+    "packageVersion": "0.5.10-gen1-background-neutral-qa",
+    "buildId": "0c3c18519b8807db52e06fb0c22f7246742ed081",
+    "packSha": "0c3c18519b8807db52e06fb0c22f7246742ed081",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
     "publicDeploymentStatus": "PENDING_DEPLOYMENT",
     "deploymentRunId": null,
@@ -30,22 +30,27 @@
     "branchRefCount": 33,
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
-    "machineQaCommit": "e162ecbe688a90a372ac874d5072d8065d4abef6",
+    "machineQaCommit": "0c3c18519b8807db52e06fb0c22f7246742ed081",
     "machineQaRunUrls": [
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50537154634",
-      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50537154492"
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50578649656",
+      "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50578649579"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Main candidate e162ecbe688a90a372ac874d5072d8065d4abef6 passed exact-SHA foundation tests and push validation. The currently served baseline is separately recorded in observedLiveBaseline (runtimeCommit fb33e950…), while the previous manifest deployment record is preserved in previousManifestDeployment. Deploy only through this Product workflow; verify the live build identity before human QA. Human QA and owner approval remain pending.",
+    "note": "Exact Main candidate 0c3c18519b8807db52e06fb0c22f7246742ed081 passed Foundation tests (including browser integration smoke) and push validation. Home world is in owner-directed emergency-blank mode; gameplay-loop.html is a temporary non-interactive public QA preview explicitly allowlisted as the only temporary QA file. Publication Guard remains unchanged and is run in two exact-allowlist stages (source inventory, then public output). The 2026-12-19 served baseline remains separately recorded with six source/live hash mismatches; deployment and live identity must be verified before Human QA. Human QA and owner approval remain pending.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
     "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA",
-    "pushQaRunId": 50537154634,
-    "foundationQaRunId": 50537154492,
+    "pushQaRunId": 50578649656,
+    "foundationQaRunId": 50578649579,
     "gatePackStatus": "PENDING_DEPLOYMENT",
-    "publicPackRuntimeFileCount": 67,
-    "publicPackAllowlistBlobSha": "2d1769a1c966ffaee77c03b625715d69ac9409f0"
+    "publicPackRuntimeFileCount": 68,
+    "publicPackAllowlistBlobSha": "560af205f4a60a55dc677997fee658b844b0e442",
+    "temporaryPublicQaFiles": [
+      "gameplay-loop.html"
+    ],
+    "temporaryPublicQaStatus": "TEMPORARY_QA_ONLY",
+    "temporaryPublicQaRemovalGate": "Remove after owner visual QA and the background re-engineering handoff; do not treat as a permanent product page."
   },
   "emergency": {
     "repository": "mobinabinshun-beep/Emergency-Live-Pack",

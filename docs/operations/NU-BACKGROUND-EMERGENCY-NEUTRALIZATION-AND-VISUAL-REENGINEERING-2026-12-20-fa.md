@@ -1,0 +1,138 @@
+# N.U — Background Emergency Neutralization and Visual Re-engineering Handoff
+
+- **Record ID:** NUGS-BACKGROUND-EMERGENCY-2026-12-20-001
+- **Date:** 2026-12-20
+- **Authority:** direct owner clarification in the project conversation
+- **Status:** OWNER-DIRECTED / CANDIDATE-IMPLEMENTED / MACHINE-QA-PENDING / HUMAN-QA-PENDING
+- **Canonical runtime:** `mobinabinshun-beep/Live-Pack@main`
+- **Product deployment and governance:** `mobinabinshun-beep/mobinabinshun-beep`
+- **Related record:** [Owner QA record, 2026-12-11](OWNER-QA-2026-12-11-RUNTIME-IDENTITY-MANA-MENU-AND-GAME-SCOPE.md)
+- **Related deferred issue:** [Product Issue #237](https://github.com/mobinabinshun-beep/mobinabinshun-beep/issues/237)
+
+## 1. Owner intent — confirmed direction
+
+The owner clarified the intended emergency sequence:
+
+1. The existing world background was reported as visually meaningless/unsatisfactory, heavy in operation and prone to display failures.
+2. The world background should be made completely neutral/blank for the emergency review stage.
+3. The separate gameplay showcase loop should run only temporarily as a visual reference, not as the final world background or a permanent game.
+4. Human visual testing should then be used to move/re-engineer the layers, and to modify or remove layers where evidence supports it.
+5. The final background should be meaningful, professional, responsive and reliably rendered.
+
+This is an owner-reported symptom and an owner-approved direction for the emergency stage. It is not yet a measured root-cause analysis or an approved final art/layer specification.
+
+## 2. Evidence reconciliation
+
+### 2.1 Existing background and visual records
+
+- The 2026-12-11 owner QA record already reserved full background/visual-effects surgery as a separate future workstream and prohibited rewriting the canonical artwork as part of unrelated corrections.
+- The 2026-11-14 background inventory treats the current SVG as a candidate for visual review, not as a fully accepted final layer composition.
+- The current `assets/nu-world-background.svg` source is 5,012 characters. That fact alone does not substantiate file-size as the cause of the owner's reported rendering failures.
+- Before this change, `nu-background-engine.js` eagerly loaded the SVG. The pixel-world renderer was initialized enabled and then disabled by the graphics runtime; the new emergency mode now prevents it from starting at all. The dynamic-layer module was already stopped by the graphics runtime.
+- The full cause of the reported display failures remains **UNKNOWN** until browser/device performance traces and visual reproduction are collected.
+
+### 2.2 Gameplay loop
+
+- `gameplay-loop.html` is a separate 30-second, seven-game, non-interactive canvas showcase.
+- Source inspection found no local/session storage writes, network fetch, Wallet mutation or gameplay-state persistence in that page.
+- It is not the canonical background artwork and it is not a playable game.
+- The Home page linked to this file, but the public allowlist excluded it. The 2026-12-19 served baseline confirmed the route returned HTTP 404. This was a real Home-link/publication mismatch.
+- The owner has now clarified that the loop is intended as a temporary QA visual reference. It is therefore an explicit temporary public QA file, not a wildcard or a permanent product page.
+
+### 2.3 Runtime baseline limitations
+
+The 2026-12-19 baseline record classifies all 13 baskets individually. It is **CAPTURED WITH GAPS**, not exact source/live parity:
+- 67/68 source paths were served; `gameplay-loop.html` was the missing public path.
+- Six served-file hashes differed from the then-pinned source.
+- Zero unresolved local references and zero browser page errors were recorded.
+- The exact served archive was fetched back and restore-diff verified.
+
+Do not claim the old public demo matched the candidate. The archived served snapshot remains the rollback evidence for the actual pre-change public state.
+
+## 3. Decision for the emergency QA stage
+
+### 3.1 Neutral world background
+
+- Home world mode: `data-nu-background-mode="emergency-blank"`.
+- Neutral background: flat `#071018`, with no radial/gradient artwork.
+- Do not create/load `#nu-background-image` or fetch `assets/nu-world-background.svg` in this mode.
+- Hide the ambient `.sky`, `#pixel-world`, `#world-canvas`, `.horizon` and dynamic-layer host.
+- Prevent `NUPixelWorld` from starting and prevent later page-state synchronization from re-enabling it.
+- Do not alter foreground UI, core game canvases/stages, HUD, Wallet, Gateway, input, scores, saves or game rules.
+- Keep the canonical SVG and historical layer assets; this emergency mode is reversible and does not delete/rewrite the artwork.
+
+### 3.2 Temporary loop QA preview
+
+- Keep `gameplay-loop.html` as a separate, temporary, non-interactive visual QA route.
+- Use the neutral flat backdrop on the loop page.
+- Include the exact file in the public runtime allowlist while this QA phase is active.
+- Keep the Publication Guard unchanged. No wildcard, broad directory copy, skipped validation or protected-path exception is allowed.
+- Validate the complete source against the 68-entry runtime allowlist, then validate the staged public output against the separately pinned public allowlist.
+- Mark the file `TEMPORARY_QA_ONLY`; remove it from the public allowlist after owner visual QA and the background re-engineering handoff. Do not silently leave it as a permanent product page.
+
+## 4. Implementation boundaries
+
+The candidate changes are restricted to:
+- Home world mode marker and neutral background CSS.
+- Background engine short-circuit for emergency blank mode.
+- Graphics runtime protection against ambient renderer reactivation/fallback gradient.
+- Pixel-world early disable and internal state readout for test assertions.
+- Temporary loop page label and neutral backdrop.
+- Focused foundation/browser tests and build metadata.
+- Product allowlist, manifest, deployment workflow and publication-security contract required to expose the explicitly authorized temporary loop without weakening the guard.
+- This owner clarification and the existing QA documentation index.
+
+No canonical SVG artwork, HUD geometry, Gateway/controller behavior, Wallet/economy, save schema, game logic or independent SIM PIXEL implementation is in scope.
+
+## 5. Machine acceptance criteria
+
+1. Home world reports `emergency-blank` and background engine state `disabled`.
+2. The background SVG is not requested; no background image node is mounted.
+3. Ambient canvas/sky/horizon layers are hidden; the pixel-world renderer remains disabled and never starts.
+4. Page mutations and Gateway/menu state synchronization do not re-enable ambient rendering.
+5. Foreground UI, core game stages, Gateway and existing game/Studio flows remain functional.
+6. `gameplay-loop.html` is served from the one canonical Live-Pack runtime and its canvas paints.
+7. The loop remains non-interactive and performs no local/session storage, network or Wallet writes.
+8. The source and public allowlists remain exact, unique and path-safe; the guard code and source-tool pin remain unchanged.
+9. Product deployment verifies the exact candidate SHA and the served `build-info.json` identity before Human QA is requested.
+
+## 6. Human visual QA handoff
+
+Canonical demo: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+
+Temporary loop: https://mobinabinshun-beep.github.io/mobinabinshun-beep/gameplay-loop.html
+
+On the exact deployed build, the owner/tester should check:
+
+- Home background is a uniform, visually empty dark surface; no gradient, horizon, image or ambient particles remain.
+- The hero, library, menu, cards and foreground content remain legible and correctly layered.
+- Core games still render their own game-stage canvases and remain playable; blanking the world must not blank gameplay.
+- Gateway/menu/profile and Pixel Art Studio still behave as before.
+- The temporary loop loads, displays its seven-game visual sequence and completes/repeats its 30-second cycle. It is clearly labelled as a temporary preview, not a playable game.
+- Reduced-motion preference produces the page's intended static/non-animated fallback.
+- Test desktop and mobile widths, portrait and landscape, scrolling and orientation changes.
+- Record browser/version, device/OS, viewport, build SHA, screenshots/video, expected vs actual, PASS/FAIL and reproducible steps.
+- Report any remaining visual artefacts, frame drops, layout overflow, blank game canvas or console/page errors. Do not infer a root cause from appearance alone.
+
+## 7. Next phase — final background re-engineering
+
+The emergency blank state is a safe neutral baseline, not the final background design. The next design/engineering pass should:
+
+1. Recover and consolidate the original owner instructions and exact historical asset/layer mapping.
+2. Inventory existing SVG/PNG/canvas/particle/smoke/vapor/notification assets and identify reusable sources before creating anything new.
+3. Measure network transfer, asset decode, CPU/GPU frame time, dropped frames and memory on representative desktop/mobile and low-end profiles.
+4. Define a semantic layer map and z-order before implementation; separate static environment art from interactive feedback and gameplay canvases.
+5. Reintroduce one approved layer at a time, with reduced-motion and low-end behavior, and focused visual/performance regression checks.
+6. Conduct human visual review after each meaningful layer group. Do not restore the old background wholesale or declare it accepted merely because the asset loads.
+7. Remove the temporary gameplay-loop public route after the owner accepts the background redesign handoff.
+
+## 8. Status vocabulary
+
+- Owner intent: **CONFIRMED**.
+- Reported heavy/failed rendering symptom: **OWNER-REPORTED**.
+- Root cause of rendering failure: **UNKNOWN / NEEDS MEASUREMENT**.
+- Emergency blank mode and temporary loop route: **CANDIDATE IMPLEMENTED**.
+- Machine QA: **PENDING** until exact-SHA workflow evidence is recorded.
+- Deployment/live identity: **PENDING** until Product workflow and read-back succeed.
+- Human visual QA and owner acceptance: **PENDING** until the owner reports the exact build outcome.
+- Final background redesign: **DEFERRED TO A SEPARATE VISUAL ENGINEERING PASS**.

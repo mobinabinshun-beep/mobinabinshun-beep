@@ -98,7 +98,7 @@ jobs:
           grep -Fxq 'source_repository=mobinabinshun-beep/N.U_G_S_Tools' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "a967b13a8626eb61b863cf841a6cf33d117f790e"
-          grep -Fxq 'public_runtime_allowlist_blob=2d1769a1c966ffaee77c03b625715d69ac9409f0' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'public_runtime_allowlist_blob=560af205f4a60a55dc677997fee658b844b0e442' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/public-runtime-allowlist.txt)" = "2d1769a1c966ffaee77c03b625715d69ac9409f0"
           python - <<'PY'
           import json
@@ -122,8 +122,10 @@ jobs:
           ]
           public_expected = int(manifest["main"]["publicPackRuntimeFileCount"])
           assert len(public_paths) == len(set(public_paths)) == public_expected
-          assert "gameplay-loop.html" not in public_paths
-          print("PASS: source and pinned-public-slot allowlists are unique, path-safe and separately count-pinned.")
+          assert "gameplay-loop.html" in public_paths
+          assert set(public_paths).issubset(set(paths))
+          assert manifest["main"]["temporaryPublicQaFiles"] == ["gameplay-loop.html"]
+          print("PASS: source/public allowlists are exact, path-safe and the gameplay loop is an explicit temporary QA file.")
           PY
 
       - name: Run guard against canonical Live-Pack source without publishing
@@ -134,9 +136,16 @@ jobs:
             --source livepack-contract \
             --destination "$RUNNER_TEMP/nugs-public-runtime-contract" \
             --allowlist .github/security/publication-guard/runtime-allowlist.txt \
-            --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
+            --report "$RUNNER_TEMP/nugs-runtime-source-guard-report.json"
           EXPECTED_MAIN_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
           test "$(find "$RUNNER_TEMP/nugs-public-runtime-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_MAIN_FILE_COUNT"
+          python .github/security/publication-guard/publication_guard.py \
+            --source "$RUNNER_TEMP/nugs-public-runtime-contract" \
+            --destination "$RUNNER_TEMP/nugs-public-public-contract" \
+            --allowlist .github/security/publication-guard/public-runtime-allowlist.txt \
+            --report "$RUNNER_TEMP/nugs-public-guard-report.json"
+          EXPECTED_PUBLIC_FILE_COUNT="$(jq -r '.main.publicPackRuntimeFileCount' single-live-pack-manifest.json)"
+          test "$(find "$RUNNER_TEMP/nugs-public-public-contract" -type f | wc -l | tr -d ' ')" = "$EXPECTED_PUBLIC_FILE_COUNT"
 
       - name: Verify canonical-only deployment and read-only Maya reporter
         run: |
@@ -151,6 +160,8 @@ jobs:
           assert "This Product-to-Live promotion workflow is retired." in promotion
           assert "Live-Pack@main" in promotion
           assert "git push" not in promotion
+          assert deploy.count("publication_guard.py") >= 2
+          assert "runtime-validated" in deploy
           assert deploy.index("publication_guard.py") < deploy.index("Upload only the canonical Live-Pack runtime")
           assert "runtimeMachineQa" in deploy and "same-commit Machine QA evidence" in deploy
           assert "rsync -a" not in deploy

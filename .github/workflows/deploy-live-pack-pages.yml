@@ -89,16 +89,23 @@ jobs:
           grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'publication_guard_blob=a967b13a8626eb61b863cf841a6cf33d117f790e' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           grep -Fxq 'runtime_allowlist_blob=d17e6cb7552bd2ac66a5a5dd3689384c72378536' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          grep -Fxq 'public_runtime_allowlist_blob=2d1769a1c966ffaee77c03b625715d69ac9409f0' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
+          grep -Fxq 'public_runtime_allowlist_blob=560af205f4a60a55dc677997fee658b844b0e442' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git -C site rev-parse HEAD)" = "$LIVE_PACK_COMMIT"
           test "$(node -p "require('./site/build-info.json').sourceCommit || ''")" = "$EXPECTED_SOURCE_SHA"
           python .github/security/publication-guard/publication_guard.py \
             --source site \
+            --destination runtime-validated \
+            --allowlist .github/security/publication-guard/runtime-allowlist.txt \
+            --report "$RUNNER_TEMP/nugs-runtime-source-guard-report.json"
+          EXPECTED_RUNTIME_FILE_COUNT="$(jq -r '.main.expectedRuntimeFileCount' single-live-pack-manifest.json)"
+          test "$(find runtime-validated -type f | wc -l | tr -d ' ')" = "$EXPECTED_RUNTIME_FILE_COUNT"
+          python .github/security/publication-guard/publication_guard.py \
+            --source runtime-validated \
             --destination publish \
             --allowlist .github/security/publication-guard/public-runtime-allowlist.txt \
             --report "$RUNNER_TEMP/nugs-publication-guard-report.json"
-          EXPECTED_RUNTIME_FILE_COUNT="$(jq -r '.main.publicPackRuntimeFileCount' single-live-pack-manifest.json)"
-          test "$(find publish -type f | wc -l | tr -d ' ')" = "$EXPECTED_RUNTIME_FILE_COUNT"
+          EXPECTED_PUBLIC_FILE_COUNT="$(jq -r '.main.publicPackRuntimeFileCount' single-live-pack-manifest.json)"
+          test "$(find publish -type f | wc -l | tr -d ' ')" = "$EXPECTED_PUBLIC_FILE_COUNT"
           test "$(find publish -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
           test "$(find publish -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
           test ! -e site/README.md
@@ -116,7 +123,7 @@ jobs:
           from pathlib import Path
           import re
           root=Path("publish")
-          pages=["index.html","launcher.html","pixel-art-studio.html","casino.html","exchange.html","sim-pixel-demo.html","404.html","issue-mentor-demo.html","random-games.html"]
+          pages=["index.html","launcher.html","pixel-art-studio.html","casino.html","exchange.html","sim-pixel-demo.html","404.html","issue-mentor-demo.html","random-games.html","gameplay-loop.html"]
           refs=[]
           for page in pages:
               source=(root/page).read_text(encoding="utf-8")
@@ -155,7 +162,7 @@ jobs:
           info.runtimeRepository='mobinabinshun-beep/Live-Pack'; info.runtimeRef='main'; info.runtimeCommit=sha;
           info.deploymentMode='SINGLE_CANONICAL_LIVE_PACK_WITH_TEMPORARY_QA_SLOT';
           info.runtimeMachineQa={status:'PASS',commit:sha,runIds:[push,foundation],runUrls:['https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/'+push,'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/'+foundation]};
-          info.machineQaCommit=sha; info.machineQaRunIds=[...new Set([...(Array.isArray(info.machineQaRunIds)?info.machineQaRunIds:[]),push,foundation])];
+          info.machineQaCommit=sha; info.machineQaStatus="SOURCE-GATES-PASS"; info.machineQaRunIds=[push,foundation];
           fs.writeFileSync(file,JSON.stringify(info,null,2)+'\n');
           console.log('Main identity and exact-SHA Machine QA PASS pinned to '+sha);
           NODE
@@ -245,6 +252,7 @@ jobs:
             sleep 10
           done
           curl --fail --silent --show-error "$PAGE_ROOT" -o /tmp/live-pack-index.html
+          curl --fail --silent --show-error "$PAGE_ROOT/gameplay-loop.html" -o /tmp/live-gameplay-loop.html
           curl --fail --silent --show-error "$PAGE_ROOT/qa-pack-registry.json" -o /tmp/qa-pack-registry.json
           curl --fail --silent --show-error "$PAGE_ROOT/emergency/index.html" -o /tmp/emergency-index.html
           curl --fail --silent --show-error "$PAGE_ROOT/emergency/pack-passport.json" -o /tmp/emergency-passport.json
@@ -252,6 +260,8 @@ jobs:
           curl --fail --silent --show-error "$PAGE_ROOT/emergency/qa/index.html" -o /tmp/emergency-qa-index.html
           curl --fail --silent --show-error "$PAGE_ROOT/emergency/qa/MANUAL-QA-CHECKLIST-fa.md" -o /tmp/emergency-checklist.md
           grep -Fq 'pixel-art-studio.html' /tmp/live-pack-index.html
+          grep -Fq 'data-nu-background-mode="emergency-blank"' /tmp/live-pack-index.html
+          grep -Fq 'TEMPORARY VISUAL QA PREVIEW' /tmp/live-gameplay-loop.html
           grep -Fq '<link rel="canonical" href="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' /tmp/live-pack-index.html
           grep -Fq '<meta property="og:url" content="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' /tmp/live-pack-index.html
           if grep -Fq 'utm_source=' /tmp/live-pack-index.html; then echo 'Tracking URL must not be published' >&2; exit 1; fi
@@ -274,7 +284,7 @@ jobs:
           const m=JSON.parse(fs.readFileSync('/tmp/emergency-manifest.json','utf8'));
           const digest=crypto.createHash('sha256').update(fs.readFileSync('/tmp/emergency-manifest.json')).digest('hex');
           const main=process.env.LIVE_PACK_COMMIT,candidate=process.env.EMERGENCY_PACK_COMMIT;
-          if(b.buildId!==main||b.packSha!==main||b.packCommit!==main||b.runtimeCommit!==main||b.sourceCommit!==process.env.EXPECTED_SOURCE_SHA||b.runtimeMachineQa?.status!=='PASS'||b.runtimeMachineQa?.commit!==main)throw new Error('Main exact-SHA identity/QA mismatch');
+          if(b.buildId!==main||b.packSha!==main||b.packCommit!==main||b.runtimeCommit!==main||b.sourceCommit!==process.env.EXPECTED_SOURCE_SHA||b.runtimeMachineQa?.status!=='PASS'||b.runtimeMachineQa?.commit!==main||b.temporaryQa?.status!=='TEMPORARY_QA_ONLY'||b.temporaryQa?.gameplayLoop!=='gameplay-loop.html')throw new Error('Main exact-SHA identity/QA mismatch');
           if(r.schema!=='NUGS-QA-PACK-REGISTRY/1'||r.status!=='ACTIVE'||r.main?.packCommit!==main||r.emergency?.status!=='ACTIVE'||r.emergency?.packCommit!==candidate)throw new Error('Public Gate Pack registry mismatch');
           if(r.emergency.machineQa?.status!=='PASS'||r.emergency.integrity?.status!=='PASS'||r.emergency.noDeployGuard?.status!=='PASS'||r.gatePack?.homeOnly!==true||r.gatePack?.mainDefault!==true||r.gatePack?.oneRuntimeAtATime!==true)throw new Error('Public Gate Pack safety state mismatch');
           if(p.candidateCommit!==candidate||p.packCommit!==candidate||p.candidateId!==m.candidateIdentityId||p.manifestSha256!==digest||r.emergency.manifestSha256!==digest)throw new Error('Emergency passport/manifest integrity mismatch');
