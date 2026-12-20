@@ -49,6 +49,17 @@ The 2026-12-19 baseline record classifies all 13 baskets individually. It is **C
 
 Do not claim the old public demo matched the candidate. The archived served snapshot remains the rollback evidence for the actual pre-change public state.
 
+### Newer 2026-12-20 pre-deployment capture
+
+A newer capture, run `50579080669`, supersedes the older mismatch counts above for the actual pre-deployment public site:
+- Source inventory: 68 paths; served public paths: 67/68.
+- Missing public path: `gameplay-loop.html` (404).
+- Hash mismatches: 10 — `build-info.json`, `exchange.html`, `index.html`, `nu-background-engine.js`, `nu-exchange.js`, `nu-games.js`, `nu-graphics-runtime.js`, `nu-pixel-world.js`, `nu-wallet.js`, `nu-world.css`.
+- Unresolved local references: 0.
+- Archive SHA-256: `8af08c3fd7576931431cb0274b52d7ea91ab8d9b235a8f0319560dd394d08f55`; Archive commit `228d048baa5b533225840a8f226932eb9251752e`.
+- This confirms that the public site was still serving an older runtime and did not yet contain the emergency-blank candidate. It is the pre-deployment baseline, not a post-deployment result.
+
+
 ## 3. Decision for the emergency QA stage
 
 ### 3.1 Neutral world background
