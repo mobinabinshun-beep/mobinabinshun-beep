@@ -99,7 +99,7 @@ jobs:
           grep -Fxq 'source_commit=2c57484566e186cb61d7171c8137e5f656be3058' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
           test "$(git hash-object .github/security/publication-guard/publication_guard.py)" = "a967b13a8626eb61b863cf841a6cf33d117f790e"
           grep -Fxq 'public_runtime_allowlist_blob=560af205f4a60a55dc677997fee658b844b0e442' .github/security/publication-guard/SOURCE_TOOL_COMMIT.txt
-          test "$(git hash-object .github/security/publication-guard/public-runtime-allowlist.txt)" = "2d1769a1c966ffaee77c03b625715d69ac9409f0"
+          test "$(git hash-object .github/security/publication-guard/public-runtime-allowlist.txt)" = "560af205f4a60a55dc677997fee658b844b0e442"
           python - <<'PY'
           import json
           from pathlib import Path, PurePosixPath
