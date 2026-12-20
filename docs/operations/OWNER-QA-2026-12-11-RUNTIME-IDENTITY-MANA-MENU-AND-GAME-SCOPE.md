@@ -547,3 +547,8 @@ This clarification resolves the previously missing *emergency sequence*; it does
 The reported rendering/performance problem is owner-observed; no device trace or frame-time measurement yet proves that SVG file size is its root cause. The current SVG source is 5,012 characters. The emergency blank mode therefore removes the entire ambient background rendering path from the Home world rather than deleting or rewriting the artwork. The loop is a separate, non-interactive QA preview and must not be mistaken for the final background or a playable game.
 
 Issue #237's future visual-feedback work remains separately deferred; this clarification does not close its XP progression/notification defects or authorize a broad HUD redesign.
+
+
+## 12. Emergency background neutralization — machine evidence update (2026-12-20)
+
+The owner clarification and emergency implementation are documented in [NU-BACKGROUND-EMERGENCY-NEUTRALIZATION-AND-VISUAL-REENGINEERING-2026-12-20-fa.md](NU-BACKGROUND-EMERGENCY-NEUTRALIZATION-AND-VISUAL-REENGINEERING-2026-12-20-fa.md). The exact Live-Pack candidate `0c3c18519b8807db52e06fb0c22f7246742ed081` passed Foundation tests and browser integration smoke (run `50578649579`) and push validation (run `50578649656`). The pre-release candidate backup was verified in Archive commit `af660de9aaa98c400aade7d404b63f91df61a544`. Product Publication Security Contract run `50579128234` passed. Product deployment run `50579080778` is still in progress at this update. Human visual QA and owner acceptance remain pending.

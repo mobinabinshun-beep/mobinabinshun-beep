@@ -3,7 +3,7 @@
 - **Record ID:** NUGS-BACKGROUND-EMERGENCY-2026-12-20-001
 - **Date:** 2026-12-20
 - **Authority:** direct owner clarification in the project conversation
-- **Status:** OWNER-DIRECTED / CANDIDATE-IMPLEMENTED / MACHINE-QA-PENDING / HUMAN-QA-PENDING
+- **Status:** OWNER-DIRECTED / MACHINE-QA-PASS / PRE-RELEASE-BACKUP-VERIFIED / DEPLOYMENT-IN-PROGRESS / HUMAN-QA-PENDING
 - **Canonical runtime:** `mobinabinshun-beep/Live-Pack@main`
 - **Product deployment and governance:** `mobinabinshun-beep/mobinabinshun-beep`
 - **Related record:** [Owner QA record, 2026-12-11](OWNER-QA-2026-12-11-RUNTIME-IDENTITY-MANA-MENU-AND-GAME-SCOPE.md)
@@ -132,7 +132,19 @@ The emergency blank state is a safe neutral baseline, not the final background d
 - Reported heavy/failed rendering symptom: **OWNER-REPORTED**.
 - Root cause of rendering failure: **UNKNOWN / NEEDS MEASUREMENT**.
 - Emergency blank mode and temporary loop route: **CANDIDATE IMPLEMENTED**.
-- Machine QA: **PENDING** until exact-SHA workflow evidence is recorded.
-- Deployment/live identity: **PENDING** until Product workflow and read-back succeed.
+- Machine QA: **PASS** on exact candidate SHA `0c3c18519b8807db52e06fb0c22f7246742ed081` (Foundation tests + browser integration smoke run `50578649579`; push validation run `50578649656`).
+- Deployment/live identity: **IN PROGRESS** in Product workflow run `50579080778`; no deployment claim until its live read-back completes.
 - Human visual QA and owner acceptance: **PENDING** until the owner reports the exact build outcome.
 - Final background redesign: **DEFERRED TO A SEPARATE VISUAL ENGINEERING PASS**.
+
+
+## 9. Machine evidence and recovery checkpoint — 2026-12-20
+
+- Exact candidate SHA: `0c3c18519b8807db52e06fb0c22f7246742ed081`.
+- Foundation tests and browser integration smoke: [run 50578649579 — SUCCESS](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50578649579).
+- Push validation: [run 50578649656 — SUCCESS](https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50578649656).
+- Pre-change exact file snapshot: Archive commit `7956d51da132f3550cd5aa8e7229c94763c04299`; source/archive comparisons passed for all 17 captured files.
+- Post-machine-QA candidate backup: Archive commit `af660de9aaa98c400aade7d404b63f91df61a544`; exact content comparison passed for all nine changed runtime files.
+- Product Publication Security Contract: [run 50579128234 — SUCCESS](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/50579128234).
+- Product deployment: [run 50579080778](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/50579080778) — in progress at the time of this record update.
+- Human visual QA: NOT STARTED; no owner acceptance is implied by machine tests.
