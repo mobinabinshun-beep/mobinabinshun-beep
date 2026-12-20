@@ -159,3 +159,34 @@ The emergency blank state is a safe neutral baseline, not the final background d
 - Product Publication Security Contract: [run 50579128234 — SUCCESS](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/50579128234).
 - Product deployment: [run 50579080778](https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/50579080778) — in progress at the time of this record update.
 - Human visual QA: NOT STARTED; no owner acceptance is implied by machine tests.
+
+
+## 10. اصلاحیهٔ مالک و ممیزی عملیاتی تکمیلی — 2026-12-20
+
+این اصلاحیه بر برداشت قبلی دربارهٔ «کوچک بودن SVG» تقدم دارد. مسئلهٔ مالک **هزینهٔ رندر پس‌زمینه** است؛ نه رنگ، اعداد بازی، HUD یا زیبایی‌شناسی عناصر foreground. اندازهٔ 5,012 کاراکتری SVG فقط اندازهٔ متن است و هیچ نتیجه‌ای دربارهٔ هزینهٔ rasterization، blur، compositing یا frame-time نمی‌دهد.
+
+### شواهد منبع که قبلاً به‌درستی وزن‌دهی نشده بودند
+- assets/nu-world-background.svg: یک feGaussianBlur با stdDeviation=18 روی دو ellipse بزرگ، 12 gradient و یک pattern.
+- nu-background-engine.js: بارگذاری تصویر با loading=eager و fetchPriority=high.
+- nu-world.css: تصویر تمام‌صفحه با transform scale 1.035 و will-change، به‌علاوهٔ pseudo-element با دو gradient overlay.
+- index.html: هنوز nu-pixel-world.js و nu-dynamic-layers.js را بارگذاری می‌کند. Blank mode اجرای آن‌ها را مهار می‌کند، اما دانلود/parse فایل‌ها باقی است. این با README آرشیو legacy که می‌گوید دیگر از index بارگذاری نمی‌شوند تناقض دارد.
+
+این‌ها عوامل محتمل هزینه‌اند؛ تا trace واقعی قبل/بعد، هیچ عدد CPU/GPU یا علت قطعی ادعا نمی‌شود.
+
+### Candidate inventory و همگرایی
+- Live-Pack Main: 0c3c18519b8807db52e06fb0c22f7246742ed081.
+- تمام 33 branch ref در Live-Pack اکنون روی همان SHA هستند؛ tip یکتا = 1.
+- Emergency Main: 1d3c12b576efde0b4c719086a9a9e47d33e4a5cd و runtime-empty.
+- تنها Emergency workbench: emergency/l2-candidate-2026-12-17 @ ca1d660f8e72aaa49d39a95c79b787b836624daa.
+- Candidate Emergency از source قدیمی‌تر 777b71e0a50a18082e8c01ee84f61e1d01f08a14 تازه‌سازی شده است. اختلاف درخت: 24 فایل مشترک متفاوت، 20 فایل فقط در Emergency، 27 فایل فقط در Live-Pack. Merge کامل Snapshot ممنوع؛ ابتدا deltaها file-by-file بررسی و فقط تغییرهای مفید و هنوز لازم منتقل شوند.
+
+### توقف انتشار
+- run 50579080778 به timeout بیست‌دقیقه‌ای رسید.
+- آخرین خروجی browser smoke: screenshot صفحهٔ Home دسکتاپ ثبت شد؛ سپس مرحلهٔ same-origin Gate Pack browser smoke متوقف ماند.
+- predeploy evidence upload، Pages artifact upload و deploy اجرا نشدند. هیچ ادعای انتشار یا Human QA مجاز نیست.
+- علت محتملِ توقف در تست فعلی، دست‌کاری class صفحهٔ Home درجا در حالی است که observerهای runtime به وضعیت صفحه متصل‌اند؛ تست اصلاح شده تا Home-only را با navigation واقعی بررسی کند و log مرحله‌ای بدهد. این فرض فقط پس از اجرای مجدد تأیید یا رد می‌شود.
+
+### وضعیت کار
+- همگرایی refها انجام شد.
+- پروفایل واقعی پس‌زمینه، بهینه‌سازی SVG/CSS، تازه‌سازی کامل Emergency از Main فعلی، آرشیو کامل درخت Candidateها، انتشار read-back و Human QA هنوز باز هستند.
+- رنگ، اعداد، HUD، Wallet و قواعد بازی خارج از دامنه و دست‌نخورده می‌مانند.

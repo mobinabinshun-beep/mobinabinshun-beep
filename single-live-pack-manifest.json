@@ -22,13 +22,13 @@
     "buildId": "0c3c18519b8807db52e06fb0c22f7246742ed081",
     "packSha": "0c3c18519b8807db52e06fb0c22f7246742ed081",
     "sourceCommit": "7b3a0480b8fd33a69b4b9fcd98a0b6ff13c6607c",
-    "publicDeploymentStatus": "PENDING_DEPLOYMENT",
-    "deploymentRunId": null,
-    "deploymentRunUrl": null,
+    "publicDeploymentStatus": "BLOCKED_PRE_UPLOAD_GATE_PACK_BROWSER_SMOKE_TIMEOUT",
+    "deploymentRunId": 50579080778,
+    "deploymentRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/50579080778",
     "ownerProductApproval": "PENDING",
     "machineQaStatus": "PASS",
     "branchRefCount": 33,
-    "uniqueBranchTipCount": 2,
+    "uniqueBranchTipCount": 1,
     "openPullRequestCount": 0,
     "machineQaCommit": "0c3c18519b8807db52e06fb0c22f7246742ed081",
     "machineQaRunUrls": [
@@ -36,14 +36,14 @@
       "https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/50578649579"
     ],
     "pagesSettingStatus": "ENABLED_DEPLOYMENT_VERIFIED",
-    "note": "Exact Main candidate 0c3c18519b8807db52e06fb0c22f7246742ed081 passed Foundation tests (including browser integration smoke) and push validation. Home world is in owner-directed emergency-blank mode; gameplay-loop.html is a temporary non-interactive public QA preview explicitly allowlisted as the only temporary QA file. Publication Guard remains unchanged and is run in two exact-allowlist stages (source inventory, then public output). The 2026-12-19 served baseline remains separately recorded with six source/live hash mismatches; deployment and live identity must be verified before Human QA. Human QA and owner approval remain pending.",
+    "note": "Main Live-Pack refs are fully converged: 33/33 branches point to 0c3c18519b8807db52e06fb0c22f7246742ed081 (one unique tip; all updates were fast-forward along existing ancestry). Exact-SHA Foundation/browser smoke and push validation passed. Product deployment run 50579080778 reached the 20-minute job timeout in the same-origin Gate Pack browser smoke after the desktop Main-home screenshot; no predeploy artifact upload, Pages upload or deployment occurred. Human QA remains blocked until successful canonical deployment and live identity read-back. Emergency blank mode is temporary neutralization only, not the background performance fix.",
     "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
-    "branchRefsStatus": "HISTORICAL_PARKED_POINTERS_PLUS_SINGLE_CANONICAL_MAIN_SHA",
+    "branchRefsStatus": "ALL_33_HISTORICAL_REFS_FAST_FORWARDED_TO_CANONICAL_MAIN_SHA",
     "pushQaRunId": 50578649656,
     "foundationQaRunId": 50578649579,
-    "gatePackStatus": "PENDING_DEPLOYMENT",
+    "gatePackStatus": "BLOCKED_PREDEPLOY_BROWSER_SMOKE_TIMEOUT",
     "publicPackRuntimeFileCount": 68,
     "publicPackAllowlistBlobSha": "560af205f4a60a55dc677997fee658b844b0e442",
     "temporaryPublicQaFiles": [
@@ -58,11 +58,11 @@
     "candidateStatus": "ACTIVE",
     "deploymentMode": "SAME_ORIGIN_PRODUCT_CANONICAL_GATE_PACK_ONLY",
     "humanQaStatus": "PENDING",
-    "note": "Exact candidate ca1d660f8e72aaa49d39a95c79b787b836624daa is refreshed from Live-Pack source 777b71e0a50a18082e8c01ee84f61e1d01f08a14. Machine QA, static integrity and No-Deploy all PASS on this exact SHA. Human QA and owner approval remain PENDING. This candidate is accessible only through the Product canonical same-origin Gate Pack after deployment; standalone Emergency Pages and direct route entry remain blocked. Emergency Pages setting is still ENABLED_UNVERIFIED and is not used.",
+    "note": "Emergency main remains runtime-empty (workflow safety only); all 11 non-workbench refs now point to main 1d3c12b576efde0b4c719086a9a9e47d33e4a5cd, while the sole workbench branch emergency/l2-candidate-2026-12-17 remains at ca1d660f8e72aaa49d39a95c79b787b836624daa. This candidate has exact-SHA Machine QA, Integrity and No-Deploy PASS evidence, but it is a stale refresh from Live-Pack source 777b71e0a50a18082e8c01ee84f61e1d01f08a14, not a current full copy of Main 0c3c185. Its tree is not to be merged wholesale: compare shows 24 modified shared files, 20 Emergency-only files and 27 Live-Pack files absent; preserve emergency storage isolation and port only still-useful deltas after exact comparison. Human QA and owner approval remain PENDING.",
     "pagesSettingStatus": "ENABLED_UNVERIFIED",
-    "workingTreeFileCount": 83,
+    "workingTreeFileCount": 89,
     "onlyWorkingTreeFile": null,
-    "branchRefCount": 10,
+    "branchRefCount": 12,
     "uniqueBranchTipCount": 2,
     "openPullRequestCount": 0,
     "repositoryArchivedStatus": "NOT_ARCHIVED_ADMIN_SETTING_UNAVAILABLE",
@@ -89,7 +89,8 @@
     "publicDeploymentAllowed": false,
     "standaloneEmergencyPagesAllowed": false,
     "directEmergencyUrlAllowed": false,
-    "promotionEligible": false
+    "promotionEligible": false,
+    "branchRefsStatus": "11_REFS_PARKED_ON_RUNTIME_EMPTY_MAIN; ONE_WORKBENCH_CANDIDATE_RETAINED"
   },
   "publicNavigation": {
     "packGateVisibility": "ACTIVE_HOME_ONLY",
@@ -107,13 +108,13 @@
     "runtimeCommit": "f5b263011075160d8cea87978641d31a83971ff2",
     "artifactId": 16804903326,
     "artifactSha256": "4033e8c30ad7aef852ddabd2f0c21dd1780a39138f91252d11672803983e3819",
-    "gatePackStatus": "PENDING_DEPLOYMENT",
+    "gatePackStatus": "BLOCKED_PREDEPLOY_BROWSER_SMOKE_TIMEOUT",
     "emergencyCandidateCommit": "ca1d660f8e72aaa49d39a95c79b787b836624daa",
     "lastAttempt": {
-      "runId": 50456900620,
-      "status": "BLOCKED_BEFORE_UPLOAD",
-      "reason": "Browser smoke surfaced TypeError while reading packCommit from the selected Main pack object. The next revision adds explicit registry/current-pack object validation and includes object keys in the diagnostic.",
-      "workflowFixCommit": "dbeefed4ab85e077bd6bc95bac23d1c2fd617367"
+      "runId": 50579080778,
+      "status": "BLOCKED_PRE_UPLOAD_TIMEOUT",
+      "reason": "Same-origin Gate Pack browser smoke stalled after capturing desktop-main-home.png and the deployment job reached its 20-minute timeout. Predeploy browser artifact upload, Pages artifact upload and deploy steps were never reached; no public runtime was changed.",
+      "workflowFixCommit": "PENDING_BROWSER_SMOKE_DIAGNOSIS"
     },
     "attemptHistory": [
       {
@@ -158,6 +159,12 @@
         "status": "BLOCKED_BEFORE_UPLOAD",
         "reason": "Browser smoke surfaced TypeError while reading packCommit from the selected Main pack object. The next revision adds explicit registry/current-pack object validation and includes object keys in the diagnostic.",
         "workflowFixCommit": "dbeefed4ab85e077bd6bc95bac23d1c2fd617367"
+      },
+      {
+        "runId": 50579080778,
+        "status": "BLOCKED_PRE_UPLOAD_TIMEOUT",
+        "reason": "Same-origin Gate Pack browser smoke stalled after the desktop Main-home screenshot; 20-minute job timeout; no upload or deployment.",
+        "workflowFixCommit": "PENDING_BROWSER_SMOKE_DIAGNOSIS"
       }
     ]
   },
@@ -189,7 +196,7 @@
     "emergencyDataClearOnConfirmedExit": true,
     "mainDataPreservedOnEmergencyExit": true,
     "candidatePromotionEligible": false,
-    "deploymentStatus": "PENDING_DEPLOYMENT"
+    "deploymentStatus": "BLOCKED_PREDEPLOY_BROWSER_SMOKE_TIMEOUT"
   },
   "previousManifestDeployment": {
     "recordedAt": "2026-12-19",

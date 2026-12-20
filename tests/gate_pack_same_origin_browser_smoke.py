@@ -61,14 +61,18 @@ def run_context(browser, base_url, output_dir, viewport, label, deep=True):
         raise RuntimeError(f"Gate Pack button did not appear; verification diagnostic: {detail}") from error
     take_screenshot(page, output_dir / f"{label}-main-home.png", label)
 
-    # The control must be Home-only, not a Gateway or secondary-page control.
-    page.evaluate("document.getElementById('home-view').classList.remove('active')")
-    page.wait_for_timeout(150)
-    assert not page.locator(".nu-pack-gate-button").is_visible(), "Gate Pack remained visible outside Home"
-    page.evaluate("document.getElementById('home-view').classList.add('active')")
-    page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=5000)
+    # Verify Home-only placement through real navigation. Avoid mutating Home active-class
+    # in place while runtime observers are attached to page state.
+    print(f"[{label}] verify Gate Pack is absent from secondary pages", flush=True)
+    page.goto(root + "launcher.html", wait_until="domcontentloaded", timeout=15000)
+    assert page.locator(".nu-pack-gate-button").count() == 0, "Gate Pack appeared on Launcher"
+    print(f"[{label}] return to canonical Home", flush=True)
+    page.goto(root + "index.html", wait_until="domcontentloaded", timeout=15000)
+    page.locator(".nu-pack-gate-button").wait_for(state="visible", timeout=15000)
     page.evaluate("localStorage.setItem('nu-main-test-sentinel','preserve-main')")
+    print(f"[{label}] create Main cache sentinel", flush=True)
     open_cache(page, "nu-exchange-offline-v1")
+    print(f"[{label}] begin Gate Pack hold interaction", flush=True)
 
     hold_gate(page)
     assert page.get_by_role("dialog").locator("iframe").count() == 0, "Gate Pack dialog must not embed another runtime"
