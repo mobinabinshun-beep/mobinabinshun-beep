@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAYA_NUGS · آزمایشگاه گفت‌وگوی چندمخزنه</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131c31;--line:#283653;--ink:#edf3ff;--muted:#9aabc8;--accent:#8b9cff;--good:#74d7b1;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1d2b50 0,transparent 35%),var(--bg);color:var(--ink);font:15px/1.7 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+main{width:min(920px,100%);height:min(820px,94vh);min-height:570px;background:#0e1729;border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #0007}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:19px;margin:0}small,.muted{color:var(--muted)}.status{font-size:12px;color:var(--warn);border:1px solid #6b5730;border-radius:20px;padding:4px 10px}
+#notice{padding:10px 20px;background:#332a173d;color:#f4dca8;border-bottom:1px solid #554629;font-size:13px}
+#messages{padding:20px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:85%;padding:12px 15px;border:1px solid var(--line);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.system{align-self:flex-start;background:#17233a}.msg.user{align-self:flex-end;background:#252d50;border-color:#48558c}
+.meta{font-size:11px;color:var(--muted);margin-bottom:5px}
+form{padding:15px 18px;border-top:1px solid var(--line);display:flex;gap:10px}
+textarea{flex:1;resize:none;min-height:48px;max-height:140px;background:#111d32;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit}
+button{background:var(--accent);color:#10162b;border:0;border-radius:13px;padding:0 22px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+footer{padding:0 20px 12px;color:var(--muted);font-size:11px}
+@media(max-width:600px){main{height:94vh}header{padding:14px}form{padding:10px}button{padding:0 14px}.msg{max-width:95%}}
+</style></head>
+<body><main>
+<header><div><h1>MAYA_NUGS</h1><small>آزمایشگاه گفت‌وگوی شبکهٔ چندمخزنه · NUGS</small></div><span class="status" id="status">اتصال مغز تنظیم نشده</span></header>
+<div id="notice">این محیط موقت است. رابط آماده است، اما تا زمانی که نشانی API مغز/درگاه چندمخزنه تنظیم نشود، پاسخ واقعی مایا در دسترس نیست. این صفحه پاسخ ساختگی تولید نمی‌کند.</div>
+<section id="messages" aria-live="polite"><div class="msg system"><div class="meta">MAYA · وضعیت سامانه</div>سلام. من رابط آزمایش گفت‌وگوی MAYA_NUGS هستم. برای شروع گفت‌وگوی واقعی، درگاه API سامانه باید به این Runtime متصل شود.</div></section>
+<form id="chat"><textarea id="input" placeholder="پیامت را برای مایا بنویس..." required></textarea><button id="send" type="submit">ارسال</button></form>
+<footer>حالت فعلی: رابط آزمایشی · بدون حافظهٔ پایدار · بدون ادعای اتصال به مخازن · پیام‌ها فقط در همین نشست مرورگر باقی می‌مانند.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),messages=$('#messages'),input=$('#input'),send=$('#send');
+const endpoint=new URLSearchParams(location.search).get('endpoint')||localStorage.getItem('maya_api_endpoint')||'';
+function add(role,text){const el=document.createElement('div');el.className='msg '+role;const meta=document.createElement('div');meta.className='meta';meta.textContent=role==='user'?'شما':'MAYA · پاسخ درگاه';const body=document.createElement('div');body.textContent=text;el.append(meta,body);messages.append(el);messages.scrollTop=messages.scrollHeight}
+if(endpoint){$('#status').textContent='درگاه تنظیم شده';$('#status').style.color='var(--good)';}
+$('#chat').addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;add('user',text);input.value='';if(!endpoint){add('system','پیام ثبت شد، اما هنوز درگاه واقعی مغز متصل نیست. مدیر Runtime باید MAYA_API_ENDPOINT را با نشانی سرویس چندمخزنهٔ تأییدشده تنظیم کند.');return}
+send.disabled=true;try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,agent:'MAYA_NUGS',conversation_id:sessionStorage.getItem('maya_conversation_id')||null,source:'maya-temporary-runtime'})});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();if(data.conversation_id)sessionStorage.setItem('maya_conversation_id',data.conversation_id);const answer=data.reply??data.answer??data.message;if(typeof answer!=='string')throw new Error('پاسخ درگاه فیلد reply/answer/message متنی ندارد');add('system',answer)}catch(err){add('system','خطای اتصال به درگاه مایا: '+err.message)}finally{send.disabled=false;input.focus()}});
+</script></body></html>
